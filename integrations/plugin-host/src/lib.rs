@@ -1,1 +1,64 @@
 #![forbid(unsafe_code)]
+//! The plugin host (PLAN.md section 7, phase 3 tasks 1, 2 and 7).
+//!
+//! - [`Registry`]: the packages. The four builtin plugins are compiled in, with their `scad/`, `data/`,
+//!   `templates/` and `examples/` files ([`BUILTINS`]).
+//! - [`Loader`]: makes the code of a package. [`BuiltinLoader`] is here; the `wasm` and `process` loaders come
+//!   from `integrations/plugin-wasm`. Code loads on first need. A panic in plugin code gives a [`Fault`], and
+//!   [`PluginHost::restart`] loads it again.
+//! - Include ([`include_states`]): which plugins a model uses and includes (O45, P14). Pure functions.
+//! - Library path ([`write_libraries`]): the SCAD files of the included plugins in a folder for
+//!   `OPENSCADPATH`.
+//! - [`Services`]: the [`cocad_plugin_api::Host`] functions, with a [`Store`] and the [`Callbacks`] of the app.
+//! - Facts ([`facts_from_model`], [`route`]), the [`AnalysisCache`], the merge of rows, findings and overlays
+//!   ([`merge`]).
+//! - Settings ([`resolve`]) in the order of section 5, and the `$cocad_settings` entries.
+//! - [`PluginHost`]: actions, panels, documents ([`write_pages`]) and templates.
+//!
+//! Tests are in `suite/checks/plugin-host`.
+
+mod cache;
+mod documents;
+mod facts;
+mod fault;
+mod host;
+mod include;
+mod library;
+mod loader;
+mod merge;
+mod registry;
+mod services;
+mod settings;
+mod types;
+
+pub use cache::{AnalysisCache, PER_PLUGIN, key_text};
+pub use documents::{Format, pages_of, write_pages};
+pub use facts::{
+    CORE_KINDS, Kinds, core_rows, facts_from_model, join_objects, mark_value, marks_of, route,
+};
+pub use fault::{Fault, guard, in_plugin_call};
+pub use host::PluginHost;
+pub use include::{
+    IncludeState, Included, active_plugins, include_notice, include_plugin, include_states,
+    included_in_yml, short_version, used_libraries,
+};
+pub use library::{library_dir, openscad_path, write_libraries};
+pub use loader::{BuiltinLoader, Loader, MakePlugin, NoCode, PluginBox};
+pub use merge::{
+    Merged, core_findings, make_of, make_to_api, merge, merge_rows, row_of, row_to_api,
+};
+pub use registry::{BUILTINS, Builtin, EmbeddedFile, Files, Package, Registry};
+pub use services::{
+    BuildScadFn, Callbacks, FetchFn, FileStore, LOG_LINES, LogFn, MemoryStore, Progress, Services,
+    ShapeMeshFn, Store, may_fetch, url_host,
+};
+pub use settings::{
+    Layers, Resolved, SettingType, all_settings, changes, resolve, scad_define, scad_entries,
+};
+pub use types::{
+    ActionInfo, CallError, Changes, ModelInput, PluginInfo, SettingChange, TemplateFile,
+    UnitChange, unit_changes,
+};
+
+/// The plugin API that the host speaks.
+pub use cocad_plugin_api as api;
