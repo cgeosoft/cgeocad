@@ -1,0 +1,14 @@
+[package]
+name = "cocad-plugin-slotted-angle-wasm"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The slotted-angle plugin as a WebAssembly module. scripts/build-plugins.sh builds it."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+cocad-plugin-slotted-angle = { path = ".." }
+cocad-plugin-sdk = { path = "../../../libs/plugin-sdk" }
