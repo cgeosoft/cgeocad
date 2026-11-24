@@ -440,6 +440,10 @@ dependencies = [
 [[package]]
 name = "check-scad"
 version = "0.0.0"
+dependencies = [
+ "cocad-model-tree",
+ "cocad-parts-list",
+]
 
 [[package]]
 name = "check-scene"
