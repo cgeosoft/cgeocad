@@ -49,7 +49,7 @@ A tag `v*` (for example `v0.2.0`) also makes a GitHub release with all files att
 
 ## Tests
 
-- `cargo test`: parser, mesh, STL round trip, STEP faces, 3MF zip, parameter sets, slicer skin, path tracer BVH, GPU tracer data and CPU fallback, parts of the 3D view, and the print preparation: plate layout, same parts, orientation, fixes, check and split.
+- `cargo test --workspace`: the layer lint, parser, mesh, STL round trip, STEP faces, 3MF zip, parameter sets, slicer skin, path tracer BVH, GPU tracer data and CPU fallback, parts of the 3D view, and the print preparation: plate layout, same parts, orientation, fixes, check and split.
 - `cargo test showcase -- --ignored --nocapture`: the Optimize features on `examples/desk-dock.scad`. These tests need OpenSCAD. With `COCAD_SHOWCASE_OUT=<dir>`, they also write the part meshes before and after each change as STL files.
 - `scripts/test-models.sh`: builds every model in `examples/`, exports STL, 3MF and STEP, and slices it. STL and 3MF get the print plate, STEP gets the model as built. Then two print preparation runs: all fixes on `bracket.scad`, and `lid-box.scad` on a small print area, with all parts on one plate. Use `--release` for speed, or give model files to test only those.
 - The STEP export of `examples/demo-box.scad` loads in OpenCASCADE as one valid solid. Its volume is the same as the STL volume.
@@ -74,6 +74,8 @@ Models with `// expect: error` on the first line must fail.
 
 ## Source layout
 
+The repository is a Cargo workspace. `src/` is the app crate. The crates in `libs/` do no I/O. The crates in `integrations/` read files, run programs and use the network.
+
 | Path | Content |
 |---|---|
 | `src/main.rs` | CLI and window start |
@@ -83,38 +85,34 @@ Models with `// expect: error` on the first line must fail.
 | `src/app/tour.rs` | Welcome tour |
 | `src/app/start.rs` | Start page when no model is open, new model and its template |
 | `src/app/thumb.rs` | Model thumbnails: drawn when a model opens and closes, start page cache of thumbnails, titles and descriptions |
-| `src/thumbs.rs` | Thumbnail files in the settings folder (`thumbs/`) |
 | `src/app/optimize_tab.rs` | The Optimize tab: cards, plate view, pipeline runs in the background, plate export, MCP Optimize state |
 | `src/app/fix_info.rs` | The info window of each print fix: text and the pictures in `assets/fixes/` |
 | `src/mcp.rs` | MCP server, tool list, window listener |
 | `src/app/view3d.rs` | 3D view options for the parts: part colors, explode, Parts and Explode cards, part colors window |
-| `src/app/state.rs` | State of each model: right panel settings and last parameter values, in `models.json` |
+| `src/app/state.rs` | State of each model: right panel settings and last parameter values. `cocad-store` writes them to `models.json` |
 | `src/app/section.rs` | Section cut: planes on X, Y and Z in model or bed coordinates, the Section menu of the 3D view, MCP section state |
-| `src/render.rs` | OpenGL shaders and buffers. Draws each part with its own color, offset and transparency, and the section cut with stencil cut faces |
+| `src/render.rs` | OpenGL shaders and buffers. Draws each part with its own color, offset and transparency, the section cut with stencil cut faces, and an overlay of tubes and lines |
 | `src/assembly.rs` | Parts of the 3D view: shells, named parts, part palette, moved mesh for the photo |
-| `src/csg_split.rs` | Module split: finds the module calls in the CSG tree and renders each one |
+| `src/csg_split.rs` | Module split: parses the CSG tree, finds the module calls and renders each one |
 | `src/ui.rs` | Dark and light palettes and widgets |
-| `src/params.rs` | Customizer parameter parser |
-| `src/definition.rs` | Model definition `<model>.yml`: text, part names and colors, parameter sets. Reads the OpenSCAD `.json` format of older models |
-| `src/presets.rs` | Parameter sets: apply, save, delete, the set that loads at open |
-| `src/recent.rs` | List of recent models |
 | `src/examples.rs` | Example models in the File menu |
-| `src/telemetry.rs` | Optional analytics and error reports (PostHog), final allowlist |
-| `src/telemetry/consent.rs` | Consent record and migration |
-| `src/telemetry/report.rs` | Error report fields, safe stack frames, rate limit |
-| `src/update.rs` | Update check on GitHub, list of changes, dismissed version |
-| `src/net.rs` | HTTP client setup |
-| `src/openscad.rs` | Runs `openscad` and reads the STL |
-| `src/mesh.rs` | Indexed mesh, STL reader, checks |
-| `src/part_param.rs` | The part list: from the model definition, else from the dropdown list of the part parameter. Builds each value of a part list |
-| `src/parts.rs` | Multicolor part lists: renders each part with its color |
-| `src/export.rs` | STL, 3MF, multicolor 3MF and STEP writers |
-| `src/slicer.rs` | Preview slicer |
+| `src/update.rs` | Update check of the window: the check every hour, the dismissed version |
+| `src/part_param.rs` | Builds each value of a part list |
+| `src/export.rs` | Writes the exports to files |
+| `src/settings.rs` | Settings of the app: the settings of `cocad-store` and the default print area, in one file |
+| `src/slicer.rs` | Preview slicer. Gives the toolpaths to the 3D view as an overlay |
 | `src/optimize/` | Print preparation: `pipeline.rs` (print parts, plate, cache), `plate.rs` (same parts, overlap, layout), `orient.rs`, `split.rs`, `fixes.rs` with `teardrop.rs`, `holes.rs`, `bridges.rs`, `brim.rs` and `ears.rs`, `check.rs`, `scad.rs` (OpenSCAD runs on part meshes), `headless.rs` (CLI print options and report) |
 | `src/printer.rs` | Printer presets and the print area editor |
 | `src/pathtrace.rs` | Path tracer for photo renders (BVH, plastic material, studio light, section cut). A job runs on the GPU or on all CPU cores |
 | `src/pathtrace/gpu.rs` | GPU path tracer: scene textures, tiles for each frame, CPU fallback when the GPU stops |
 | `src/pathtrace/trace.glsl` | Fragment shader of the GPU path tracer. It follows the CPU code in `pathtrace.rs` |
+| `libs/geom/` | `cocad-geom`: indexed mesh, STL reader, checks, moves of a mesh, sections |
+| `libs/params/` | `cocad-params`: Customizer parameter parser, part list, multicolor part list and colors, model definition `<model>.yml` (text, part names and colors, parameter sets, the OpenSCAD `.json` format of older models), apply a parameter set |
+| `libs/export/` | `cocad-export`: STL, 3MF, multicolor 3MF and STEP writers, the face colors of a multicolor model |
+| `integrations/openscad/` | `cocad-openscad`: finds and runs `openscad`, reads the STL, exports the CSG tree, builds `.csg` pieces and the parts of a multicolor model |
+| `integrations/store/` | `cocad-store`: the settings folder: settings file, `models.json`, recent models, thumbnails (`thumbs/`), last parameter sets. Reads and writes `<model>.yml` |
+| `integrations/http/` | `cocad-http`: HTTP client, release list of GitHub, optional analytics and error reports (PostHog, `telemetry.rs`, `telemetry/consent.rs`, `telemetry/report.rs`) |
+| `suite/checks/<unit>/` | Tests of the crates. `suite/INLINE.md` lists the tests that stay in the code. `suite/checks/layers` fails when a crate depends on a layer to its left |
 | `examples/` | Test models. The binary embeds the models that render. |
 | `scripts/` | Build and packaging scripts |
 | `packaging/` | Desktop entry, icon, MIME type for the `.deb` |

@@ -32,9 +32,9 @@ jobs:
           components: clippy
       - uses: Swatinem/rust-cache@v2
       - name: Clippy
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Unit tests
-        run: cargo test --locked
+        run: cargo test --workspace --locked
       - name: Test models (render, export, slice)
         run: scripts/test-models.sh --release
       - name: Package
@@ -59,7 +59,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Unit tests
-        run: cargo test --locked
+        run: cargo test --workspace --locked
       - name: Build
         run: cargo build --release --locked
       - name: Package
@@ -80,7 +80,7 @@ jobs:
           targets: aarch64-apple-darwin,x86_64-apple-darwin
       - uses: Swatinem/rust-cache@v2
       - name: Unit tests
-        run: cargo test --locked
+        run: cargo test --workspace --locked
       - name: Build both architectures
         run: |
           cargo build --release --locked --target aarch64-apple-darwin
