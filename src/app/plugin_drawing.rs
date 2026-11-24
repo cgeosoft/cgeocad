@@ -60,7 +60,7 @@ impl Map {
     }
 }
 
-/// Draws a drawing page. The height follows the paper, at most the room that is left.
+/// Draws a drawing page. The height follows the paper, at most the room that is left less one line.
 pub(crate) fn drawing(ui: &mut egui::Ui, id: &str, page: &Value, f: &mut Frame) {
     let eid = f.id(id);
     let Some(page) = page_of(ui, eid, f.generation, page) else {
@@ -70,11 +70,11 @@ pub(crate) fn drawing(ui: &mut egui::Ui, id: &str, page: &Value, f: &mut Frame) 
     let [pw, ph] = page.size.map(|x| x.max(1.0) as f32);
     let w = ui.available_width().max(120.0);
     let room = ui.available_height();
-    let h = if room.is_finite() && room > 200.0 && room < 4000.0 {
-        room
-    } else {
-        (w * ph / pw).clamp(200.0, 700.0)
-    };
+    // The height of the paper, but leave room for a line of buttons below it.
+    let mut h = (w * ph / pw).clamp(200.0, 900.0);
+    if room.is_finite() && room < 4000.0 {
+        h = h.min(room - 56.0).max(200.0);
+    }
     let (rect, resp) = ui.allocate_exact_size(vec2(w, h), Sense::click_and_drag());
     let key = eid.with("view");
     let mut view: View = ui.data(|d| d.get_temp(key)).unwrap_or_default();
@@ -118,8 +118,7 @@ pub(crate) fn drawing(ui: &mut egui::Ui, id: &str, page: &Value, f: &mut Frame) 
         egui::StrokeKind::Outside,
     );
     paint_items(&painter, &page, &map);
-    let resp = resp.on_hover_cursor(egui::CursorIcon::Grab);
-    resp.on_hover_text("Drag to move, wheel to zoom, double click to see all");
+    resp.on_hover_cursor(egui::CursorIcon::Grab);
 }
 
 fn color(rgb: [u8; 3]) -> Color32 {

@@ -57,11 +57,18 @@ pub(crate) fn table(ui: &mut egui::Ui, w: &Widget, f: &mut Frame) {
     });
     let need: f32 = widths.iter().map(|w| w + 2.0 * PAD).sum();
     let avail = ui.available_width();
-    // Room left goes to the first column.
+    // Room left goes to the first column. When the room is too small, the first column gets narrower (its
+    // text is cut) before the table scrolls.
+    let mut need = need;
     if need < avail {
         widths[0] += avail - need;
+    } else {
+        let cut = (need - avail).min((widths[0] - (avail * 0.4).max(60.0)).max(0.0));
+        widths[0] -= cut;
+        need -= cut;
     }
     let total = need.max(avail);
+    let first_cut = cut_first(&widths, &rows, ui, &font);
     let mut clicked = None;
     let mut draw = |ui: &mut egui::Ui| {
         let line = egui::Stroke::new(1.0_f32, ui::c().line);
@@ -79,10 +86,11 @@ pub(crate) fn table(ui: &mut egui::Ui, w: &Widget, f: &mut Frame) {
                 ui.painter().rect_filled(rect, 6.0, ui::c().input_hover);
             }
             cells(ui, rect, &widths, cells_of, &align, &font, false);
-            if resp
-                .on_hover_cursor(egui::CursorIcon::PointingHand)
-                .clicked()
-            {
+            let mut resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
+            if first_cut && let Some(t) = cells_of.first() {
+                resp = resp.on_hover_text(t);
+            }
+            if resp.clicked() {
                 clicked = Some(r);
             }
         }
@@ -103,6 +111,18 @@ pub(crate) fn table(ui: &mut egui::Ui, w: &Widget, f: &mut Frame) {
     if let Some(row) = clicked {
         f.push(id, EventKind::Select { row });
     }
+}
+
+/// Tells if the first column is narrower than some of its texts.
+fn cut_first(widths: &[f32], rows: &[Vec<String>], ui: &egui::Ui, font: &FontId) -> bool {
+    ui.fonts(|f| {
+        rows.iter().filter_map(|r| r.first()).any(|t| {
+            f.layout_no_wrap(t.clone(), font.clone(), ui::c().text)
+                .size()
+                .x
+                > widths[0] + 0.5
+        })
+    })
 }
 
 fn cells(
@@ -135,7 +155,8 @@ fn cells(
                     egui::pos2(cell.left() + PAD, cell.center().y),
                 ),
             };
-            p.text(at, anchor, text, font.clone(), color);
+            p.with_clip_rect(cell.shrink2(vec2(2.0, 0.0)).intersect(p.clip_rect()))
+                .text(at, anchor, text, font.clone(), color);
         }
         x = cell.right();
     }
