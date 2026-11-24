@@ -99,6 +99,34 @@ pub fn openscad_path() -> OsString {
     })
 }
 
+/// The `-D` arguments of each model file (`$cocad_values`,
+/// `$cocad_settings`), by absolute path.
+static MODEL_DEFINES: Mutex<Vec<(PathBuf, Vec<String>)>> = Mutex::new(Vec::new());
+
+/// Sets the `-D` arguments that each OpenSCAD run of the model `file` gets
+/// after its own arguments: the values of the units and the plugin
+/// settings. An empty list removes the entry.
+pub fn set_model_defines(file: &Path, defines: Vec<String>) {
+    let Ok(file) = crate::absolute(file) else {
+        return;
+    };
+    let mut list = MODEL_DEFINES.lock().unwrap_or_else(|e| e.into_inner());
+    list.retain(|(f, _)| *f != file);
+    if !defines.is_empty() {
+        list.push((file, defines));
+    }
+}
+
+/// The `-D` arguments of the model at the absolute path `file` (see
+/// `set_model_defines`).
+pub fn model_defines(file: &Path) -> Vec<String> {
+    let list = MODEL_DEFINES.lock().unwrap_or_else(|e| e.into_inner());
+    (list.iter())
+        .find(|(f, _)| f == file)
+        .map(|(_, d)| d.clone())
+        .unwrap_or_default()
+}
+
 /// True when `log` (the output of OpenSCAD) tells about an unknown module
 /// or function with a name that starts with `cocad_`. The model then needs
 /// the `use` line of the core (`CORE_USE`).

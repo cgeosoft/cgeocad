@@ -332,7 +332,7 @@ pub fn render(
         .arg(&out)
         .arg("--export-format")
         .arg("binstl");
-    for d in defines {
+    for d in defines.iter().chain(&crate::library::model_defines(&file)) {
         cmd.arg("-D").arg(d);
     }
     cmd.arg(&file)

@@ -4,9 +4,11 @@
 
 mod app;
 mod assembly;
+mod cli_marks;
 mod csg_split;
 mod examples;
 mod export;
+mod marks;
 mod mcp;
 mod optimize;
 mod part_param;
@@ -82,6 +84,13 @@ Usage:
   cocad photo FILE.scad -o OUT.png [-P SET] [-D name=value]... [--size WxH] [--samples N]
                     [--color RRGGBB] [--finish matte|satin|gloss] [--studio dark|light] [--layer-lines]
                                                Photo render (path traced) from the iso view
+  cocad parts-list FILE.scad [-P SET] [-D name=value]... [--csv]
+                                               The parts list from the marks of the CoCAD
+                                               library: the amounts in the groups buy, cut,
+                                               print and own. Markdown, or CSV with --csv
+  cocad checks FILE.scad [-P SET] [-D name=value]...
+                                               The checks of the model. The exit code is 1
+                                               when a check is a warning
 
 Parameter sets:
   -P SET      Apply a saved parameter set before the -D values
@@ -119,7 +128,10 @@ fn main() -> Result<()> {
     #[cfg(windows)]
     if args.first().is_some_and(|a| {
         a.starts_with('-') && start_tab(a).is_none()
-            || matches!(a.as_str(), "params" | "sets" | "export" | "slice" | "photo")
+            || matches!(
+                a.as_str(),
+                "params" | "sets" | "export" | "slice" | "photo" | "parts-list" | "checks"
+            )
     }) {
         attach_console();
     }
@@ -135,7 +147,7 @@ fn main() -> Result<()> {
         // `params` does not run OpenSCAD, so it needs no check.
         Some("params") => cmd_params(&args[1..]),
         Some("sets") => cmd_sets(&args[1..]),
-        Some(cmd @ ("mcp" | "export" | "slice" | "photo")) => {
+        Some(cmd @ ("mcp" | "export" | "slice" | "photo" | "parts-list" | "checks")) => {
             // These stop when OpenSCAD has no Manifold. The window shows a
             // notice instead.
             openscad::check(&openscad::Config::load())?;
@@ -143,6 +155,8 @@ fn main() -> Result<()> {
                 "mcp" => mcp::run(),
                 "export" => cmd_export(&args[1..]),
                 "slice" => cmd_slice(&args[1..]),
+                "parts-list" => cli_marks::cmd_parts_list(&args[1..]),
+                "checks" => cli_marks::cmd_checks(&args[1..]),
                 _ => cmd_photo(&args[1..]),
             }
         }
@@ -310,6 +324,8 @@ fn parse_batch(args: &[String]) -> Result<Batch> {
             for w in def.warnings.iter().chain(&def.apply_parts(&mut params)) {
                 eprintln!("warning: {shown}: {w}");
             }
+            // The unit values and settings of the definition go to each run.
+            cocad_session::report::register_values(&file, &def);
         }
         Err(e) => eprintln!("warning: {e:#}"),
     }

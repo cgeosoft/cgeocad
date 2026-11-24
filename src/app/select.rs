@@ -35,6 +35,9 @@ const COLOR_WIDTH: f32 = 300.0;
 pub(super) struct Selection {
     /// The selected part, by name.
     part: Option<String>,
+    /// More selected parts, by name: the parts of a row of the Parts list.
+    /// A click in the view clears them.
+    group: Vec<String>,
     /// The part in focus, by name.
     focus: Option<String>,
     /// The center of the part in focus in the last frame, with its offset.
@@ -81,7 +84,8 @@ impl Selection {
         let focus = find(parts, self.focus.as_deref());
         let part = find(parts, self.part.as_deref());
         for (i, s) in styles.iter_mut().enumerate().take(parts.len()) {
-            s.highlight |= Some(i) == part || Some(i) == focus;
+            s.highlight |=
+                Some(i) == part || Some(i) == focus || self.group.contains(&parts[i].name);
             if focus.is_some_and(|f| f != i) {
                 let ghost = if Some(i) == part {
                     GHOST_SELECTED
@@ -106,6 +110,13 @@ impl Selection {
     /// Selects the part with this name, or no part.
     pub fn select(&mut self, name: Option<String>) {
         self.part = name;
+        self.group.clear();
+    }
+
+    /// Selects all these parts. The first one is the selected part.
+    pub fn select_group(&mut self, names: Vec<String>) {
+        self.part = names.first().cloned();
+        self.group = names;
     }
 
     /// True when the part with this name has the focus.
@@ -121,6 +132,7 @@ impl Selection {
         if gone(&self.part) {
             self.part = None;
         }
+        self.group.retain(|n| find(parts, Some(n.as_str())).is_some());
         if gone(&self.focus) {
             self.focus = None;
             self.focus_at = None;
@@ -231,7 +243,8 @@ impl App {
                 return;
             }
             let hit = self.part_at(rect, pos);
-            self.view3d.sel.part = hit.and_then(|i| self.part_name(i));
+            let name = hit.and_then(|i| self.part_name(i));
+            self.view3d.sel.select(name);
         } else if resp.secondary_clicked() {
             let hit = self.part_at(rect, pos).and_then(|i| self.part_name(i));
             let pass = resp.ctx.cumulative_pass_nr();
@@ -316,7 +329,7 @@ impl App {
         {
             return;
         }
-        self.view3d.sel.part = None;
+        self.view3d.sel.select(None);
         if self.view3d.sel.focus.is_some() {
             self.leave_focus();
         }

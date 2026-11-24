@@ -23,6 +23,7 @@ const LOG_LINES: usize = 60;
 const STATE_WHEN_DONE: &str = "__state";
 const SLICE_WHEN_DONE: &str = "__slice";
 const OPTIMIZE_WHEN_DONE: &str = "__optimize";
+const UNITS_WHEN_DONE: &str = "__units";
 
 pub(super) struct Pending {
     req: Request,
@@ -140,7 +141,9 @@ impl App {
     }
 
     fn rendering(&self) -> bool {
-        self.job.is_some() || (self.auto_render && self.dirty_since.is_some())
+        self.job.is_some()
+            || self.union_job.is_some()
+            || (self.auto_render && self.dirty_since.is_some())
     }
 
     fn busy_for(&self, tool: &str) -> bool {
@@ -154,7 +157,8 @@ impl App {
             OPTIMIZE_WHEN_DONE | "get_optimize" => self.rendering() || self.optimize_waits(),
             // The plate needs the parts.
             "export_model" => self.rendering() || self.parts_job.is_some(),
-            STATE_WHEN_DONE | "save_photo" | "view_model" | "slice" => self.rendering(),
+            STATE_WHEN_DONE | "save_photo" | "view_model" | "slice" | UNITS_WHEN_DONE
+            | "get_parts_list" | "get_checks" | "get_units" | "set_unit" => self.rendering(),
             _ => false,
         }
     }
@@ -297,7 +301,53 @@ impl App {
             "get_optimize" | OPTIMIZE_WHEN_DONE => self.optimize_json().map(Some),
             "set_optimize" => self.set_optimize(args, reply),
             "set_view" => self.view_change(args),
+            "get_parts_list" | "get_checks" | "get_units" | UNITS_WHEN_DONE => {
+                self.marks_json(tool).map(Some)
+            }
+            "set_unit" => self.set_unit_tool(args, reply),
             _ => Err(format!("Unknown tool {tool}.")),
+        }
+    }
+
+    /// `get_parts_list`, `get_checks` and `get_units` (PLAN.md, Appendix D).
+    /// A model without marks gives empty lists.
+    fn marks_json(&self, tool: &str) -> Result<Json, String> {
+        use cocad_session::marked::{checks_json, parts_list_json, units_json};
+        self.need_model()?;
+        let report = self.marks.as_ref().map(|m| &m.marks.report);
+        let mut v = match (tool, report) {
+            ("get_parts_list", Some(r)) => parts_list_json(&r.list),
+            ("get_parts_list", None) => json!({ "rows": [] }),
+            ("get_checks", Some(r)) => checks_json(&r.checks),
+            ("get_checks", None) => json!({ "findings": [] }),
+            (_, Some(r)) => units_json(&r.model.units),
+            (_, None) => json!({ "units": [] }),
+        };
+        if report.is_none() {
+            v["note"] = json!("The model has no marks of the CoCAD library.");
+        }
+        Ok(v)
+    }
+
+    /// `set_unit`: one value of one unit. It goes to `units` in the `.yml`
+    /// file of the model, and the model builds again. The `.scad` file does
+    /// not change. A null value removes it: the model takes its default.
+    fn set_unit_tool(&mut self, args: &Json, reply: &Reply) -> Outcome {
+        self.need_model()?;
+        let unit = args["unit"].as_str().ok_or("unit must be a unit id")?;
+        let key = args["key"].as_str().ok_or("key must be the key of a field")?;
+        let value = match &args["value"] {
+            Json::Null => None,
+            v @ (Json::Number(_) | Json::Bool(_) | Json::String(_)) => Some(v.clone()),
+            _ => return Err("value must be a number, a bool, a text or null".into()),
+        };
+        self.set_unit_value(unit, key, value)?;
+        self.note(format!("unit {unit}: {key}"));
+        if flag(args, "wait", true) {
+            self.later(UNITS_WHEN_DONE, reply);
+            Ok(None)
+        } else {
+            self.marks_json("get_units").map(Some)
         }
     }
 

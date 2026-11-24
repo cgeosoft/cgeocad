@@ -297,7 +297,64 @@ pub(crate) fn tools() -> Json {
     );
 
     let wait = json!({ "type": "boolean", "description": "Wait for the build. Default: true." });
-    json!([
+    let mut list = old_tools(photo, wait.clone());
+    list.extend(marks_tools(wait));
+    Json::Array(list)
+}
+
+/// The tools of the marks of the CoCAD library (PLAN.md, section 13).
+fn marks_tools(wait: Json) -> Vec<Json> {
+    vec![
+        tool(
+            "list_library",
+            "List the modules of the CoCAD SCAD library: name, signature, what it does, its values and an example. A model that calls them needs the use line of the library. Write the .scad file with your own file tools, then call build, get_parts_list and get_checks.",
+            true,
+            false,
+            no_args(),
+        ),
+        tool(
+            "get_parts_list",
+            "Get the parts list of the loaded model from the marks of the CoCAD library: equal parts on one row, with label, size, quantity, make (buy, cut, print or own) and the fact ids of the parts.",
+            true,
+            false,
+            no_args(),
+        ),
+        tool(
+            "get_checks",
+            "Get the checks of the loaded model: the warnings and notes of cocad_warn and cocad_note, and the notes of CoCAD, each with its level, code, text and fact ids.",
+            true,
+            false,
+            no_args(),
+        ),
+        tool(
+            "get_units",
+            "Get the units of the loaded model (cocad_unit): for each unit its id and its fields, with key, type, default and the value that the model used.",
+            true,
+            false,
+            no_args(),
+        ),
+        tool(
+            "set_unit",
+            "Set one value of one unit. The value goes to units in the .yml file of the model, and the model builds again. The .scad file does not change. null removes the value, so that the model uses its default. Returns the units after the build.",
+            false,
+            false,
+            json!({
+                "type": "object",
+                "properties": {
+                    "unit": { "type": "string", "description": "The unit id" },
+                    "key": { "type": "string", "description": "The key of the field" },
+                    "value": { "description": "A number, a bool, a text or null" },
+                    "wait": wait,
+                },
+                "required": ["unit", "key", "value"],
+            }),
+        ),
+    ]
+}
+
+/// The tools of CoCAD 0.8.
+fn old_tools(photo: Json, wait: Json) -> Vec<Json> {
+    let tools = json!([
         tool(
             "list_windows",
             "List the open CoCAD windows and their models. Use this when more than one window is open.",
@@ -558,7 +615,11 @@ pub(crate) fn tools() -> Json {
                 },
             })
         ),
-    ])
+    ]);
+    match tools {
+        Json::Array(v) => v,
+        _ => Vec::new(),
+    }
 }
 
 /// Text or image content for a tool result.
@@ -625,6 +686,11 @@ impl Bridge {
         let name = new_name(name);
         match name {
             "list_windows" => self.list_windows(),
+            // The library needs no window.
+            "list_library" => {
+                use cocad_session::library::{library_json, list_library};
+                Ok(library_json(&list_library()))
+            }
             "select_window" => {
                 let id = args["id"].as_u64().ok_or("id must be a number")?;
                 if !instances().iter().any(|i| i.pid == id) {

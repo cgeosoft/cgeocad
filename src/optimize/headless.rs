@@ -159,7 +159,7 @@ pub fn inputs(
                 (assembly::Kind::Shown(_), _) | (_, true) => Found::Shells,
                 (assembly::Kind::Colors, false) => Found::List,
                 (assembly::Kind::Labeled, false) => Found::Selector,
-                (assembly::Kind::Modules, false) => Found::Modules,
+                (assembly::Kind::Modules | assembly::Kind::Marked, false) => Found::Modules,
             };
             (a, found)
         }

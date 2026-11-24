@@ -7,6 +7,7 @@ use crate::units;
 use anyhow::Result;
 use cocad_model_tree::{Bounds, Finding, Model, Reading};
 use cocad_openscad::Config;
+use cocad_openscad::library::set_model_defines;
 use cocad_params::definition::Definition;
 use std::path::Path;
 use std::sync::Arc;
@@ -17,17 +18,26 @@ use std::sync::atomic::AtomicBool;
 pub struct ValuedTree {
     pub tree: Tree,
     /// The `-D` arguments of the units and the settings, after the check
-    /// against the units of the tree. Give them to each other run of the
-    /// model.
+    /// against the units of the tree. `valued_tree` sets them for each
+    /// OpenSCAD run of the model (`cocad_openscad::library::set_model_defines`).
     pub defines: Vec<String>,
     /// Notes about the values that are not used.
     pub notes: Vec<Finding>,
 }
 
+/// Sets the `-D` arguments of the unit values and the settings of `def`
+/// for each OpenSCAD run of `file`, without a check against the units of
+/// the model. Gives the arguments.
+pub fn register_values(file: &Path, def: &Definition) -> Vec<String> {
+    let (d, _) = units::defines(def, None);
+    set_model_defines(file, d.clone());
+    d
+}
+
 /// Writes and reads the tree of `file`. `params` are the `-D` arguments of
 /// the parameters. The unit values of `def` are checked against the units
 /// of the tree. When a value is not used, the tree is written again without
-/// it.
+/// it. Each later OpenSCAD run of `file` gets the checked values.
 pub fn valued_tree(
     cfg: &Config,
     file: &Path,
@@ -35,9 +45,8 @@ pub fn valued_tree(
     def: &Definition,
     cancel: &Arc<AtomicBool>,
 ) -> Result<ValuedTree> {
-    let (first, _) = units::defines(def, None);
-    let all = |d: &[String]| [params, d].concat();
-    let tree = read_tree(cfg, file, &all(&first), cancel)?;
+    let first = register_values(file, def);
+    let tree = read_tree(cfg, file, params, cancel)?;
     let Reading::Marked(model) = &tree.reading else {
         return Ok(ValuedTree {
             tree,
@@ -49,7 +58,8 @@ pub fn valued_tree(
     let tree = if defines == first {
         tree
     } else {
-        read_tree(cfg, file, &all(&defines), cancel)?
+        set_model_defines(file, defines.clone());
+        read_tree(cfg, file, params, cancel)?
     };
     Ok(ValuedTree {
         tree,

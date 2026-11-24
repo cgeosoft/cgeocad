@@ -1,0 +1,326 @@
+//! The cards of a model with marks in the Model tab: the Unit card, the
+//! Parts list and the Checks (PLAN.md, section 5 "Checks", section 12
+//! "Parts list").
+//!
+//! - A click on a row of the Parts list selects its parts in the 3D view. A
+//!   click on a part in the view marks its row.
+//! - A click on a check selects the parts that it is about.
+//! - A click on a part inside a unit shows the Unit card. A change of a
+//!   value goes to `units` in `<model>.yml` and the model builds again. The
+//!   `.scad` file does not change.
+
+use super::App;
+use crate::ui;
+use cocad_model_tree::{FieldType, Level};
+use cocad_session::marked::unit_of;
+use cocad_session::units::{json_value, set_unit};
+use eframe::egui::{self, RichText};
+use serde_json::Value as Json;
+use std::time::{Duration, Instant};
+
+/// A unit value waits this long after the last change before it is saved.
+const UNIT_SETTLE: Duration = Duration::from_millis(400);
+
+/// A change of a unit value that is not saved yet.
+pub(super) struct UnitEdit {
+    pub unit: String,
+    pub key: String,
+    pub value: Json,
+    pub at: Instant,
+}
+
+/// One row of the Parts list: the text on the left, the size on the right.
+/// A selected row has the selection color.
+fn list_row(ui: &mut egui::Ui, on: bool, click: bool, text: &str, size: &str) -> egui::Response {
+    let w = ui.available_width();
+    let sense = if click {
+        egui::Sense::click()
+    } else {
+        egui::Sense::hover()
+    };
+    let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, 22.0), sense);
+    let p = ui.painter();
+    if on || (click && resp.hovered()) {
+        let fill = if on { ui::c().selection } else { ui::c().input };
+        p.rect_filled(rect, 4.0, fill);
+    }
+    let left = rect.left_center() + egui::vec2(6.0, 0.0);
+    let right = rect.right_center() - egui::vec2(6.0, 0.0);
+    let font = egui::FontId::proportional(13.5);
+    p.text(left, egui::Align2::LEFT_CENTER, text, font, ui::c().text);
+    let font = egui::FontId::proportional(12.5);
+    p.text(right, egui::Align2::RIGHT_CENTER, size, font, ui::c().dim);
+    if click {
+        resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+    } else {
+        resp
+    }
+}
+
+impl App {
+    /// The fact of the selected part.
+    fn selected_fact(&self) -> Option<u32> {
+        let m = self.marks.as_ref()?;
+        let a = self.assembly.as_ref()?;
+        let name = self.view3d.sel.part()?;
+        let i = a.parts.iter().position(|p| p.name == name)?;
+        m.marks.fact_of(i)
+    }
+
+    /// Selects the parts of the facts in the 3D view.
+    fn select_facts(&mut self, facts: &[u32]) {
+        let (Some(m), Some(a)) = (&self.marks, &self.assembly) else {
+            return;
+        };
+        let names: Vec<String> = (m.marks.parts_of(facts).into_iter())
+            .filter_map(|i| a.parts.get(i).map(|p| p.name.clone()))
+            .collect();
+        self.view3d.sel.select_group(names);
+    }
+
+    /// The id of the unit of the Unit card: the unit of the selected part.
+    pub(super) fn shown_unit(&self) -> Option<String> {
+        let m = self.marks.as_ref()?;
+        let f = self.selected_fact()?;
+        unit_of(&m.marks.report.model, f).map(|u| u.id.clone())
+    }
+
+    /// The cards of the marks, under the Parts card.
+    pub(super) fn marks_cards(&mut self, ui: &mut egui::Ui) {
+        if self.marks.is_none() {
+            return;
+        }
+        self.unit_card(ui);
+        self.parts_list_card(ui);
+        self.checks_card(ui);
+    }
+
+    fn parts_list_card(&mut self, ui: &mut egui::Ui) {
+        let Some(m) = &self.marks else { return };
+        let list = m.marks.report.list.clone();
+        if list.rows.is_empty() {
+            return;
+        }
+        let groups = list.groups();
+        let selected = self.selected_fact().and_then(|f| list.row_of(f));
+        let view = m.marks.view;
+        let note = format!("{} rows", list.rows.len());
+        let mut info = String::from(
+            "The parts that the model names, with equal parts on one row. Buy: parts to buy. \
+             Cut: parts to cut from sheets or bars. Print: parts to print. Own: parts that you have.",
+        );
+        if view {
+            info.push_str(" A click on a row selects its parts in the 3D view.");
+        }
+        let mut click = None;
+        ui::card(ui, |ui| {
+            if !self.card_head_info(ui, "Parts list", &note, &info) {
+                return;
+            }
+            ui.spacing_mut().item_spacing.y = 2.0;
+            for g in &groups {
+                ui.label(ui::dim(format!("{} ({})", g.make.title(), g.rows.len())));
+                for r in &g.rows {
+                    let i = list.rows.iter().position(|x| x.key == r.key);
+                    let qty = cocad_parts_list::num(r.qty);
+                    let text = format!("{qty} × {}", r.label);
+                    let on = i.is_some() && i == selected;
+                    if list_row(ui, on, view, &text, &r.size).clicked() && view {
+                        click = Some(r.facts.clone());
+                    }
+                }
+                ui.add_space(4.0);
+            }
+        });
+        ui.add_space(4.0);
+        if let Some(f) = click {
+            self.select_facts(&f);
+        }
+    }
+
+    fn checks_card(&mut self, ui: &mut egui::Ui) {
+        let Some(m) = &self.marks else { return };
+        let checks = m.marks.report.checks.clone();
+        if checks.is_empty() {
+            return;
+        }
+        let warnings = cocad_session::marked::warnings(&checks);
+        let notes = checks.len() - warnings;
+        let note = match (warnings, notes) {
+            (0, n) => format!("{n} notes"),
+            (w, 0) => format!("{w} warnings"),
+            (w, n) => format!("{w} warnings, {n} notes"),
+        };
+        let info = "Warnings and notes of the model and of CoCAD. A click on a check selects \
+                    the parts that it is about.";
+        let mut click = None;
+        ui::card(ui, |ui| {
+            if !self.card_head_info(ui, "Checks", &note, info) {
+                return;
+            }
+            for f in &checks {
+                let (word, color) = match f.level {
+                    Level::Warning => ("Warning", ui::c().danger),
+                    Level::Note => ("Note", ui::c().dim),
+                };
+                let mut job = egui::text::LayoutJob::default();
+                let font = egui::FontId::proportional(13.0);
+                let fmt = |color| egui::TextFormat::simple(font.clone(), color);
+                job.append(&format!("{word}  "), 0.0, fmt(color));
+                job.append(&f.text, 0.0, fmt(ui::c().text));
+                job.append(&format!("  {}", f.code), 0.0, fmt(ui::c().dim));
+                let resp = ui.add(egui::Label::new(job).wrap().sense(egui::Sense::click()));
+                if resp.clicked() && !f.facts.is_empty() {
+                    click = Some(f.facts.clone());
+                }
+            }
+        });
+        ui.add_space(4.0);
+        if let Some(f) = click {
+            self.select_facts(&f);
+        }
+    }
+
+    fn unit_card(&mut self, ui: &mut egui::Ui) {
+        let Some(id) = self.shown_unit() else { return };
+        let Some(m) = &self.marks else { return };
+        let Some(unit) = m.marks.report.model.units.iter().find(|u| u.id == id).cloned() else {
+            return;
+        };
+        let saved = self.def.unit(&id).cloned();
+        let info = "The values of the unit of the selected part. A change goes to the .yml file \
+                    of the model, and the model builds again. The .scad file does not change.";
+        let mut edit: Option<(String, Option<Json>)> = None;
+        ui::card(ui, |ui| {
+            if !self.card_head_info(ui, &format!("Unit {id}"), "", info) {
+                return;
+            }
+            for f in &unit.fields {
+                let pending = (self.unit_edit.as_ref())
+                    .filter(|e| e.unit == id && e.key == f.key)
+                    .map(|e| e.value.clone());
+                let shown = pending
+                    .clone()
+                    .or_else(|| saved.as_ref().and_then(|s| s.get(&f.key).cloned()))
+                    .and_then(|v| cocad_params::definition::value_text(&v))
+                    .or_else(|| f.value.clone())
+                    .unwrap_or_else(|| f.default.clone());
+                let kind = f.field_type();
+                let label = super::humanize(&f.key);
+                match &kind {
+                    FieldType::Range { min, step, max } => {
+                        let mut v: f64 = shown.trim().parse().unwrap_or(*min);
+                        if super::setting(ui, &label, &mut v, *min..=*max, *step, "") {
+                            edit = Some((f.key.clone(), Some(json_value(&kind, &v.to_string()))));
+                        }
+                    }
+                    FieldType::Choice(list) => {
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new(&label).size(14.0));
+                            let rtl = egui::Layout::right_to_left(egui::Align::Center);
+                            ui.with_layout(rtl, |ui| {
+                                egui::ComboBox::from_id_salt(("unit", &id, &f.key))
+                                    .selected_text(&shown)
+                                    .show_ui(ui, |ui| {
+                                        for c in list {
+                                            if ui.selectable_label(*c == shown, c).clicked() {
+                                                edit = Some((f.key.clone(), Some(json_value(&kind, c))));
+                                            }
+                                        }
+                                    });
+                            });
+                        });
+                    }
+                    FieldType::Bool => {
+                        let mut on = shown == "true";
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new(&label).size(14.0));
+                            let rtl = egui::Layout::right_to_left(egui::Align::Center);
+                            ui.with_layout(rtl, |ui| {
+                                if ui::toggle(ui, &mut on).changed() {
+                                    edit = Some((f.key.clone(), Some(Json::Bool(on))));
+                                }
+                            });
+                        });
+                    }
+                    FieldType::Text | FieldType::Other(_) => {
+                        let mut t = shown.clone();
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new(&label).size(14.0));
+                            let resp = ui.text_edit_singleline(&mut t);
+                            if resp.changed() {
+                                edit = Some((f.key.clone(), Some(json_value(&kind, &t))));
+                            }
+                        });
+                    }
+                }
+            }
+            let any = saved.as_ref().is_some_and(|s| !s.values.is_empty());
+            ui.add_space(4.0);
+            ui.horizontal(|ui| {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui
+                        .add_enabled(any, ui::ghost("Defaults", false))
+                        .on_hover_text("Remove the values of this unit from the .yml file")
+                        .clicked()
+                    {
+                        edit = Some((String::new(), None));
+                    }
+                });
+            });
+        });
+        ui.add_space(4.0);
+        match edit {
+            Some((key, None)) if key.is_empty() => {
+                let keys: Vec<String> = saved.map(|s| s.values.into_iter().map(|v| v.0).collect()).unwrap_or_default();
+                for k in keys {
+                    self.save_unit(&id, &k, None);
+                }
+            }
+            Some((key, value)) => {
+                self.unit_edit = Some(UnitEdit {
+                    unit: id,
+                    key,
+                    value: value.unwrap_or(Json::Null),
+                    at: Instant::now(),
+                });
+            }
+            None => {}
+        }
+    }
+
+    /// Saves a waiting unit change when it did not change for a moment.
+    pub(super) fn poll_unit_edit(&mut self, ctx: &egui::Context) {
+        let Some(e) = &self.unit_edit else { return };
+        let wait = UNIT_SETTLE.saturating_sub(e.at.elapsed());
+        if !wait.is_zero() {
+            ctx.request_repaint_after(wait);
+            return;
+        }
+        let Some(e) = self.unit_edit.take() else { return };
+        self.save_unit(&e.unit, &e.key, Some(e.value));
+    }
+
+    /// Writes a unit value to the `.yml` file and builds the model again.
+    /// `None` removes the value.
+    pub(super) fn save_unit(&mut self, unit: &str, key: &str, value: Option<Json>) {
+        if let Err(e) = self.set_unit_value(unit, key, value) {
+            self.toast = Some((format!("Cannot set the value: {e}"), Instant::now()));
+        }
+    }
+
+    /// Checks and writes a unit value, then builds again.
+    pub(super) fn set_unit_value(
+        &mut self,
+        unit: &str,
+        key: &str,
+        value: Option<Json>,
+    ) -> Result<(), String> {
+        let m = self.marks.as_ref().ok_or("The model has no marks")?;
+        let units = m.marks.report.model.units.clone();
+        set_unit(&self.def_file, &units, unit, key, value).map_err(|e| format!("{e:#}"))?;
+        self.load_def();
+        self.start_render();
+        Ok(())
+    }
+}

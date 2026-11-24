@@ -11,7 +11,8 @@ cd "$(dirname "$0")/.."
 cargo build --quiet
 bin=$PWD/target/debug/cocad
 out=$PWD/assets/tour
-disp=:9
+# COCAD_TEST_DISPLAY selects another private display.
+disp=${COCAD_TEST_DISPLAY:-:9}
 width=1120
 height=700
 

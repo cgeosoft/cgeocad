@@ -41,8 +41,11 @@ resolver = "3"
 cocad-export = { path = "libs/export" }
 cocad-geom = { path = "libs/geom" }
 cocad-http = { path = "integrations/http" }
+cocad-model-tree = { path = "libs/model-tree" }
 cocad-openscad = { path = "integrations/openscad" }
 cocad-params = { path = "libs/params" }
+cocad-parts-list = { path = "libs/parts-list" }
+cocad-session = { path = "app/session" }
 cocad-store = { path = "integrations/store" }
 anyhow = "1"
 bytemuck = { version = "1.25.2", features = ["derive"] }

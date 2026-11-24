@@ -11,7 +11,7 @@ macro_rules! file {
 }
 
 /// Menu label and file name. Models that must fail (`// expect: error`) are not here.
-pub const MENU: [(&str, &str); 12] = [
+pub const MENU: [(&str, &str); 13] = [
     ("Bracket", "bracket.scad"),
     ("Demo box", "demo-box.scad"),
     ("Desk dock", "desk-dock.scad"),
@@ -19,6 +19,7 @@ pub const MENU: [(&str, &str); 12] = [
     ("Honeycomb tray", "honeycomb-tray.scad"),
     ("Knob", "knob.scad"),
     ("Lid box", "lid-box.scad"),
+    ("Marked parts", "marked-parts.scad"),
     ("Multicolor badge", "multicolor-badge.scad"),
     ("Open mesh", "open-mesh.scad"),
     ("Part selector", "part-selector.scad"),
@@ -28,7 +29,7 @@ pub const MENU: [(&str, &str); 12] = [
 
 /// The menu models, their definitions (`definition.rs`) and the libraries
 /// they include: path and source.
-const FILES: [(&str, &str); 27] = [
+const FILES: [(&str, &str); 29] = [
     file!("bracket.scad"),
     file!("demo-box.scad"),
     file!("desk-dock.scad"),
@@ -36,6 +37,7 @@ const FILES: [(&str, &str); 27] = [
     file!("honeycomb-tray.scad"),
     file!("knob.scad"),
     file!("lid-box.scad"),
+    file!("marked-parts.scad"),
     file!("multicolor-badge.scad"),
     file!("open-mesh.scad"),
     file!("part-selector.scad"),
@@ -48,6 +50,7 @@ const FILES: [(&str, &str); 27] = [
     file!("honeycomb-tray.yml"),
     file!("knob.yml"),
     file!("lid-box.yml"),
+    file!("marked-parts.yml"),
     file!("multicolor-badge.yml"),
     file!("open-mesh.yml"),
     file!("part-selector.yml"),
@@ -60,7 +63,7 @@ const FILES: [(&str, &str); 27] = [
 
 /// Built-in thumbnails of the menu models, PNG. `scripts/example-thumbs.sh`
 /// makes them. The start page shows them until the user opens the example.
-const THUMBS: [(&str, &[u8]); 12] = [
+const THUMBS: [(&str, &[u8]); 13] = [
     (
         "bracket.scad",
         include_bytes!("../assets/examples/bracket.png"),
@@ -82,6 +85,10 @@ const THUMBS: [(&str, &[u8]); 12] = [
     (
         "lid-box.scad",
         include_bytes!("../assets/examples/lid-box.png"),
+    ),
+    (
+        "marked-parts.scad",
+        include_bytes!("../assets/examples/marked-parts.png"),
     ),
     (
         "multicolor-badge.scad",
