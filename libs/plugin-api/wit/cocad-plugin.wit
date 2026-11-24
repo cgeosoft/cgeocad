@@ -1,0 +1,52 @@
+// The contract between CoCAD and a plugin. Contract version 0.1 (PLAN.md section 7).
+// The shapes of the `json` values are in PLAN.md Appendix D.
+package cocad:plugin@0.1.0;
+
+interface types {
+  type json = string;
+  record fact {
+    id: u32, parent: option<u32>,
+    kind: string, data: json,     // an object: the keys of the mark, without %XX
+    color: list<f32>,             // 4 values, from the tree. Empty: none
+    matrix: list<f32>,            // 16 values, column order
+    shape: string,                // hash: equal parts have the same shape
+    size: list<f32>,              // bounds in the frame of the mark
+    cut: bool,                    // a boolean of the user changes it
+    object: string,               // object of the project
+  }
+  // `own` is a keyword of WIT. The `%` makes it a plain name.
+  enum make { buy, cut, print, %own }
+  record material-use { key: string, amount: f64, unit: string }
+  record part-row {
+    key: string, label: string, size: string, qty: f64, make: make,
+    uses: list<material-use>, facts: list<u32>,
+  }
+  enum level { warning, note }
+  record finding { level: level, code: string, text: string, facts: list<u32> }
+  record analysis { rows: list<part-row>, findings: list<finding>, overlays: list<json> }
+  record mesh { positions: list<f32>, triangles: list<u32> }
+  record failure { code: string, text: string }
+}
+
+interface host {
+  use types.{json, mesh, failure};
+  log: func(text: string);
+  progress: func(done: f32) -> bool;            // false: the user cancelled
+  store-get: func(key: string) -> option<json>;
+  store-set: func(key: string, value: json);
+  shape-mesh: func(shape: string) -> result<mesh, failure>;     // only when a plugin needs it
+  build-scad: func(source: string, meshes: list<mesh>) -> result<mesh, failure>;
+  fetch: func(url: string) -> result<list<u8>, failure>;
+}
+
+interface plugin {
+  use types.{json, fact, analysis, failure};
+  describe: func() -> json;                     // settings, unit fields, widgets
+  analyze: func(facts: list<fact>, settings: json) -> result<analysis, failure>;
+  panel: func(id: string, state: json) -> result<json, failure>;      // widget tree
+  event: func(id: string, event: json, state: json) -> result<json, failure>;
+  act: func(id: string, input: json) -> result<json, failure>;
+  document: func(id: string, input: json) -> result<json, failure>;   // drawing pages
+}
+
+world cocad-plugin { import host; export plugin; }
