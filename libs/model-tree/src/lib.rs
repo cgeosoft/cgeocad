@@ -90,7 +90,8 @@ pub enum Built {
     /// In the rest, for example a part in a boolean with other parts, or
     /// a unit that holds parts.
     Rest,
-    /// The kind owns no geometry: `warn`, `note`, `field`, `hardware`.
+    /// The mark owns no geometry: `warn`, `note`, `field`, and `hardware`
+    /// with `geometry=none` (a row of `cocad_hardware`).
     Nothing,
 }
 
