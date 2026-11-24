@@ -46,19 +46,19 @@ impl Renderer {
         // The opaque instances with their world bounds.
         let layout = self.layout.as_ref().expect("laid out");
         let opaque_len = layout.slots.len() as u32;
-        let placed: Vec<Placed> = (layout.slots.iter().enumerate())
-            .filter_map(|(slot, &i)| {
-                let inst = &self.instances[i as usize];
-                let m = self.mesh(inst.mesh)?;
-                let (min, max) = caps::world_bounds(inst.transform, m.min, m.max);
-                Some(Placed {
+        let need_caps = frame.show_mesh && frame.caps && np > 0;
+        let placed: Vec<Placed> = if need_caps || frame.shadow.is_some() {
+            (layout.slots.iter().zip(&layout.bounds).enumerate())
+                .map(|(slot, (&i, &(min, max)))| Placed {
                     slot: slot as u32,
-                    inst,
+                    inst: &self.instances[i as usize],
                     min,
                     max,
                 })
-            })
-            .collect();
+                .collect()
+        } else {
+            Vec::new()
+        };
 
         // The transparent instances, from back to front.
         let mut clear: Vec<(f32, usize)> = (self.instances.iter().enumerate())
@@ -86,7 +86,7 @@ impl Renderer {
         }
 
         // The cut faces.
-        let groups = if frame.show_mesh && frame.caps && np > 0 {
+        let groups = if need_caps {
             caps::groups(&placed, planes)
         } else {
             Vec::new()

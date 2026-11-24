@@ -194,6 +194,8 @@ pub(crate) struct Layout {
     pub runs: Vec<(MeshId, u32, u32)>,
     /// The instance index of each opaque slot.
     pub slots: Vec<u32>,
+    /// The world bounds of each opaque slot.
+    pub bounds: Vec<(Vec3, Vec3)>,
 }
 
 pub struct Renderer {
@@ -434,11 +436,20 @@ impl Renderer {
                 _ => runs.push((m, slot as u32, slot as u32 + 1)),
             }
         }
+        let bounds = order
+            .iter()
+            .map(|&i| {
+                let inst = &self.instances[i as usize];
+                let m = self.mesh(inst.mesh).expect("checked above");
+                crate::caps::world_bounds(inst.transform, m.min, m.max)
+            })
+            .collect();
         self.inst_buf.write(gpu, 0, bytemuck::cast_slice(&raw));
         self.layout = Some(Layout {
             alpha: mesh_alpha,
             runs,
             slots: order,
+            bounds,
         });
     }
 }
