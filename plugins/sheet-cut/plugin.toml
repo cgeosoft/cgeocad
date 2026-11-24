@@ -1,0 +1,58 @@
+id = "sheet-cut"
+name = "Sheet cutting"
+version = "0.1.0"
+api = "0.1"
+runtime = "wasm"
+license = "MIT"
+description = "Sheet plans in strips with the saw order, and panel drawings of the sheet parts."
+
+[permissions]
+engine = false
+net = []
+clipboard = false
+process = false
+
+[data]
+sheets = "data/sheets.yml"
+
+[[settings]]
+key = "kerf"
+label = "Saw kerf"
+type = "0:0.1:10"
+unit = "mm"
+default = 3.2
+
+[[settings]]
+key = "trim"
+label = "Trim edge"
+type = "0:1:50"
+unit = "mm"
+default = 10
+
+[[tabs]]
+id = "sheets"
+title = "Sheets"
+
+[[windows]]
+id = "plan"
+title = "Sheet plan"
+
+[[documents]]
+id = "sheet-plan"
+title = "Sheet plan"
+formats = ["pdf"]
+
+[[documents]]
+id = "panels"
+title = "Panel drawings"
+formats = ["pdf", "dxf"]
+
+[[actions]]
+id = "sheet_plan"
+title = "Sheet plan"
+read_only = true
+
+[[actions]]
+id = "panel_drawings"
+title = "Panel drawings"
+read_only = true
