@@ -432,6 +432,10 @@ version = "0.0.0"
 [[package]]
 name = "check-price-list"
 version = "0.0.0"
+dependencies = [
+ "cocad-plugin-price-list",
+ "serde_json",
+]
 
 [[package]]
 name = "check-scad"
@@ -448,6 +452,10 @@ dependencies = [
 [[package]]
 name = "check-sheet-cut"
 version = "0.0.0"
+dependencies = [
+ "cocad-plugin-sheet-cut",
+ "serde_json",
+]
 
 [[package]]
 name = "check-slotted-angle"
@@ -551,10 +559,20 @@ version = "0.1.0"
 [[package]]
 name = "cocad-plugin-price-list"
 version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "serde_yaml_ng",
+]
 
 [[package]]
 name = "cocad-plugin-sheet-cut"
 version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "serde_yaml_ng",
+]
 
 [[package]]
 name = "cocad-plugin-slotted-angle"
