@@ -10,7 +10,17 @@ use crate::size::{IDENTITY, Mat, column_order, mul};
 use crate::{Built, Copy, Fact, Field, Finding, Level, Model, Options, Reading, Shape, Unit};
 
 /// Kinds that own no geometry.
-const NO_GEOMETRY: &[&str] = &["warn", "note", "field", "hardware"];
+const NO_GEOMETRY: &[&str] = &["warn", "note", "field"];
+
+/// True when a mark owns the geometry of its group. A `hardware` mark with
+/// `geometry=none` is a row without geometry (`cocad_hardware`). Other
+/// `hardware` marks (`cocad_bolt`, `cocad_nut`, ...) own their geometry.
+fn owns_geometry(kind: &str, data: &[(String, String)]) -> bool {
+    if NO_GEOMETRY.contains(&kind) {
+        return false;
+    }
+    !(kind == "hardware" && data.iter().any(|(k, v)| k == "geometry" && v == "none"))
+}
 
 /// The mark node of `n`, when `n` is one: a `%` node that holds, through
 /// nodes with one child, a `text()` whose text starts with `cocad:`.
@@ -217,7 +227,7 @@ pub fn read(text: &str, options: &Options) -> Result<Reading, ParseError> {
         }
         match mark::read(t) {
             Mark::Known { kind, data } => {
-                let geometry = !NO_GEOMETRY.contains(&kind.as_str());
+                let geometry = owns_geometry(&kind, &data);
                 model.facts.push(Fact {
                     id: model.facts.len() as u32,
                     parent: None,

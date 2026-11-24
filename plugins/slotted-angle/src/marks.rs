@@ -3,14 +3,32 @@
 use cocad_plugin_api::Fact;
 use serde_json::Value;
 
-/// The mark kind of one angle.
+/// The mark kind of one angle (`cocad_slotted_angle`).
 pub const ANGLE: &str = "slotted-angle/angle";
 
-/// The keys that can hold the units of an angle, in the order that the reader tries them.
-pub const UNITS_KEYS: [&str; 3] = ["units", "n", "u"];
+/// The mark kind of a box that must pass under or between the frames (`cocad_slotted_angle_clearance`).
+pub const CLEARANCE: &str = "slotted-angle/clearance";
 
-/// The key that can hold the profile name of an angle.
-pub const PROFILE_KEY: &str = "profile";
+/// The key of the length of an angle in units. The library writes `units` and `length` (mm, cut to cut).
+pub const UNITS_KEYS: [&str; 1] = ["units"];
+
+/// The key of the cut length of an angle in mm.
+pub const LENGTH_KEY: &str = "length";
+
+/// The profile values that the library reads with `cocad_setting("slotted-angle", key, default)`. They have
+/// the names of the fields of [`crate::Profile`]. The host gives the chosen profile with these keys in
+/// `$cocad_settings`. An angle mark has no profile key: all angles of a model have the profile of the settings.
+pub const PROFILE_SETTINGS: [&str; 9] = [
+    "flange",
+    "thickness",
+    "hole_line",
+    "step",
+    "pattern",
+    "round",
+    "along",
+    "across",
+    "share",
+];
 
 /// One angle, read from a fact of the kind [`ANGLE`].
 #[derive(Clone, Debug, PartialEq)]

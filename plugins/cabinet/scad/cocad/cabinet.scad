@@ -8,7 +8,8 @@
 // Frame of a fill: the fill turns the opening so that its front is at y = 0, the width is along x and z is up.
 // Steel opening: the fill takes the side faces of the opening (x = 0 and x = width) as the faces of the post
 // flanges. The hole line of a post is the distance of its holes from the front face (y side 0) or from the back
-// face (y side 1). The hole k is at z0 + k * step.
+// face (y side 1). The hole k is at z0 + k * step. This is the definition of the key "lines" of the core library
+// (docs/plan/opening-lines.md). The spacers start at the post flange and keep out of the keep boxes of the opening.
 use <cocad/core.scad>
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -252,30 +253,50 @@ module _cab_carcass(c, L, tc, joint, style = "stretchers") {
     _cab_holes_b([for (j = concat(jl, jr)) if (abs(j[0][2] - (s[2] + tc / 2)) < 0.01 && j[0][1] > s[0] && j[0][1] < s[1]) j], joint));
   _cab_fasteners(concat(jl, jr), joint);
   // spacers: printed blocks from the post flange to the side, a bolt through the post hole, two screws from inside
-  for (side = [0, 1], p = sps[side]) {
-    x0 = side ? xr + tc : F[0][0];
-    translate([x0, p[0] - 12, p[1] - 20]) cocad_part("Spacer block", "print", size = [sp, 24, 40]) difference() {
-      cube([sp, 24, 40]);
-      translate([side ? sp + 0.01 : -0.01, 12, 20]) rotate([0, side ? -90 : 90, 0]) cylinder(d = 8.5, h = sp - 3, $fn = 24);
-      for (dz = [-10, 10]) translate([side ? -0.01 : sp + 0.01, 12, 20 + dz]) rotate([0, side ? 90 : -90, 0]) cylinder(d = 3, h = sp - 3, $fn = 12);
-    }
-    translate([side ? xr + tc + sp + 1.5 : F[0][0] - 1.5, p[0], p[1]]) _cab_dir([side ? -1 : 1, 0, 0]) {
-      cocad_bolt(8, floor((sp - 1) / 2) * 2); translate([0, 0, -1.6]) cocad_washer(8);
-    }
-    translate([side ? xr + tc + sp - 5 : F[0][0] + 5, p[0], p[1]]) _cab_dir([side ? -1 : 1, 0, 0]) cocad_nut(8);
-    for (dz = [-10, 10]) translate([side ? xr : xi, p[0], p[1] + dz]) _cab_dir([side ? 1 : -1, 0, 0]) cocad_screw(4, tc + 10);
-  }
+  ls = _cab_k(c, "size");
+  for (side = [0, 1], p = sps[side]) let (b = _cab_spacer_box(side, ls, F, sp, p))
+    if (side) translate([ls[0], 0, 0]) mirror([1, 0, 0]) _cab_spacer(b[1][0] - b[0][0], p, tc);
+    else _cab_spacer(b[1][0] - b[0][0], p, tc);
 }
 
+// Bolt length for a spacer of length sl: the longest of the list whose end stays 0.5 mm in the spacer.
+function _cab_spacer_bolt(sl) = let (w = 0.2 * 8, l = [for (x = [10, 12, 16, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80])
+  if (x - w - 1.5 <= sl - 0.5) x]) len(l) ? l[len(l) - 1] : 10;
+
+// One spacer on the left post (side 0): the post flange is at x = -1.5 to 0, the carcass side starts at x = sl.
+// An M8 bolt with a washer goes from the outside through the post hole into a nut in a pocket of the spacer.
+module _cab_spacer(sl, p, tc) {
+  w = 0.2 * 8; hb = cocad_bolt_head(8); l = _cab_spacer_bolt(sl); x0 = -1.5 - w; xn = x0 + l - hb[2];
+  translate([0, p[0] - 12, p[1] - 20]) cocad_part("Spacer block", "print", size = [sl, 24, 40]) difference() {
+    cube([sl, 24, 40]);
+    translate([-0.01, 12, 20]) rotate([0, 90, 0]) cylinder(d = 8.5, h = sl + 0.02, $fn = 24);
+    translate([xn - 0.2, 12, 20]) rotate([0, 90, 0]) cylinder(d = hb[0] / cos(30) + 0.4, h = sl - xn + 0.21, $fn = 6);
+    for (dz = [-10, 10]) translate([sl + 0.01, 12, 20 + dz]) rotate([0, -90, 0]) cylinder(d = 3, h = min(12, sl - 1), $fn = 12);
+  }
+  translate([x0, p[0], p[1]]) rotate([0, 90, 0]) { cocad_bolt(8, l); cocad_washer(8); }
+  translate([xn, p[0], p[1]]) rotate([0, 90, 0]) cocad_nut(8);
+  for (dz = [-10, 10]) translate([sl + tc, p[0], p[1] + dz]) rotate([0, -90, 0]) cocad_screw(4, tc + 10);
+}
+
+// The box of a spacer on side 0 or 1 at [y, z]: from the post flange (the side face of the opening) to the
+// carcass side at the free box F, 24 mm wide and 40 mm high. sp: the spacer length from F.
+function _cab_spacer_box(side, ls, F, sp, p) = side
+  ? [[F[1][0] - sp, p[0] - 12, p[1] - 20], [ls[0], p[0] + 12, p[1] + 20]]
+  : [[0, p[0] - 12, p[1] - 20], [F[0][0] + sp, p[0] + 12, p[1] + 20]];
 // Spacer places [y, z] on one side (0 left, 1 right) of a steel opening: on round holes (else along slots),
-// the first and the last that a spacer of 24 x 40 mm can use in the free box F (only the first when they are closer than 40 mm).
-function _cab_spacer_pts(lines, side, ls, F) = let (
-  pts = [for (q = lines) if (q[0] == side) let (y = q[1] ? ls[1] - q[2] : q[2]) if (y - 12 >= F[0][1] && y + 12 <= F[1][1])
-    let (zs = _cab_hole_zs(q, F[0][2] + 20, F[1][2] - 20)) if (len(zs)) for (z = zs[len(zs) - 1] - zs[0] >= 40 ? [zs[0], zs[len(zs) - 1]] : [zs[0]]) [y, z]])
+// the first and the last that a spacer of 24 x 40 mm can use: in the opening, with its screws on the carcass side
+// in the free box F, out of the keep boxes (only the first when they are closer than 40 mm).
+function _cab_spacer_pts(lines, side, ls, F, sp, keep) = let (
+  pts = [for (q = lines) if (q[0] == side) let (y = q[1] ? ls[1] - q[2] : q[2])
+    if (y - 12 >= 0 && y + 12 <= ls[1] && y - 5 >= F[0][1] && y + 5 <= F[1][1])
+    let (free = function (z) len([for (k = keep) if (_cab_hit(_cab_spacer_box(side, ls, F, sp, [y, z]), k)) 1]) == 0,
+         zs = _cab_hole_zs(q, F[0][2] + 20, F[1][2] - 20, free))
+    if (len(zs)) for (z = zs[len(zs) - 1] - zs[0] >= 40 ? [zs[0], zs[len(zs) - 1]] : [zs[0]]) [y, z]])
   pts;
-function _cab_hole_zs(q, lo, hi) = let (z0 = q[4], s = q[3], k0 = ceil((lo - z0) / s), k1 = floor((hi - z0) / s),
+function _cab_hole_zs(q, lo, hi, free) = let (z0 = q[4], s = q[3], k0 = ceil((lo - z0) / s), k1 = floor((hi - z0) / s),
     ks = k1 < k0 ? [] : [k0 : k1], kind = function (k) q[5][((k % 4) + 4) % 4],
-    r = [for (k = ks) if (kind(k) == "round") z0 + k * s], a = [for (k = ks) if (kind(k) == "along") z0 + k * s])
+    r = [for (k = ks) if (kind(k) == "round" && free(z0 + k * s)) z0 + k * s],
+    a = [for (k = ks) if (kind(k) == "along" && free(z0 + k * s)) z0 + k * s])
   len(r) ? r : a;
 
 // Layout of the frame of a fill: free box, inner faces xi and xr of the carcass or the opening, inner bottom and top.
@@ -283,8 +304,8 @@ function _cab_frame(c, tc, sp, room = [0, 0]) = let (
   ls = _cab_k(c, "size"), F = _cab_free([[0, 0, 0], ls], _cab_k(c, "keep")), m = _cab_k(c, "mount"),
   car = m != "wood", spl = m == "hole" ? sp : 0,
   xi = car ? F[0][0] + spl + tc : F[0][0], xr = car ? F[1][0] - spl - tc : F[1][0],
-  hl = m == "hole" ? _cab_spacer_pts(_cab_k(c, "lines"), 0, ls, F) : [],
-  hr = m == "hole" ? _cab_spacer_pts(_cab_k(c, "lines"), 1, ls, F) : [])
+  hl = m == "hole" ? _cab_spacer_pts(_cab_k(c, "lines"), 0, ls, F, sp, _cab_k(c, "keep")) : [],
+  hr = m == "hole" ? _cab_spacer_pts(_cab_k(c, "lines"), 1, ls, F, sp, _cab_k(c, "keep")) : [])
   [["free", F], ["carcass", car], ["xi", xi], ["xr", xr], ["zb", car ? F[0][2] + tc : F[0][2]],
    ["zt", car ? F[1][2] - tc : F[1][2]], ["spacer", spl], ["holes_l", hl], ["holes_r", hr],
    ["ok", _cab_vol(F) > 0 && xr - xi > room[0] && F[1][2] - F[0][2] > room[1]],
