@@ -19,6 +19,7 @@
 //! - A shadow map of one sun light.
 //! - Picking on the CPU (`Renderer::pick`).
 //! - Readback of the target to RGBA bytes (`Target::read_rgba`).
+//! - The photo path tracer as a compute shader (`PathTracer`).
 //!
 //! The backends are Vulkan, Metal and DirectX 12. The OpenGL backend is not
 //! compiled in.
@@ -40,6 +41,7 @@ mod pipelines;
 mod renderer;
 mod shadow;
 mod target;
+mod trace;
 
 pub use camera::{OrbitCamera, Ray};
 pub use context::{AdapterInfo, Gpu, GpuError, adapter_names, block_on};
@@ -51,6 +53,7 @@ pub use overlay::{Line, Overlay, OverlayItem, OverlayStep, Tube};
 pub use pick::Hit;
 pub use renderer::{Background, Frame, FrameInfo, LabelSpot, Renderer, Section, ShadowOptions};
 pub use target::{COLOR_FORMAT, DEPTH_FORMAT, Target};
+pub use trace::{PathTracer, TraceNode, TraceScene, TraceSky, TraceTri, TraceView};
 
 /// The shaders take at most this number of section planes.
 pub const MAX_PLANES: usize = 3;
