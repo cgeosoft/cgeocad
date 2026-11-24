@@ -172,8 +172,9 @@ fn face(compare: Cmp, fail: Op, depth_fail: Op, pass: Op) -> wgpu::StencilFaceSt
     }
 }
 
-/// Blending as `glBlendFunc(SRC_ALPHA, ONE_MINUS_SRC_ALPHA)` of 0.8, on the
-/// color and on the alpha.
+/// Blending of the color as `glBlendFunc(SRC_ALPHA, ONE_MINUS_SRC_ALPHA)`
+/// of 0.8. The alpha adds as "over", so an opaque background stays opaque
+/// when egui shows the texture.
 const BLEND: wgpu::BlendState = wgpu::BlendState {
     color: wgpu::BlendComponent {
         src_factor: wgpu::BlendFactor::SrcAlpha,
@@ -181,7 +182,7 @@ const BLEND: wgpu::BlendState = wgpu::BlendState {
         operation: wgpu::BlendOperation::Add,
     },
     alpha: wgpu::BlendComponent {
-        src_factor: wgpu::BlendFactor::SrcAlpha,
+        src_factor: wgpu::BlendFactor::One,
         dst_factor: wgpu::BlendFactor::OneMinusSrcAlpha,
         operation: wgpu::BlendOperation::Add,
     },
@@ -357,7 +358,7 @@ impl Pipelines {
             cap: pipeline(gpu, mesh("cap", cap_depth, Some("fs_mesh"), true), samples),
             reset: pipeline(
                 gpu,
-                fill("stencil reset", None, reset_depth, false),
+                fill("stencil reset", Some("fs_none"), reset_depth, false),
                 samples,
             ),
             line: pipeline(gpu, line("line", "vs_seg", &[], DEPTH), samples),

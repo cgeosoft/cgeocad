@@ -42,3 +42,9 @@ fn fs_ground(in: GroundOut) -> @location(0) vec4<f32> {
     let dark = (1.0 - sunlight(in.world)) * g.ground.y;
     return vec4<f32>(0.0, 0.0, 0.0, dark);
 }
+
+// For the stencil reset: the color mask is empty.
+@fragment
+fn fs_none() -> @location(0) vec4<f32> {
+    return vec4<f32>(0.0);
+}
