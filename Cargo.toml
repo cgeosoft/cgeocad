@@ -1,6 +1,6 @@
 [package]
 name = "cocad"
-version = "0.8.0"
+version = "0.9.0-dev.1"
 edition = "2024"
 description = "OpenSCAD model viewer with Customizer parameters, STL/3MF/STEP export, slice preview and photo renders"
 authors = ["Christos Georgiou <christos@cgeosoft.com>"]
@@ -33,6 +33,12 @@ members = [
 resolver = "3"
 
 [dependencies]
+cocad-export = { path = "libs/export" }
+cocad-geom = { path = "libs/geom" }
+cocad-http = { path = "integrations/http" }
+cocad-openscad = { path = "integrations/openscad" }
+cocad-params = { path = "libs/params" }
+cocad-store = { path = "integrations/store" }
 anyhow = "1"
 bytemuck = { version = "1.25.2", features = ["derive"] }
 eframe = { version = "0.31", default-features = false, features = ["glow", "default_fonts", "x11", "wayland", "persistence"] }
@@ -45,14 +51,6 @@ serde_yaml_ng = "0.10"
 zip = { version = "9", default-features = false, features = ["deflate"] }
 zune-core = "0.5"
 zune-jpeg = "0.5"
-
-# Linux uses rustls, so the package needs no OpenSSL. Windows and macOS use the
-# TLS of the system, so `cargo check` for them works from Linux.
-[target.'cfg(target_os = "linux")'.dependencies]
-ureq = { version = "3", default-features = false, features = ["rustls"] }
-
-[target.'cfg(not(target_os = "linux"))'.dependencies]
-ureq = { version = "3", default-features = false, features = ["native-tls"] }
 
 [profile.release]
 opt-level = 3

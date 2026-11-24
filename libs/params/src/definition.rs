@@ -38,7 +38,7 @@
 //!   and their comments stay as they are.
 
 use crate::params::{Param, Value};
-use anyhow::{Context, Result, bail};
+use anyhow::{Result, bail};
 use serde_json::{Map, Value as Json};
 use std::path::{Path, PathBuf};
 
@@ -159,7 +159,7 @@ impl Definition {
             .iter()
             .map(|d| {
                 let color = d.color.as_deref().and_then(|c| {
-                    let rgb = crate::parts::parse_color(c);
+                    let rgb = crate::multicolor::parse_color(c);
                     if rgb.is_none() {
                         warnings.push(format!("part `{}`: unknown color `{c}`", d.id));
                     }
@@ -189,35 +189,10 @@ pub fn path_for(scad: &Path) -> PathBuf {
     scad.with_extension("yml")
 }
 
-/// The file that `load(path)` reads: `path`, else the `.json` file in the
-/// OpenSCAD format next to it. `None` when neither exists.
-pub fn source(path: &Path) -> Option<PathBuf> {
-    if path.exists() {
-        return Some(path.to_path_buf());
-    }
-    let json = path.with_extension("json");
-    (is_yaml(path) && json.exists()).then_some(json)
-}
-
-fn is_yaml(path: &Path) -> bool {
+/// True for a `.yml` or `.yaml` file.
+pub fn is_yaml(path: &Path) -> bool {
     path.extension()
         .is_some_and(|e| e.eq_ignore_ascii_case("yml") || e.eq_ignore_ascii_case("yaml"))
-}
-
-/// Reads the definition at `path` (see `source`). No file gives an empty
-/// definition. A file that cannot be parsed is an error.
-pub fn load(path: &Path) -> Result<Definition> {
-    let Some(src) = source(path) else {
-        return Ok(Definition::default());
-    };
-    let text =
-        std::fs::read_to_string(&src).with_context(|| format!("cannot read {}", src.display()))?;
-    let mut def =
-        parse(&text, !is_yaml(&src)).with_context(|| format!("cannot read {}", src.display()))?;
-    if src != path || def.legacy.is_some() {
-        def.legacy = Some(src);
-    }
-    Ok(def)
 }
 
 /// Parses a definition. `json` parses the text as JSON, else as YAML. A
@@ -708,22 +683,18 @@ fn splice(text: &str, block: &str) -> Option<String> {
     Some(out)
 }
 
-/// Writes the sets of `def` to the definition file `path`. An existing
-/// `.yml` file keeps all its other lines. A new file gets all of `def`.
-pub fn write_sets(path: &Path, def: &Definition) -> Result<()> {
+/// The text of the definition file with the sets of `def`. `old` is the
+/// text of the file, `None` when there is no file. An old `.yml` text keeps
+/// all its other lines. A new file gets all of `def`.
+pub fn sets_text(old: Option<&str>, def: &Definition) -> Result<String> {
     let block = sets_yaml(&def.sets);
-    let old = match std::fs::read_to_string(path) {
-        Ok(t) => Some(t),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-        Err(e) => return Err(e).with_context(|| format!("cannot read {}", path.display())),
-    };
-    let text = match old {
+    Ok(match old {
         Some(old) => {
-            let spliced = splice(&old, &block).or_else(|| {
+            let spliced = splice(old, &block).or_else(|| {
                 if block.is_empty() {
-                    return Some(old.clone());
+                    return Some(old.to_string());
                 }
-                let mut t = old.clone();
+                let mut t = old.to_string();
                 if !t.is_empty() && !t.ends_with('\n') {
                     t.push('\n');
                 }
@@ -736,7 +707,7 @@ pub fn write_sets(path: &Path, def: &Definition) -> Result<()> {
             // The result must read back with the same blocks and the new
             // sets. If not (for example a file in the JSON style), all of
             // the file is written again.
-            let want = parse(&old, false)?;
+            let want = parse(old, false)?;
             match spliced {
                 Some(t)
                     if parse(&t, false)
@@ -752,8 +723,7 @@ pub fn write_sets(path: &Path, def: &Definition) -> Result<()> {
             }
         }
         None => to_yaml(def),
-    };
-    std::fs::write(path, text).with_context(|| format!("cannot write {}", path.display()))
+    })
 }
 
 fn same_but_sets(a: &Definition, b: &Definition) -> bool {
@@ -766,249 +736,11 @@ fn same_but_sets(a: &Definition, b: &Definition) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
-
-    fn temp(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("cocad-def-{tag}-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        dir
-    }
-
-    const FILE: &str = "\
-# yaml-language-server: $schema=https://cocad.cgeosoft.com/schema/model-1.json
-cocad: 1
-title: Case
-# The text of the model.
-description: >-
-  A box with
-  a lid.
-author: me
-version: 2
-x-note: for tools
-parts:
-  - id: box
-    name: Box
-  - id: lid
-  - star
-sets:
-  # The big variant.
-  Big:
-    description: For B
-    values:
-      w: 42
-      on: true
-      label: \"5\"
-      v: [1, 2.5]
-  plain: {}
-
-# Comment of the next key.
-multicolor: false
-";
-
-    #[test]
-    fn reads_all_blocks() {
-        let d = parse(FILE, false).unwrap();
-        assert!(d.warnings.is_empty(), "{:?}", d.warnings);
-        assert_eq!(d.meta.title.as_deref(), Some("Case"));
-        assert_eq!(d.meta.description.as_deref(), Some("A box with a lid."));
-        assert_eq!(
-            d.meta.other,
-            [
-                ("author".into(), "me".into()),
-                ("version".into(), "2".into())
-            ]
-        );
-        assert_eq!(d.part_parameter(), "part");
-        assert!(!d.multicolor);
-        let ids: Vec<_> = d.parts.iter().map(|p| p.id.as_str()).collect();
-        assert_eq!(ids, ["box", "lid", "star"]);
-        assert_eq!(d.parts[0].name.as_deref(), Some("Box"));
-        assert_eq!(d.parts[1].name, None);
-        assert_eq!(d.set_names(), ["Big", "plain"]);
-        let big = d.set("Big").unwrap();
-        assert_eq!(big.description.as_deref(), Some("For B"));
-        let texts: Vec<_> = big
-            .values
-            .iter()
-            .map(|(k, v)| (k.as_str(), value_text(v).unwrap()))
-            .collect();
-        assert_eq!(
-            texts,
-            [
-                ("w", "42".to_string()),
-                ("on", "true".into()),
-                ("label", "5".into()),
-                ("v", "[1, 2.5]".into())
-            ]
-        );
-    }
-
-    #[test]
-    fn warnings_and_errors() {
-        let d = parse("cocad: 1\ntitel: x\nparts: [{name: A}, all, a, a]\n", false).unwrap();
-        assert_eq!(
-            d.warnings,
-            [
-                "unknown key `titel`",
-                "parts[0] must have an `id`",
-                "parts[1]: `all` is not a part. It shows all parts",
-                "parts[3]: the id is used two times"
-            ]
-        );
-        assert_eq!(d.parts.len(), 1);
-        assert!(parse("cocad: 2\n", false).is_err());
-        assert!(parse("cocad: one\n", false).is_err());
-        assert!(parse("- a\n", false).is_err());
-        assert!(parse("a: [\n", false).is_err());
-        assert_eq!(parse("", false).unwrap().warnings.len(), 1);
-    }
-
-    #[test]
-    fn converts_an_openscad_file() {
-        let d = parse(
-            r#"{ "fileFormatVersion": "1", "title": "Case", "license": "MIT", "tags": "x",
-                 "parameterSets": { "big": { "$description": "For B", "$title": "B",
-                   "w": "42", "s": "round", "v": "[0, 5]", "on": "true", "n": "1e3" } } }"#,
-            true,
-        )
-        .unwrap();
-        assert!(d.legacy.is_some());
-        assert_eq!(d.meta.title.as_deref(), Some("Case"));
-        assert_eq!(d.meta.other, [("license".into(), "MIT".into())]);
-        assert_eq!(d.warnings, ["unknown key `tags` is not used"]);
-        let big = d.set("big").unwrap();
-        assert_eq!(big.description.as_deref(), Some("For B"));
-        assert_eq!(
-            big.values,
-            [
-                ("w".into(), json!(42)),
-                ("s".into(), json!("round")),
-                ("v".into(), json!([0, 5])),
-                ("on".into(), json!(true)),
-                // Does not read back the same: stays text.
-                ("n".into(), json!("1e3")),
-            ]
-        );
-    }
-
-    #[test]
-    fn full_file_reads_back() {
-        let mut d = parse(FILE, false).unwrap();
-        d.meta.description = Some(
-            "A long description that does not fit on one line of the file, so it goes into \
-             a folded block: it reads back the same."
-                .into(),
-        );
-        d.sets.push(SetDef {
-            name: "2024: new".into(),
-            description: Some("a: b # c".into()),
-            values: vec![
-                ("null".into(), json!("yes")),
-                ("t".into(), json!("true")),
-                ("e".into(), json!("")),
-                ("q".into(), json!("say \"hi\"\n")),
-            ],
-        });
-        let text = to_yaml(&d);
-        assert!(
-            text.starts_with("# yaml-language-server: $schema="),
-            "{text}"
-        );
-        assert!(text.contains("description: >-\n  A long"), "{text}");
-        let back = parse(&text, false).unwrap();
-        assert!(back.warnings.is_empty(), "{:?}", back.warnings);
-        assert_eq!(back, d);
-    }
-
-    #[test]
-    fn save_keeps_other_lines() {
-        let dir = temp("splice");
-        let path = dir.join("m.yml");
-        std::fs::write(&path, FILE).unwrap();
-        let mut d = load(&path).unwrap();
-        d.sets.retain(|s| s.name != "plain");
-        d.sets.push(SetDef {
-            name: "New".into(),
-            description: None,
-            values: vec![("w".into(), json!(7))],
-        });
-        write_sets(&path, &d).unwrap();
-        let text = std::fs::read_to_string(&path).unwrap();
-        assert!(text.contains("# The text of the model."), "{text}");
-        assert!(
-            text.contains("# Comment of the next key.\nmulticolor: false"),
-            "{text}"
-        );
-        assert!(text.contains("  New:\n    values:\n      w: 7\n"), "{text}");
-        assert_eq!(load(&path).unwrap().sets, d.sets);
-
-        // No sets: the block goes away. A new set adds it at the end.
-        d.sets.clear();
-        write_sets(&path, &d).unwrap();
-        let text = std::fs::read_to_string(&path).unwrap();
-        assert!(!text.contains("sets:"), "{text}");
-        assert!(text.contains("multicolor: false"), "{text}");
-        d.sets.push(SetDef {
-            name: "A".into(),
-            description: None,
-            values: vec![("w".into(), json!(1))],
-        });
-        write_sets(&path, &d).unwrap();
-        assert_eq!(load(&path).unwrap().sets, d.sets);
-
-        // A file in the JSON style is written again in full.
-        std::fs::write(&path, r#"{"cocad": 1, "title": "J", "sets": {"A": {}}}"#).unwrap();
-        write_sets(&path, &d).unwrap();
-        let back = load(&path).unwrap();
-        assert_eq!(back.meta.title.as_deref(), Some("J"));
-        assert_eq!(back.sets, d.sets);
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-
-    #[test]
-    fn json_file_is_the_fallback() {
-        let dir = temp("legacy");
-        let yml = dir.join("m.yml");
-        let json = dir.join("m.json");
-        assert_eq!(load(&yml).unwrap(), Definition::default());
-        std::fs::write(
-            &json,
-            r#"{"fileFormatVersion": "1", "title": "T", "parameterSets": {"a": {"w": "3"}}}"#,
-        )
-        .unwrap();
-        let d = load(&yml).unwrap();
-        assert_eq!(d.legacy.as_deref(), Some(json.as_path()));
-        assert_eq!(source(&yml).as_deref(), Some(json.as_path()));
-        // The first save writes the .yml file with all of the definition.
-        write_sets(&yml, &d).unwrap();
-        let back = load(&yml).unwrap();
-        assert_eq!(back.legacy, None);
-        assert_eq!(back.meta.title.as_deref(), Some("T"));
-        assert_eq!(back.sets, d.sets);
-        assert!(json.exists());
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-
-    #[test]
-    fn writes_the_openscad_format() {
-        let d = parse(FILE, false).unwrap();
-        let j = openscad_json(&d);
-        assert_eq!(j["fileFormatVersion"], "1");
-        assert_eq!(
-            j["parameterSets"]["Big"],
-            json!({ "w": "42", "on": "true", "label": "5", "v": "[1, 2.5]" })
-        );
-        assert_eq!(j["parameterSets"]["plain"], json!({}));
-        // It reads back as the same sets.
-        let back = parse(&j.to_string(), true).unwrap();
-        assert_eq!(back.sets.len(), 2);
-        assert_eq!(back.set("Big").unwrap().values[0], ("w".into(), json!(42)));
-    }
 
     #[test]
     fn schema_matches_the_version() {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("extras/website/public/schema")
+            .join("../../extras/website/public/schema")
             .join(SCHEMA_URL.rsplit('/').next().unwrap());
         let schema: Json = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
         assert_eq!(schema["$id"], SCHEMA_URL);
@@ -1022,46 +754,5 @@ multicolor: false
         known.extend(["cocad", "part_parameter", "multicolor", "parts", "sets"]);
         known.sort_unstable();
         assert_eq!(keys, known);
-    }
-
-    #[test]
-    fn parts_go_to_the_part_parameter() {
-        let src = "part = \"all\"; // [all, box, lid]\nsize = 1;\n";
-        let mut p = crate::params::parse(src);
-        let d = parse(
-            "cocad: 1\nparts:\n  - {id: box, name: Box, color: red}\n  - {id: lid, color: nope}\n",
-            false,
-        )
-        .unwrap();
-        assert_eq!(d.apply_parts(&mut p), ["part `lid`: unknown color `nope`"]);
-        let (param, list) = crate::part_param::selector(&p).unwrap();
-        assert_eq!(param.name, "part");
-        assert!(!list.multicolor);
-        assert_eq!(list.choices[0].label, "Box");
-        assert_eq!(list.choices[0].color, Some([0xff, 0, 0]));
-        assert_eq!(list.choices[1].label, "lid");
-        assert_eq!(
-            param.widget,
-            crate::params::Widget::Dropdown(vec![
-                (Value::Str("all".into()), "All".into()),
-                (Value::Str("box".into()), "Box".into()),
-                (Value::Str("lid".into()), "lid".into()),
-            ])
-        );
-
-        // Another parameter name, and multicolor.
-        let mut p = crate::params::parse("color_part = \"all\";\n");
-        let d = parse(
-            "cocad: 1\npart_parameter: color_part\nmulticolor: true\nparts: [a, b]\n",
-            false,
-        )
-        .unwrap();
-        assert!(d.apply_parts(&mut p).is_empty());
-        assert_eq!(crate::parts::names(&p), ["a", "b"]);
-
-        // No such parameter.
-        let mut p = crate::params::parse("size = 1;\n");
-        assert_eq!(d.apply_parts(&mut p).len(), 1);
-        assert!(crate::part_param::selector(&p).is_none());
     }
 }

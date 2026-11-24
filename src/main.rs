@@ -5,27 +5,52 @@
 mod app;
 mod assembly;
 mod csg_split;
-mod definition;
 mod examples;
 mod export;
 mod mcp;
-mod mesh;
-mod net;
-mod openscad;
 mod optimize;
-mod params;
 mod part_param;
-mod parts;
 mod pathtrace;
-mod presets;
 mod printer;
-mod recent;
 mod render;
+mod settings;
 mod slicer;
-mod telemetry;
-mod thumbs;
 mod ui;
 mod update;
+
+use cocad_geom::mesh;
+use cocad_http::telemetry;
+use cocad_params::params;
+use cocad_store::{recent, thumbs};
+
+/// The model definition: the format (`cocad_params`) and its file
+/// (`cocad_store`).
+mod definition {
+    pub use cocad_params::definition::*;
+    pub use cocad_store::definition::*;
+}
+
+/// Runs of the OpenSCAD program (`cocad_openscad`) and the settings folder.
+mod openscad {
+    pub use cocad_openscad::*;
+    pub use cocad_store::config_dir;
+}
+
+/// Multicolor models: the part list (`cocad_params`), the parts and their
+/// face colors (`cocad_export`) and the build of each part
+/// (`cocad_openscad`).
+mod parts {
+    pub use cocad_export::parts::{Part, face_colors};
+    pub use cocad_openscad::parts::render;
+    pub use cocad_params::multicolor::*;
+}
+
+/// Parameter sets: apply a set (`cocad_params`), and the files
+/// (`cocad_store`).
+mod presets {
+    pub use cocad_params::presets::*;
+    pub use cocad_store::presets::*;
+}
 
 use anyhow::{Context, Result, bail};
 use std::path::PathBuf;
@@ -89,6 +114,7 @@ CoCAD needs an OpenSCAD development snapshot with the Manifold backend, and adds
 ";
 
 fn main() -> Result<()> {
+    telemetry::set_app_version(env!("CARGO_PKG_VERSION"));
     let args: Vec<String> = std::env::args().skip(1).collect();
     #[cfg(windows)]
     if args.first().is_some_and(|a| {
@@ -353,7 +379,7 @@ fn prepare(b: &Batch) -> Result<(optimize::headless::Built, optimize::headless::
         line_width: b.settings.line_width,
     };
     let p = optimize::headless::optimize(
-        &openscad::Config::load(),
+        &settings::AppSettings::load(),
         &b.file,
         &built,
         &b.print,

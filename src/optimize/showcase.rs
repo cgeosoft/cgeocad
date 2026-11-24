@@ -16,7 +16,7 @@ use super::{Area, Layers, Limits, check, split, transformed};
 use crate::export::stl_bytes;
 use crate::mesh::Mesh;
 use crate::openscad::{self, Config};
-use crate::slicer;
+use cocad_geom::section as slicer;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};

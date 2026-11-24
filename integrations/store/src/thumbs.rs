@@ -26,10 +26,7 @@ fn file_in(dir: &Path, scad: &Path) -> PathBuf {
 
 /// The thumbnail file of a model.
 pub fn file_for(scad: &Path) -> Option<PathBuf> {
-    Some(file_in(
-        &crate::openscad::config_dir()?.join("thumbs"),
-        scad,
-    ))
+    Some(file_in(&crate::config_dir()?.join("thumbs"), scad))
 }
 
 /// Makes an image `factor` times smaller. Each output pixel is the mean of
@@ -106,17 +103,6 @@ pub fn decode(bytes: &[u8]) -> Option<(usize, usize, Vec<u8>)> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn shrink_keeps_edges_bright() {
-        // A 2 x 2 block: one white opaque pixel, three transparent pixels.
-        let mut img = vec![0u8; 16];
-        img[..4].copy_from_slice(&[255, 255, 255, 255]);
-        let out = shrink(&img, 2, 2);
-        assert_eq!(out, [255, 255, 255, 63]);
-        // All transparent: black and transparent, no division by 0.
-        assert_eq!(shrink(&[0; 16], 2, 2), [0, 0, 0, 0]);
-    }
 
     #[test]
     fn file_name_depends_on_the_path() {

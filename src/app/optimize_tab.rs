@@ -17,8 +17,8 @@ use crate::assembly::{Assembly, PALETTE, Source};
 use crate::export::{self, Format, Meta};
 use crate::mesh::{Bounds, Mesh};
 use crate::optimize::{self as opt, Layers, Limits, check, fixes, orient, pipeline, split};
-use crate::render::{self, PartStyle};
-use crate::slicer::Kind;
+use crate::render::PartStyle;
+use crate::slicer::{Kind, kind_color};
 use crate::ui;
 use eframe::egui::{self, RichText, Vec2};
 use glam::{Mat3, Mat4, Vec3};
@@ -739,7 +739,7 @@ impl App {
         }
         Ok(PlateSource::Run(
             Box::new(inputs),
-            self.cfg.clone(),
+            self.cfg.config.clone(),
             self.opt.cache.clone(),
         ))
     }
@@ -1643,7 +1643,7 @@ impl App {
                             let (r, _) =
                                 ui.allocate_exact_size(Vec2::new(10.0, 10.0), egui::Sense::hover());
                             ui.painter()
-                                .circle_filled(r.center(), 5.0, rgb(render::kind_color(k)));
+                                .circle_filled(r.center(), 5.0, rgb(kind_color(k)));
                             ui.label(
                                 RichText::new(match k {
                                     Kind::OuterWall => "Outer wall",

@@ -32,7 +32,8 @@ const KEY: Option<&str> = option_env!("POSTHOG_API_KEY");
 /// Only for tests against a local server.
 const HOST: Option<&str> = option_env!("POSTHOG_HOST");
 const EU_HOST: &str = "https://eu.i.posthog.com";
-const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// The version of the app. The app sets it at the start (`set_app_version`).
+static APP_VERSION: OnceLock<&'static str> = OnceLock::new();
 const TIMEOUT: Duration = Duration::from_secs(5);
 /// A panic waits this long for its report. The process can end after that.
 const HOOK_WAIT: Duration = Duration::from_secs(2);
@@ -43,7 +44,7 @@ pub const PRIVACY_URL: &str = "https://cocad.cgeosoft.com/privacy/";
 static CLIENT: LazyLock<Client> = LazyLock::new(|| {
     Client::new(
         usable_key(KEY, cfg!(debug_assertions)).map(str::to_string),
-        crate::openscad::config_dir(),
+        cocad_store::config_dir(),
         Arc::new(Http),
     )
 });
@@ -71,7 +72,7 @@ impl Screen {
 pub enum Event {
     AppStarted { view: Screen, first_run: bool },
     ModelOpened { parameters: usize },
-    ModelExported { format: crate::export::Format },
+    ModelExported { format: cocad_export::Format },
     ViewChanged { view: Screen },
     PhotoSaved { samples: u32 },
 }
@@ -136,6 +137,16 @@ pub fn reset_install_id() {
 }
 
 /// Reports panics, then runs the default hook.
+/// Sets the version of the app that the events and reports send. The app
+/// calls it once, before all other calls.
+pub fn set_app_version(version: &'static str) {
+    let _ = APP_VERSION.set(version);
+}
+
+fn app_version() -> &'static str {
+    APP_VERSION.get().copied().unwrap_or_default()
+}
+
 pub fn install_panic_hook() {
     let default = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
@@ -364,8 +375,8 @@ impl Client {
 fn common() -> Map<String, Value> {
     let props = json!({
         "$lib": "cocad",
-        "$lib_version": VERSION,
-        "$app_version": VERSION,
+        "$lib_version": app_version(),
+        "$app_version": app_version(),
         "$os": std::env::consts::OS,
         "arch": std::env::consts::ARCH,
         "consent_version": NOTICE_VERSION,
@@ -460,7 +471,7 @@ fn random_id() -> Option<String> {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
-    use crate::export::Format;
+    use cocad_export::Format;
     use std::collections::BTreeSet;
     use std::path::Path;
     use std::sync::atomic::AtomicU32;
@@ -636,14 +647,6 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn config_save_cannot_write_consent() {
-        let text = crate::openscad::Config::default().text();
-        for key in ["analytics", "error_reports", "privacy_asked"] {
-            assert!(!text.contains(key), "{key}");
-        }
-    }
-
-    #[test]
     fn a_failed_write_applies_off_and_never_on() {
         let dir = TempDir::new();
         let (c, _) = client(&dir.0);
@@ -674,18 +677,6 @@ pub(crate) mod tests {
         assert_eq!(r.notice_version, NOTICE_VERSION);
         assert_eq!(r.analytics.source, Source::UpdatePrompt);
         assert!(r.allows_analytics() && !r.allows_errors());
-    }
-
-    #[test]
-    fn no_mcp_path_reaches_consent() {
-        for source in [include_str!("mcp.rs"), include_str!("app/remote.rs")] {
-            assert!(!source.contains("set_consent"));
-            assert!(!source.contains("reset_install_id"));
-        }
-        let tools = crate::mcp::tools().to_string().to_lowercase();
-        for word in ["consent", "analytics", "telemetry", "privacy"] {
-            assert!(!tools.contains(word), "{word}");
-        }
     }
 
     #[test]

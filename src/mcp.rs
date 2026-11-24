@@ -837,4 +837,22 @@ mod tests {
         assert_eq!(c[0]["mimeType"], "image/png");
         assert_eq!(c[1]["type"], "text");
     }
+
+    #[test]
+    fn no_mcp_path_reaches_consent() {
+        // The names are split, so that this test does not find itself.
+        let names = [
+            ["set_", "consent"].concat(),
+            ["reset_", "install_id"].concat(),
+        ];
+        for source in [include_str!("mcp.rs"), include_str!("app/remote.rs")] {
+            for name in &names {
+                assert!(!source.contains(name.as_str()), "{name}");
+            }
+        }
+        let tools = tools().to_string().to_lowercase();
+        for word in ["consent", "analytics", "telemetry", "privacy"] {
+            assert!(!tools.contains(word), "{word}");
+        }
+    }
 }

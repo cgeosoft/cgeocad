@@ -6,3 +6,5 @@ license = "MIT"
 publish = false
 
 [dependencies]
+anyhow = "1"
+glam = "0.29"

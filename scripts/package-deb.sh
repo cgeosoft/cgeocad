@@ -21,6 +21,9 @@ done
 
 name=cocad
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+# A development version such as 0.9.0-dev.1 becomes 0.9.0~dev1. dpkg sorts
+# it before the release 0.9.0.
+version=$(echo "$version" | sed 's/-\([a-z]*\)\.\{0,1\}\([0-9]*\)$/~\1\2/')
 arch=$(dpkg --print-architecture)
 bin=target/release/$name
 [ -x "$bin" ] || { echo "missing $bin, run scripts/build.sh" >&2; exit 1; }

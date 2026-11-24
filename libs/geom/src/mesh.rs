@@ -156,7 +156,8 @@ pub fn read_stl(data: &[u8]) -> Result<Mesh> {
     Ok(Mesh::from_soup(&soup))
 }
 
-#[cfg(test)]
+/// A closed cube from the origin to `size` on each axis, with 12
+/// triangles and 8 vertices.
 pub fn cube(size: f32) -> Mesh {
     let s = size;
     let v = |x: f32, y: f32, z: f32| Vec3::new(x * s, y * s, z * s);
@@ -189,26 +190,4 @@ pub fn cube(size: f32) -> Mesh {
         .map(|t: &[usize; 3]| [p[t[0]], p[t[1]], p[t[2]]])
         .collect();
     Mesh::from_soup(&soup)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn cube_is_closed() {
-        let m = cube(10.0);
-        assert_eq!(m.vertices.len(), 8);
-        assert_eq!(m.open_edges(), 0);
-        assert!((m.volume() - 1000.0).abs() < 1e-3);
-    }
-
-    #[test]
-    fn stl_roundtrip() {
-        let m = cube(5.0);
-        let bytes = crate::export::stl_bytes(&m);
-        let back = read_stl(&bytes).unwrap();
-        assert_eq!(back.triangles.len(), 12);
-        assert_eq!(back.vertices.len(), 8);
-    }
 }

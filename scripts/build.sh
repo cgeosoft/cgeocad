@@ -19,7 +19,7 @@ for a in "$@"; do
 done
 
 if [ "$test" = 1 ]; then
-    cargo test --quiet
+    cargo test --workspace --quiet
 fi
 if [ "$profile" = release ]; then
     # Without a key, the app sends no data and does not ask the user about it.
