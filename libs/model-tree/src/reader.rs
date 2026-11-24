@@ -389,7 +389,9 @@ pub fn read(text: &str, options: &Options) -> Result<Reading, ParseError> {
         base: &options.base_dir,
     };
     let (text, geometry) = rest.text(TOP);
-    model.rest = geometry.then_some(text);
+    // A copy of the whole tree leaves nothing.
+    let whole = sources.iter().any(|&(s, _)| s == TOP);
+    model.rest = (geometry && !whole).then_some(text);
 
     units_and_findings(&mut model, &mut findings);
     model.findings = findings;
