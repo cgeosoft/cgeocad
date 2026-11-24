@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cocad.cgeosoft.com/schema/project-1.json",
+  "title": "CoCAD project, version 1",
+  "description": "A .cocad file. It holds the objects of a project, their places and values, the scenes and the saved views. Paths are relative to the project file.",
+  "type": "object",
+  "required": ["cocad_project"],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {
+      "description": "A key for other tools. CoCAD keeps it but does not read it."
+    }
+  },
+  "properties": {
+    "cocad_project": {
+      "description": "The version of this format.",
+      "const": 1
+    },
+    "title": {
+      "description": "The name of the project.",
+      "type": "string"
+    },
+    "length_unit": {
+      "description": "The unit that the window shows for lengths. The file always holds millimeters.",
+      "enum": ["mm", "cm", "m", "in"],
+      "default": "mm"
+    },
+    "plugins": {
+      "description": "The plugins of the project and their version ranges. The models use these versions. The lock file <name>.cocad.lock holds the exact versions.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "description": "A caret range such as ^0.1, or an exact version such as 0.1.0.",
+        "type": "string",
+        "pattern": "^(\\^(0|[1-9][0-9]*)(\\.(0|[1-9][0-9]*)){0,2}|(0|[1-9][0-9]*)(\\.(0|[1-9][0-9]*)){2})$"
+      }
+    },
+    "settings": {
+      "description": "Plugin settings of the project. The key is the plugin id. The settings of an object win over these.",
+      "$ref": "#/$defs/nested"
+    },
+    "materials": {
+      "description": "The materials. The key is the name of the material.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/material" }
+    },
+    "objects": {
+      "description": "The objects of the project, in order.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/object" }
+    },
+    "scenes": {
+      "description": "The scenes. Each scene shows some objects and can change their values.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/scene" }
+    },
+    "views": {
+      "description": "The saved cameras.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/view" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "description": "Letters, digits, _ and -. Not - at the start.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*$"
+    },
+    "vec3": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "values": {
+      "description": "Parameter name and value.",
+      "type": "object"
+    },
+    "nested": {
+      "description": "A mapping of ids to mappings of values.",
+      "type": "object",
+      "additionalProperties": { "type": ["object", "null"] }
+    },
+    "material": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": {} },
+      "properties": {
+        "color": {
+          "description": "#RRGGBB or #RRGGBBAA.",
+          "type": "string",
+          "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+          "default": "#cccccc"
+        },
+        "roughness": {
+          "description": "0 (smooth) to 1 (rough).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5
+        },
+        "metal": {
+          "description": "0 (not metal) to 1 (metal).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0
+        }
+      }
+    },
+    "place": {
+      "description": "The fixed place of the object. The turn is done first, then the move.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "description": "The move in mm: x, y, z.",
+          "$ref": "#/$defs/vec3",
+          "default": [0, 0, 0]
+        },
+        "turn": {
+          "description": "The turn in degrees: first about x, then about y, then about z.",
+          "$ref": "#/$defs/vec3",
+          "default": [0, 0, 0]
+        }
+      }
+    },
+    "object": {
+      "type": "object",
+      "required": ["id", "type"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": {} },
+      "properties": {
+        "id": {
+          "description": "The unique id of the object. Scenes use it.",
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "description": "The name that CoCAD shows. Default: the id.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The source of the geometry: an OpenSCAD model, a mesh file (STL, 3MF) or a box.",
+          "enum": ["scad", "mesh", "box"]
+        },
+        "file": {
+          "description": "The .scad or mesh file, relative to the project file. For scad and mesh.",
+          "type": "string",
+          "minLength": 1
+        },
+        "size": {
+          "description": "Width, depth and height of a box in mm. For box.",
+          "$ref": "#/$defs/vec3",
+          "items": { "type": "number", "exclusiveMinimum": 0 }
+        },
+        "material": {
+          "description": "The name of a material of the project.",
+          "type": "string"
+        },
+        "set": {
+          "description": "The name of a parameter set in the model definition <model>.yml.",
+          "type": "string"
+        },
+        "values": {
+          "description": "Parameter values. They win over the set.",
+          "$ref": "#/$defs/values"
+        },
+        "place": { "$ref": "#/$defs/place" },
+        "units": {
+          "description": "Unit values: unit id to a mapping of values. They win over the model definition.",
+          "$ref": "#/$defs/nested"
+        },
+        "settings": {
+          "description": "Plugin settings of this object: plugin id to a mapping of values. They win over the project settings.",
+          "$ref": "#/$defs/nested"
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "box" } } },
+          "then": { "required": ["size"] },
+          "else": { "required": ["file"] }
+        }
+      ]
+    },
+    "scene": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": {} },
+      "properties": {
+        "id": {
+          "description": "The unique id of the scene.",
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "description": "The name that CoCAD shows. Default: the id.",
+          "type": "string"
+        },
+        "show": {
+          "description": "The ids of the visible objects.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        },
+        "values": {
+          "description": "Values for each object: object id to a mapping of values. They win over the values of the object.",
+          "$ref": "#/$defs/nested"
+        }
+      }
+    },
+    "view": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": {} },
+      "properties": {
+        "name": {
+          "description": "The unique name of the view.",
+          "type": "string",
+          "minLength": 1
+        },
+        "yaw": {
+          "description": "The turn about the vertical axis, in radians.",
+          "type": "number",
+          "default": 0
+        },
+        "pitch": {
+          "description": "The angle above the horizontal, in radians.",
+          "type": "number",
+          "default": 0
+        },
+        "fit": {
+          "description": "true: the camera fits the visible objects.",
+          "type": "boolean",
+          "default": false
+        },
+        "distance": {
+          "description": "The distance from the camera to the target, in mm.",
+          "type": "number"
+        },
+        "target": {
+          "description": "The point that the camera looks at, in mm.",
+          "$ref": "#/$defs/vec3"
+        },
+        "fov": {
+          "description": "The vertical field of view, in degrees.",
+          "type": "number"
+        },
+        "ortho": {
+          "description": "true: orthographic projection.",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
