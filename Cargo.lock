@@ -437,6 +437,11 @@ version = "0.0.0"
 [[package]]
 name = "check-slotted-angle"
 version = "0.0.0"
+dependencies = [
+ "cocad-plugin-api",
+ "cocad-plugin-slotted-angle",
+ "serde_json",
+]
 
 [[package]]
 name = "check-store"
@@ -529,6 +534,11 @@ version = "0.1.0"
 [[package]]
 name = "cocad-plugin-slotted-angle"
 version = "0.1.0"
+dependencies = [
+ "cocad-plugin-api",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "cocad-scene"
