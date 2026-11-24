@@ -1,0 +1,10 @@
+# Hinges of the cabinet plugin. The library <cocad/cabinet.scad> has the same values in cocad_cabinet_hinge_data().
+# The user can change single keys in the setting "hinge" of the plugin.
+hinges:
+  - type: cup-35
+    name: Hinge, cup 35 mm, with mounting plate
+    cup: 35             # cup diameter, mm
+    cup_depth: 12       # 11 to 13 mm, a value
+    hole_line: 37       # of the mounting plate, from the front edge of the side
+    spacing: 32         # of the mounting plate screws
+    cup_edge: 4         # door edge to cup edge, a value. Use the value of the hinge data sheet
