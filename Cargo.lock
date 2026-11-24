@@ -452,7 +452,7 @@ dependencies = [
 
 [[package]]
 name = "cocad"
-version = "0.8.0"
+version = "0.9.0-dev.1"
 dependencies = [
  "anyhow",
  "bytemuck",
