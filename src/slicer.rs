@@ -6,7 +6,6 @@ use crate::mesh::Mesh;
 use cocad_geom::section::{area, cut};
 use glam::Vec2;
 
-
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Settings {
     pub layer_height: f32,

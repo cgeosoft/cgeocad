@@ -456,6 +456,7 @@ version = "0.8.0"
 dependencies = [
  "anyhow",
  "bytemuck",
+ "cocad-export",
  "cocad-geom",
  "cocad-params",
  "eframe",
@@ -478,6 +479,13 @@ version = "0.1.0"
 [[package]]
 name = "cocad-export"
 version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cocad-geom",
+ "glam",
+ "serde_json",
+ "zip",
+]
 
 [[package]]
 name = "cocad-geom"

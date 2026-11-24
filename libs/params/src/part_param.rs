@@ -165,7 +165,10 @@ pub fn shown_label(params: &[Param]) -> Option<String> {
 /// color.
 pub fn shown_color(params: &[Param]) -> Option<[u8; 3]> {
     let value = selected(params).filter(|s| s != ALL)?;
-    choices(params).into_iter().find(|c| c.value == value)?.color
+    choices(params)
+        .into_iter()
+        .find(|c| c.value == value)?
+        .color
 }
 
 #[cfg(test)]

@@ -33,6 +33,7 @@ members = [
 resolver = "3"
 
 [dependencies]
+cocad-export = { path = "libs/export" }
 cocad-geom = { path = "libs/geom" }
 cocad-params = { path = "libs/params" }
 anyhow = "1"
