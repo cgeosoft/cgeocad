@@ -2,7 +2,7 @@ id = "cabinet"
 name = "Cabinet"
 version = "0.1.0"
 api = "0.1"
-runtime = "none"               # only SCAD for now. The analysis (clearance, travel, hardware) comes in phase 7 task 2
+runtime = "builtin"            # phase 5 makes it wasm
 license = "MIT"
 description = "Wood carcasses, shelves, doors, drawers, trays and cases, for a wood cabinet or any opening."
 
@@ -28,3 +28,31 @@ title = "Wardrobe"
 [[templates]]
 file = "templates/drawers-in-frame.scad"
 title = "Drawers in a steel frame"
+
+[[settings]]
+key = "side_tolerance"
+label = "Tolerance of the slide gap"
+type = "0:0.1:5"
+unit = "mm"
+default = 1
+
+[[settings]]
+key = "front_room"
+label = "Free room in front of the cabinet"
+type = "0:10:3000"
+unit = "mm"
+default = 0
+
+[[cards]]
+id = "cabinet"
+title = "Cabinet"
+
+[[actions]]
+id = "open_drawers"
+title = "Open drawers"
+read_only = false
+
+[[actions]]
+id = "close_drawers"
+title = "Close drawers"
+read_only = false

@@ -369,6 +369,11 @@ dependencies = [
 [[package]]
 name = "check-cabinet"
 version = "0.0.0"
+dependencies = [
+ "cocad-plugin-api",
+ "cocad-plugin-cabinet",
+ "serde_json",
+]
 
 [[package]]
 name = "check-drawing"
@@ -558,6 +563,11 @@ dependencies = [
 [[package]]
 name = "cocad-plugin-cabinet"
 version = "0.1.0"
+dependencies = [
+ "cocad-plugin-api",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "cocad-plugin-host"
