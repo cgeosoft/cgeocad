@@ -3,18 +3,18 @@
 //! file in the OpenSCAD Customizer format: CoCAD reads its sets, and the
 //! first save writes the `.yml` file.
 
-pub use cocad_params::presets::*;
-
-use crate::definition::{self, SetDef};
-use crate::params::Param;
+use crate::definition;
 use anyhow::{Context, Result};
+use cocad_params::definition::{SetDef, json_of};
+use cocad_params::params::Param;
+use cocad_params::presets::{apply_set, choose};
 use std::path::Path;
 
 /// The value for `scad` in the file `name` of the settings folder. Each line
 /// of the file is `<model path>\t<value>`.
 fn lookup(name: &str, scad: &Path) -> Option<String> {
     let key = scad.canonicalize().ok()?;
-    let text = std::fs::read_to_string(crate::openscad::config_dir()?.join(name)).ok()?;
+    let text = std::fs::read_to_string(crate::config_dir()?.join(name)).ok()?;
     text.lines()
         .filter_map(|l| l.split_once('\t'))
         .find(|(k, _)| Path::new(k) == key)
@@ -23,7 +23,7 @@ fn lookup(name: &str, scad: &Path) -> Option<String> {
 
 /// Sets the value for `scad` in the file `name`. `None` removes the line.
 fn store(name: &str, scad: &Path, value: Option<&str>) -> Result<()> {
-    let dir = crate::openscad::config_dir().context("no config folder")?;
+    let dir = crate::config_dir().context("no config folder")?;
     std::fs::create_dir_all(&dir)?;
     let file = dir.join(name);
     let key = scad.canonicalize()?;
@@ -68,7 +68,7 @@ pub fn save(path: &Path, name: &str, params: &[Param]) -> Result<()> {
     let mut def = definition::load(path)?;
     let values = params
         .iter()
-        .map(|p| (p.name.clone(), definition::json_of(&p.value)))
+        .map(|p| (p.name.clone(), json_of(&p.value)))
         .collect();
     match def.sets.iter_mut().find(|s| s.name == name) {
         Some(set) => set.values = values,
@@ -100,7 +100,7 @@ pub fn apply(path: &Path, name: &str, params: &mut [Param]) -> Result<Vec<String
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::params::Value;
+    use cocad_params::params::{self, Value};
 
     fn names(path: &Path) -> Vec<String> {
         try_names(path).unwrap_or_default()
@@ -138,10 +138,10 @@ mod tests {
         )
         .unwrap();
         let src = "w = 10;\n";
-        let mut p = crate::params::parse(src);
+        let mut p = params::parse(src);
         assert!(apply(&path, "big", &mut p).unwrap().is_empty());
         assert_eq!(p[0].value, Value::Num(42.0));
-        crate::params::apply_define(&mut p, "w=7").unwrap();
+        params::apply_define(&mut p, "w=7").unwrap();
         save(&path, "big", &p).unwrap();
         let d = definition::load(&path).unwrap();
         assert_eq!(d.meta.title.as_deref(), Some("Case"));
@@ -156,19 +156,19 @@ mod tests {
         let dir = temp("presets");
         let path = dir.join("m.yml");
         let src = "w = 10; // [1:100]\nshape = \"round\"; // [round, square]\nlabel = \"5\";\non = true;\nv = [1, 2];\n";
-        let mut p = crate::params::parse(src);
-        crate::params::apply_define(&mut p, "w=42").unwrap();
-        crate::params::apply_define(&mut p, "shape=square").unwrap();
-        crate::params::apply_define(&mut p, "on=false").unwrap();
-        crate::params::apply_define(&mut p, "v=[3, 4.5]").unwrap();
+        let mut p = params::parse(src);
+        params::apply_define(&mut p, "w=42").unwrap();
+        params::apply_define(&mut p, "shape=square").unwrap();
+        params::apply_define(&mut p, "on=false").unwrap();
+        params::apply_define(&mut p, "v=[3, 4.5]").unwrap();
         save(&path, "big", &p).unwrap();
-        save(&path, "other", &crate::params::parse(src)).unwrap();
+        save(&path, "other", &params::parse(src)).unwrap();
         assert_eq!(names(&path), ["big", "other"]);
         let text = std::fs::read_to_string(&path).unwrap();
         assert!(text.starts_with("# yaml-language-server"), "{text}");
         assert!(text.contains("      w: 42\n      shape: square\n      label: \"5\"\n      on: false\n      v: [3, 4.5]\n"), "{text}");
 
-        let mut q = crate::params::parse(src);
+        let mut q = params::parse(src);
         assert!(apply(&path, "big", &mut q).unwrap().is_empty());
         assert_eq!(q[0].value, Value::Num(42.0));
         assert_eq!(q[1].value, Value::Str("square".into()));

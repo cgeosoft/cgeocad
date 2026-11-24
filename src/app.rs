@@ -5,12 +5,13 @@ use crate::definition;
 use crate::examples;
 use crate::export::{self, Format, Meta, Slicer};
 use crate::mesh::{Bounds, Mesh};
-use crate::openscad;
+use crate::openscad::{self, Engine};
 use crate::params::{self, Param, Value, Widget};
 use crate::pathtrace;
 use crate::presets;
 use crate::recent;
 use crate::render::{Renderer, View};
+use crate::settings::AppSettings;
 use crate::slicer::{self, Settings, Sliced};
 use crate::telemetry::{self, Event, Screen, Source};
 use crate::ui;
@@ -394,8 +395,8 @@ pub struct App {
     /// The menu of the gear button in the sets card, while it is open.
     sets_menu: bool,
     collapsed: std::collections::HashSet<String>,
-    cfg: openscad::Config,
-    cfg_edit: Option<openscad::Config>,
+    cfg: AppSettings,
+    cfg_edit: Option<AppSettings>,
     settings_page: SettingsPage,
     /// The OpenSCAD binary and its probe, while it has no Manifold
     /// backend. The window then shows a notice and CoCAD does not build.
@@ -488,7 +489,7 @@ impl App {
                 None
             }
         });
-        let cfg = openscad::Config::load();
+        let cfg = AppSettings::load();
         let (cfg_bed, cfg_preset) = (cfg.bed, cfg.bed_preset.clone());
         let start_mode = Mode::from_name(mode).unwrap_or(Mode::Model);
         let consent = telemetry::load_consent();
@@ -3875,14 +3876,14 @@ fn binary_id() -> egui::Id {
 }
 
 /// Checks the OpenSCAD binary, except while its name is being typed.
-fn settings_probe(ctx: &egui::Context, edit: &openscad::Config) -> Option<openscad::Probe> {
+fn settings_probe(ctx: &egui::Context, edit: &AppSettings) -> Option<openscad::Probe> {
     // A half typed name must not run as a program.
     let typing = ctx.memory(|m| m.has_focus(binary_id()));
     (!typing).then(|| openscad::probe(&edit.binary()))
 }
 
 /// The Appearance page of the Settings window.
-fn theme_row(ui: &mut egui::Ui, edit: &mut openscad::Config) {
+fn theme_row(ui: &mut egui::Ui, edit: &mut AppSettings) {
     let row = Vec2::new(ui.available_width(), 36.0);
     let rtl = egui::Layout::right_to_left(egui::Align::Center);
     ui.allocate_ui_with_layout(row, rtl, |ui| {
@@ -3901,7 +3902,7 @@ fn theme_row(ui: &mut egui::Ui, edit: &mut openscad::Config) {
 }
 
 /// The Parameter sets page of the Settings window.
-fn sets_settings(ui: &mut egui::Ui, edit: &mut openscad::Config) {
+fn sets_settings(ui: &mut egui::Ui, edit: &mut AppSettings) {
     ui::section(ui, "Parameter sets");
     ui.add_space(4.0);
     toggle_row(
@@ -3919,7 +3920,7 @@ fn sets_settings(ui: &mut egui::Ui, edit: &mut openscad::Config) {
 }
 
 /// The Printer page of the Settings window: the default print area.
-fn printer_settings(ui: &mut egui::Ui, edit: &mut openscad::Config) {
+fn printer_settings(ui: &mut egui::Ui, edit: &mut AppSettings) {
     ui::section(ui, "Print area");
     ui.add_space(4.0);
     ui.add(
@@ -3934,7 +3935,7 @@ fn printer_settings(ui: &mut egui::Ui, edit: &mut openscad::Config) {
 }
 
 /// The MCP server page of the Settings window.
-fn mcp_settings(ui: &mut egui::Ui, edit: &mut openscad::Config, running: bool) {
+fn mcp_settings(ui: &mut egui::Ui, edit: &mut AppSettings, running: bool) {
     let (ok, text) = match (edit.mcp, running) {
         (true, true) => (true, "Running"),
         (false, false) => (false, "Off"),
@@ -3953,7 +3954,7 @@ fn mcp_settings(ui: &mut egui::Ui, edit: &mut openscad::Config, running: bool) {
 }
 
 /// The Updates page of the Settings window.
-fn update_settings(ui: &mut egui::Ui, edit: &mut openscad::Config) {
+fn update_settings(ui: &mut egui::Ui, edit: &mut AppSettings) {
     ui::section(ui, "Updates");
     ui.add_space(4.0);
     toggle_row(
@@ -3981,7 +3982,7 @@ fn privacy_settings(ui: &mut egui::Ui, p: &mut PrivacyEdit) {
 /// The OpenSCAD page of the Settings window.
 fn openscad_settings(
     ui: &mut egui::Ui,
-    edit: &mut openscad::Config,
+    edit: &mut AppSettings,
     probe: &Option<openscad::Probe>,
 ) {
     match probe {

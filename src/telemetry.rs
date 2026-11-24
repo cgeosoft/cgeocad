@@ -637,7 +637,7 @@ pub(crate) mod tests {
 
     #[test]
     fn config_save_cannot_write_consent() {
-        let text = crate::openscad::Config::default().text();
+        let text = crate::settings::AppSettings::default().text();
         for key in ["analytics", "error_reports", "privacy_asked"] {
             assert!(!text.contains(key), "{key}");
         }

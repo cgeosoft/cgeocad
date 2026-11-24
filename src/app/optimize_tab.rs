@@ -739,7 +739,7 @@ impl App {
         }
         Ok(PlateSource::Run(
             Box::new(inputs),
-            self.cfg.clone(),
+            self.cfg.config.clone(),
             self.opt.cache.clone(),
         ))
     }

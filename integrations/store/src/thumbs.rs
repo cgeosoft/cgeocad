@@ -26,10 +26,7 @@ fn file_in(dir: &Path, scad: &Path) -> PathBuf {
 
 /// The thumbnail file of a model.
 pub fn file_for(scad: &Path) -> Option<PathBuf> {
-    Some(file_in(
-        &crate::openscad::config_dir()?.join("thumbs"),
-        scad,
-    ))
+    Some(file_in(&crate::config_dir()?.join("thumbs"), scad))
 }
 
 /// Makes an image `factor` times smaller. Each output pixel is the mean of

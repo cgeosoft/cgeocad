@@ -1,9 +1,8 @@
 //! The file access of the model definition: read `<model>.yml`, and write
 //! its sets. The format is in `cocad_params::definition`.
 
-pub use cocad_params::definition::*;
-
 use anyhow::{Context, Result};
+use cocad_params::definition::{Definition, is_yaml, parse, sets_text};
 use std::path::{Path, PathBuf};
 
 /// The file that `load(path)` reads: `path`, else the `.json` file in the
@@ -47,6 +46,7 @@ pub fn write_sets(path: &Path, def: &Definition) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use cocad_params::definition::SetDef;
     use serde_json::json;
 
     fn temp(tag: &str) -> PathBuf {

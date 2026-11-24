@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 const MAX: usize = 10;
 
 fn file() -> Option<PathBuf> {
-    Some(crate::openscad::config_dir()?.join("recent"))
+    Some(crate::config_dir()?.join("recent"))
 }
 
 pub fn load() -> Vec<PathBuf> {
@@ -49,7 +49,7 @@ pub fn clear() {
 }
 
 fn export_file() -> Option<PathBuf> {
-    Some(crate::openscad::config_dir()?.join("export_dir"))
+    Some(crate::config_dir()?.join("export_dir"))
 }
 
 /// The folder of the last export, when it still exists.

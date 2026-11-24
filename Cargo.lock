@@ -459,6 +459,7 @@ dependencies = [
  "cocad-export",
  "cocad-geom",
  "cocad-params",
+ "cocad-store",
  "eframe",
  "getrandom 0.3.4",
  "glam",
@@ -551,6 +552,12 @@ version = "0.1.0"
 [[package]]
 name = "cocad-store"
 version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cocad-params",
+ "png 0.17.16",
+ "serde_json",
+]
 
 [[package]]
 name = "codespan-reporting"

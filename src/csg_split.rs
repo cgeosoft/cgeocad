@@ -23,7 +23,7 @@
 
 use crate::assembly::Kind;
 use crate::mesh::Mesh;
-use crate::openscad::{self, Config};
+use crate::openscad::{self, Config, Engine};
 use crate::params::Param;
 use crate::part_param;
 use crate::parts::{self, Part};

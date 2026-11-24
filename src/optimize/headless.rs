@@ -22,6 +22,7 @@ use crate::openscad::{self, Config};
 use crate::params::{self, Param};
 use crate::part_param;
 use crate::parts;
+use crate::settings::AppSettings;
 use anyhow::{Context, Result, bail};
 use serde_json::Value as Json;
 use std::collections::HashMap;
@@ -481,7 +482,7 @@ pub struct Prepared {
 /// Reads the stored state of `file` (else a new state with the print area
 /// of the settings), applies `opts` and runs the pipeline on `built`.
 pub fn optimize(
-    cfg: &Config,
+    cfg: &AppSettings,
     file: &Path,
     built: &Built,
     opts: &Options,

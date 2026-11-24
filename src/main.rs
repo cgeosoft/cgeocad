@@ -5,7 +5,6 @@
 mod app;
 mod assembly;
 mod csg_split;
-mod definition;
 mod examples;
 mod export;
 mod mcp;
@@ -15,18 +14,31 @@ mod optimize;
 mod part_param;
 mod parts;
 mod pathtrace;
-mod presets;
 mod printer;
-mod recent;
 mod render;
+mod settings;
 mod slicer;
 mod telemetry;
-mod thumbs;
 mod ui;
 mod update;
 
 use cocad_geom::mesh;
 use cocad_params::params;
+use cocad_store::{recent, thumbs};
+
+/// The model definition: the format (`cocad_params`) and its file
+/// (`cocad_store`).
+mod definition {
+    pub use cocad_params::definition::*;
+    pub use cocad_store::definition::*;
+}
+
+/// Parameter sets: apply a set (`cocad_params`), and the files
+/// (`cocad_store`).
+mod presets {
+    pub use cocad_params::presets::*;
+    pub use cocad_store::presets::*;
+}
 
 use anyhow::{Context, Result, bail};
 use std::path::PathBuf;
@@ -354,7 +366,7 @@ fn prepare(b: &Batch) -> Result<(optimize::headless::Built, optimize::headless::
         line_width: b.settings.line_width,
     };
     let p = optimize::headless::optimize(
-        &openscad::Config::load(),
+        &settings::AppSettings::load(),
         &b.file,
         &built,
         &b.print,

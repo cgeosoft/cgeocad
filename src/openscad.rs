@@ -4,9 +4,11 @@
 //! development snapshot (nightly). `check` tells when the binary has no
 //! Manifold, and `install_steps` tells how to get one.
 
+pub use cocad_store::config::{Config, config_dir};
+
 use crate::mesh::{Mesh, read_stl};
 use anyhow::{Result, bail};
-use std::collections::{BTreeSet, HashMap};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -19,149 +21,19 @@ pub struct RenderOutput {
     pub elapsed: Duration,
 }
 
-/// How to run OpenSCAD. Saved in `$XDG_CONFIG_HOME/cocad/config`.
-/// `$OPENSCAD` and `$OPENSCAD_ARGS` override the saved values.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Config {
-    /// Binary path or name. Empty means `openscad` on the PATH.
-    pub binary: String,
-    /// Extra arguments, split at whitespace.
-    pub args: String,
-    /// UI theme: "system", "dark" or "light".
-    pub theme: String,
-    /// Let MCP clients on this computer control the window.
-    pub mcp: bool,
-    /// Ask GitHub for new versions.
-    pub update_check: bool,
-    /// Save the values to the active parameter set when they change.
-    pub autosave_sets: bool,
-    /// The cards of the right panel that the user closed, by title. One
-    /// choice for all models.
-    pub closed_cards: BTreeSet<String>,
-    /// The default print area (Settings > Printer), for a model that has
-    /// no print area of its own yet.
-    pub bed: crate::optimize::Area,
-    /// The printer preset that the user selected for `bed`, so that the
-    /// dropdown shows it when two presets have the same area. Empty: none.
-    pub bed_preset: String,
-}
-
-impl Default for Config {
-    fn default() -> Self {
-        Config {
-            binary: String::new(),
-            args: String::new(),
-            theme: "system".into(),
-            mcp: true,
-            update_check: true,
-            autosave_sets: false,
-            closed_cards: BTreeSet::new(),
-            bed: crate::optimize::Area::default(),
-            bed_preset: String::new(),
-        }
-    }
-}
-
-/// Per-user settings folder: `%APPDATA%\cocad` on Windows,
-/// `~/Library/Application Support/cocad` on macOS, else
-/// `$XDG_CONFIG_HOME/cocad` or `~/.config/cocad`.
-pub fn config_dir() -> Option<PathBuf> {
-    let base = if cfg!(windows) {
-        PathBuf::from(std::env::var_os("APPDATA")?)
-    } else if cfg!(target_os = "macos") {
-        PathBuf::from(std::env::var_os("HOME")?).join("Library/Application Support")
-    } else {
-        std::env::var_os("XDG_CONFIG_HOME")
-            .map(PathBuf::from)
-            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))?
-    };
-    Some(base.join("cocad"))
-}
-
-fn config_path() -> Option<PathBuf> {
-    Some(config_dir()?.join("config"))
-}
-
-impl Config {
-    pub fn load() -> Config {
-        config_path()
-            .and_then(|p| std::fs::read_to_string(p).ok())
-            .map_or_else(Config::default, |text| Config::parse(&text))
-    }
-
-    /// The settings in the text of a config file. Unknown keys and keys of
-    /// older versions do nothing, for example `manifold` (before 0.7).
-    pub fn parse(text: &str) -> Config {
-        let mut c = Config::default();
-        for line in text.lines() {
-            if let Some((k, v)) = line.split_once('=') {
-                let v = v.trim().to_string();
-                match k.trim() {
-                    "openscad" => c.binary = v,
-                    "openscad_args" => c.args = v,
-                    "theme" => c.theme = v,
-                    "mcp" => c.mcp = v != "false",
-                    "update_check" => c.update_check = v != "false",
-                    "autosave_sets" => c.autosave_sets = v == "true",
-                    "bed_preset" => c.bed_preset = v,
-                    "bed_w" | "bed_d" | "bed_h" => {
-                        let ok =
-                            |x: &f32| (crate::printer::MIN_MM..=crate::printer::MAX_MM).contains(x);
-                        if let Some(mm) = v.parse::<f32>().ok().filter(ok) {
-                            match k.trim() {
-                                "bed_w" => c.bed.w = mm,
-                                "bed_d" => c.bed.d = mm,
-                                _ => c.bed.h = mm,
-                            }
-                        }
-                    }
-                    "closed_cards" => {
-                        c.closed_cards = (v.split(','))
-                            .map(str::trim)
-                            .filter(|s| !s.is_empty())
-                            .map(String::from)
-                            .collect();
-                    }
-                    _ => {}
-                }
-            }
-        }
-        c
-    }
-
-    pub fn save(&self) -> Result<()> {
-        let path = config_path().ok_or_else(|| anyhow::anyhow!("no config folder"))?;
-        std::fs::create_dir_all(path.parent().unwrap())?;
-        std::fs::write(&path, self.text())?;
-        Ok(())
-    }
-
-    /// Consent is not here: see `telemetry::set_consent`. A save drops the
-    /// consent keys of older versions.
-    pub(crate) fn text(&self) -> String {
-        let closed: Vec<&str> = self.closed_cards.iter().map(String::as_str).collect();
-        format!(
-            "openscad = {}\nopenscad_args = {}\ntheme = {}\nmcp = {}\nupdate_check = {}\n\
-             autosave_sets = {}\nclosed_cards = {}\nbed_w = {}\nbed_d = {}\nbed_h = {}\n\
-             bed_preset = {}\n",
-            self.binary,
-            self.args,
-            self.theme,
-            self.mcp,
-            self.update_check,
-            self.autosave_sets,
-            closed.join(","),
-            self.bed.w,
-            self.bed.d,
-            self.bed.h,
-            self.bed_preset.trim()
-        )
-    }
-
+/// How to run OpenSCAD with the settings.
+pub trait Engine {
     /// The binary to run: `$OPENSCAD`, else the saved value, else the
     /// first OpenSCAD found with Manifold (nightly first), else the first
     /// OpenSCAD found, else `openscad`.
-    pub fn binary(&self) -> String {
+    fn binary(&self) -> String;
+    /// All extra arguments, with `--backend=manifold` added. A `--backend`
+    /// argument of the user stays and replaces it (see `cgal_arg`).
+    fn args(&self) -> Vec<String>;
+}
+
+impl Engine for Config {
+    fn binary(&self) -> String {
         match std::env::var("OPENSCAD") {
             Ok(b) if !b.is_empty() => b,
             _ if !self.binary.trim().is_empty() => self.binary.trim().to_string(),
@@ -169,9 +41,7 @@ impl Config {
         }
     }
 
-    /// All extra arguments, with `--backend=manifold` added. A `--backend`
-    /// argument of the user stays and replaces it (see `cgal_arg`).
-    pub fn args(&self) -> Vec<String> {
+    fn args(&self) -> Vec<String> {
         let extra = std::env::var("OPENSCAD_ARGS").unwrap_or_else(|_| self.args.clone());
         with_backend(&extra)
     }
@@ -526,50 +396,6 @@ pub fn render(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn config_text_round_trip() {
-        let mut c = Config {
-            binary: "/opt/openscad".into(),
-            args: "--enable=lazy-union".into(),
-            theme: "dark".into(),
-            mcp: false,
-            autosave_sets: true,
-            ..Config::default()
-        };
-        c.closed_cards = ["Mesh", "Print settings"].map(String::from).into();
-        c.bed = crate::optimize::Area {
-            w: 250.0,
-            d: 210.0,
-            h: 220.5,
-        };
-        c.bed_preset = "Creality Ender-3 V3".into();
-        let text = c.text();
-        assert!(
-            text.contains("bed_w = 250\nbed_d = 210\nbed_h = 220.5\n"),
-            "{text}"
-        );
-        assert!(
-            text.contains("closed_cards = Mesh,Print settings\n"),
-            "{text}"
-        );
-        assert_eq!(Config::parse(&text), c);
-        assert_eq!(Config::parse(&Config::default().text()), Config::default());
-    }
-
-    #[test]
-    fn config_reads_old_and_unknown_keys() {
-        let c = Config::parse(
-            "theme = light\nclosed_cards = , Build ,\nmanifold = false\nother = 1\nno equals sign\n",
-        );
-        assert_eq!(c.theme, "light");
-        assert_eq!(c.closed_cards, BTreeSet::from(["Build".to_string()]));
-        assert!(!Config::default().text().contains("manifold"));
-        // Print area values out of the limits keep the default.
-        let c = Config::parse("bed_w = 300\nbed_d = -5\nbed_h = x\n");
-        let default = crate::optimize::Area::default();
-        assert_eq!((c.bed.w, c.bed.d, c.bed.h), (300.0, default.d, default.h));
-    }
 
     #[test]
     fn manifold_is_always_added_unless_the_user_selects_a_backend() {
