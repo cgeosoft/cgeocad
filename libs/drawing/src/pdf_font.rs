@@ -26,16 +26,23 @@ impl PdfFont {
     /// Reads a TrueType font (`.ttf`, or face 0 of a `.ttc`). Gives an error
     /// for bytes that are not a font, or for a font with CFF outlines.
     pub fn from_ttf(data: Vec<u8>) -> Result<PdfFont, DrawingError> {
-        let face = ttf_parser::Face::parse(&data, 0).map_err(|e| DrawingError::Font(e.to_string()))?;
+        let face =
+            ttf_parser::Face::parse(&data, 0).map_err(|e| DrawingError::Font(e.to_string()))?;
         if face.tables().glyf.is_none() {
-            return Err(DrawingError::Font("the font has no TrueType outlines (glyf table)".into()));
+            return Err(DrawingError::Font(
+                "the font has no TrueType outlines (glyf table)".into(),
+            ));
         }
         let name = face
             .names()
             .into_iter()
             .find(|n| n.name_id == ttf_parser::name_id::POST_SCRIPT_NAME)
             .and_then(|n| n.to_string())
-            .map(|s| s.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect::<String>())
+            .map(|s| {
+                s.chars()
+                    .filter(|c| c.is_ascii_alphanumeric() || *c == '-')
+                    .collect::<String>()
+            })
             .filter(|s| !s.is_empty())
             .unwrap_or_else(|| "CoCADFont".into());
         let b = face.global_bounding_box();
@@ -45,8 +52,16 @@ impl PdfFont {
             units_per_em,
             ascender: f64::from(face.ascender()),
             descender: f64::from(face.descender()),
-            cap_height: face.capital_height().map(f64::from).unwrap_or(0.7 * units_per_em),
-            bbox: [f64::from(b.x_min), f64::from(b.y_min), f64::from(b.x_max), f64::from(b.y_max)],
+            cap_height: face
+                .capital_height()
+                .map(f64::from)
+                .unwrap_or(0.7 * units_per_em),
+            bbox: [
+                f64::from(b.x_min),
+                f64::from(b.y_min),
+                f64::from(b.x_max),
+                f64::from(b.y_max),
+            ],
             italic_angle: f64::from(face.italic_angle()),
             data: Vec::new(),
         };
@@ -65,7 +80,10 @@ impl PdfFont {
 
     /// Tells if the font has a glyph for a letter.
     pub fn has_char(&self, ch: char) -> bool {
-        ttf_parser::Face::parse(&self.data, 0).ok().and_then(|f| f.glyph_index(ch)).is_some()
+        ttf_parser::Face::parse(&self.data, 0)
+            .ok()
+            .and_then(|f| f.glyph_index(ch))
+            .is_some()
     }
 }
 
@@ -79,7 +97,11 @@ pub(crate) struct GlyphSet<'a> {
 
 impl<'a> GlyphSet<'a> {
     pub fn new(font: &'a PdfFont) -> GlyphSet<'a> {
-        GlyphSet { face: ttf_parser::Face::parse(&font.data, 0).ok(), upem: font.units_per_em, used: BTreeMap::new() }
+        GlyphSet {
+            face: ttf_parser::Face::parse(&font.data, 0).ok(),
+            upem: font.units_per_em,
+            used: BTreeMap::new(),
+        }
     }
 
     /// Encodes a text as glyph ids (hex, two bytes each) and gives its width in em.
@@ -114,7 +136,11 @@ pub(crate) fn to_unicode_cmap(used: &BTreeMap<u16, (f64, String)>) -> String {
          /CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n\
          1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n",
     );
-    let entries: Vec<(u16, &String)> = used.iter().filter(|(g, (_, s))| **g != 0 && !s.is_empty()).map(|(g, (_, s))| (*g, s)).collect();
+    let entries: Vec<(u16, &String)> = used
+        .iter()
+        .filter(|(g, (_, s))| **g != 0 && !s.is_empty())
+        .map(|(g, (_, s))| (*g, s))
+        .collect();
     for chunk in entries.chunks(100) {
         out.push_str(&format!("{} beginbfchar\n", chunk.len()));
         for (gid, text) in chunk {
@@ -129,14 +155,15 @@ pub(crate) fn to_unicode_cmap(used: &BTreeMap<u16, (f64, String)>) -> String {
 
 /// Widths of Helvetica for the codes 32 to 126, in 1/1000 em.
 const HELVETICA: [u16; 95] = [
-    278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, // space to /
+    278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278,
+    278, // space to /
     556, 556, 556, 556, 556, 556, 556, 556, 556, 556, // 0 to 9
     278, 278, 584, 584, 584, 556, 1015, // : to @
-    667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722,
-    667, 944, 667, 667, 611, // A to Z
+    667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667,
+    611, 722, 667, 944, 667, 667, 611, // A to Z
     278, 278, 278, 469, 556, 333, // [ to `
-    556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556,
-    500, 722, 500, 500, 500, // a to z
+    556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500,
+    278, 556, 500, 722, 500, 500, 500, // a to z
     334, 260, 334, 584, // { to ~
 ];
 

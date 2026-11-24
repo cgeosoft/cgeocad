@@ -77,7 +77,12 @@ pub struct Layer {
 impl Layer {
     /// Makes a layer with a name and no style.
     pub fn new(name: &str) -> Layer {
-        Layer { name: name.to_string(), color: None, width: None, dash: None }
+        Layer {
+            name: name.to_string(),
+            color: None,
+            width: None,
+            dash: None,
+        }
     }
 }
 
@@ -100,7 +105,17 @@ impl From<LayerJson> for Layer {
     fn from(j: LayerJson) -> Layer {
         match j {
             LayerJson::Name(name) => Layer::new(&name),
-            LayerJson::Full { name, color, width, dash } => Layer { name, color, width, dash },
+            LayerJson::Full {
+                name,
+                color,
+                width,
+                dash,
+            } => Layer {
+                name,
+                color,
+                width,
+                dash,
+            },
         }
     }
 }
@@ -110,7 +125,12 @@ impl From<Layer> for LayerJson {
         if l.color.is_none() && l.width.is_none() && l.dash.is_none() {
             LayerJson::Name(l.name)
         } else {
-            LayerJson::Full { name: l.name, color: l.color, width: l.width, dash: l.dash }
+            LayerJson::Full {
+                name: l.name,
+                color: l.color,
+                width: l.width,
+                dash: l.dash,
+            }
         }
     }
 }
@@ -200,7 +220,14 @@ pub struct Item {
 impl Item {
     /// Makes an item with a shape on a layer, with no own style.
     pub fn new(layer: &str, shape: Shape) -> Item {
-        Item { shape, layer: layer.to_string(), color: None, width: None, dash: None, fill: Fill::None }
+        Item {
+            shape,
+            layer: layer.to_string(),
+            color: None,
+            width: None,
+            dash: None,
+            fill: Fill::None,
+        }
     }
 }
 
@@ -220,7 +247,14 @@ pub struct Style {
 impl Page {
     /// Makes an empty page with a paper size in mm, at 1:1.
     pub fn new(width: f64, height: f64) -> Page {
-        Page { size: [width, height], unit: default_unit(), scale: 1.0, origin: [0.0, 0.0], layers: Vec::new(), items: Vec::new() }
+        Page {
+            size: [width, height],
+            unit: default_unit(),
+            scale: 1.0,
+            origin: [0.0, 0.0],
+            layers: Vec::new(),
+            items: Vec::new(),
+        }
     }
 
     /// Reads one page from JSON text.
@@ -268,15 +302,34 @@ impl Page {
     /// else the defaults.
     pub fn style(&self, item: &Item) -> Style {
         let layer = self.layer(&item.layer);
-        let color = item.color.as_deref().or(layer.and_then(|l| l.color.as_deref())).unwrap_or(DEFAULT_COLOR);
-        let width = item.width.or(layer.and_then(|l| l.width)).unwrap_or(DEFAULT_WIDTH);
-        let dash = item.dash.clone().or_else(|| layer.and_then(|l| l.dash.clone())).unwrap_or_default();
-        Style { rgb: parse_color(color).unwrap_or([0, 0, 0]), width, dash, fill: item.fill }
+        let color = item
+            .color
+            .as_deref()
+            .or(layer.and_then(|l| l.color.as_deref()))
+            .unwrap_or(DEFAULT_COLOR);
+        let width = item
+            .width
+            .or(layer.and_then(|l| l.width))
+            .unwrap_or(DEFAULT_WIDTH);
+        let dash = item
+            .dash
+            .clone()
+            .or_else(|| layer.and_then(|l| l.dash.clone()))
+            .unwrap_or_default();
+        Style {
+            rgb: parse_color(color).unwrap_or([0, 0, 0]),
+            width,
+            dash,
+            fill: item.fill,
+        }
     }
 
     /// Changes a drawing point to a paper point in mm, y up.
     pub fn to_paper(&self, p: [f64; 2]) -> [f64; 2] {
-        [self.origin[0] + p[0] * self.scale, self.origin[1] + p[1] * self.scale]
+        [
+            self.origin[0] + p[0] * self.scale,
+            self.origin[1] + p[1] * self.scale,
+        ]
     }
 
     /// Changes a paper point in mm to a drawing point.
@@ -295,7 +348,12 @@ impl Page {
             for p in geom::outline_points(&item.shape, s) {
                 b = Some(match b {
                     None => [p[0], p[1], p[0], p[1]],
-                    Some(b) => [b[0].min(p[0]), b[1].min(p[1]), b[2].max(p[0]), b[3].max(p[1])],
+                    Some(b) => [
+                        b[0].min(p[0]),
+                        b[1].min(p[1]),
+                        b[2].max(p[0]),
+                        b[3].max(p[1]),
+                    ],
                 });
             }
         }
@@ -316,8 +374,12 @@ impl Page {
         let mut scale = fit_scale([b[2] - b[0], b[3] - b[1]], area);
         // Text keeps its paper size, so check again with the chosen scale.
         for _ in 0..STANDARD_SCALES.len() {
-            let Some(bs) = self.bounds_at_scale(scale) else { break };
-            if (bs[2] - bs[0]) * scale <= area[0] + 1e-9 && (bs[3] - bs[1]) * scale <= area[1] + 1e-9 {
+            let Some(bs) = self.bounds_at_scale(scale) else {
+                break;
+            };
+            if (bs[2] - bs[0]) * scale <= area[0] + 1e-9
+                && (bs[3] - bs[1]) * scale <= area[1] + 1e-9
+            {
                 break;
             }
             match next_scale(scale) {
@@ -353,32 +415,28 @@ impl Page {
         let mid = at[0] + 50.0;
         self.push(Item::new(
             CHECK_LAYER,
-            Shape::Text { at: self.from_paper([mid, at[1] + 2.5]), size: 3.0, text: "100 mm".into(), align: Align::Center },
+            Shape::Text {
+                at: self.from_paper([mid, at[1] + 2.5]),
+                size: 3.0,
+                text: "100 mm".into(),
+                align: Align::Center,
+            },
         ));
         self.push(Item::new(
             CHECK_LAYER,
-            Shape::Text { at: self.from_paper([mid, at[1] - 5.5]), size: 3.0, text: scale_text(self.scale), align: Align::Center },
+            Shape::Text {
+                at: self.from_paper([mid, at[1] - 5.5]),
+                size: 3.0,
+                text: scale_text(self.scale),
+                align: Align::Center,
+            },
         ));
     }
 }
 
 /// The scales that `fit_scale` tries, largest first, as paper mm for each drawing mm.
 pub const STANDARD_SCALES: [f64; 16] = [
-    1.0,
-    0.5,
-    0.4,
-    0.25,
-    0.2,
-    0.1,
-    0.05,
-    0.04,
-    0.025,
-    0.02,
-    0.01,
-    0.005,
-    0.004,
-    0.0025,
-    0.002,
+    1.0, 0.5, 0.4, 0.25, 0.2, 0.1, 0.05, 0.04, 0.025, 0.02, 0.01, 0.005, 0.004, 0.0025, 0.002,
     0.001,
 ];
 
@@ -414,8 +472,13 @@ pub fn scale_text(scale: f64) -> String {
 pub fn parse_color(text: &str) -> Option<[u8; 3]> {
     let h = text.strip_prefix('#')?;
     let v: Vec<u8> = match h.len() {
-        6 => (0..3).map(|i| u8::from_str_radix(&h[2 * i..2 * i + 2], 16).ok()).collect::<Option<_>>()?,
-        3 => h.chars().map(|c| c.to_digit(16).map(|d| (d * 17) as u8)).collect::<Option<_>>()?,
+        6 => (0..3)
+            .map(|i| u8::from_str_radix(&h[2 * i..2 * i + 2], 16).ok())
+            .collect::<Option<_>>()?,
+        3 => h
+            .chars()
+            .map(|c| c.to_digit(16).map(|d| (d * 17) as u8))
+            .collect::<Option<_>>()?,
         _ => return None,
     };
     Some([v[0], v[1], v[2]])

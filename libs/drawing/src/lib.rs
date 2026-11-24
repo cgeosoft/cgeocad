@@ -55,8 +55,9 @@ mod svg;
 
 pub use dxf::write_dxf;
 pub use model::{
-    Align, CHECK_LAYER, DEFAULT_COLOR, DEFAULT_WIDTH, DrawingError, Fill, HATCH_ANGLE, HATCH_SPACING, Item, Layer,
-    Page, STANDARD_SCALES, Shape, Style, fit_scale, parse_color, scale_text,
+    Align, CHECK_LAYER, DEFAULT_COLOR, DEFAULT_WIDTH, DrawingError, Fill, HATCH_ANGLE,
+    HATCH_SPACING, Item, Layer, Page, STANDARD_SCALES, Shape, Style, fit_scale, parse_color,
+    scale_text,
 };
 pub use pdf::write_pdf;
 pub use pdf_font::PdfFont;

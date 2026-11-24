@@ -49,7 +49,11 @@ fn stroke_attrs(style: &Style) -> String {
         let d: Vec<String> = style.dash.iter().map(|v| fmt_num(*v)).collect();
         let _ = write!(a, r#" stroke-dasharray="{}""#, d.join(" "));
     }
-    let fill = if style.fill == Fill::Solid { hex(style.rgb) } else { "none".into() };
+    let fill = if style.fill == Fill::Solid {
+        hex(style.rgb)
+    } else {
+        "none".into()
+    };
     let _ = write!(a, r#" fill="{fill}""#);
     a
 }
@@ -89,9 +93,19 @@ fn write_item(out: &mut String, page: &Page, item: &Item) {
             );
         }
         Shape::Line { from, to } => {
-            let _ = writeln!(out, r#"<path d="M {} L {}"{}/>"#, pt(page, *from), pt(page, *to), stroke_attrs(&style));
+            let _ = writeln!(
+                out,
+                r#"<path d="M {} L {}"{}/>"#,
+                pt(page, *from),
+                pt(page, *to),
+                stroke_attrs(&style)
+            );
         }
-        Shape::Path { points, bulges, closed } => {
+        Shape::Path {
+            points,
+            bulges,
+            closed,
+        } => {
             if points.is_empty() {
                 return;
             }
@@ -115,7 +129,12 @@ fn write_item(out: &mut String, page: &Page, item: &Item) {
             }
             let _ = writeln!(out, r#"<path d="{d}"{}/>"#, stroke_attrs(&style));
         }
-        Shape::Text { at, size, text, align } => {
+        Shape::Text {
+            at,
+            size,
+            text,
+            align,
+        } => {
             let c = page.to_paper(*at);
             let anchor = match align {
                 Align::Left => "start",

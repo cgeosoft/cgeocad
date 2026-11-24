@@ -46,7 +46,14 @@ pub fn bulge_arc(a: [f64; 2], b: [f64; 2], bulge: f64) -> Option<Arc> {
     let center = [mid[0] + n[0] * h, mid[1] + n[1] * h];
     let r = d * (1.0 + bulge * bulge) / (4.0 * bulge.abs());
     let start = (a[1] - center[1]).atan2(a[0] - center[0]);
-    Some(Arc { from: a, to: b, center, r, start, sweep })
+    Some(Arc {
+        from: a,
+        to: b,
+        center,
+        r,
+        start,
+        sweep,
+    })
 }
 
 /// Gives the segments of a path. `bulges[i]` belongs to the segment that
@@ -78,7 +85,10 @@ pub fn arc_points(arc: &Arc) -> Vec<[f64; 2]> {
                 return arc.to;
             }
             let t = arc.start + arc.sweep * i as f64 / steps as f64;
-            [arc.center[0] + arc.r * t.cos(), arc.center[1] + arc.r * t.sin()]
+            [
+                arc.center[0] + arc.r * t.cos(),
+                arc.center[1] + arc.r * t.sin(),
+            ]
         })
         .collect()
 }
@@ -95,7 +105,11 @@ pub fn arc_beziers(arc: &Arc) -> Vec<[[f64; 2]; 3]> {
             let t0 = arc.start + phi * i as f64;
             let t1 = t0 + phi;
             let p0 = [c[0] + r * t0.cos(), c[1] + r * t0.sin()];
-            let p3 = if i + 1 == parts { arc.to } else { [c[0] + r * t1.cos(), c[1] + r * t1.sin()] };
+            let p3 = if i + 1 == parts {
+                arc.to
+            } else {
+                [c[0] + r * t1.cos(), c[1] + r * t1.sin()]
+            };
             let c1 = [p0[0] - k * r * t0.sin(), p0[1] + k * r * t0.cos()];
             let c2 = [p3[0] + k * r * t1.sin(), p3[1] - k * r * t1.cos()];
             [c1, c2, p3]
@@ -137,12 +151,17 @@ pub fn polygon(shape: &Shape) -> Option<Vec<[f64; 2]>> {
             [at[0] + size[0], at[1] + size[1]],
             [at[0], at[1] + size[1]],
         ]),
-        Shape::Circle { at, r } => {
-            Some((0..72).map(|i| i as f64 * PI / 36.0).map(|t| [at[0] + r * t.cos(), at[1] + r * t.sin()]).collect())
-        }
-        Shape::Path { points, bulges, closed: true } if points.len() >= 3 || !bulges.is_empty() => {
-            Some(flatten_path(points, bulges, true))
-        }
+        Shape::Circle { at, r } => Some(
+            (0..72)
+                .map(|i| i as f64 * PI / 36.0)
+                .map(|t| [at[0] + r * t.cos(), at[1] + r * t.sin()])
+                .collect(),
+        ),
+        Shape::Path {
+            points,
+            bulges,
+            closed: true,
+        } if points.len() >= 3 || !bulges.is_empty() => Some(flatten_path(points, bulges, true)),
         _ => None,
     }
 }
@@ -158,8 +177,17 @@ pub fn outline_points(shape: &Shape, scale: f64) -> Vec<[f64; 2]> {
     match shape {
         Shape::Circle { at, r } => vec![[at[0] - r, at[1] - r], [at[0] + r, at[1] + r]],
         Shape::Line { from, to } => vec![*from, *to],
-        Shape::Path { points, bulges, closed } => flatten_path(points, bulges, *closed),
-        Shape::Text { at, size, text, align } => {
+        Shape::Path {
+            points,
+            bulges,
+            closed,
+        } => flatten_path(points, bulges, *closed),
+        Shape::Text {
+            at,
+            size,
+            text,
+            align,
+        } => {
             let w = text_width_estimate(text, *size, scale);
             let x0 = match align {
                 Align::Left => at[0],
@@ -182,7 +210,10 @@ pub fn hatch(polygon: &[[f64; 2]], spacing: f64, angle_deg: f64) -> Vec<([f64; 2
     let t = angle_deg.to_radians();
     let (s, c) = t.sin_cos();
     // Turn the polygon so that the hatch lines are horizontal.
-    let rot: Vec<[f64; 2]> = polygon.iter().map(|p| [p[0] * c + p[1] * s, -p[0] * s + p[1] * c]).collect();
+    let rot: Vec<[f64; 2]> = polygon
+        .iter()
+        .map(|p| [p[0] * c + p[1] * s, -p[0] * s + p[1] * c])
+        .collect();
     let ymin = rot.iter().map(|p| p[1]).fold(f64::INFINITY, f64::min);
     let ymax = rot.iter().map(|p| p[1]).fold(f64::NEG_INFINITY, f64::max);
     let count = ((ymax - ymin) / spacing).floor() as i64;

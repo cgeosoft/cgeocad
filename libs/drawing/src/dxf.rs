@@ -40,13 +40,19 @@ pub fn write_dxf(page: &Page) -> String {
 
     // Layers first, so that the line types are known.
     let mut layers: Vec<(String, i32, String)> = vec![("0".into(), 7, "CONTINUOUS".into())];
-    let add_layer = |name: String, aci: i32, lt: String, layers: &mut Vec<(String, i32, String)>| {
-        if !layers.iter().any(|l| l.0 == name) {
-            layers.push((name, aci, lt));
-        }
-    };
+    let add_layer =
+        |name: String, aci: i32, lt: String, layers: &mut Vec<(String, i32, String)>| {
+            if !layers.iter().any(|l| l.0 == name) {
+                layers.push((name, aci, lt));
+            }
+        };
     for l in &page.layers {
-        let aci = l.color.as_deref().and_then(parse_color).map(aci).unwrap_or(7);
+        let aci = l
+            .color
+            .as_deref()
+            .and_then(parse_color)
+            .map(aci)
+            .unwrap_or(7);
         let lt = dash_name(l.dash.as_deref().unwrap_or(&[]));
         add_layer(layer_name(&l.name), aci, lt, &mut layers);
     }
@@ -161,11 +167,25 @@ fn write_entity(d: &mut Dxf, item: &Item, common: &str, scale: f64) {
             d.pair(40, &f6(*r));
         }
         Shape::Rect { at, size } => {
-            let pts = [*at, [at[0] + size[0], at[1]], [at[0] + size[0], at[1] + size[1]], [at[0], at[1] + size[1]]];
+            let pts = [
+                *at,
+                [at[0] + size[0], at[1]],
+                [at[0] + size[0], at[1] + size[1]],
+                [at[0], at[1] + size[1]],
+            ];
             d.polyline(common, &pts, &[], true);
         }
-        Shape::Path { points, bulges, closed } => d.polyline(common, points, bulges, *closed),
-        Shape::Text { at, size, text, align } => {
+        Shape::Path {
+            points,
+            bulges,
+            closed,
+        } => d.polyline(common, points, bulges, *closed),
+        Shape::Text {
+            at,
+            size,
+            text,
+            align,
+        } => {
             d.pair(0, "TEXT");
             d.out.push_str(common);
             d.pt(10, *at);
@@ -249,7 +269,15 @@ fn layer_name(name: &str) -> String {
     if name.is_empty() {
         return "0".into();
     }
-    name.chars().map(|c| if c.is_ascii_alphanumeric() || "_-$".contains(c) { c } else { '_' }).collect()
+    name.chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || "_-$".contains(c) {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect()
 }
 
 fn dxf_text(text: &str) -> String {

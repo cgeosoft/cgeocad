@@ -19,8 +19,15 @@ pub fn write_pdf(pages: &[Page], font: Option<&PdfFont>) -> Vec<u8> {
     let blank = [Page::new(210.0, 297.0)];
     let pages = if pages.is_empty() { &blank[..] } else { pages };
     let mut glyphs = font.map(GlyphSet::new);
-    let contents: Vec<String> = pages.iter().map(|p| page_content(p, glyphs.as_mut())).collect();
-    let has_text = pages.iter().any(|p| p.items.iter().any(|i| matches!(i.shape, Shape::Text { .. })));
+    let contents: Vec<String> = pages
+        .iter()
+        .map(|p| page_content(p, glyphs.as_mut()))
+        .collect();
+    let has_text = pages.iter().any(|p| {
+        p.items
+            .iter()
+            .any(|i| matches!(i.shape, Shape::Text { .. }))
+    });
 
     let mut w = PdfOut::new();
     let n = pages.len();
@@ -29,10 +36,17 @@ pub fn write_pdf(pages: &[Page], font: Option<&PdfFont>) -> Vec<u8> {
 
     w.obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
     let kids: Vec<String> = (0..n).map(|i| format!("{} 0 R", page_id(i))).collect();
-    w.obj(2, &format!("<< /Type /Pages /Kids [{}] /Count {n} >>", kids.join(" ")));
+    w.obj(
+        2,
+        &format!("<< /Type /Pages /Kids [{}] /Count {n} >>", kids.join(" ")),
+    );
     w.obj(3, "<< /Producer (cocad-drawing) >>");
     for (i, (page, content)) in pages.iter().zip(&contents).enumerate() {
-        let res = if has_text { format!("<< /Font << /F1 {font_id} 0 R >> >>") } else { "<< >>".into() };
+        let res = if has_text {
+            format!("<< /Font << /F1 {font_id} 0 R >> >>")
+        } else {
+            "<< >>".into()
+        };
         w.obj(
             page_id(i),
             &format!(
@@ -98,7 +112,12 @@ fn write_type0(w: &mut PdfOut, id: usize, font: &PdfFont, set: &GlyphSet) {
             id + 3
         ),
     );
-    w.stream(id + 3, &format!("/Length1 {}", font.data().len()), font.data(), true);
+    w.stream(
+        id + 3,
+        &format!("/Length1 {}", font.data().len()),
+        font.data(),
+        true,
+    );
     w.stream(id + 4, "", to_unicode_cmap(&set.used).as_bytes(), true);
 }
 
@@ -107,7 +126,13 @@ fn page_content(page: &Page, mut glyphs: Option<&mut GlyphSet>) -> String {
     let mut c = format!("{} 0 0 {} 0 0 cm\n1 J 1 j\n", num(PT), num(PT));
     for item in &page.items {
         let style = page.style(item);
-        if let Shape::Text { at, size, text, align } = &item.shape {
+        if let Shape::Text {
+            at,
+            size,
+            text,
+            align,
+        } = &item.shape
+        {
             let (hex, em) = match glyphs.as_deref_mut() {
                 Some(g) => g.encode(text),
                 None => encode_win_ansi(text),
@@ -145,7 +170,14 @@ fn page_content(page: &Page, mut glyphs: Option<&mut GlyphSet>) -> String {
                 let _ = writeln!(c, "{} w [] 0 d", num(style.width / 2.0));
                 for (a, b) in lines {
                     let (a, b) = (page.to_paper(a), page.to_paper(b));
-                    let _ = writeln!(c, "{} {} m {} {} l", num(a[0]), num(a[1]), num(b[0]), num(b[1]));
+                    let _ = writeln!(
+                        c,
+                        "{} {} m {} {} l",
+                        num(a[0]),
+                        num(a[1]),
+                        num(b[0]),
+                        num(b[1])
+                    );
                 }
                 c.push_str("S\n");
             }
@@ -156,7 +188,14 @@ fn page_content(page: &Page, mut glyphs: Option<&mut GlyphSet>) -> String {
 
 fn set_style(c: &mut String, s: &Style) {
     let dash: Vec<String> = s.dash.iter().map(|v| num(*v)).collect();
-    let _ = writeln!(c, "{} RG {} rg {} w [{}] 0 d", rgb(s.rgb), rgb(s.rgb), num(s.width), dash.join(" "));
+    let _ = writeln!(
+        c,
+        "{} RG {} rg {} w [{}] 0 d",
+        rgb(s.rgb),
+        rgb(s.rgb),
+        num(s.width),
+        dash.join(" ")
+    );
 }
 
 /// Writes the path operators of a shape on paper. Tells if the path is closed.
@@ -185,7 +224,14 @@ fn path_ops(c: &mut String, page: &Page, item: &Item) -> bool {
         }
         Shape::Circle { at, r } => {
             let start = [at[0] + r, at[1]];
-            let arc = geom::Arc { from: start, to: start, center: *at, r: *r, start: 0.0, sweep: 2.0 * std::f64::consts::PI };
+            let arc = geom::Arc {
+                from: start,
+                to: start,
+                center: *at,
+                r: *r,
+                start: 0.0,
+                sweep: 2.0 * std::f64::consts::PI,
+            };
             let _ = writeln!(c, "{} m", p(start));
             curve(c, &arc);
             c.push_str("h\n");
@@ -195,8 +241,14 @@ fn path_ops(c: &mut String, page: &Page, item: &Item) -> bool {
             let _ = writeln!(c, "{} m {} l", p(*from), p(*to));
             false
         }
-        Shape::Path { points, bulges, closed } => {
-            let Some(first) = points.first() else { return false };
+        Shape::Path {
+            points,
+            bulges,
+            closed,
+        } => {
+            let Some(first) = points.first() else {
+                return false;
+            };
             let _ = writeln!(c, "{} m", p(*first));
             for seg in geom::path_segments(points, bulges, *closed) {
                 match seg {
@@ -216,7 +268,12 @@ fn path_ops(c: &mut String, page: &Page, item: &Item) -> bool {
 }
 
 fn rgb(v: [u8; 3]) -> String {
-    format!("{} {} {}", num(f64::from(v[0]) / 255.0), num(f64::from(v[1]) / 255.0), num(f64::from(v[2]) / 255.0))
+    format!(
+        "{} {} {}",
+        num(f64::from(v[0]) / 255.0),
+        num(f64::from(v[1]) / 255.0),
+        num(f64::from(v[2]) / 255.0)
+    )
 }
 
 fn num(v: f64) -> String {
@@ -233,23 +290,36 @@ impl PdfOut {
     fn new() -> PdfOut {
         let mut buf = b"%PDF-1.7\n%".to_vec();
         buf.extend_from_slice(&[0xE2, 0xE3, 0xCF, 0xD3, b'\n']);
-        PdfOut { buf, offsets: Vec::new() }
+        PdfOut {
+            buf,
+            offsets: Vec::new(),
+        }
     }
 
     fn obj(&mut self, id: usize, body: &str) {
         self.offsets.push((id, self.buf.len()));
-        self.buf.extend_from_slice(format!("{id} 0 obj\n{body}\nendobj\n").as_bytes());
+        self.buf
+            .extend_from_slice(format!("{id} 0 obj\n{body}\nendobj\n").as_bytes());
     }
 
     fn stream(&mut self, id: usize, extra: &str, data: &[u8], compress: bool) {
         self.offsets.push((id, self.buf.len()));
         let (bytes, filter) = if compress {
-            (miniz_oxide::deflate::compress_to_vec_zlib(data, 6), " /Filter /FlateDecode")
+            (
+                miniz_oxide::deflate::compress_to_vec_zlib(data, 6),
+                " /Filter /FlateDecode",
+            )
         } else {
             (data.to_vec(), "")
         };
         let sep = if extra.is_empty() { "" } else { " " };
-        self.buf.extend_from_slice(format!("{id} 0 obj\n<< /Length {}{filter}{sep}{extra} >>\nstream\n", bytes.len()).as_bytes());
+        self.buf.extend_from_slice(
+            format!(
+                "{id} 0 obj\n<< /Length {}{filter}{sep}{extra} >>\nstream\n",
+                bytes.len()
+            )
+            .as_bytes(),
+        );
         self.buf.extend_from_slice(&bytes);
         self.buf.extend_from_slice(b"\nendstream\nendobj\n");
     }
@@ -268,7 +338,10 @@ impl PdfOut {
             let _ = writeln!(t, "{off:010} 00000 n ");
             next += 1;
         }
-        let _ = write!(t, "trailer\n<< /Size {size} /Root 1 0 R /Info 3 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        let _ = write!(
+            t,
+            "trailer\n<< /Size {size} /Root 1 0 R /Info 3 0 R >>\nstartxref\n{xref}\n%%EOF\n"
+        );
         self.buf.extend_from_slice(t.as_bytes());
         self.buf
     }
