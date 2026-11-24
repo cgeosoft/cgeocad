@@ -1,3 +1,6 @@
 target/
 *.deb
 dist/
+
+# Private notes and data for PLAN.md
+plan-local/
