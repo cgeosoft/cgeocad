@@ -136,7 +136,10 @@ pub struct Failure {
 impl Failure {
     /// Makes a failure from a code and a text.
     pub fn new(code: impl Into<String>, text: impl Into<String>) -> Self {
-        Failure { code: code.into(), text: text.into() }
+        Failure {
+            code: code.into(),
+            text: text.into(),
+        }
     }
 }
 

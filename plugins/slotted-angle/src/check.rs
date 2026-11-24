@@ -1,7 +1,8 @@
 //! The hole check and the collision check of the angles of a frame.
 
 use crate::geometry::{
-    V3, angle_length, distance_to_segment, dot, flange_box, hole_axis, hole_local, penetration, to_local, to_model,
+    V3, angle_length, distance_to_segment, dot, flange_box, hole_axis, hole_local, penetration,
+    to_local, to_model,
 };
 use crate::marks::Angle;
 use crate::plan::piece_holes;
@@ -73,21 +74,40 @@ pub fn bolts(profile: &Profile, angles: &[Angle], bolt: f64) -> Vec<Bolt> {
                             continue;
                         }
                         let q = to_local(&b.matrix, p);
-                        let (x, y, normal) = if fb == 0 { (q[0], q[1], q[2]) } else { (q[0], q[2], q[1]) };
+                        let (x, y, normal) = if fb == 0 {
+                            (q[0], q[1], q[2])
+                        } else {
+                            (q[0], q[2], q[1])
+                        };
                         let lb = angle_length(profile, b.units);
                         let flat = (-t / 2.0 - CONTACT..=1.5 * t + CONTACT).contains(&normal);
-                        if !flat || !(0.0..=lb).contains(&x) || !(0.0..=profile.flange).contains(&y) {
+                        if !flat || !(0.0..=lb).contains(&x) || !(0.0..=profile.flange).contains(&y)
+                        {
                             continue;
                         }
-                        let kb = ((x / profile.step).round().max(0.0) as u32).min(piece_holes(b.units));
+                        let kb =
+                            ((x / profile.step).round().max(0.0) as u32).min(piece_holes(b.units));
                         let pair = order((a.id, fa, ka), (b.id, fb, kb));
                         if seen.contains(&pair) {
                             continue;
                         }
                         seen.push(pair);
                         let kind = profile.kind_from_cut(kb);
-                        let state = bolt_state(profile, kind, x - kb as f64 * profile.step, y - profile.hole_line, bolt);
-                        out.push(Bolt { angle: a.id, other: b.id, at: p, hole: kb, kind, state });
+                        let state = bolt_state(
+                            profile,
+                            kind,
+                            x - kb as f64 * profile.step,
+                            y - profile.hole_line,
+                            bolt,
+                        );
+                        out.push(Bolt {
+                            angle: a.id,
+                            other: b.id,
+                            at: p,
+                            hole: kb,
+                            kind,
+                            state,
+                        });
                     }
                 }
             }
@@ -106,8 +126,16 @@ fn bolt_state(profile: &Profile, kind: HoleKind, dx: f64, dy: f64, bolt: f64) ->
     // The other hole: half the length of its middle line along x and y, and its radius.
     let (hx, hy, rb) = match kind {
         HoleKind::Round => (0.0, 0.0, profile.round / 2.0),
-        HoleKind::Along => ((profile.along[0] - profile.along[1]).max(0.0) / 2.0, 0.0, profile.along[1] / 2.0),
-        HoleKind::Across => (0.0, (profile.across[1] - profile.across[0]).max(0.0) / 2.0, profile.across[0] / 2.0),
+        HoleKind::Along => (
+            (profile.along[0] - profile.along[1]).max(0.0) / 2.0,
+            0.0,
+            profile.along[1] / 2.0,
+        ),
+        HoleKind::Across => (
+            0.0,
+            (profile.across[1] - profile.across[0]).max(0.0) / 2.0,
+            profile.across[0] / 2.0,
+        ),
     };
     let d = distance_to_segment(dx, dy, hx, hy);
     if d >= ra + rb {
@@ -117,7 +145,11 @@ fn bolt_state(profile: &Profile, kind: HoleKind, dx: f64, dy: f64, bolt: f64) ->
         return BoltState::Across;
     }
     let r = bolt / 2.0;
-    if d <= (ra - r) + (rb - r) + 1e-6 { BoltState::Pass } else { BoltState::Tight }
+    if d <= (ra - r) + (rb - r) + 1e-6 {
+        BoltState::Pass
+    } else {
+        BoltState::Tight
+    }
 }
 
 /// One pair of angles that pass through each other.
@@ -133,7 +165,10 @@ pub struct Collision {
 
 /// Finds the pairs of angles whose flanges pass through each other. Touching flanges are correct.
 pub fn collisions(profile: &Profile, angles: &[Angle]) -> Vec<Collision> {
-    let boxes: Vec<_> = angles.iter().map(|a| [flange_box(profile, a, 0), flange_box(profile, a, 1)]).collect();
+    let boxes: Vec<_> = angles
+        .iter()
+        .map(|a| [flange_box(profile, a, 0), flange_box(profile, a, 1)])
+        .collect();
     let mut out = Vec::new();
     for i in 0..angles.len() {
         for j in i + 1..angles.len() {
@@ -144,7 +179,11 @@ pub fn collisions(profile: &Profile, angles: &[Angle]) -> Vec<Collision> {
                 }
             }
             if depth > OVERLAP {
-                out.push(Collision { a: angles[i].id, b: angles[j].id, depth });
+                out.push(Collision {
+                    a: angles[i].id,
+                    b: angles[j].id,
+                    depth,
+                });
             }
         }
     }
@@ -152,7 +191,12 @@ pub fn collisions(profile: &Profile, angles: &[Angle]) -> Vec<Collision> {
 }
 
 /// The findings of the bolts and the collisions.
-pub fn findings(profile: &Profile, bolts: &[Bolt], collisions: &[Collision], bolt: f64) -> Vec<Finding> {
+pub fn findings(
+    profile: &Profile,
+    bolts: &[Bolt],
+    collisions: &[Collision],
+    bolt: f64,
+) -> Vec<Finding> {
     let mut out = Vec::new();
     for b in bolts {
         let (code, text) = match b.state {
@@ -166,13 +210,21 @@ pub fn findings(profile: &Profile, bolts: &[Bolt], collisions: &[Collision], bol
             ),
             BoltState::Tight => (
                 "bolt-tight",
-                format!("A bolt of {bolt} mm does not go through both holes. Check the place of the angles."),
+                format!(
+                    "A bolt of {bolt} mm does not go through both holes. Check the place of the angles."
+                ),
             ),
-            BoltState::NoHole => {
-                ("bolt-no-hole", "An end hole of an angle is on the other angle, but not on a hole.".to_string())
-            }
+            BoltState::NoHole => (
+                "bolt-no-hole",
+                "An end hole of an angle is on the other angle, but not on a hole.".to_string(),
+            ),
         };
-        out.push(Finding { level: Level::Warning, code: code.into(), text, facts: vec![b.angle, b.other] });
+        out.push(Finding {
+            level: Level::Warning,
+            code: code.into(),
+            text,
+            facts: vec![b.angle, b.other],
+        });
     }
     for c in collisions {
         out.push(Finding {

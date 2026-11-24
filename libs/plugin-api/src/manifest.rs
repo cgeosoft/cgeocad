@@ -144,7 +144,8 @@ impl Manifest {
     /// Reads a manifest from the text of `plugin.toml`. Unknown keys are ignored.
     pub fn parse(text: &str) -> Result<Manifest, ManifestError> {
         let value = crate::toml_lite::parse(text).map_err(ManifestError)?;
-        let manifest: Manifest = serde_json::from_value(value).map_err(|e| ManifestError(e.to_string()))?;
+        let manifest: Manifest =
+            serde_json::from_value(value).map_err(|e| ManifestError(e.to_string()))?;
         if manifest.id.is_empty() {
             return Err(ManifestError("the id is empty".into()));
         }

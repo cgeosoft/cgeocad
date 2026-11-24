@@ -31,11 +31,22 @@ pub trait Plugin {
     /// Gives the settings and the mark kinds of the plugin, in the shape of [`crate::Describe`].
     fn describe(&mut self) -> Value;
     /// Reads the facts and gives rows, findings and overlays.
-    fn analyze(&mut self, host: &mut dyn Host, facts: &[Fact], settings: &Value) -> Result<Analysis, Failure>;
+    fn analyze(
+        &mut self,
+        host: &mut dyn Host,
+        facts: &[Fact],
+        settings: &Value,
+    ) -> Result<Analysis, Failure>;
     /// Gives the widget tree of a tab, card or window, in the shape of [`crate::Panel`].
     fn panel(&mut self, host: &mut dyn Host, id: &str, state: &Value) -> Result<Value, Failure>;
     /// Handles an event of a widget, in the shape of [`crate::Event`]. Gives the new widget tree.
-    fn event(&mut self, host: &mut dyn Host, id: &str, event: &Value, state: &Value) -> Result<Value, Failure>;
+    fn event(
+        &mut self,
+        host: &mut dyn Host,
+        id: &str,
+        event: &Value,
+        state: &Value,
+    ) -> Result<Value, Failure>;
     /// Runs an action of the manifest.
     fn act(&mut self, host: &mut dyn Host, id: &str, input: &Value) -> Result<Value, Failure>;
     /// Makes a document of the manifest as drawing pages.

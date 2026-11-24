@@ -11,7 +11,11 @@ pub fn parse(text: &str) -> Result<Value, String> {
     let mut root = Map::new();
     // The path of the table that gets the next keys: None is the root.
     let mut current: Option<(String, bool)> = None;
-    let mut p = Reader { s: text.as_bytes(), i: 0, line: 1 };
+    let mut p = Reader {
+        s: text.as_bytes(),
+        i: 0,
+        line: 1,
+    };
     loop {
         p.skip_space_and_newlines();
         if p.eof() {
@@ -30,7 +34,9 @@ pub fn parse(text: &str) -> Result<Value, String> {
             p.i += close.len();
             p.end_of_line()?;
             if array {
-                let entry = root.entry(name.clone()).or_insert_with(|| Value::Array(Vec::new()));
+                let entry = root
+                    .entry(name.clone())
+                    .or_insert_with(|| Value::Array(Vec::new()));
                 match entry {
                     Value::Array(list) => list.push(Value::Object(Map::new())),
                     _ => return Err(p.err(&format!("`{name}` is not an array of tables"))),
@@ -136,7 +142,8 @@ impl Reader<'_> {
             Some(b'\'') => self.literal_string(),
             _ => {
                 let start = self.i;
-                while matches!(self.peek(), Some(c) if c.is_ascii_alphanumeric() || c == b'_' || c == b'-') {
+                while matches!(self.peek(), Some(c) if c.is_ascii_alphanumeric() || c == b'_' || c == b'-')
+                {
                     self.i += 1;
                 }
                 if self.i == start {
@@ -171,7 +178,8 @@ impl Reader<'_> {
 
     fn number(&mut self) -> Result<Value, String> {
         let start = self.i;
-        while matches!(self.peek(), Some(c) if c.is_ascii_alphanumeric() || matches!(c, b'-' | b'+' | b'.' | b'_')) {
+        while matches!(self.peek(), Some(c) if c.is_ascii_alphanumeric() || matches!(c, b'-' | b'+' | b'.' | b'_'))
+        {
             self.i += 1;
         }
         let text: String = String::from_utf8_lossy(&self.s[start..self.i]).replace('_', "");
@@ -259,7 +267,9 @@ impl Reader<'_> {
                 }
                 Some(b'\\') => {
                     self.i += 1;
-                    let c = self.peek().ok_or_else(|| self.err("the string has no end"))?;
+                    let c = self
+                        .peek()
+                        .ok_or_else(|| self.err("the string has no end"))?;
                     self.i += 1;
                     match c {
                         b'"' => out.push(b'"'),
@@ -271,7 +281,10 @@ impl Reader<'_> {
                         b'f' => out.push(12),
                         b'u' | b'U' => {
                             let len = if c == b'u' { 4 } else { 8 };
-                            let hex = self.s.get(self.i..self.i + len).ok_or_else(|| self.err("bad escape"))?;
+                            let hex = self
+                                .s
+                                .get(self.i..self.i + len)
+                                .ok_or_else(|| self.err("bad escape"))?;
                             let code = u32::from_str_radix(&String::from_utf8_lossy(hex), 16)
                                 .ok()
                                 .and_then(char::from_u32)

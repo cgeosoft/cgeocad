@@ -21,7 +21,11 @@ pub fn dot(a: V3, b: V3) -> f64 {
 }
 
 pub fn cross(a: V3, b: V3) -> V3 {
-    [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+    [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ]
 }
 
 pub fn len(a: V3) -> f64 {
@@ -82,7 +86,11 @@ pub fn flange_box(profile: &Profile, angle: &Angle, flange: usize) -> Obb {
     for i in 0..3 {
         let c = column(&angle.matrix, i);
         let s = len(c);
-        axes[i] = if s > 0.0 { [c[0] / s, c[1] / s, c[2] / s] } else { [0.0; 3] };
+        axes[i] = if s > 0.0 {
+            [c[0] / s, c[1] / s, c[2] / s]
+        } else {
+            [0.0; 3]
+        };
         half[i] = size[i] / 2.0 * s;
     }
     Obb { centre, axes, half }
@@ -122,14 +130,22 @@ pub fn penetration(a: &Obb, b: &Obb) -> f64 {
 pub fn hole_local(profile: &Profile, flange: usize, k: u32) -> V3 {
     let x = k as f64 * profile.step;
     let mid = profile.thickness / 2.0;
-    if flange == 0 { [x, profile.hole_line, mid] } else { [x, mid, profile.hole_line] }
+    if flange == 0 {
+        [x, profile.hole_line, mid]
+    } else {
+        [x, mid, profile.hole_line]
+    }
 }
 
 /// The axis of the holes of a flange, in the model, with length 1.
 pub fn hole_axis(angle: &Angle, flange: usize) -> V3 {
     let c = column(&angle.matrix, if flange == 0 { 2 } else { 1 });
     let l = len(c);
-    if l > 0.0 { [c[0] / l, c[1] / l, c[2] / l] } else { [0.0; 3] }
+    if l > 0.0 {
+        [c[0] / l, c[1] / l, c[2] / l]
+    } else {
+        [0.0; 3]
+    }
 }
 
 /// The distance from the point `(x, y)` to the line from `(-hx, -hy)` to `(hx, hy)`.

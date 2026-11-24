@@ -33,11 +33,21 @@ pub fn mm(x: f64) -> String {
 }
 
 fn note(code: &str, text: String, facts: Vec<u32>) -> Finding {
-    Finding { level: Level::Note, code: code.into(), text, facts }
+    Finding {
+        level: Level::Note,
+        code: code.into(),
+        text,
+        facts,
+    }
 }
 
 fn warning(code: &str, text: String, facts: Vec<u32>) -> Finding {
-    Finding { level: Level::Warning, code: code.into(), text, facts }
+    Finding {
+        level: Level::Warning,
+        code: code.into(),
+        text,
+        facts,
+    }
 }
 
 /// Analyses the angle facts in the scope of the settings.
@@ -45,7 +55,10 @@ pub fn run(facts: &[Fact], settings: &Settings) -> Report {
     let selected: Vec<Fact> = settings.select(facts).into_iter().cloned().collect();
     let (angles, no_units) = marks::angles(&selected);
     let pieces = marks::demand(&angles);
-    let demand: Vec<(u32, u32)> = pieces.iter().map(|(n, ids)| (*n, ids.len() as u32)).collect();
+    let demand: Vec<(u32, u32)> = pieces
+        .iter()
+        .map(|(n, ids)| (*n, ids.len() as u32))
+        .collect();
     let profile = &settings.profile;
     let plan = plan_beams(&demand, &settings.raw, profile.step);
     let bolts = check::bolts(profile, &angles, settings.bolt);
@@ -53,10 +66,18 @@ pub fn run(facts: &[Fact], settings: &Settings) -> Report {
 
     let mut findings = Vec::new();
     if !no_units.is_empty() {
-        findings.push(warning("angle-no-units", "These angles have no length in units. They are not in the plan.".into(), no_units));
+        findings.push(warning(
+            "angle-no-units",
+            "These angles have no length in units. They are not in the plan.".into(),
+            no_units,
+        ));
     }
     for &(n, q) in &plan.too_long {
-        let ids = pieces.iter().find(|(m, _)| *m == n).map(|(_, ids)| ids.clone()).unwrap_or_default();
+        let ids = pieces
+            .iter()
+            .find(|(m, _)| *m == n)
+            .map(|(_, ids)| ids.clone())
+            .unwrap_or_default();
         findings.push(warning(
             "angle-too-long",
             format!(
@@ -71,14 +92,17 @@ pub fn run(facts: &[Fact], settings: &Settings) -> Report {
     if !cut.is_empty() {
         findings.push(note(
             "angle-cut",
-            "The model cuts these angles. The plan has their full length: saw them after the plan.".into(),
+            "The model cuts these angles. Saw it after the plan: the plan has the full length of each angle.".into(),
             cut,
         ));
     }
     if !plan.exact && !plan.beams.is_empty() {
         findings.push(note(
             "plan-not-exact",
-            format!("The plan has {} raw beams. It is possible that {} are sufficient.", plan.count, plan.lower),
+            format!(
+                "The plan has {} raw beams. It is possible that {} are sufficient.",
+                plan.count, plan.lower
+            ),
             Vec::new(),
         ));
     }
@@ -95,14 +119,26 @@ pub fn run(facts: &[Fact], settings: &Settings) -> Report {
             Vec::new(),
         ));
     }
-    Report { settings: settings.clone(), angles, pieces, plan, bolts, collisions, findings }
+    Report {
+        settings: settings.clone(),
+        angles,
+        pieces,
+        plan,
+        bolts,
+        collisions,
+        findings,
+    }
 }
 
 impl Report {
     /// The fact ids of the pieces in the plan.
     pub fn planned_facts(&self) -> Vec<u32> {
         let too_long: Vec<u32> = self.plan.too_long.iter().map(|t| t.0).collect();
-        self.pieces.iter().filter(|(n, _)| !too_long.contains(n)).flat_map(|(_, ids)| ids.iter().copied()).collect()
+        self.pieces
+            .iter()
+            .filter(|(n, _)| !too_long.contains(n))
+            .flat_map(|(_, ids)| ids.iter().copied())
+            .collect()
     }
 
     /// The rows of the parts list: the raw beams to buy, then the pieces to cut.
@@ -112,12 +148,19 @@ impl Report {
         let material = format!("steel/{}", profile.name);
         if self.plan.count > 0 {
             rows.push(PartRow {
-                key: format!("slotted-angle/raw/{}/{}", profile.name, self.settings.raw.length),
+                key: format!(
+                    "slotted-angle/raw/{}/{}",
+                    profile.name, self.settings.raw.length
+                ),
                 label: format!("Raw slotted angle {}", profile.name),
                 size: mm(self.settings.raw.length),
                 qty: self.plan.count as f64,
                 make: Make::Buy,
-                uses: vec![MaterialUse { key: material, amount: self.plan.totals.steel, unit: "mm".into() }],
+                uses: vec![MaterialUse {
+                    key: material,
+                    amount: self.plan.totals.steel,
+                    unit: "mm".into(),
+                }],
                 facts: self.planned_facts(),
             });
         }
@@ -141,8 +184,18 @@ impl Report {
             .bolts
             .iter()
             .filter(|b| b.state != BoltState::Pass)
-            .map(|b| Overlay::Label { at: b.at, text: "Bolt".into() }.to_value())
+            .map(|b| {
+                Overlay::Label {
+                    at: b.at,
+                    text: "Bolt".into(),
+                }
+                .to_value()
+            })
             .collect();
-        Analysis { rows: self.rows(), findings: self.findings.clone(), overlays }
+        Analysis {
+            rows: self.rows(),
+            findings: self.findings.clone(),
+            overlays,
+        }
     }
 }

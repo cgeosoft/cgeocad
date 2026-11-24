@@ -31,7 +31,14 @@ pub fn fullest(size: &[u32], d: &[u32], cap: u32) -> Vec<Vec<u32>> {
     let mut left = d.to_vec();
     let mut out = Vec::new();
     while left.iter().any(|&x| x > 0) {
-        let mut search = Fullest { size, left: &left, cap, a: vec![0; types], best_fill: -1, best: vec![0; types] };
+        let mut search = Fullest {
+            size,
+            left: &left,
+            cap,
+            a: vec![0; types],
+            best_fill: -1,
+            best: vec![0; types],
+        };
         search.run(0, cap);
         let best = search.best;
         if best.iter().all(|&x| x == 0) {
@@ -93,9 +100,20 @@ pub fn exact(size: &[u32], d: &[u32], cap: u32) -> Option<Vec<Vec<u32>>> {
     // Full beams: no piece of a type with demand left still fits.
     let mut pats = Vec::new();
     patterns(size, d, 0, cap, &mut vec![0; types], &mut pats);
-    let mut solver = Exact { size, cap, mul, pats, best: vec![-1; states as usize], pick: vec![0; states as usize] };
+    let mut solver = Exact {
+        size,
+        cap,
+        mul,
+        pats,
+        best: vec![-1; states as usize],
+        pick: vec![0; states as usize],
+    };
     let mut v = d.to_vec();
-    let mut key: usize = d.iter().zip(&solver.mul).map(|(&q, &m)| q as usize * m).sum();
+    let mut key: usize = d
+        .iter()
+        .zip(&solver.mul)
+        .map(|(&q, &m)| q as usize * m)
+        .sum();
     solver.solve(&v, key);
     let mut out = Vec::new();
     while key != 0 {
@@ -112,7 +130,14 @@ pub fn exact(size: &[u32], d: &[u32], cap: u32) -> Option<Vec<Vec<u32>>> {
     Some(out)
 }
 
-fn patterns(size: &[u32], d: &[u32], t: usize, rem: u32, a: &mut Vec<u32>, out: &mut Vec<Vec<u32>>) {
+fn patterns(
+    size: &[u32],
+    d: &[u32],
+    t: usize,
+    rem: u32,
+    a: &mut Vec<u32>,
+    out: &mut Vec<Vec<u32>>,
+) {
     if t == size.len() {
         let some = a.iter().any(|&x| x > 0);
         let full = (0..size.len()).all(|i| a[i] == d[i] || rem < size[i]);
@@ -140,7 +165,11 @@ struct Exact<'a> {
 
 impl Exact<'_> {
     fn low(&self, v: &[u32]) -> i32 {
-        let total: u64 = v.iter().zip(self.size).map(|(&q, &s)| q as u64 * s as u64).sum();
+        let total: u64 = v
+            .iter()
+            .zip(self.size)
+            .map(|(&q, &s)| q as u64 * s as u64)
+            .sum();
         total.div_ceil(self.cap as u64) as i32
     }
 
@@ -151,7 +180,9 @@ impl Exact<'_> {
         if self.best[key] >= 0 {
             return self.best[key];
         }
-        let Some(t0) = v.iter().position(|&x| x > 0) else { return 0 };
+        let Some(t0) = v.iter().position(|&x| x > 0) else {
+            return 0;
+        };
         let lo = self.low(v);
         let mut bv = i32::MAX;
         let mut bp = 0;

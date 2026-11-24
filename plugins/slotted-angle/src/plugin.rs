@@ -34,7 +34,12 @@ impl Plugin for SlottedAngle {
         describe().to_value()
     }
 
-    fn analyze(&mut self, _host: &mut dyn Host, facts: &[Fact], settings: &Value) -> Result<Analysis, Failure> {
+    fn analyze(
+        &mut self,
+        _host: &mut dyn Host,
+        facts: &[Fact],
+        settings: &Value,
+    ) -> Result<Analysis, Failure> {
         Ok(run(facts, &Settings::from_value(settings)).analysis())
     }
 
@@ -42,7 +47,13 @@ impl Plugin for SlottedAngle {
         panel::panel(id, state)
     }
 
-    fn event(&mut self, _host: &mut dyn Host, id: &str, event: &Value, state: &Value) -> Result<Value, Failure> {
+    fn event(
+        &mut self,
+        _host: &mut dyn Host,
+        id: &str,
+        event: &Value,
+        state: &Value,
+    ) -> Result<Value, Failure> {
         panel::event(id, event, state)
     }
 
@@ -53,18 +64,29 @@ impl Plugin for SlottedAngle {
                 let (_, plan) = plan_of(input);
                 serde_json::to_value(&plan).map_err(|e| Failure::new("json", e.to_string()))
             }
-            _ => Err(Failure::new("unknown-action", format!("This plugin has no action `{id}`."))),
+            _ => Err(Failure::new(
+                "unknown-action",
+                format!("This plugin has no action `{id}`."),
+            )),
         }
     }
 
     /// `cut-list` gives `{ "pages": [...] }`: A4 drawing pages of the plan.
-    fn document(&mut self, _host: &mut dyn Host, id: &str, input: &Value) -> Result<Value, Failure> {
+    fn document(
+        &mut self,
+        _host: &mut dyn Host,
+        id: &str,
+        input: &Value,
+    ) -> Result<Value, Failure> {
         match id {
             "cut-list" => {
                 let (settings, plan) = plan_of(input);
                 Ok(json!({ "pages": drawing::pages(&plan, &settings.profile, true) }))
             }
-            _ => Err(Failure::new("unknown-document", format!("This plugin has no document `{id}`."))),
+            _ => Err(Failure::new(
+                "unknown-document",
+                format!("This plugin has no document `{id}`."),
+            )),
         }
     }
 }

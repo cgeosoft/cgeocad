@@ -15,11 +15,18 @@ pub const BEAMS: &str = "beams";
 pub const CUT_PLAN: &str = "cut-plan";
 
 fn row(label: &str, item: Widget) -> Widget {
-    Widget::Row { label: label.into(), item: Box::new(item) }
+    Widget::Row {
+        label: label.into(),
+        item: Box::new(item),
+    }
 }
 
 fn shown(value: String) -> Widget {
-    Widget::Text { id: None, value, multiline: false }
+    Widget::Text {
+        id: None,
+        value,
+        multiline: false,
+    }
 }
 
 fn number(id: &str, value: f64, min: f64, max: f64, step: f64) -> Widget {
@@ -44,7 +51,10 @@ fn report_of(state: &Value) -> Report {
 }
 
 fn selected_of(state: &Value) -> Option<usize> {
-    state.get("selected").and_then(Value::as_u64).map(|x| x as usize)
+    state
+        .get("selected")
+        .and_then(Value::as_u64)
+        .map(|x| x as usize)
 }
 
 /// The widget tree of the Beams tab.
@@ -52,27 +62,62 @@ pub fn beams(report: &Report, selected: Option<usize>) -> Widget {
     let s = &report.settings;
     let plan = &report.plan;
     let t = &plan.totals;
-    let scope = if s.scope == crate::settings::Scope::Project { "project" } else { "model" };
-    let waste = if t.steel > 0.0 { format!("{} ({:.1} %)", metres(t.waste), 100.0 * t.waste / t.steel) } else { "-".into() };
+    let scope = if s.scope == crate::settings::Scope::Project {
+        "project"
+    } else {
+        "model"
+    };
+    let waste = if t.steel > 0.0 {
+        format!("{} ({:.1} %)", metres(t.waste), 100.0 * t.waste / t.steel)
+    } else {
+        "-".into()
+    };
     let raw = vec![
-        row("Length", number("raw_length", s.raw.length, 500.0, 6000.0, 0.1)),
-        row("First round hole", number("first_hole", s.raw.first_hole, 0.0, 100.0, 0.01)),
+        row(
+            "Length",
+            number("raw_length", s.raw.length, 500.0, 6000.0, 0.1),
+        ),
+        row(
+            "First round hole",
+            number("first_hole", s.raw.first_hole, 0.0, 100.0, 0.01),
+        ),
         row("Saw kerf", number("kerf", s.raw.kerf, 0.0, 5.0, 0.1)),
         row(
             "Plan for",
             Widget::Choice {
                 id: "scope".into(),
                 value: scope.into(),
-                options: vec![("model".into(), "This model".into()), ("project".into(), "Whole project".into())],
+                options: vec![
+                    ("model".into(), "This model".into()),
+                    ("project".into(), "Whole project".into()),
+                ],
             },
         ),
-        row("To buy", shown(format!("{} x {}", plan.count, mm(s.raw.length)))),
+        row(
+            "To buy",
+            shown(format!("{} x {}", plan.count, mm(s.raw.length))),
+        ),
         row("Steel", shown(metres(t.steel))),
-        row("In pieces", shown(format!("{} ({:.1} %)", metres(t.in_pieces), 100.0 * t.share))),
+        row(
+            "In pieces",
+            shown(format!(
+                "{} ({:.1} %)",
+                metres(t.in_pieces),
+                100.0 * t.share
+            )),
+        ),
         row("Waste", shown(waste)),
         row("Cuts", shown(t.cuts.to_string())),
-        Widget::Button { id: "open-plan".into(), label: "Cutting plan".into(), action: None },
-        Widget::Button { id: "cut-list".into(), label: "Save PDF".into(), action: Some("cut-list".into()) },
+        Widget::Button {
+            id: "open-plan".into(),
+            label: "Cutting plan".into(),
+            action: None,
+        },
+        Widget::Button {
+            id: "cut-list".into(),
+            label: "Save PDF".into(),
+            action: Some("cut-list".into()),
+        },
     ];
     let mut rows = Vec::new();
     let mut facts = Vec::new();
@@ -81,13 +126,21 @@ pub fn beams(report: &Report, selected: Option<usize>) -> Widget {
             format!("{n}u"),
             mm(s.profile.piece_length(*n)),
             ids.len().to_string(),
-            if report.plan.too_long.iter().any(|t| t.0 == *n) { "too long".into() } else { String::new() },
+            if report.plan.too_long.iter().any(|t| t.0 == *n) {
+                "too long".into()
+            } else {
+                String::new()
+            },
         ]);
         facts.push(ids.clone());
     }
     let count: usize = report.pieces.iter().map(|p| p.1.len()).sum();
     let mut items = vec![
-        Widget::Card { title: "Raw beams".into(), note: Some(plan.count.to_string()), items: raw },
+        Widget::Card {
+            title: "Raw beams".into(),
+            note: Some(plan.count.to_string()),
+            items: raw,
+        },
         Widget::Card {
             title: "Pieces".into(),
             note: Some(count.to_string()),
@@ -102,27 +155,47 @@ pub fn beams(report: &Report, selected: Option<usize>) -> Widget {
         },
     ];
     for f in &report.findings {
-        if f.code == "angle-too-long" || f.code == "plan-not-exact" || f.code == "profile-not-measured" || f.code == "angle-cut" {
-            items.push(Widget::Notice { level: f.level, text: f.text.clone() });
+        if f.code == "angle-too-long"
+            || f.code == "plan-not-exact"
+            || f.code == "profile-not-measured"
+            || f.code == "angle-cut"
+        {
+            items.push(Widget::Notice {
+                level: f.level,
+                text: f.text.clone(),
+            });
         }
     }
     if report.angles.is_empty() {
-        items.push(Widget::Notice { level: Level::Note, text: "The model has no slotted angles.".into() });
+        items.push(Widget::Notice {
+            level: Level::Note,
+            text: "The model has no slotted angles.".into(),
+        });
     }
     Widget::Column { items }
 }
 
 /// The widget tree of the cutting plan window: one drawing with all groups of equal beams.
 pub fn cut_plan(report: &Report) -> Widget {
-    let page = drawing::pages(&report.plan, &report.settings.profile, false).into_iter().next().unwrap_or(Value::Null);
+    let page = drawing::pages(&report.plan, &report.settings.profile, false)
+        .into_iter()
+        .next()
+        .unwrap_or(Value::Null);
     let note = format!("{} raw beams", report.plan.count);
     Widget::Column {
         items: vec![Widget::Card {
             title: "Beam cutting plan".into(),
             note: Some(note),
             items: vec![
-                Widget::Drawing { id: "plan".into(), page },
-                Widget::Button { id: "cut-list".into(), label: "Save PDF".into(), action: Some("cut-list".into()) },
+                Widget::Drawing {
+                    id: "plan".into(),
+                    page,
+                },
+                Widget::Button {
+                    id: "cut-list".into(),
+                    label: "Save PDF".into(),
+                    action: Some("cut-list".into()),
+                },
             ],
         }],
     }
@@ -134,15 +207,28 @@ pub fn panel(id: &str, state: &Value) -> Result<Value, Failure> {
     let root = match id {
         BEAMS => beams(&report, selected_of(state)),
         CUT_PLAN => cut_plan(&report),
-        _ => return Err(Failure::new("unknown-panel", format!("This plugin has no panel `{id}`."))),
+        _ => {
+            return Err(Failure::new(
+                "unknown-panel",
+                format!("This plugin has no panel `{id}`."),
+            ));
+        }
     };
-    Ok(Panel { state: state.clone(), root }.to_value())
+    Ok(Panel {
+        state: state.clone(),
+        root,
+    }
+    .to_value())
 }
 
 /// The answer of `event`: a change of a setting, the select of a row, or the pick of a part.
 pub fn event(id: &str, event: &Value, state: &Value) -> Result<Value, Failure> {
     let event = Event::from_value(event).map_err(|e| Failure::new("bad-event", e.to_string()))?;
-    let mut state = if state.is_object() { state.clone() } else { json!({}) };
+    let mut state = if state.is_object() {
+        state.clone()
+    } else {
+        json!({})
+    };
     if !state.get("settings").is_some_and(Value::is_object) {
         state["settings"] = json!({});
     }

@@ -82,12 +82,21 @@ impl Default for Profile {
             hole_line: 22.0,
             step: 19.05,
             unit: 76.2,
-            pattern: vec![HoleKind::Across, HoleKind::Along, HoleKind::Round, HoleKind::Along],
+            pattern: vec![
+                HoleKind::Across,
+                HoleKind::Along,
+                HoleKind::Round,
+                HoleKind::Along,
+            ],
             round: 9.0,
             along: [14.0, 9.0],
             across: [8.0, 12.0],
             share: 0.75,
-            raw: RawStock { length: 2438.4, ends_on: HoleKind::Across, kerf: 1.0 },
+            raw: RawStock {
+                length: 2438.4,
+                ends_on: HoleKind::Across,
+                kerf: 1.0,
+            },
             measured: Vec::new(),
         }
     }
@@ -95,7 +104,10 @@ impl Default for Profile {
 
 impl Profile {
     fn round_index(&self) -> usize {
-        self.pattern.iter().position(|&k| k == HoleKind::Round).unwrap_or(0)
+        self.pattern
+            .iter()
+            .position(|&k| k == HoleKind::Round)
+            .unwrap_or(0)
     }
 
     /// The kind of hole `k` of a cut piece, counted from its cut. Hole 1 is the first round hole.
@@ -108,7 +120,11 @@ impl Profile {
     /// The distance from the raw end to the centre of the first round hole.
     pub fn first_round_hole(&self) -> f64 {
         let n = self.pattern.len().max(1);
-        let start = self.pattern.iter().position(|&k| k == self.raw.ends_on).unwrap_or(0);
+        let start = self
+            .pattern
+            .iter()
+            .position(|&k| k == self.raw.ends_on)
+            .unwrap_or(0);
         ((self.round_index() + n - start) % n) as f64 * self.step
     }
 
@@ -119,6 +135,10 @@ impl Profile {
 
     /// The keys of [`MEASURABLE`] that are not in `measured`.
     pub fn not_measured(&self) -> Vec<&'static str> {
-        MEASURABLE.iter().copied().filter(|k| !self.measured.iter().any(|m| m == k)).collect()
+        MEASURABLE
+            .iter()
+            .copied()
+            .filter(|k| !self.measured.iter().any(|m| m == k))
+            .collect()
     }
 }

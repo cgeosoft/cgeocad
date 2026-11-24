@@ -33,7 +33,13 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         let profile = Profile::default();
-        Settings { raw: RawBeam::of_profile(&profile), profile, scope: Scope::Model, object: String::new(), bolt: BOLT }
+        Settings {
+            raw: RawBeam::of_profile(&profile),
+            profile,
+            scope: Scope::Model,
+            object: String::new(),
+            bolt: BOLT,
+        }
     }
 }
 
@@ -51,7 +57,10 @@ impl Settings {
     /// default profile when it is complete.
     pub fn from_value(v: &Value) -> Settings {
         let mut s = Settings::default();
-        if let Some(p) = v.get("profile").and_then(|p| serde_json::from_value::<Profile>(p.clone()).ok()) {
+        if let Some(p) = v
+            .get("profile")
+            .and_then(|p| serde_json::from_value::<Profile>(p.clone()).ok())
+        {
             s.raw = RawBeam::of_profile(&p);
             s.profile = p;
         }
@@ -90,7 +99,12 @@ impl Settings {
 
     /// The facts that the scope selects.
     pub fn select<'a>(&self, facts: &'a [Fact]) -> Vec<&'a Fact> {
-        facts.iter().filter(|f| self.scope == Scope::Project || self.object.is_empty() || f.object == self.object).collect()
+        facts
+            .iter()
+            .filter(|f| {
+                self.scope == Scope::Project || self.object.is_empty() || f.object == self.object
+            })
+            .collect()
     }
 }
 
@@ -105,8 +119,18 @@ pub fn describe() -> Describe {
         default: json!(default),
     };
     let settings = vec![
-        number("raw_length", "Raw beam length", "500:0.1:6000", d.raw.length),
-        number("first_hole", "First round hole", "0:0.01:100", d.raw.first_hole),
+        number(
+            "raw_length",
+            "Raw beam length",
+            "500:0.1:6000",
+            d.raw.length,
+        ),
+        number(
+            "first_hole",
+            "First round hole",
+            "0:0.01:100",
+            d.raw.first_hole,
+        ),
         number("kerf", "Saw kerf", "0:0.1:5", d.raw.kerf),
         Setting {
             key: "scope".into(),
@@ -120,7 +144,11 @@ pub fn describe() -> Describe {
     let mut kinds = std::collections::BTreeMap::new();
     kinds.insert(
         crate::marks::ANGLE.to_string(),
-        KindInfo { label: "Slotted angle".into(), make: Make::Cut, material: Some("steel".into()) },
+        KindInfo {
+            label: "Slotted angle".into(),
+            make: Make::Cut,
+            material: Some("steel".into()),
+        },
     );
     Describe { settings, kinds }
 }
@@ -128,7 +156,10 @@ pub fn describe() -> Describe {
 /// Reads the facts of an input object: `{ "facts": [...] }`. Facts that do not read are left out.
 pub fn facts_of(input: &Value) -> Vec<Fact> {
     match input.get("facts") {
-        Some(Value::Array(list)) => list.iter().filter_map(|f| serde_json::from_value(f.clone()).ok()).collect(),
+        Some(Value::Array(list)) => list
+            .iter()
+            .filter_map(|f| serde_json::from_value(f.clone()).ok())
+            .collect(),
         _ => Vec::new(),
     }
 }

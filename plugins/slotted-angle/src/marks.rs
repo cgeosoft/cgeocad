@@ -28,7 +28,9 @@ pub struct Angle {
 }
 
 /// The identity matrix.
-pub const IDENTITY: [f64; 16] = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
+pub const IDENTITY: [f64; 16] = [
+    1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
+];
 
 /// Reads a whole number from a JSON number or a text. Gives `None` for other values and for numbers that are not
 /// whole.
@@ -52,14 +54,22 @@ pub fn angle_of(fact: &Fact) -> Option<Result<Angle, u32>> {
     if fact.kind != ANGLE {
         return None;
     }
-    let Some(units) = units_of(&fact.data).filter(|&n| n > 0) else { return Some(Err(fact.id)) };
+    let Some(units) = units_of(&fact.data).filter(|&n| n > 0) else {
+        return Some(Err(fact.id));
+    };
     let mut matrix = IDENTITY;
     if fact.matrix.len() == 16 {
         for (m, &v) in matrix.iter_mut().zip(&fact.matrix) {
             *m = v as f64;
         }
     }
-    Some(Ok(Angle { id: fact.id, units, matrix, cut: fact.cut, object: fact.object.clone() }))
+    Some(Ok(Angle {
+        id: fact.id,
+        units,
+        matrix,
+        cut: fact.cut,
+        object: fact.object.clone(),
+    }))
 }
 
 /// The angles of the facts and the ids of the angle facts without units.

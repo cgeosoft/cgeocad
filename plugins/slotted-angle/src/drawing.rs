@@ -24,7 +24,10 @@ const HATCH: f64 = 12.0;
 /// The paper scale for a raw beam of `length` mm: 1:10, 1:20, 1:50 or 1:100, the largest that fits the width.
 fn scale_for(length: f64) -> f64 {
     let room = A4[0] - 2.0 * MARGIN;
-    [0.1, 0.05, 0.02, 0.01].into_iter().find(|s| length * s <= room).unwrap_or(room / length.max(1.0))
+    [0.1, 0.05, 0.02, 0.01]
+        .into_iter()
+        .find(|s| length * s <= room)
+        .unwrap_or(room / length.max(1.0))
 }
 
 fn text(at: [f64; 2], size: f64, value: &str, align: &str) -> Value {
@@ -45,22 +48,45 @@ fn hatch(items: &mut Vec<Value>, x0: f64, x1: f64, y0: f64, h: f64) {
         let lo = ((x0 - c) / h).max(0.0);
         let hi = ((x1 - c) / h).min(1.0);
         if hi > lo {
-            items.push(line("hatch", [c + lo * h, y0 + h - lo * h], [c + hi * h, y0 + h - hi * h]));
+            items.push(line(
+                "hatch",
+                [c + lo * h, y0 + h - lo * h],
+                [c + hi * h, y0 + h - hi * h],
+            ));
         }
         c += HATCH;
     }
 }
 
 /// The items of one bar with its texts. `y` is the top of the row.
-fn bar(items: &mut Vec<Value>, profile: &Profile, plan: &Plan, group: &BeamGroup, x: f64, y: f64, font: f64) {
+fn bar(
+    items: &mut Vec<Value>,
+    profile: &Profile,
+    plan: &Plan,
+    group: &BeamGroup,
+    x: f64,
+    y: f64,
+    font: f64,
+) {
     let spec = &plan.spec;
     let h = profile.flange;
     let names: Vec<String> = group.pieces.iter().map(|n| format!("{n}u")).collect();
-    items.push(text([x, y + font], font, &format!("{} x   {}", group.count, names.join("  ")), "l"));
+    items.push(text(
+        [x, y + font],
+        font,
+        &format!("{} x   {}", group.count, names.join("  ")),
+        "l",
+    ));
     let rest = group.layout.offcuts.iter().sum::<f64>() + group.layout.lead + group.layout.tail;
-    items.push(text([x + spec.length, y + font], font, &format!("lead, offcuts and rest {}", mm(rest)), "r"));
+    items.push(text(
+        [x + spec.length, y + font],
+        font,
+        &format!("lead, offcuts and rest {}", mm(rest)),
+        "r",
+    ));
     let top = y + 1.6 * font;
-    items.push(json!({ "d": "rect", "layer": "outline", "at": [x, top], "size": [spec.length, h] }));
+    items
+        .push(json!({ "d": "rect", "layer": "outline", "at": [x, top], "size": [spec.length, h] }));
     // Round holes of the raw beam: the first one, then one each unit.
     let unit = 4.0 * spec.step;
     let mut hx = (spec.first_cut + spec.step).rem_euclid(unit);
@@ -84,10 +110,19 @@ fn bar(items: &mut Vec<Value>, profile: &Profile, plan: &Plan, group: &BeamGroup
         hatch(items, x + a, x + b, top, h);
     }
     for &c in &lay.cuts {
-        items.push(line("cuts", [x + c, top - 0.4 * font], [x + c, top + h + 0.4 * font]));
+        items.push(line(
+            "cuts",
+            [x + c, top - 0.4 * font],
+            [x + c, top + h + 0.4 * font],
+        ));
     }
     for p in &lay.pieces {
-        items.push(text([x + (p.start + p.end) / 2.0, top + h + 1.4 * font], font, &format!("{}u", p.units), "c"));
+        items.push(text(
+            [x + (p.start + p.end) / 2.0, top + h + 1.4 * font],
+            font,
+            &format!("{}u", p.units),
+            "c",
+        ));
     }
 }
 
@@ -123,8 +158,11 @@ pub fn pages(plan: &Plan, profile: &Profile, fit: bool) -> Vec<Value> {
     } else {
         plan.groups.len().max(1)
     };
-    let chunks: Vec<&[BeamGroup]> =
-        if plan.groups.is_empty() { vec![&[]] } else { plan.groups.chunks(per_page).collect() };
+    let chunks: Vec<&[BeamGroup]> = if plan.groups.is_empty() {
+        vec![&[]]
+    } else {
+        plan.groups.chunks(per_page).collect()
+    };
     let total = chunks.len();
     chunks
         .into_iter()
@@ -137,10 +175,23 @@ pub fn pages(plan: &Plan, profile: &Profile, fit: bool) -> Vec<Value> {
             }
             items.push(text([margin, margin + font], font, &head_text, "l"));
             if groups.is_empty() {
-                items.push(text([margin, margin + head + font], font, "No angles to cut.", "l"));
+                items.push(text(
+                    [margin, margin + head + font],
+                    font,
+                    "No angles to cut.",
+                    "l",
+                ));
             }
             for (j, g) in groups.iter().enumerate() {
-                bar(&mut items, profile, plan, g, margin, margin + head + j as f64 * row, font);
+                bar(
+                    &mut items,
+                    profile,
+                    plan,
+                    g,
+                    margin,
+                    margin + head + j as f64 * row,
+                    font,
+                );
             }
             let size = if fit {
                 A4

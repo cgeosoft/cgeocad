@@ -38,7 +38,11 @@ pub struct RawBeam {
 impl RawBeam {
     /// The raw beam of a profile.
     pub fn of_profile(profile: &Profile) -> RawBeam {
-        RawBeam { length: profile.raw.length, first_hole: profile.first_round_hole(), kerf: profile.raw.kerf }
+        RawBeam {
+            length: profile.raw.length,
+            first_hole: profile.first_round_hole(),
+            kerf: profile.raw.kerf,
+        }
     }
 }
 
@@ -71,7 +75,15 @@ impl BeamSpec {
         }
         let gap = BETWEEN - 1;
         let avail = ((raw.length - first_cut) / step + EPS).floor().max(0.0) as u32;
-        BeamSpec { length: raw.length, kerf: raw.kerf, step, first_cut, gap, avail, cap: avail + gap }
+        BeamSpec {
+            length: raw.length,
+            kerf: raw.kerf,
+            step,
+            first_cut,
+            gap,
+            avail,
+            cap: avail + gap,
+        }
     }
 
     /// Tells if a piece of `units` units fits on one raw beam.
@@ -91,7 +103,11 @@ impl BeamSpec {
             let start = self.first_cut + hole as f64 * self.step;
             hole += piece_holes(n);
             let end = self.first_cut + hole as f64 * self.step;
-            places.push(PiecePlace { units: n, start, end });
+            places.push(PiecePlace {
+                units: n,
+                start,
+                end,
+            });
             if start > EPS && cuts.last().is_none_or(|&c: &f64| (c - start).abs() > EPS) {
                 cuts.push(start);
             }
@@ -105,12 +121,21 @@ impl BeamSpec {
             Some(_) => 0.0,
             None => self.length,
         };
-        let offcuts = places.windows(2).map(|w| (w[1].start - w[0].end - 2.0 * kerf).max(0.0)).collect();
+        let offcuts = places
+            .windows(2)
+            .map(|w| (w[1].start - w[0].end - 2.0 * kerf).max(0.0))
+            .collect();
         let tail = match places.last() {
             Some(p) if p.end < self.length - EPS => (self.length - p.end - kerf).max(0.0),
             _ => 0.0,
         };
-        Layout { pieces: places, cuts, lead, offcuts, tail }
+        Layout {
+            pieces: places,
+            cuts,
+            lead,
+            offcuts,
+            tail,
+        }
     }
 }
 
@@ -205,14 +230,26 @@ pub fn plan_beams(demand: &[(u32, u32)], raw: &RawBeam, step: f64) -> Plan {
             None => merged.push((n, q)),
         }
     }
-    let too_long: Vec<(u32, u32)> = merged.iter().copied().filter(|&(n, _)| !spec.fits(n)).collect();
+    let too_long: Vec<(u32, u32)> = merged
+        .iter()
+        .copied()
+        .filter(|&(n, _)| !spec.fits(n))
+        .collect();
     let mut types: Vec<(u32, u32)> = merged.into_iter().filter(|&(n, _)| spec.fits(n)).collect();
     types.sort_by_key(|a| std::cmp::Reverse(a.0));
     let ns: Vec<u32> = types.iter().map(|t| t.0).collect();
     let size: Vec<u32> = ns.iter().map(|&n| piece_holes(n) + spec.gap).collect();
     let d: Vec<u32> = types.iter().map(|t| t.1).collect();
-    let total: u64 = size.iter().zip(&d).map(|(&s, &q)| s as u64 * q as u64).sum();
-    let lower = if d.is_empty() { 0 } else { total.div_ceil(spec.cap.max(1) as u64) as usize };
+    let total: u64 = size
+        .iter()
+        .zip(&d)
+        .map(|(&s, &q)| s as u64 * q as u64)
+        .sum();
+    let lower = if d.is_empty() {
+        0
+    } else {
+        total.div_ceil(spec.cap.max(1) as u64) as usize
+    };
 
     let mut beams = pack::first_fit(&size, &d, spec.cap);
     if beams.len() > lower {
@@ -228,20 +265,33 @@ pub fn plan_beams(demand: &[(u32, u32)], raw: &RawBeam, step: f64) -> Plan {
     }
     let beams: Vec<Vec<u32>> = beams
         .iter()
-        .map(|v| v.iter().enumerate().flat_map(|(t, &k)| std::iter::repeat_n(ns[t], k as usize)).collect())
+        .map(|v| {
+            v.iter()
+                .enumerate()
+                .flat_map(|(t, &k)| std::iter::repeat_n(ns[t], k as usize))
+                .collect()
+        })
         .collect();
 
     let mut groups: Vec<BeamGroup> = Vec::new();
     for v in &beams {
         match groups.iter_mut().find(|g| &g.pieces == v) {
             Some(g) => g.count += 1,
-            None => groups.push(BeamGroup { pieces: v.clone(), count: 1, layout: spec.layout(v) }),
+            None => groups.push(BeamGroup {
+                pieces: v.clone(),
+                count: 1,
+                layout: spec.layout(v),
+            }),
         }
     }
     groups.sort_by_key(|a| std::cmp::Reverse(a.count));
 
     let steel = beams.len() as f64 * spec.length;
-    let in_pieces: f64 = beams.iter().flatten().map(|&n| piece_holes(n) as f64 * spec.step).sum();
+    let in_pieces: f64 = beams
+        .iter()
+        .flatten()
+        .map(|&n| piece_holes(n) as f64 * spec.step)
+        .sum();
     let cuts = groups.iter().map(|g| g.count * g.layout.cuts.len()).sum();
     let totals = Totals {
         beams: beams.len(),
@@ -251,5 +301,14 @@ pub fn plan_beams(demand: &[(u32, u32)], raw: &RawBeam, step: f64) -> Plan {
         share: if steel > 0.0 { in_pieces / steel } else { 0.0 },
         cuts,
     };
-    Plan { count: beams.len(), spec, beams, groups, lower, exact, too_long, totals }
+    Plan {
+        count: beams.len(),
+        spec,
+        beams,
+        groups,
+        lower,
+        exact,
+        too_long,
+        totals,
+    }
 }
