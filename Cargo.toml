@@ -10,6 +10,28 @@ readme = "README.md"
 keywords = ["openscad", "3d-printing", "cad", "viewer", "slicer"]
 categories = ["graphics", "visualization"]
 
+[workspace]
+members = [
+    ".",
+    "libs/geom",
+    "libs/params",
+    "libs/model-tree",
+    "libs/scene",
+    "libs/drawing",
+    "libs/export",
+    "libs/parts-list",
+    "libs/plugin-api",
+    "integrations/openscad",
+    "integrations/plugin-host",
+    "integrations/store",
+    "integrations/http",
+    "plugins/slotted-angle",
+    "plugins/cabinet",
+    "plugins/sheet-cut",
+    "plugins/price-list",
+]
+resolver = "3"
+
 [dependencies]
 anyhow = "1"
 bytemuck = { version = "1.25.2", features = ["derive"] }
