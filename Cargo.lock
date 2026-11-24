@@ -397,6 +397,9 @@ version = "0.0.0"
 [[package]]
 name = "check-model-tree"
 version = "0.0.0"
+dependencies = [
+ "cocad-model-tree",
+]
 
 [[package]]
 name = "check-openscad"
