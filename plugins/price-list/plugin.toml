@@ -1,0 +1,79 @@
+id = "price-list"
+name = "Price list"
+version = "0.1.0"
+api = "0.1"
+runtime = "wasm"
+license = "MIT"
+description = "Prices of the parts list, net and buy totals, proposals of auto fill, and a shopping list by shop."
+
+[permissions]
+engine = false
+net = []
+clipboard = true
+process = false
+
+[[settings]]
+key = "max_age"
+label = "Old after"
+type = "1:1:365"
+unit = "days"
+default = 30
+
+[[settings]]
+key = "auto_accept"
+label = "Accept proposals without a click"
+type = "bool"
+default = false
+
+[[tabs]]
+id = "prices"
+title = "Prices"
+
+[[documents]]
+id = "shopping-list"
+title = "Shopping list"
+formats = ["pdf", "md"]
+
+[[actions]]
+id = "get_price_items"
+title = "Price items"
+read_only = true
+
+[[actions]]
+id = "propose_prices"
+title = "Propose prices"
+read_only = false
+
+[[actions]]
+id = "set_preferred_shops"
+title = "Preferred shops"
+read_only = false
+
+[[actions]]
+id = "accept_all"
+title = "Accept all"
+read_only = false
+
+[[actions]]
+id = "paste_price"
+title = "Paste price"
+read_only = false
+
+[[actions]]
+id = "import_csv"
+title = "Import CSV"
+read_only = false
+
+[[actions]]
+id = "export_csv"
+title = "Export CSV"
+read_only = true
+
+[[actions]]
+id = "export_markdown"
+title = "Export Markdown"
+read_only = true
+
+[[prompts]]
+id = "fill_prices"
+title = "Fill prices"

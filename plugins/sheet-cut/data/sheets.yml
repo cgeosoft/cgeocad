@@ -1,0 +1,24 @@
+# Generic stock sheet sizes for the sheet plan. Sizes are in mm, as
+# length x width. The grain goes along the length, along the width, or
+# there is none. Change this data to the sizes of your shop.
+cocad_sheets: 1
+kerf: 3.2
+trim: 10
+min_offcut: [200, 100]
+materials:
+  - material: plywood
+    grain: length
+    sizes: [[2500, 1250], [2440, 1220]]
+    thicknesses: [4, 6, 9, 12, 15, 18, 21, 24]
+  - material: mdf
+    grain: none
+    sizes: [[2800, 2070], [2440, 1220]]
+    thicknesses: [3, 6, 9, 12, 16, 19, 22, 25]
+  - material: chipboard
+    grain: length
+    sizes: [[2800, 2070], [2500, 1250]]
+    thicknesses: [10, 16, 18, 19, 22, 25]
+  - material: osb
+    grain: length
+    sizes: [[2500, 1250], [2440, 1220]]
+    thicknesses: [9, 12, 15, 18, 22]
