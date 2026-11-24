@@ -11,6 +11,7 @@ mod mcp;
 mod optimize;
 mod part_param;
 mod pathtrace;
+mod plugin_preview;
 mod printer;
 mod render;
 mod settings;
@@ -135,6 +136,7 @@ fn main() -> Result<()> {
         // `params` does not run OpenSCAD, so it needs no check.
         Some("params") => cmd_params(&args[1..]),
         Some("sets") => cmd_sets(&args[1..]),
+        Some("plugin-preview") => plugin_preview::run(&args[1..]),
         Some(cmd @ ("mcp" | "export" | "slice" | "photo")) => {
             // These stop when OpenSCAD has no Manifold. The window shows a
             // notice instead.

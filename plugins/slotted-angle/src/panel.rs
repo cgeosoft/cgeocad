@@ -109,7 +109,7 @@ pub fn beams(report: &Report, selected: Option<usize>) -> Widget {
         row("Waste", shown(waste)),
         row("Cuts", shown(t.cuts.to_string())),
         Widget::Button {
-            id: "open-plan".into(),
+            id: "open-cut-plan".into(),
             label: "Cutting plan".into(),
             action: None,
         },

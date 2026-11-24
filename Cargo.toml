@@ -43,6 +43,10 @@ cocad-geom = { path = "libs/geom" }
 cocad-http = { path = "integrations/http" }
 cocad-openscad = { path = "integrations/openscad" }
 cocad-params = { path = "libs/params" }
+cocad-plugin-api = { path = "libs/plugin-api" }
+cocad-plugin-host = { path = "integrations/plugin-host" }
+cocad-drawing = { path = "libs/drawing" }
+cocad-model-tree = { path = "libs/model-tree" }
 cocad-store = { path = "integrations/store" }
 anyhow = "1"
 bytemuck = { version = "1.25.2", features = ["derive"] }

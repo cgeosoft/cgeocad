@@ -26,6 +26,7 @@ use std::time::{Duration, Instant, SystemTime};
 
 mod fix_info;
 mod optimize_tab;
+pub(crate) mod plugin_tabs;
 mod remote;
 mod section;
 mod select;
