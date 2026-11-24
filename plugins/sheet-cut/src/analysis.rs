@@ -1,6 +1,7 @@
 //! The analysis of the sheet facts: the plan, the parts list rows and the findings.
 
 use crate::facts::{Part, Settings, parts};
+use crate::input::{Grain, StockGrain, same_material};
 use crate::plan::{Plan, fmt, plan};
 use cocad_plugin_api::{Analysis, Fact, Finding, Level, Make, MaterialUse, PartRow};
 
@@ -22,10 +23,20 @@ pub fn material_key(material: &str, thickness: f64) -> String {
     format!("sheet-{}-{}", material.to_lowercase(), fmt(thickness))
 }
 
-/// Makes the plan of the sheet facts. Gives an error text when the sheet data of the settings does not read.
+/// Makes the plan of the sheet facts. Gives an error text when the sheet data of the settings does not read. A
+/// part of a material whose stock sheets have no grain can turn.
 pub fn run(facts: &[Fact], settings: &Settings) -> Result<Report, String> {
     let stock = settings.stock()?;
-    let (parts, mut findings) = parts(facts, settings);
+    let (mut parts, mut findings) = parts(facts, settings);
+    for p in &mut parts {
+        let grain = stock
+            .sheets
+            .iter()
+            .any(|s| same_material(&s.material, &p.part.material) && s.grain != StockGrain::None);
+        if !grain {
+            p.part.grain = Grain::Free;
+        }
+    }
     let list: Vec<_> = parts.iter().map(|p| p.part.clone()).collect();
     let plan = plan(&list, &stock);
     for f in &plan.findings {
