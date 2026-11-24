@@ -409,6 +409,10 @@ version = "0.0.0"
 [[package]]
 name = "check-parts-list"
 version = "0.0.0"
+dependencies = [
+ "cocad-parts-list",
+ "serde_json",
+]
 
 [[package]]
 name = "check-plugin-api"
@@ -507,6 +511,10 @@ version = "0.1.0"
 [[package]]
 name = "cocad-parts-list"
 version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "cocad-plugin-api"
