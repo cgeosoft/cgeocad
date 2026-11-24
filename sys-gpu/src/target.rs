@@ -43,7 +43,11 @@ fn texture(
         dimension: wgpu::TextureDimension::D2,
         format,
         usage,
-        view_formats: &[],
+        view_formats: if format == COLOR_FORMAT {
+            &[wgpu::TextureFormat::Rgba8UnormSrgb]
+        } else {
+            &[]
+        },
     })
 }
 
@@ -101,6 +105,16 @@ impl Target {
 
     pub fn view(&self) -> &wgpu::TextureView {
         &self.resolved_view
+    }
+
+    /// A view of the resolved texture that decodes sRGB to linear when a
+    /// shader samples it. Use it when the consumer (for example egui)
+    /// expects linear values from its textures.
+    pub fn srgb_view(&self) -> wgpu::TextureView {
+        self.resolved.create_view(&wgpu::TextureViewDescriptor {
+            format: Some(wgpu::TextureFormat::Rgba8UnormSrgb),
+            ..Default::default()
+        })
     }
 
     /// The view to draw into and the view to resolve into.
