@@ -442,13 +442,22 @@ impl App {
             "The parts of the multicolor part list."
         } else if a.kind == crate::assembly::Kind::Labeled {
             "The parts of the part list. Each solid is one part."
+        } else if a.kind == crate::assembly::Kind::Marked {
+            "Each part that the model names with the CoCAD library is one part."
         } else if a.parts.iter().any(|p| p.source > 0 && !p.reference) {
             // The module split gives one source for each module.
             "Each solid of each module is one part."
         } else {
             "Each separate solid is one part."
         };
+        let groups = name_groups(&a);
         let mut info = format!("{count}. {how}");
+        if groups.iter().any(|(_, n)| *n > 1) {
+            info.push('\n');
+            for (name, n) in &groups {
+                info.push_str(&format!("\n{n} × {name}"));
+            }
+        }
         if refs > 0 {
             info.push_str(
                 " The parts with a % mark in the model show in gray. They are not printed or \
@@ -479,7 +488,12 @@ impl App {
                 });
                 let s = p.bounds.size();
                 let size = format!("{:.1} × {:.1} × {:.1} mm", s.x, s.y, s.z);
-                ui.label(ui::dim(format!("{size} · {}", volume(p.volume))));
+                let mut line = format!("{size} · {}", volume(p.volume));
+                let base = base_name(&a, &p.name);
+                if let Some((_, n)) = groups.iter().find(|(g, n)| g == base && *n > 1) {
+                    line.push_str(&format!(" · {n} equal"));
+                }
+                ui.label(ui::dim(line));
             }
             ui.add_space(2.0);
             // The switch and the color window on one row.
@@ -627,6 +641,32 @@ impl App {
             self.view3d.colors_open = false;
         }
     }
+}
+
+/// The name of a part without the number that makes equal names unique.
+/// Only the parts of the marks have such numbers (`crate::marks::assembly`).
+fn base_name<'a>(a: &crate::assembly::Assembly, name: &'a str) -> &'a str {
+    if a.kind != crate::assembly::Kind::Marked {
+        return name;
+    }
+    match name.rsplit_once(' ') {
+        Some((b, n)) if !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()) => b,
+        _ => name,
+    }
+}
+
+/// The names of the parts with the number of parts of each name, in the
+/// order of the parts. Equal names count together.
+fn name_groups(a: &crate::assembly::Assembly) -> Vec<(String, usize)> {
+    let mut out: Vec<(String, usize)> = Vec::new();
+    for p in &a.parts {
+        let b = base_name(a, &p.name);
+        match out.iter_mut().find(|(n, _)| n == b) {
+            Some(g) => g.1 += 1,
+            None => out.push((b.to_string(), 1)),
+        }
+    }
+    out
 }
 
 /// A part volume for the parts list.

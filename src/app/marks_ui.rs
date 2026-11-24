@@ -12,6 +12,7 @@
 use super::App;
 use crate::ui;
 use cocad_model_tree::{FieldType, Level};
+use cocad_openscad::library::{CORE_USE, needs_core_use, with_core_use};
 use cocad_session::marked::unit_of;
 use cocad_session::units::{json_value, set_unit};
 use eframe::egui::{self, RichText};
@@ -85,8 +86,51 @@ impl App {
         unit_of(&m.marks.report.model, f).map(|u| u.id.clone())
     }
 
+    /// The offer to add the `use` line of the core library, when the log of
+    /// OpenSCAD tells about an unknown `cocad_` module. It is the only change
+    /// of the code that CoCAD makes, and only on a click.
+    fn core_use_card(&mut self, ui: &mut egui::Ui) {
+        if self.job.is_some() || !needs_core_use(&self.log) {
+            return;
+        }
+        let Some(file) = self.file.clone() else { return };
+        let mut add = false;
+        ui::card(ui, |ui| {
+            ui.label(RichText::new("CoCAD library").strong());
+            ui.label(ui::dim(format!(
+                "The model calls cocad_ modules, but it has no line {CORE_USE}. \
+                 OpenSCAD then ignores them."
+            )));
+            ui.add_space(4.0);
+            ui.horizontal(|ui| {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    add = ui
+                        .add(ui::primary("Add the line"))
+                        .on_hover_text("Write the line at the top of the .scad file")
+                        .clicked();
+                });
+            });
+        });
+        ui.add_space(4.0);
+        if add {
+            let r = std::fs::read_to_string(&file).map_err(|e| e.to_string()).and_then(|src| {
+                match with_core_use(&src) {
+                    Some(new) => std::fs::write(&file, new).map_err(|e| e.to_string()),
+                    None => Ok(()),
+                }
+            });
+            match r {
+                Ok(()) => self.reload(),
+                Err(e) => {
+                    self.toast = Some((format!("Cannot write the file: {e}"), Instant::now()))
+                }
+            }
+        }
+    }
+
     /// The cards of the marks, under the Parts card.
     pub(super) fn marks_cards(&mut self, ui: &mut egui::Ui) {
+        self.core_use_card(ui);
         if self.marks.is_none() {
             return;
         }
@@ -168,8 +212,9 @@ impl App {
                 let fmt = |color| egui::TextFormat::simple(font.clone(), color);
                 job.append(&format!("{word}  "), 0.0, fmt(color));
                 job.append(&f.text, 0.0, fmt(ui::c().text));
-                job.append(&format!("  {}", f.code), 0.0, fmt(ui::c().dim));
-                let resp = ui.add(egui::Label::new(job).wrap().sense(egui::Sense::click()));
+                let resp = ui
+                    .add(egui::Label::new(job).wrap().sense(egui::Sense::click()))
+                    .on_hover_text(format!("Code: {}", f.code));
                 if resp.clicked() && !f.facts.is_empty() {
                     click = Some(f.facts.clone());
                 }
@@ -278,6 +323,7 @@ impl App {
                 }
             }
             Some((key, value)) => {
+                ui.ctx().request_repaint_after(UNIT_SETTLE);
                 self.unit_edit = Some(UnitEdit {
                     unit: id,
                     key,
