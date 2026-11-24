@@ -53,7 +53,9 @@ function _cab_travel(s, l, given) = !is_undef(given) ? [given, true]
   : let (all = _cab_k(s, "loss", []), m = [for (e = all) if (e[0] == l) e[1]])
     len(m) ? [l - m[0], true] : [l - (len(all) ? all[0][1] : round(l / 4)), false];
 
-// The depth of a pull in front of its face (mm).
+// cocad_cabinet_pull_depth: how far a pull stands out of the front face (mm).
+// Values: type: "bar" (30), "edge" (20), "recessed" or "none" (0).
+// Example: echo(cocad_cabinet_pull_depth("edge"));
 function cocad_cabinet_pull_depth(type) = type == "bar" ? 30 : type == "edge" ? 20 : 0;
 
 // Whole numbers in a text such as "1, 3". A list or a number stays as it is.
@@ -266,10 +268,10 @@ module _cab_carcass(c, L, tc, joint, style = "stretchers") {
 }
 
 // Spacer places [y, z] on one side (0 left, 1 right) of a steel opening: on round holes (else along slots),
-// the first and the last that a spacer of 24 x 40 mm can use in the free box F.
+// the first and the last that a spacer of 24 x 40 mm can use in the free box F (only the first when they are closer than 40 mm).
 function _cab_spacer_pts(lines, side, ls, F) = let (
   pts = [for (q = lines) if (q[0] == side) let (y = q[1] ? ls[1] - q[2] : q[2]) if (y - 12 >= F[0][1] && y + 12 <= F[1][1])
-    let (zs = _cab_hole_zs(q, F[0][2] + 20, F[1][2] - 20)) if (len(zs)) for (z = len(zs) > 1 ? [zs[0], zs[len(zs) - 1]] : zs) [y, z]])
+    let (zs = _cab_hole_zs(q, F[0][2] + 20, F[1][2] - 20)) if (len(zs)) for (z = zs[len(zs) - 1] - zs[0] >= 40 ? [zs[0], zs[len(zs) - 1]] : [zs[0]]) [y, z]])
   pts;
 function _cab_hole_zs(q, lo, hi) = let (z0 = q[4], s = q[3], k0 = ceil((lo - z0) / s), k1 = floor((hi - z0) / s),
     ks = k1 < k0 ? [] : [k0 : k1], kind = function (k) q[5][((k % 4) + 4) % 4],
