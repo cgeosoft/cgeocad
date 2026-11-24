@@ -433,6 +433,8 @@ version = "0.0.0"
 name = "check-price-list"
 version = "0.0.0"
 dependencies = [
+ "check-drawing",
+ "cocad-plugin-api",
  "cocad-plugin-price-list",
  "serde_json",
 ]
@@ -565,6 +567,7 @@ version = "0.1.0"
 name = "cocad-plugin-price-list"
 version = "0.1.0"
 dependencies = [
+ "cocad-plugin-api",
  "serde",
  "serde_json",
  "serde_yaml_ng",

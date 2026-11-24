@@ -12,6 +12,10 @@
 //! - Net and buy [`totals`], [`parse_price`] for pasted text, CSV import
 //!   and export, Markdown, and the shopping list by shop.
 //!
+//! - [`PriceList`]: the plugin of the contract, with the Prices tab, the
+//!   MCP actions and the shopping list document. The JSON input and the
+//!   store keys of the books are in [`contract`].
+//!
 //! The user sets the prices. Auto fill only proposes (decision P11). The
 //! crate has no shop client and no network (P12), no files, no clock and
 //! no threads. The date of today is a parameter.
@@ -19,16 +23,22 @@
 #![forbid(unsafe_code)]
 
 mod book;
+pub mod contract;
 mod csv;
 mod date;
+mod events;
 mod items;
 mod list;
+mod panel;
 mod paste;
+mod plugin;
 mod prompt;
 mod propose;
 mod state;
 mod totals;
 mod write;
+
+pub use plugin::{ID, PriceList, describe};
 
 pub use book::{By, Item, Offer, Pack, PriceBook, Shop, VERSION, book_to_yaml, parse_book};
 pub use csv::{CsvDefaults, CsvImport, export_csv, export_markdown, import_csv, md_link, md_text};

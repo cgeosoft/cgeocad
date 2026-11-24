@@ -2,7 +2,7 @@ id = "price-list"
 name = "Price list"
 version = "0.1.0"
 api = "0.1"
-runtime = "wasm"
+runtime = "builtin"            # phase 5 makes it wasm
 license = "MIT"
 description = "Prices of the parts list, net and buy totals, proposals of auto fill, and a shopping list by shop."
 
