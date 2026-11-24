@@ -6,3 +6,8 @@ license = "MIT"
 publish = false
 
 [dependencies]
+cocad-export = { path = "../../libs/export" }
+cocad-geom = { path = "../../libs/geom" }
+cocad-params = { path = "../../libs/params" }
+cocad-store = { path = "../store" }
+anyhow = "1"

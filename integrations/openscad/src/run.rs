@@ -4,10 +4,9 @@
 //! development snapshot (nightly). `check` tells when the binary has no
 //! Manifold, and `install_steps` tells how to get one.
 
-pub use cocad_store::config::{Config, config_dir};
-
-use crate::mesh::{Mesh, read_stl};
 use anyhow::{Result, bail};
+use cocad_geom::mesh::{Mesh, read_stl};
+use cocad_store::config::Config;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};

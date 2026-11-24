@@ -35,6 +35,7 @@ resolver = "3"
 [dependencies]
 cocad-export = { path = "libs/export" }
 cocad-geom = { path = "libs/geom" }
+cocad-openscad = { path = "integrations/openscad" }
 cocad-params = { path = "libs/params" }
 cocad-store = { path = "integrations/store" }
 anyhow = "1"

@@ -458,6 +458,7 @@ dependencies = [
  "bytemuck",
  "cocad-export",
  "cocad-geom",
+ "cocad-openscad",
  "cocad-params",
  "cocad-store",
  "eframe",
@@ -507,6 +508,13 @@ version = "0.1.0"
 [[package]]
 name = "cocad-openscad"
 version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cocad-export",
+ "cocad-geom",
+ "cocad-params",
+ "cocad-store",
+]
 
 [[package]]
 name = "cocad-params"

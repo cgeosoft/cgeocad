@@ -22,18 +22,17 @@
 //!   `text("a\", b")`, is not read correctly.
 
 use crate::assembly::Kind;
-use crate::mesh::Mesh;
-use crate::openscad::{self, Config, Engine};
+use crate::openscad::{self, Config};
 use crate::params::Param;
 use crate::part_param;
 use crate::parts::{self, Part};
 use anyhow::{Context, Result, bail};
+use cocad_openscad::csg::{TempFiles, build_all, export_csg, temp_path};
+pub use cocad_openscad::csg::{build_texts, is_empty_error};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
-use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 /// More pieces than this give no split. The app keeps the shells then.
 pub const MAX_PIECES: usize = 64;
@@ -610,95 +609,6 @@ pub fn font_uses(source: &str, dir: &Path) -> Vec<String> {
     out
 }
 
-/// A temp file path that no other render uses.
-fn temp_path(tag: &str) -> PathBuf {
-    static N: AtomicU64 = AtomicU64::new(0);
-    std::env::temp_dir().join(format!(
-        "cocad-split-{}-{}-{tag}",
-        std::process::id(),
-        N.fetch_add(1, Ordering::Relaxed)
-    ))
-}
-
-/// Removes the files when it goes out of scope.
-struct TempFiles(Vec<PathBuf>);
-
-impl Drop for TempFiles {
-    fn drop(&mut self) {
-        for p in &self.0 {
-            let _ = std::fs::remove_file(p);
-        }
-    }
-}
-
-/// Writes the CSG tree of `file` (an absolute path) to `out`.
-fn export_csg(
-    cfg: &Config,
-    file: &Path,
-    defines: &[String],
-    out: &Path,
-    cancel: &Arc<AtomicBool>,
-) -> Result<()> {
-    let log_path = out.with_extension("log");
-    let _cleanup = TempFiles(vec![log_path.clone()]);
-    let log_file = std::fs::File::create(&log_path)?;
-    let binary = cfg.binary();
-    #[allow(unused_mut)]
-    let mut cmd = Command::new(&binary);
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        cmd.creation_flags(CREATE_NO_WINDOW);
-    }
-    cmd.args(cfg.args()).arg("-o").arg(out);
-    for d in defines {
-        cmd.arg("-D").arg(d);
-    }
-    cmd.arg(file)
-        .stdin(Stdio::null())
-        .stdout(log_file.try_clone()?)
-        .stderr(log_file);
-    // Relative include<> and import() paths resolve from the file's folder.
-    if let Some(dir) = file.parent() {
-        cmd.current_dir(dir);
-    }
-    let mut child = cmd
-        .spawn()
-        .with_context(|| format!("cannot start '{binary}'"))?;
-    let status = loop {
-        if cancel.load(Ordering::Relaxed) {
-            let _ = child.kill();
-            let _ = child.wait();
-            bail!("cancelled");
-        }
-        if let Some(s) = child.try_wait()? {
-            break s;
-        }
-        std::thread::sleep(Duration::from_millis(15));
-    };
-    if !status.success() {
-        let log = std::fs::read_to_string(&log_path).unwrap_or_default();
-        bail!("the CSG export failed ({status})\n{log}");
-    }
-    Ok(())
-}
-
-/// True for the errors of `openscad::render` that mean the piece has no
-/// 3D geometry, for example an empty or 2D piece.
-pub(crate) fn is_empty_error(e: &anyhow::Error) -> bool {
-    let first = e.to_string();
-    let first = first.lines().next().unwrap_or("");
-    [
-        "top level object is empty",
-        "not a 3D object",
-        "no 3D geometry",
-        "wrote no geometry",
-    ]
-    .iter()
-    .any(|m| first.contains(m))
-}
-
 /// The parts that the CSG tree shows.
 #[derive(Default)]
 pub struct Split {
@@ -987,85 +897,6 @@ pub(crate) fn split_texts(
             .map(|p| piece_text(&e.tree, p, &e.dir, &e.uses))
             .collect(),
     ))
-}
-
-/// Builds each .csg text on its own, in parallel. `None` for a text
-/// without 3D geometry. An error of one text fails the job.
-pub(crate) fn build_texts(
-    cfg: &Config,
-    texts: &[String],
-    cancel: &Arc<AtomicBool>,
-) -> Result<Vec<Option<Mesh>>> {
-    let mut temp = TempFiles(Vec::new());
-    build_all(cfg, texts, texts.len(), &mut temp, cancel)
-}
-
-/// Builds each .csg text on its own, in parallel. The result has one entry
-/// for each text, `None` for a text without 3D geometry. An error of one of
-/// the first `required` texts stops the job; an error of a later text
-/// gives `None`. The piece files go into `temp`.
-fn build_all(
-    cfg: &Config,
-    texts: &[String],
-    required: usize,
-    temp: &mut TempFiles,
-    cancel: &Arc<AtomicBool>,
-) -> Result<Vec<Option<Mesh>>> {
-    if texts.is_empty() {
-        return Ok(Vec::new());
-    }
-    let mut jobs = Vec::with_capacity(texts.len());
-    for (i, text) in texts.iter().enumerate() {
-        let path = temp_path(&format!("piece{}.csg", i + 1));
-        temp.0.push(path.clone());
-        std::fs::write(&path, text)?;
-        jobs.push(path);
-    }
-
-    let next = AtomicUsize::new(0);
-    let failed = AtomicBool::new(false);
-    let results: Mutex<Vec<(usize, Result<Option<Mesh>>)>> = Mutex::new(Vec::new());
-    let workers = std::thread::available_parallelism()
-        .map_or(1, |n| n.get())
-        .min(jobs.len());
-    std::thread::scope(|scope| {
-        for _ in 0..workers {
-            scope.spawn(|| {
-                loop {
-                    if failed.load(Ordering::Relaxed) || cancel.load(Ordering::Relaxed) {
-                        break;
-                    }
-                    let i = next.fetch_add(1, Ordering::Relaxed);
-                    let Some(path) = jobs.get(i) else {
-                        break;
-                    };
-                    let r = match openscad::render(cfg, path, &[], cancel) {
-                        Ok(out) => Ok(Some(out.mesh)),
-                        Err(e) if is_empty_error(&e) || i >= required => Ok(None),
-                        Err(e) => {
-                            failed.store(true, Ordering::Relaxed);
-                            Err(e)
-                        }
-                    };
-                    results.lock().unwrap().push((i, r));
-                }
-            });
-        }
-    });
-    if cancel.load(Ordering::Relaxed) {
-        bail!("cancelled");
-    }
-    let mut results = results.into_inner().unwrap();
-    results.sort_by_key(|(i, _)| *i);
-    let mut out = Vec::with_capacity(jobs.len());
-    for (i, r) in results {
-        // `None`: an empty or 2D piece.
-        out.push(r.map_err(|e| e.context(format!("piece {} of {}", i + 1, required)))?);
-    }
-    if out.len() < jobs.len() {
-        bail!("a piece job stopped");
-    }
-    Ok(out)
 }
 
 #[cfg(test)]

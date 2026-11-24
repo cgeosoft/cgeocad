@@ -1,27 +1,10 @@
-//! Multicolor models. The model definition lists the parts with
-//! `multicolor: true`, and gives each part its color:
-//!
-//! ```yaml
-//! multicolor: true
-//! parts:
-//!   - id: plate
-//!     color: white
-//!   - id: star
-//!     color: red
-//! ```
-//!
-//! Each part renders on its own with `-D part="plate"` (see `part_param.rs`
-//! for the part parameter). The order of the list sets the filament number.
-//! A part without a color in the definition can set it with
-//! `echo(cocad_color = "red")`: CoCAD reads it from the OpenSCAD log. Models
-//! before CoCAD 0.8 list the parts in a `cocad_part` dropdown.
+//! The builds of a multicolor model: each part on its own.
 
-pub use cocad_export::parts::{Part, face_colors};
-pub use cocad_params::multicolor::*;
-
-use crate::openscad::{self, Config};
-use crate::params::{self, Param, Value};
 use anyhow::{Context, Result, bail};
+use cocad_export::parts::Part;
+use cocad_params::multicolor::{color, list};
+use cocad_params::params::{self, Param, Value};
+use cocad_store::config::Config;
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -49,7 +32,7 @@ pub fn render(
                 scope.spawn(move || {
                     let mut defs = defines.clone();
                     defs.push(format!("{param}={}", Value::Str(c.value.clone()).to_scad()));
-                    let out = openscad::render(cfg, file, &defs, cancel)
+                    let out = crate::render(cfg, file, &defs, cancel)
                         .with_context(|| format!("part '{}'", c.label))?;
                     Ok(Part {
                         name: c.label.clone(),
