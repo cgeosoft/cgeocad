@@ -1,6 +1,8 @@
 //! The manifest `plugin.toml` of a plugin.
 
+use crate::describe::Setting;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// The manifest of a plugin: what it is and what it brings.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -33,15 +35,30 @@ pub struct Manifest {
     /// Own windows.
     #[serde(default)]
     pub windows: Vec<View>,
+    /// Cards in a panel of the host, for example the card of a unit.
+    #[serde(default)]
+    pub cards: Vec<View>,
     /// Template `.scad` files for the start page.
     #[serde(default)]
     pub templates: Vec<Template>,
+    /// Example `.scad` files for the start page.
+    #[serde(default)]
+    pub examples: Vec<Template>,
+    /// Data files of the package by name, for example `sheets = "data/sheets.yml"`.
+    #[serde(default)]
+    pub data: BTreeMap<String, String>,
+    /// The values on the settings page. They have the shape of the settings of [`crate::Describe`].
+    #[serde(default)]
+    pub settings: Vec<Setting>,
     /// Documents that the plugin makes.
     #[serde(default)]
     pub documents: Vec<DocumentInfo>,
     /// Actions: each one gives a button, a CLI command and an MCP tool.
     #[serde(default)]
     pub actions: Vec<Action>,
+    /// MCP prompts: instruction texts for an agent.
+    #[serde(default)]
+    pub prompts: Vec<Prompt>,
 }
 
 /// How the host loads the code of a plugin.
@@ -128,6 +145,16 @@ pub struct Action {
     pub read_only: bool,
 }
 
+/// An MCP prompt of the plugin.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Prompt {
+    /// The name of the prompt in MCP.
+    pub id: String,
+    /// The title for the user.
+    pub title: String,
+}
+
 /// An error of the manifest reader.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ManifestError(pub String);
@@ -150,6 +177,16 @@ impl Manifest {
             return Err(ManifestError("the id is empty".into()));
         }
         Ok(manifest)
+    }
+
+    /// The ids of all tabs, windows and cards: the ids that `panel` accepts.
+    pub fn panel_ids(&self) -> Vec<&str> {
+        self.tabs
+            .iter()
+            .chain(&self.windows)
+            .chain(&self.cards)
+            .map(|v| v.id.as_str())
+            .collect()
     }
 
     /// Tells if the plugin owns a mark kind, from the `marks` list of `[scad]`.

@@ -2,7 +2,7 @@ id = "sheet-cut"
 name = "Sheet cutting"
 version = "0.1.0"
 api = "0.1"
-runtime = "wasm"
+runtime = "builtin"            # phase 5 makes it wasm
 license = "MIT"
 description = "Sheet plans in strips with the saw order, and panel drawings of the sheet parts."
 
@@ -28,6 +28,18 @@ label = "Trim edge"
 type = "0:1:50"
 unit = "mm"
 default = 10
+
+[[settings]]
+key = "sheets"
+label = "Sheet sizes"
+type = "text"
+default = ""
+
+[[settings]]
+key = "grain"
+label = "Keep the grain"
+type = "bool"
+default = true
 
 [[tabs]]
 id = "sheets"

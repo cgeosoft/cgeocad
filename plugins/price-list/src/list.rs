@@ -143,73 +143,113 @@ pub fn shopping_list_markdown(list: &ShoppingList) -> String {
     out
 }
 
-/// The shopping list as drawing pages (A4 portrait, 1:1, sizes in mm), on
-/// the layers `text` and `lines`. A new page starts when a page is full.
-pub fn shopping_list_pages(list: &ShoppingList) -> Vec<Value> {
-    const TOP: f64 = 280.0;
-    const BOTTOM: f64 = 20.0;
-    let mut pages: Vec<Vec<Value>> = vec![Vec::new()];
-    let mut y = TOP;
-    let put = |pages: &mut Vec<Vec<Value>>, y: &mut f64, size: f64, x: f64, t: String| {
-        if *y < BOTTOM {
-            pages.push(Vec::new());
-            *y = TOP;
+/// A text that fits in `width` paper mm at `size`, with "..." at the end
+/// when it is cut. The width of a letter is taken as 0.6 of the size.
+fn fit(text: &str, size: f64, width: f64) -> String {
+    let max = (width / (0.6 * size)).floor().max(4.0) as usize;
+    if text.chars().count() <= max {
+        return text.to_string();
+    }
+    let mut t: String = text.chars().take(max - 3).collect();
+    t += "...";
+    t
+}
+
+/// The pages of the shopping list while they are made.
+struct Pages {
+    pages: Vec<Vec<Value>>,
+    y: f64,
+}
+
+/// The paper of the shopping list: A4 portrait, in mm.
+const PAPER: [f64; 2] = [210.0, 297.0];
+const LEFT: f64 = 15.0;
+const RIGHT: f64 = 195.0;
+const TOP: f64 = 280.0;
+const BOTTOM: f64 = 20.0;
+
+impl Pages {
+    /// Makes room for a line of `size`: a new page when the page is full.
+    fn line(&mut self, size: f64) -> f64 {
+        if self.y - size < BOTTOM {
+            self.pages.push(Vec::new());
+            self.y = TOP;
         }
-        pages.last_mut().expect("a page").push(json!({
-            "d": "text", "layer": "text", "at": [x, *y], "size": size, "text": t, "align": "l" }));
-        *y -= size * 1.6;
+        let y = self.y;
+        self.y -= size * 1.6;
+        y
+    }
+
+    fn text(&mut self, at: [f64; 2], size: f64, t: &str, align: &str) {
+        self.pages.last_mut().expect("a page").push(json!({
+            "d": "text", "layer": "text", "at": at, "size": size, "text": t, "align": align }));
+    }
+
+    fn rule(&mut self, y: f64) {
+        self.pages.last_mut().expect("a page").push(json!({
+            "d": "path", "layer": "lines", "closed": false, "points": [[LEFT, y], [RIGHT, y]], "bulges": [0, 0] }));
+    }
+}
+
+/// The shopping list as drawing pages: A4 portrait at 1:1, y up, sizes in
+/// mm, on the layers `text` and `lines`. One block for each shop with a
+/// line for each item (packs, name, product and pack at the left, the price
+/// of one pack and the cost at the right, the link below), then the totals.
+/// Long texts are cut to fit the paper. A new page starts when a page is
+/// full.
+pub fn shopping_list_pages(list: &ShoppingList) -> Vec<Value> {
+    let mut p = Pages {
+        pages: vec![Vec::new()],
+        y: TOP,
     };
     let c = list.currency.clone();
-    put(&mut pages, &mut y, 6.0, 15.0, "Shopping list".into());
+    let y = p.line(6.0);
+    p.text([LEFT, y], 6.0, "Shopping list", "l");
     for g in &list.shops {
-        y -= 3.0;
-        put(&mut pages, &mut y, 4.5, 15.0, g.shop.clone());
-        pages.last_mut().expect("a page").push(json!({
-            "d": "path", "layer": "lines", "closed": false, "points": [[15.0, y + 5.0], [195.0, y + 5.0]], "bulges": [0, 0] }));
+        p.y -= 3.0;
+        let y = p.line(4.5);
+        p.text([LEFT, y], 4.5, &fit(&g.shop, 4.5, 110.0), "l");
+        p.text([RIGHT - 30.0, y], 3.0, "Each", "r");
+        p.text([RIGHT, y], 3.0, "Cost", "r");
+        p.rule(y - 1.5);
         for l in &g.lines {
-            put(
-                &mut pages,
-                &mut y,
-                3.2,
-                18.0,
-                format!(
-                    "{}: {:.2} {c} each, {:.2} {c}",
-                    line_text(l),
-                    l.price,
-                    l.cost
-                ),
-            );
+            let y = p.line(3.2);
+            p.text([LEFT + 3.0, y], 3.2, &fit(&line_text(l), 3.2, 125.0), "l");
+            p.text([RIGHT - 30.0, y], 3.2, &format!("{:.2} {c}", l.price), "r");
+            p.text([RIGHT, y], 3.2, &format!("{:.2} {c}", l.cost), "r");
             if let Some(u) = &l.link {
-                put(&mut pages, &mut y, 2.4, 22.0, u.clone());
+                let y = p.line(2.4);
+                p.text([LEFT + 6.0, y], 2.4, &fit(u, 2.4, RIGHT - LEFT - 6.0), "l");
             }
         }
-        put(
-            &mut pages,
-            &mut y,
+        let y = p.line(3.2);
+        p.text(
+            [RIGHT, y],
             3.2,
-            18.0,
-            format!("Total: {:.2} {c}", g.total),
+            &format!("Total at this shop: {:.2} {c}", g.total),
+            "r",
         );
     }
-    y -= 3.0;
-    put(
-        &mut pages,
-        &mut y,
+    p.y -= 3.0;
+    let y = p.line(4.0);
+    p.rule(y + 4.0);
+    p.text(
+        [RIGHT, y],
         4.0,
-        15.0,
-        format!("Total: {:.2} {c}", list.total),
+        &format!("Total: {:.2} {c}", list.total),
+        "r",
     );
     if !list.missing.is_empty() {
-        put(
-            &mut pages,
-            &mut y,
-            3.2,
-            15.0,
-            format!("No price: {}", list.missing.join(", ")),
-        );
+        let y = p.line(3.2);
+        let t = format!("No price: {}", list.missing.join(", "));
+        p.text([LEFT, y], 3.2, &fit(&t, 3.2, RIGHT - LEFT), "l");
     }
-    pages
+    if list.shops.is_empty() && list.missing.is_empty() {
+        let y = p.line(3.2);
+        p.text([LEFT, y], 3.2, "Nothing to buy.", "l");
+    }
+    p.pages
         .into_iter()
-        .map(|items| json!({ "size": [210.0, 297.0], "unit": "mm", "scale": 1.0, "layers": ["text", "lines"], "items": items }))
+        .map(|items| json!({ "size": PAPER, "unit": "mm", "scale": 1.0, "layers": ["text", "lines"], "items": items }))
         .collect()
 }

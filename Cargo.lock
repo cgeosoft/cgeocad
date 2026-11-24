@@ -369,6 +369,11 @@ dependencies = [
 [[package]]
 name = "check-cabinet"
 version = "0.0.0"
+dependencies = [
+ "cocad-plugin-api",
+ "cocad-plugin-cabinet",
+ "serde_json",
+]
 
 [[package]]
 name = "check-drawing"
@@ -448,7 +453,12 @@ dependencies = [
 name = "check-plugin-api"
 version = "0.0.0"
 dependencies = [
+ "check-drawing",
  "cocad-plugin-api",
+ "cocad-plugin-cabinet",
+ "cocad-plugin-price-list",
+ "cocad-plugin-sheet-cut",
+ "cocad-plugin-slotted-angle",
  "serde_json",
 ]
 
@@ -460,6 +470,8 @@ version = "0.0.0"
 name = "check-price-list"
 version = "0.0.0"
 dependencies = [
+ "check-drawing",
+ "cocad-plugin-api",
  "cocad-plugin-price-list",
  "serde_json",
 ]
@@ -484,6 +496,9 @@ dependencies = [
 name = "check-sheet-cut"
 version = "0.0.0"
 dependencies = [
+ "check-drawing",
+ "cocad-drawing",
+ "cocad-plugin-api",
  "cocad-plugin-sheet-cut",
  "serde_json",
 ]
@@ -492,6 +507,8 @@ dependencies = [
 name = "check-slotted-angle"
 version = "0.0.0"
 dependencies = [
+ "check-drawing",
+ "cocad-drawing",
  "cocad-model-tree",
  "cocad-plugin-api",
  "cocad-plugin-slotted-angle",
@@ -624,6 +641,11 @@ dependencies = [
 [[package]]
 name = "cocad-plugin-cabinet"
 version = "0.1.0"
+dependencies = [
+ "cocad-plugin-api",
+ "serde",
+ "serde_json",
+]
 
 [[package]]
 name = "cocad-plugin-host"
@@ -633,6 +655,7 @@ version = "0.1.0"
 name = "cocad-plugin-price-list"
 version = "0.1.0"
 dependencies = [
+ "cocad-plugin-api",
  "serde",
  "serde_json",
  "serde_yaml_ng",
@@ -642,6 +665,7 @@ dependencies = [
 name = "cocad-plugin-sheet-cut"
 version = "0.1.0"
 dependencies = [
+ "cocad-plugin-api",
  "serde",
  "serde_json",
  "serde_yaml_ng",
