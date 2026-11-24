@@ -1,5 +1,6 @@
 //! OpenGL renderer for the 3D view: shaded mesh, wireframe, bed grid and
-//! slicer toolpaths. It runs inside an egui paint callback.
+//! an overlay of tubes and lines (for example the slicer toolpaths). It
+//! runs inside an egui paint callback.
 //!
 //! The mesh is an `Assembly`: each part is a triangle range that is drawn
 //! with its own `PartStyle` (color, offset, transparency, highlight).
@@ -12,7 +13,6 @@
 //! in a dark part color, not in purple.
 
 use crate::assembly::Assembly;
-use crate::slicer::{Kind, Sliced};
 use eframe::glow::{self, HasContext};
 use glam::{Mat4, Vec3, Vec4};
 use std::ops::Range;
@@ -266,27 +266,76 @@ struct PathVertex {
     col: [u8; 4],
 }
 
-/// Toolpaths as solid strands: a top face and two rounded sides per
-/// segment, `line_width` wide and one layer high.
+/// A neutral overlay for the 3D view: tubes and lines with colors, in
+/// steps. The view can show the first steps only, for example the layers
+/// of a slice up to one layer.
+#[derive(Clone, Debug, Default)]
+pub struct Overlay {
+    pub steps: Vec<OverlayStep>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct OverlayStep {
+    pub tubes: Vec<Tube>,
+    pub lines: Vec<Line>,
+}
+
+/// A flat strand along a path in a horizontal plane, as a printed line:
+/// a top face and two rounded sides, `width` wide, `height` high, with its
+/// top at `z`.
+#[derive(Clone, Debug)]
+pub struct Tube {
+    pub pts: Vec<glam::Vec2>,
+    pub closed: bool,
+    pub z: f32,
+    pub height: f32,
+    pub width: f32,
+    pub color: [u8; 3],
+}
+
+/// A straight line from `a` to `b`, drawn as a square tube `width` thick.
+#[derive(Clone, Debug)]
+pub struct Line {
+    pub a: Vec3,
+    pub b: Vec3,
+    pub width: f32,
+    pub color: [u8; 3],
+}
+
+/// The overlay as triangles.
 struct Extrusions {
     vertices: Vec<PathVertex>,
     indices: Vec<u32>,
-    /// Index count at the end of each layer.
+    /// Index count at the end of each step.
     layer_ends: Vec<i32>,
 }
 
-fn extrude(s: &Sliced) -> Extrusions {
+fn pack(n: Vec3) -> [i8; 4] {
+    let n = n.normalize_or_zero() * 127.0;
+    [n.x as i8, n.y as i8, n.z as i8, 0]
+}
+
+fn extrude(o: &Overlay) -> Extrusions {
     let mut out = Extrusions {
         vertices: Vec::new(),
         indices: Vec::new(),
         layer_ends: Vec::new(),
     };
+    for step in &o.steps {
+        for t in &step.tubes {
+            extrude_tube(t, &mut out);
+        }
+        for l in &step.lines {
+            extrude_line(l, &mut out);
+        }
+        out.layer_ends.push(out.indices.len() as i32);
+    }
+    out
+}
+
+fn extrude_tube(t: &Tube, out: &mut Extrusions) {
     // Slightly narrower than the line width, so neighbour lines show a seam.
-    let hw = s.line_width * 0.45;
-    let pack = |n: Vec3| {
-        let n = n.normalize_or_zero() * 127.0;
-        [n.x as i8, n.y as i8, n.z as i8, 0]
-    };
+    let hw = t.width * 0.45;
     // Rounded cross-section: (across, down, normal across, normal up).
     // `across` is in half widths from the centre line, `down` in layer heights.
     const PROFILE: [(f32, f32, f32, f32); 5] = [
@@ -296,44 +345,66 @@ fn extrude(s: &Sliced) -> Extrusions {
         (-0.8, 0.2, -0.75, 0.65),
         (-1.0, 0.85, -1.0, -0.1),
     ];
-    for layer in &s.layers {
-        let top = layer.z;
-        let h = layer.height;
-        for p in &layer.paths {
-            let c = kind_color(p.kind).map(|x| (x * 255.0) as u8);
-            let col = [c[0], c[1], c[2], 255];
-            let n = p.pts.len();
-            let segs = if p.closed { n } else { n.saturating_sub(1) };
-            for i in 0..segs {
-                let (a, b) = (p.pts[i], p.pts[(i + 1) % n]);
-                let d = (b - a).normalize_or_zero();
-                if d == glam::Vec2::ZERO {
-                    continue;
-                }
-                // Extend by half a width so corners join without gaps.
-                let (a, b) = (a - d * hw, b + d * hw);
-                let left = d.perp();
-                let base = out.vertices.len() as u32;
-                for end in [a, b] {
-                    for &(across, down, na, nu) in &PROFILE {
-                        let q = end + left * (across * hw);
-                        let nrm = pack(Vec3::new(left.x * na, left.y * na, nu));
-                        out.vertices.push(PathVertex {
-                            pos: [q.x, q.y, top - down * h],
-                            nrm,
-                            col,
-                        });
-                    }
-                }
-                for k in 0..4u32 {
-                    let (a0, a1, b0, b1) = (base + k, base + k + 1, base + 5 + k, base + 5 + k + 1);
-                    out.indices.extend_from_slice(&[a0, b0, b1, a0, b1, a1]);
-                }
+    let (top, h) = (t.z, t.height);
+    let col = [t.color[0], t.color[1], t.color[2], 255];
+    let n = t.pts.len();
+    let segs = if t.closed { n } else { n.saturating_sub(1) };
+    for i in 0..segs {
+        let (a, b) = (t.pts[i], t.pts[(i + 1) % n]);
+        let d = (b - a).normalize_or_zero();
+        if d == glam::Vec2::ZERO {
+            continue;
+        }
+        // Extend by half a width so corners join without gaps.
+        let (a, b) = (a - d * hw, b + d * hw);
+        let left = d.perp();
+        let base = out.vertices.len() as u32;
+        for end in [a, b] {
+            for &(across, down, na, nu) in &PROFILE {
+                let q = end + left * (across * hw);
+                let nrm = pack(Vec3::new(left.x * na, left.y * na, nu));
+                out.vertices.push(PathVertex {
+                    pos: [q.x, q.y, top - down * h],
+                    nrm,
+                    col,
+                });
             }
         }
-        out.layer_ends.push(out.indices.len() as i32);
+        for k in 0..4u32 {
+            let (a0, a1, b0, b1) = (base + k, base + k + 1, base + 5 + k, base + 5 + k + 1);
+            out.indices.extend_from_slice(&[a0, b0, b1, a0, b1, a1]);
+        }
     }
-    out
+}
+
+fn extrude_line(l: &Line, out: &mut Extrusions) {
+    let d = (l.b - l.a).normalize_or_zero();
+    if d == Vec3::ZERO {
+        return;
+    }
+    let hw = l.width * 0.5;
+    let col = [l.color[0], l.color[1], l.color[2], 255];
+    // Two directions across the line.
+    let u = d.any_orthonormal_vector();
+    let v = d.cross(u);
+    let sides = [u, v, -u, -v];
+    for k in 0..4 {
+        let (s0, s1) = (sides[k], sides[(k + 1) % 4]);
+        let nrm = pack(s0 + s1);
+        let base = out.vertices.len() as u32;
+        for p in [l.a, l.b] {
+            for s in [s0, s1] {
+                let q = p + s * hw;
+                out.vertices.push(PathVertex {
+                    pos: q.to_array(),
+                    nrm,
+                    col,
+                });
+            }
+        }
+        out.indices
+            .extend_from_slice(&[base, base + 2, base + 3, base, base + 3, base + 1]);
+    }
 }
 
 struct PathBuffer {
@@ -413,7 +484,7 @@ pub struct View {
     pub parts: Vec<PartStyle>,
     pub wireframe: bool,
     pub grid: bool,
-    /// Slice preview: draw layers 0..=layer.
+    /// Overlay preview (for example a slice): draw steps 0..=layer.
     pub layer: Option<usize>,
     pub section: Section,
 }
@@ -654,12 +725,18 @@ impl Renderer {
         }
     }
 
-    pub fn set_slice(&mut self, gl: &glow::Context, sliced: Option<&Sliced>, rev: u64) {
+    /// Uploads the overlay that `overlay` makes, when `rev` is new.
+    pub fn set_overlay(
+        &mut self,
+        gl: &glow::Context,
+        rev: u64,
+        overlay: impl FnOnce() -> Option<Overlay>,
+    ) {
         if rev == self.slice_rev {
             return;
         }
         self.slice_rev = rev;
-        let e = sliced.map(extrude).unwrap_or(Extrusions {
+        let e = overlay().as_ref().map(extrude).unwrap_or(Extrusions {
             vertices: Vec::new(),
             indices: Vec::new(),
             layer_ends: Vec::new(),
@@ -1183,19 +1260,47 @@ fn bed_lines(w: f32, d: f32, dark: bool) -> Vec<f32> {
     out
 }
 
-pub fn kind_color(k: Kind) -> [f32; 3] {
-    match k {
-        Kind::OuterWall => ORANGE,
-        Kind::InnerWall => [1.0, 0.82, 0.4],
-        Kind::Infill => [0.88, 0.35, 0.28],
-        Kind::Solid => [0.75, 0.47, 0.87],
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::cmp::Ordering;
+
+    #[test]
+    fn overlay_steps_end_after_their_tubes_and_lines() {
+        let tube = Tube {
+            pts: vec![glam::Vec2::ZERO, glam::Vec2::X],
+            closed: false,
+            z: 0.2,
+            height: 0.2,
+            width: 0.4,
+            color: [255, 0, 0],
+        };
+        let line = Line {
+            a: Vec3::ZERO,
+            b: Vec3::Z,
+            width: 0.1,
+            color: [0, 0, 255],
+        };
+        let o = Overlay {
+            steps: vec![
+                OverlayStep {
+                    tubes: vec![tube],
+                    lines: Vec::new(),
+                },
+                OverlayStep {
+                    tubes: Vec::new(),
+                    lines: vec![line],
+                },
+            ],
+        };
+        let e = extrude(&o);
+        // A tube segment: two ends of 5 points, 4 quads. A line: 4 sides.
+        assert_eq!(e.vertices.len(), 10 + 16);
+        assert_eq!(e.layer_ends, [24, 48]);
+        assert_eq!(e.vertices[0].col, [255, 0, 0, 255]);
+        assert_eq!(e.vertices[10].col, [0, 0, 255, 255]);
+        assert!((e.vertices[2].pos[2] - 0.2).abs() < 1e-6);
+    }
 
     #[test]
     fn bed_lines_stay_on_the_bed() {

@@ -3,6 +3,7 @@
 //! no supports, no bridges, simple top/bottom detection.
 
 use crate::mesh::Mesh;
+use crate::render::{Overlay, OverlayStep, Tube};
 use cocad_geom::section::{area, cut};
 use glam::Vec2;
 
@@ -78,6 +79,38 @@ pub struct Sliced {
     pub layers: Vec<Layer>,
     pub stats: Stats,
     pub line_width: f32,
+}
+
+/// The color of a path kind in the 3D view and the legend.
+pub fn kind_color(k: Kind) -> [f32; 3] {
+    match k {
+        Kind::OuterWall => crate::render::ORANGE,
+        Kind::InnerWall => [1.0, 0.82, 0.4],
+        Kind::Infill => [0.88, 0.35, 0.28],
+        Kind::Solid => [0.75, 0.47, 0.87],
+    }
+}
+
+/// The toolpaths as an overlay of the 3D view: one step for each layer,
+/// one tube for each path, in the color of its kind.
+pub fn overlay(s: &Sliced) -> Overlay {
+    Overlay {
+        steps: (s.layers.iter())
+            .map(|layer| OverlayStep {
+                tubes: (layer.paths.iter())
+                    .map(|p| Tube {
+                        pts: p.pts.clone(),
+                        closed: p.closed,
+                        z: layer.z,
+                        height: layer.height,
+                        width: s.line_width,
+                        color: kind_color(p.kind).map(|x| (x * 255.0) as u8),
+                    })
+                    .collect(),
+                lines: Vec::new(),
+            })
+            .collect(),
+    }
 }
 
 pub fn slice(mesh: &Mesh, s: &Settings) -> Sliced {

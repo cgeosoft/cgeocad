@@ -3468,7 +3468,7 @@ impl App {
                     let gl = painter.gl();
                     let mut r = r.lock().unwrap();
                     r.set_mesh(gl, assembly.as_deref(), assembly_rev);
-                    r.set_slice(gl, sliced.as_deref(), slice_rev);
+                    r.set_overlay(gl, slice_rev, || sliced.as_deref().map(slicer::overlay));
                     if let Some(a) = bed {
                         r.set_bed(gl, a.w, a.d, dark);
                     } else {
