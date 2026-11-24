@@ -34,8 +34,16 @@ impl Version {
         parts.next().is_none().then_some(version)
     }
 
+    /// The version of this build. A development build such as `0.9.0-dev.1`
+    /// gives its three numbers, `0.9.0`.
     pub fn current() -> Version {
-        Version::parse(env!("CARGO_PKG_VERSION")).expect("package version has three numbers")
+        Version::of_build(env!("CARGO_PKG_VERSION")).expect("package version has three numbers")
+    }
+
+    /// Reads a package version: the three numbers before a suffix such as
+    /// `-dev.1`.
+    fn of_build(text: &str) -> Option<Version> {
+        Version::parse(text.split(['-', '+']).next()?)
     }
 
     fn same_minor(self, other: Version) -> bool {
@@ -243,7 +251,12 @@ mod tests {
 
     #[test]
     fn current_version_parses() {
-        assert_eq!(Version::current().to_string(), env!("CARGO_PKG_VERSION"));
+        let numbers = env!("CARGO_PKG_VERSION").split('-').next().unwrap();
+        assert_eq!(Version::current().to_string(), numbers);
+        assert_eq!(Version::of_build("0.9.0-dev.1"), Some(Version(0, 9, 0)));
+        assert_eq!(Version::of_build("1.2.3+build"), Some(Version(1, 2, 3)));
+        assert_eq!(Version::of_build("0.9.0"), Some(Version(0, 9, 0)));
+        assert_eq!(Version::of_build("0.9-dev"), None);
     }
 
     #[test]
