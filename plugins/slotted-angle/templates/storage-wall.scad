@@ -1,0 +1,21 @@
+// Storage wall: box frames side by side and on top of each other, with side
+// and back panels. Each frame is a unit with its own values. The levels come
+// apart: the frames stand on spacer plugs with bolts.
+use <cocad/core.scad>
+use <cocad/slotted-angle.scad>
+
+/* [Size] */
+columns = 3;         // [1:1:6]
+rows = 4;            // [1:1:8]
+frame_width = 7;     // [3:1:10]
+frame_depth = 5;     // [2:1:8]
+frame_height = 4;    // [2:1:8]
+
+/* [Build] */
+panels = "back";     // [none, sides, back]
+shelves = true;
+base = "feet";       // [none, feet, legs, casters]
+
+cocad_slotted_angle_stack(columns, 1, rows, frame_width, frame_depth, frame_height, id = "wall",
+    sides = panels, base = base)
+  if (shelves) cocad_slotted_angle_shelf();

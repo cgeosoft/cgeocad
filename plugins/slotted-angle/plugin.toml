@@ -1,0 +1,59 @@
+id = "slotted-angle"
+name = "Slotted angle"
+version = "0.1.0"
+api = "0.1"                    # the contract version
+runtime = "builtin"            # builtin, wasm, process, none (only SCAD)
+license = "MIT"
+description = "Frames and racks from slotted angle, with beam cut plans."
+
+[scad]
+dir = "scad"                   # gives <cocad/slotted-angle.scad>
+marks = ["slotted-angle/*"]    # the mark kinds that it owns
+prefix = "cocad_slotted_angle"
+
+[data]
+profiles = "data/profiles.yml"
+
+[permissions]
+engine = false                 # run OpenSCAD through the host
+net = []                       # host names
+clipboard = false
+process = false                # only for signed first-party plugins
+
+[[tabs]]
+id = "beams"
+title = "Beams"
+
+[[windows]]
+id = "cut-plan"
+title = "Beam cutting plan"
+
+[[templates]]
+file = "templates/storage-rack.scad"
+title = "Storage rack"
+
+[[templates]]
+file = "templates/storage-wall.scad"
+title = "Storage wall"
+
+[[templates]]
+file = "templates/workbench.scad"
+title = "Workbench"
+
+[[templates]]
+file = "templates/trolley.scad"
+title = "Trolley"
+
+[[examples]]
+file = "examples/storage-room.scad"
+title = "Storage room"
+
+[[documents]]
+id = "cut-list"
+title = "Beam cut list"
+formats = ["pdf"]
+
+[[actions]]
+id = "cut_plan"
+title = "Cut plan"
+read_only = true

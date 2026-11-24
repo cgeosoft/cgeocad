@@ -1,0 +1,17 @@
+# Profiles of slotted angle. The library reads the chosen profile through
+# cocad_setting("slotted-angle", key, default). Its defaults are "angle-36".
+# A user can add profiles. A value that is not in "measured" shows as a note.
+profiles:
+  angle-36:             # from the profile drawing of the owner (O52)
+    flange: 36          # mm
+    thickness: 1.5
+    hole_line: 22       # from the outside corner, both flanges
+    step: 19.05         # hole to hole
+    unit: 76.2          # 4 steps, one round hole in each unit
+    pattern: [across, along, round, along]     # from the raw end
+    round: 9
+    along: [14, 9]      # along the angle
+    across: [8, 12]     # 8 along the angle, 12 across
+    share: 0.75         # mm, the offset of the three corner bolts, shared in x, y and z
+    raw: { length: 2438.4, ends_on: across, kerf: 1 }   # 8 ft, 32 units
+    measured: []        # the user confirmed these on real stock
