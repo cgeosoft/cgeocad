@@ -467,6 +467,18 @@ name = "check-plugin-host"
 version = "0.0.0"
 
 [[package]]
+name = "check-plugin-sdk"
+version = "0.0.0"
+
+[[package]]
+name = "check-plugin-store"
+version = "0.0.0"
+
+[[package]]
+name = "check-plugin-wasm"
+version = "0.0.0"
+
+[[package]]
 name = "check-price-list"
 version = "0.0.0"
 dependencies = [
@@ -491,6 +503,10 @@ dependencies = [
  "cocad-scene",
  "serde_json",
 ]
+
+[[package]]
+name = "check-session"
+version = "0.0.0"
 
 [[package]]
 name = "check-sheet-cut"
@@ -524,6 +540,10 @@ dependencies = [
  "cocad-store",
  "serde_json",
 ]
+
+[[package]]
+name = "check-sys-gpu"
+version = "0.0.0"
 
 [[package]]
 name = "clipboard-win"
@@ -662,6 +682,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "cocad-plugin-sdk"
+version = "0.1.0"
+
+[[package]]
 name = "cocad-plugin-sheet-cut"
 version = "0.1.0"
 dependencies = [
@@ -681,12 +705,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "cocad-plugin-store"
+version = "0.1.0"
+
+[[package]]
+name = "cocad-plugin-wasm"
+version = "0.1.0"
+
+[[package]]
 name = "cocad-scene"
 version = "0.1.0"
 dependencies = [
  "serde_json",
  "serde_yaml_ng",
 ]
+
+[[package]]
+name = "cocad-session"
+version = "0.1.0"
 
 [[package]]
 name = "cocad-store"
@@ -697,6 +733,10 @@ dependencies = [
  "png 0.17.16",
  "serde_json",
 ]
+
+[[package]]
+name = "cocad-sys-gpu"
+version = "0.1.0"
 
 [[package]]
 name = "codespan-reporting"

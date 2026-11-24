@@ -29,6 +29,11 @@ members = [
     "plugins/cabinet",
     "plugins/sheet-cut",
     "plugins/price-list",
+    "sys-gpu",
+    "integrations/plugin-wasm",
+    "integrations/plugin-store",
+    "libs/plugin-sdk",
+    "app/session",
 ]
 resolver = "3"
 
