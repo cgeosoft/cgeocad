@@ -105,17 +105,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn shrink_keeps_edges_bright() {
-        // A 2 x 2 block: one white opaque pixel, three transparent pixels.
-        let mut img = vec![0u8; 16];
-        img[..4].copy_from_slice(&[255, 255, 255, 255]);
-        let out = shrink(&img, 2, 2);
-        assert_eq!(out, [255, 255, 255, 63]);
-        // All transparent: black and transparent, no division by 0.
-        assert_eq!(shrink(&[0; 16], 2, 2), [0, 0, 0, 0]);
-    }
-
-    #[test]
     fn file_name_depends_on_the_path() {
         let dir = Path::new("/thumbs");
         let a = file_in(dir, Path::new("/no/such/a.scad"));

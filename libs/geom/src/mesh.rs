@@ -191,16 +191,3 @@ pub fn cube(size: f32) -> Mesh {
         .collect();
     Mesh::from_soup(&soup)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn cube_is_closed() {
-        let m = cube(10.0);
-        assert_eq!(m.vertices.len(), 8);
-        assert_eq!(m.open_edges(), 0);
-        assert!((m.volume() - 1000.0).abs() < 1e-3);
-    }
-}

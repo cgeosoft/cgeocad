@@ -377,14 +377,30 @@ version = "0.0.0"
 [[package]]
 name = "check-export"
 version = "0.0.0"
+dependencies = [
+ "cocad-export",
+ "cocad-geom",
+ "glam",
+ "serde_json",
+ "zip",
+]
 
 [[package]]
 name = "check-geom"
 version = "0.0.0"
+dependencies = [
+ "cocad-geom",
+ "glam",
+]
 
 [[package]]
 name = "check-http"
 version = "0.0.0"
+dependencies = [
+ "cocad-export",
+ "cocad-http",
+ "serde_json",
+]
 
 [[package]]
 name = "check-layers"
@@ -400,10 +416,18 @@ version = "0.0.0"
 [[package]]
 name = "check-openscad"
 version = "0.0.0"
+dependencies = [
+ "cocad-openscad",
+ "cocad-store",
+]
 
 [[package]]
 name = "check-params"
 version = "0.0.0"
+dependencies = [
+ "cocad-params",
+ "serde_json",
+]
 
 [[package]]
 name = "check-parts-list"
@@ -440,6 +464,12 @@ version = "0.0.0"
 [[package]]
 name = "check-store"
 version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "cocad-params",
+ "cocad-store",
+ "serde_json",
+]
 
 [[package]]
 name = "clipboard-win"

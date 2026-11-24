@@ -64,16 +64,3 @@ pub fn bounds_or_zero(mesh: &Mesh) -> Bounds {
         max: Vec3::ZERO,
     })
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn mirror_keeps_the_volume_positive() {
-        let m = crate::mesh::cube(10.0);
-        let v = m.volume();
-        let mirrored = transformed(&m, Mat4::from_scale(Vec3::new(-1.0, 1.0, 1.0)));
-        assert!((mirrored.volume() - v).abs() < 1e-3);
-    }
-}

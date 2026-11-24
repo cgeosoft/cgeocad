@@ -129,38 +129,3 @@ impl Config {
         )
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn config_text_round_trip() {
-        let mut c = Config {
-            binary: "/opt/openscad".into(),
-            args: "--enable=lazy-union".into(),
-            theme: "dark".into(),
-            mcp: false,
-            autosave_sets: true,
-            ..Config::default()
-        };
-        c.closed_cards = ["Mesh", "Print settings"].map(String::from).into();
-        let text = c.text();
-        assert!(
-            text.contains("closed_cards = Mesh,Print settings\n"),
-            "{text}"
-        );
-        assert_eq!(Config::parse(&text), c);
-        assert_eq!(Config::parse(&Config::default().text()), Config::default());
-    }
-
-    #[test]
-    fn config_reads_old_and_unknown_keys() {
-        let c = Config::parse(
-            "theme = light\nclosed_cards = , Build ,\nmanifold = false\nother = 1\nno equals sign\n",
-        );
-        assert_eq!(c.theme, "light");
-        assert_eq!(c.closed_cards, BTreeSet::from(["Build".to_string()]));
-        assert!(!Config::default().text().contains("manifold"));
-    }
-}

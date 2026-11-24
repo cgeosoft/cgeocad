@@ -61,31 +61,3 @@ pub fn face_colors(mesh: &Mesh, parts: &[Part]) -> Vec<Option<[u8; 3]>> {
         })
         .collect()
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn part(name: &str, color: [u8; 3], soup: &[[glam::Vec3; 3]]) -> Part {
-        Part {
-            name: name.into(),
-            color,
-            mesh: Mesh::from_soup(soup),
-        }
-    }
-
-    #[test]
-    fn faces_take_the_color_of_their_part() {
-        use glam::Vec3;
-        let v = |x: f32, y: f32| Vec3::new(x, y, 0.0);
-        let a = [v(0.0, 0.0), v(1.0, 0.0), v(0.0, 1.0)];
-        let b = [v(1.0, 0.0), v(2.0, 0.0), v(1.0, 1.0)];
-        let other = [v(5.0, 5.0), v(6.0, 5.0), v(5.0, 6.0)];
-        let parts = [part("a", [1, 0, 0], &[a]), part("b", [0, 0, 1], &[b])];
-        let model = Mesh::from_soup(&[a, b, other]);
-        assert_eq!(
-            face_colors(&model, &parts),
-            [Some([1, 0, 0]), Some([0, 0, 1]), None]
-        );
-    }
-}

@@ -419,28 +419,4 @@ mod tests {
         assert_eq!(first_with_manifold(&found, |_| false), "openscad-nightly");
         assert_eq!(first_with_manifold(&[], |_| true), "openscad");
     }
-
-    #[test]
-    fn problem_names_the_version_or_not_found() {
-        let old = Probe {
-            version: "OpenSCAD version 2021.01".into(),
-            manifold: false,
-        };
-        let text = problem("/usr/bin/openscad", &old).unwrap();
-        assert!(
-            text.contains("2021.01") && text.contains("/usr/bin/openscad"),
-            "{text}"
-        );
-        let none = Probe {
-            version: "not found".into(),
-            manifold: false,
-        };
-        assert!(problem("openscad", &none).unwrap().contains("not found"));
-        let nightly = Probe {
-            version: "OpenSCAD version 2026.11.11.nightly".into(),
-            manifold: true,
-        };
-        assert_eq!(problem("openscad-nightly", &nightly), None);
-        assert!(!install_steps().is_empty());
-    }
 }

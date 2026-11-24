@@ -120,17 +120,6 @@ mod tests {
     use crate::params;
 
     #[test]
-    fn names_skip_all_and_keep_order() {
-        let p = params::parse("cocad_part = \"all\"; // [all, plate, star, ring]\n");
-        assert_eq!(names(&p), ["plate", "star", "ring"]);
-    }
-
-    #[test]
-    fn no_names_without_the_parameter() {
-        assert!(names(&params::parse("size = 10; // [1:20]\n")).is_empty());
-    }
-
-    #[test]
     fn color_comes_from_the_log() {
         let log = "ECHO: other = 1\nECHO: cocad_color = \"red\"\n";
         assert_eq!(echoed_color(log), Some([0xff, 0, 0]));
@@ -151,27 +140,5 @@ mod tests {
         let all = params::parse("cocad_part = \"all\"; // [all, plate, star]\n");
         assert_eq!(shown_color(&all, ""), None);
         assert!(needs_render(&all));
-    }
-
-    #[test]
-    fn one_selected_part_of_a_part_list_takes_its_defined_color() {
-        let def = crate::definition::parse(
-            "cocad: 1\nparts:\n  - {id: box, color: red}\n  - lid\n",
-            false,
-        )
-        .unwrap();
-        let with = |value: &str| {
-            let mut p = params::parse(&format!("part = \"{value}\"; // [all, box, lid]\n"));
-            assert!(def.apply_parts(&mut p).is_empty());
-            p
-        };
-        // The log has no effect on a part list.
-        assert_eq!(
-            shown_color(&with("box"), "ECHO: cocad_color = \"blue\""),
-            Some([0xff, 0, 0])
-        );
-        assert_eq!(shown_color(&with("lid"), ""), None);
-        assert_eq!(shown_color(&with("all"), ""), None);
-        assert!(!needs_render(&with("all")));
     }
 }

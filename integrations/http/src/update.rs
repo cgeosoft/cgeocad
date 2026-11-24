@@ -115,21 +115,6 @@ pub fn fetch(url: &str, user_agent: &str) -> Result<String, ureq::Error> {
 mod tests {
     use super::*;
 
-    fn release(version: &str) -> Release {
-        Release {
-            version: Version::parse(version).unwrap(),
-            changes: Vec::new(),
-        }
-    }
-
-    fn shown(versions: &[&str], installed: &str) -> Vec<String> {
-        let list = versions.iter().map(|v| release(v)).collect();
-        to_show(list, Version::parse(installed).unwrap())
-            .iter()
-            .map(|r| r.version.to_string())
-            .collect()
-    }
-
     #[test]
     fn version_reads_tags_and_compares_as_numbers() {
         assert_eq!(Version::parse("v0.3.2"), Some(Version(0, 3, 2)));
@@ -187,36 +172,5 @@ mod tests {
         assert_eq!(list[0].changes, ["Ten"]);
         assert_eq!(list[1].version, Version(0, 3, 9));
         assert!(list[1].changes.is_empty());
-    }
-
-    #[test]
-    fn a_bad_answer_gives_no_releases() {
-        assert!(parse_releases("not json").is_empty());
-        assert!(parse_releases(r#"{"message": "API rate limit exceeded"}"#).is_empty());
-    }
-
-    #[test]
-    fn a_patch_lists_its_whole_minor_line() {
-        let all = ["0.4.5", "0.4.4", "0.4.0", "0.3.2", "0.3.0"];
-        assert_eq!(shown(&all, "0.3.2"), ["0.4.5", "0.4.4", "0.4.0"]);
-        assert_eq!(shown(&all, "0.4.4"), ["0.4.5", "0.4.4", "0.4.0"]);
-    }
-
-    #[test]
-    fn a_minor_lists_only_newer_versions() {
-        assert_eq!(shown(&["0.5.0", "0.4.5"], "0.4.5"), ["0.5.0"]);
-    }
-
-    #[test]
-    fn versions_that_the_user_skipped_stay_in_the_list() {
-        let all = ["0.4.1", "0.4.0", "0.3.2", "0.3.0"];
-        assert_eq!(shown(&all, "0.3.0"), ["0.4.1", "0.4.0", "0.3.2"]);
-    }
-
-    #[test]
-    fn nothing_shows_when_the_installed_version_is_the_latest() {
-        assert!(shown(&["0.3.2", "0.3.0"], "0.3.2").is_empty());
-        assert!(shown(&["0.3.2"], "0.4.0").is_empty());
-        assert!(shown(&[], "0.3.2").is_empty());
     }
 }

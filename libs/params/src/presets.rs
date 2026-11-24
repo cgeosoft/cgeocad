@@ -47,22 +47,3 @@ pub fn apply_set(set: &SetDef, params: &mut [Param]) -> Vec<String> {
     }
     skipped
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn autoload_choice() {
-        let sets = ["big".to_string(), "small".to_string()];
-        let s = |n: &str| Some(n.to_string());
-        // No record: the first set.
-        assert_eq!(choose(None, &sets), s("big"));
-        // The last active set, when it is still in the file.
-        assert_eq!(choose(Some(s("small")), &sets), s("small"));
-        assert_eq!(choose(Some(s("gone")), &sets), s("big"));
-        // Model defaults was active last.
-        assert_eq!(choose(Some(None), &sets), None);
-        assert_eq!(choose(None, &[]), None);
-    }
-}
