@@ -458,6 +458,7 @@ dependencies = [
  "bytemuck",
  "cocad-export",
  "cocad-geom",
+ "cocad-http",
  "cocad-openscad",
  "cocad-params",
  "cocad-store",
@@ -468,7 +469,6 @@ dependencies = [
  "rfd",
  "serde_json",
  "serde_yaml_ng",
- "ureq",
  "zip",
  "zune-core",
  "zune-jpeg",
@@ -500,6 +500,13 @@ dependencies = [
 [[package]]
 name = "cocad-http"
 version = "0.1.0"
+dependencies = [
+ "cocad-export",
+ "cocad-store",
+ "getrandom 0.3.4",
+ "serde_json",
+ "ureq",
+]
 
 [[package]]
 name = "cocad-model-tree"

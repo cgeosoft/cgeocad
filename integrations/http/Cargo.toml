@@ -6,3 +6,15 @@ license = "MIT"
 publish = false
 
 [dependencies]
+cocad-export = { path = "../../libs/export" }
+cocad-store = { path = "../store" }
+getrandom = "0.3"
+serde_json = { version = "1", features = ["preserve_order"] }
+
+# Linux uses rustls, so the package needs no OpenSSL. Windows and macOS use the
+# TLS of the system, so `cargo check` for them works from Linux.
+[target.'cfg(target_os = "linux")'.dependencies]
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+ureq = { version = "3", default-features = false, features = ["native-tls"] }

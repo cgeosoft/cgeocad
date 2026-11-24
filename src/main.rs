@@ -8,7 +8,6 @@ mod csg_split;
 mod examples;
 mod export;
 mod mcp;
-mod net;
 mod optimize;
 mod part_param;
 mod pathtrace;
@@ -16,11 +15,11 @@ mod printer;
 mod render;
 mod settings;
 mod slicer;
-mod telemetry;
 mod ui;
 mod update;
 
 use cocad_geom::mesh;
+use cocad_http::telemetry;
 use cocad_params::params;
 use cocad_store::{recent, thumbs};
 
@@ -115,6 +114,7 @@ CoCAD needs an OpenSCAD development snapshot with the Manifold backend, and adds
 ";
 
 fn main() -> Result<()> {
+    telemetry::set_app_version(env!("CARGO_PKG_VERSION"));
     let args: Vec<String> = std::env::args().skip(1).collect();
     #[cfg(windows)]
     if args.first().is_some_and(|a| {

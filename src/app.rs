@@ -1756,7 +1756,7 @@ impl App {
         if !self.show_changes {
             return;
         }
-        let installed = update::Version::current();
+        let installed = update::current();
         let mut close = false;
         let mut download = false;
         let frame = egui::Frame::NONE

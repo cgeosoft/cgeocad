@@ -127,4 +127,12 @@ mod tests {
         let default = Area::default();
         assert_eq!((s.bed.w, s.bed.d, s.bed.h), (300.0, default.d, default.h));
     }
+
+    #[test]
+    fn config_save_cannot_write_consent() {
+        let text = AppSettings::default().text();
+        for key in ["analytics", "error_reports", "privacy_asked"] {
+            assert!(!text.contains(key), "{key}");
+        }
+    }
 }
