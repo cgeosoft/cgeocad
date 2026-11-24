@@ -7,6 +7,7 @@
 use crate::registry::Package;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// The folder of the library of one plugin version below `base`.
 pub fn library_dir(base: &Path, package: &Package) -> PathBuf {
@@ -56,13 +57,24 @@ pub fn write_libraries(base: &Path, packages: &[&Package]) -> io::Result<Vec<Pat
             if let Some(parent) = path.parent() {
                 std::fs::create_dir_all(parent)?;
             }
-            let tmp = path.with_extension("part");
+            let tmp = temp_path(&path);
             std::fs::write(&tmp, &bytes)?;
             std::fs::rename(&tmp, &path)?;
         }
         out.push(dir);
     }
     Ok(out)
+}
+
+/// A free name next to `path` for a write before the rename.
+pub(crate) fn temp_path(path: &Path) -> PathBuf {
+    static N: AtomicU64 = AtomicU64::new(0);
+    let n = N.fetch_add(1, Ordering::Relaxed);
+    let name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    path.with_file_name(format!(".{name}.{}.{n}.part", std::process::id()))
 }
 
 /// The value of `OPENSCADPATH`: the folders in order, with the separator of the system.

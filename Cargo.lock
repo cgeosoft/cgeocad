@@ -465,6 +465,14 @@ dependencies = [
 [[package]]
 name = "check-plugin-host"
 version = "0.0.0"
+dependencies = [
+ "cocad-drawing",
+ "cocad-model-tree",
+ "cocad-parts-list",
+ "cocad-plugin-api",
+ "cocad-plugin-host",
+ "serde_json",
+]
 
 [[package]]
 name = "check-plugin-sdk"

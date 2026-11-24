@@ -83,7 +83,7 @@ impl FileStore {
     fn save(&mut self) {
         let text = serde_json::to_string_pretty(&Value::Object(self.memory.values.clone()))
             .unwrap_or_default();
-        let tmp = self.path.with_extension("part");
+        let tmp = crate::library::temp_path(&self.path);
         let r = (|| {
             if let Some(dir) = self.path.parent() {
                 std::fs::create_dir_all(dir)?;

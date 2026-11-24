@@ -282,7 +282,7 @@ impl PluginHost {
             store: store.as_mut(),
             callbacks: &*callbacks,
             log: &mut slot.log,
-            progress: &**progress,
+            progress,
         };
         let plugin: &mut dyn Plugin = plugin.as_mut();
         match guard(|| f(plugin, &mut services)) {
@@ -379,8 +379,14 @@ impl PluginHost {
         self.errors.clear();
         let mut notes = Vec::new();
         let mut row_plugins = Vec::new();
+        // Without facts and rows there is nothing to analyze, so no code loads.
+        let active = if self.input.facts.is_empty() && self.input.core_rows.is_empty() {
+            Vec::new()
+        } else {
+            self.active()
+        };
         let facts = std::mem::take(&mut self.input.facts);
-        for id in self.active() {
+        for id in active {
             let kinds = match self.kinds(&id) {
                 Ok(k) => k,
                 Err(e) => {

@@ -49,7 +49,7 @@ pub fn used_libraries(source: &str) -> Vec<String> {
     out
 }
 
-/// The text without `//` and `/* */` comments. Strings stay.
+/// The text without `//` and `/* */` comments and without the text in strings: a string becomes `""`.
 fn strip_comments(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let b: Vec<char> = s.chars().collect();
@@ -59,15 +59,14 @@ fn strip_comments(s: &str) -> String {
         let c = b[i];
         let next = b.get(i + 1).copied();
         if in_str {
-            out.push(c);
             if c == '\\' {
-                if let Some(n) = next {
-                    out.push(n);
-                }
                 i += 2;
                 continue;
             }
-            in_str = c != '"';
+            if c == '"' {
+                in_str = false;
+                out.push(c);
+            }
             i += 1;
         } else if c == '"' {
             in_str = true;
