@@ -8,6 +8,7 @@
 //! - [`versions`]: the version for a project from its range and lock file, the update badge, accept for one
 //!   project, one step back.
 //! - [`scad_check`]: a SCAD library from the store uses only its own folder and the core.
+//! - [`permissions`]: the permissions of a plugin in plain words, for the install window.
 //! - [`local`]: an index of a local folder and the fetch callback.
 //! - [`cli`] and [`dev`]: the functions behind `cocad plugin list / install / update / remove / dev`.
 //!
@@ -22,6 +23,7 @@ pub mod error;
 pub mod index;
 pub mod local;
 pub mod package;
+pub mod permissions;
 pub mod scad_check;
 pub mod sign;
 pub mod store;
