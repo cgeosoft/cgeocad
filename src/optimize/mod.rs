@@ -32,8 +32,8 @@ pub mod scad;
 pub mod split;
 pub mod teardrop;
 
-use crate::mesh::{Bounds, Mesh};
-use glam::{Mat4, Vec2, Vec3};
+pub use cocad_geom::ops::{bounds_or_zero, rest_on_bed, sub_mesh, transformed, tri_area};
+pub use cocad_geom::section::{loop_area, section};
 
 /// The print area of the printer: width (x), depth (y) and height (z) in mm.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -115,88 +115,6 @@ impl Default for Limits {
     }
 }
 
-/// `mesh` with each vertex moved by `m`. A matrix with a negative
-/// determinant (a mirror) also turns the triangles, so that the faces still
-/// point out.
-pub fn transformed(mesh: &Mesh, m: Mat4) -> Mesh {
-    let flip = m.determinant() < 0.0;
-    Mesh {
-        vertices: mesh
-            .vertices
-            .iter()
-            .map(|v| m.transform_point3(*v))
-            .collect(),
-        triangles: if flip {
-            mesh.triangles.iter().map(|t| [t[0], t[2], t[1]]).collect()
-        } else {
-            mesh.triangles.clone()
-        },
-    }
-}
-
-/// The triangles `tris` of `mesh` as a mesh of their own. Unused vertices
-/// go away.
-pub fn sub_mesh(mesh: &Mesh, tris: std::ops::Range<usize>) -> Mesh {
-    let mut map = std::collections::HashMap::new();
-    let mut out = Mesh::default();
-    for t in &mesh.triangles[tris] {
-        let t = t.map(|v| {
-            *map.entry(v).or_insert_with(|| {
-                out.vertices.push(mesh.vertices[v as usize]);
-                (out.vertices.len() - 1) as u32
-            })
-        });
-        out.triangles.push(t);
-    }
-    out
-}
-
-/// Moves `mesh` so that its lowest point is at z = 0 and the center of its
-/// footprint is at x = y = 0. Returns the matrix of this move.
-pub fn rest_on_bed(mesh: &Mesh) -> Mat4 {
-    match mesh.bounds() {
-        Some(b) => {
-            let c = b.center();
-            Mat4::from_translation(Vec3::new(-c.x, -c.y, -b.min.z))
-        }
-        None => Mat4::IDENTITY,
-    }
-}
-
-/// The area of triangle `i` of `mesh`, in mm².
-pub fn tri_area(mesh: &Mesh, i: usize) -> f32 {
-    let [a, b, c] = mesh.tri(i);
-    (b - a).cross(c - a).length() * 0.5
-}
-
-/// The section of `mesh` at height `z`: closed loops, outer loops counter
-/// clockwise, holes clockwise. The material is on the left of each loop.
-pub fn section(mesh: &Mesh, z: f32) -> Vec<Vec<Vec2>> {
-    let tris: Vec<u32> = (0..mesh.triangles.len() as u32)
-        .filter(|&i| {
-            let t = mesh.triangles[i as usize];
-            let zs = t.map(|v| mesh.vertices[v as usize].z);
-            let lo = zs[0].min(zs[1]).min(zs[2]);
-            let hi = zs[0].max(zs[1]).max(zs[2]);
-            lo < z && hi >= z
-        })
-        .collect();
-    crate::slicer::cut(mesh, &tris, z)
-}
-
-/// The signed area of a closed loop (positive: counter clockwise).
-pub fn loop_area(p: &[Vec2]) -> f32 {
-    crate::slicer::area(p)
-}
-
-/// The bounds of `mesh`, or a zero box at the origin for an empty mesh.
-pub fn bounds_or_zero(mesh: &Mesh) -> Bounds {
-    mesh.bounds().unwrap_or(Bounds {
-        min: Vec3::ZERO,
-        max: Vec3::ZERO,
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -208,23 +126,6 @@ mod tests {
         assert_eq!(l.count_to(0.2), 1);
         assert_eq!(l.count_to(0.4), 2);
         assert!((l.top(1) - 0.4).abs() < 1e-6);
-    }
-
-    #[test]
-    fn section_of_a_cube_is_one_square() {
-        let m = crate::mesh::cube(10.0);
-        let b = m.bounds().unwrap();
-        let loops = section(&m, (b.min.z + b.max.z) * 0.5);
-        assert_eq!(loops.len(), 1);
-        assert!((loop_area(&loops[0]).abs() - 100.0).abs() < 0.1);
-    }
-
-    #[test]
-    fn mirror_keeps_the_volume_positive() {
-        let m = crate::mesh::cube(10.0);
-        let v = m.volume();
-        let mirrored = transformed(&m, Mat4::from_scale(Vec3::new(-1.0, 1.0, 1.0)));
-        assert!((mirrored.volume() - v).abs() < 1e-3);
     }
 }
 

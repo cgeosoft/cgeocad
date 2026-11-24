@@ -367,6 +367,81 @@ dependencies = [
 ]
 
 [[package]]
+name = "check-cabinet"
+version = "0.0.0"
+
+[[package]]
+name = "check-drawing"
+version = "0.0.0"
+
+[[package]]
+name = "check-export"
+version = "0.0.0"
+
+[[package]]
+name = "check-geom"
+version = "0.0.0"
+
+[[package]]
+name = "check-http"
+version = "0.0.0"
+
+[[package]]
+name = "check-layers"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "check-model-tree"
+version = "0.0.0"
+
+[[package]]
+name = "check-openscad"
+version = "0.0.0"
+
+[[package]]
+name = "check-params"
+version = "0.0.0"
+
+[[package]]
+name = "check-parts-list"
+version = "0.0.0"
+
+[[package]]
+name = "check-plugin-api"
+version = "0.0.0"
+
+[[package]]
+name = "check-plugin-host"
+version = "0.0.0"
+
+[[package]]
+name = "check-price-list"
+version = "0.0.0"
+
+[[package]]
+name = "check-scad"
+version = "0.0.0"
+
+[[package]]
+name = "check-scene"
+version = "0.0.0"
+
+[[package]]
+name = "check-sheet-cut"
+version = "0.0.0"
+
+[[package]]
+name = "check-slotted-angle"
+version = "0.0.0"
+
+[[package]]
+name = "check-store"
+version = "0.0.0"
+
+[[package]]
 name = "clipboard-win"
 version = "5.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -381,6 +456,7 @@ version = "0.8.0"
 dependencies = [
  "anyhow",
  "bytemuck",
+ "cocad-geom",
  "eframe",
  "getrandom 0.3.4",
  "glam",
@@ -393,6 +469,74 @@ dependencies = [
  "zune-core",
  "zune-jpeg",
 ]
+
+[[package]]
+name = "cocad-drawing"
+version = "0.1.0"
+
+[[package]]
+name = "cocad-export"
+version = "0.1.0"
+
+[[package]]
+name = "cocad-geom"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "glam",
+]
+
+[[package]]
+name = "cocad-http"
+version = "0.1.0"
+
+[[package]]
+name = "cocad-model-tree"
+version = "0.1.0"
+
+[[package]]
+name = "cocad-openscad"
+version = "0.1.0"
+
+[[package]]
+name = "cocad-params"
+version = "0.1.0"
+
+[[package]]
+name = "cocad-parts-list"
+version = "0.1.0"
+
+[[package]]
+name = "cocad-plugin-api"
+version = "0.1.0"
+
+[[package]]
+name = "cocad-plugin-cabinet"
+version = "0.1.0"
+
+[[package]]
+name = "cocad-plugin-host"
+version = "0.1.0"
+
+[[package]]
+name = "cocad-plugin-price-list"
+version = "0.1.0"
+
+[[package]]
+name = "cocad-plugin-sheet-cut"
+version = "0.1.0"
+
+[[package]]
+name = "cocad-plugin-slotted-angle"
+version = "0.1.0"
+
+[[package]]
+name = "cocad-scene"
+version = "0.1.0"
+
+[[package]]
+name = "cocad-store"
+version = "0.1.0"
 
 [[package]]
 name = "codespan-reporting"

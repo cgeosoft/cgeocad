@@ -771,6 +771,15 @@ mod tests {
     use crate::mesh::cube;
 
     #[test]
+    fn stl_roundtrip() {
+        let m = cube(5.0);
+        let bytes = stl_bytes(&m);
+        let back = crate::mesh::read_stl(&bytes).unwrap();
+        assert_eq!(back.triangles.len(), 12);
+        assert_eq!(back.vertices.len(), 8);
+    }
+
+    #[test]
     fn plate_3mf_has_one_item_per_copy() {
         let c = cube(10.0);
         let at = glam::Mat4::from_translation(glam::Vec3::new(20.0, 30.0, 0.0));

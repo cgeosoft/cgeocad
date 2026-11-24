@@ -9,7 +9,6 @@ mod definition;
 mod examples;
 mod export;
 mod mcp;
-mod mesh;
 mod net;
 mod openscad;
 mod optimize;
@@ -26,6 +25,8 @@ mod telemetry;
 mod thumbs;
 mod ui;
 mod update;
+
+use cocad_geom::mesh;
 
 use anyhow::{Context, Result, bail};
 use std::path::PathBuf;
