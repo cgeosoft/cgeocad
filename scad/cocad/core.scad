@@ -174,6 +174,8 @@ module cocad_hardware(key, name, qty = 1) {
 
 // cocad_value: the value of a field of a unit. CoCAD gives the values as
 // $cocad_values = [[id, key, value], ...]. Without a value it gives the default.
+// Call it inside a module: a top-level assignment does not see the values,
+// because OpenSCAD sets the -D values after the top-level assignments.
 // Values:
 //   id       text, the id of the unit.
 //   key      text, the key of the field.

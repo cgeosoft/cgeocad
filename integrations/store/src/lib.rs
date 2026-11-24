@@ -10,4 +10,4 @@ pub mod presets;
 pub mod recent;
 pub mod thumbs;
 
-pub use config::config_dir;
+pub use config::{cache_dir, config_dir};

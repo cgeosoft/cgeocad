@@ -6,7 +6,7 @@ use anyhow::{Context, Result, bail};
 use cocad_geom::mesh::Mesh;
 use cocad_store::config::Config;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -44,14 +44,7 @@ pub fn export_csg(
     let _cleanup = TempFiles(vec![log_path.clone()]);
     let log_file = std::fs::File::create(&log_path)?;
     let binary = cfg.binary();
-    #[allow(unused_mut)]
-    let mut cmd = Command::new(&binary);
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        cmd.creation_flags(CREATE_NO_WINDOW);
-    }
+    let mut cmd = crate::run::command(&binary);
     cmd.args(cfg.args()).arg("-o").arg(out);
     for d in defines {
         cmd.arg("-D").arg(d);
@@ -83,6 +76,20 @@ pub fn export_csg(
         bail!("the CSG export failed ({status})\n{log}");
     }
     Ok(())
+}
+
+/// The CSG tree of `file` as text, with the `-D` values `defines`.
+pub fn tree_text(
+    cfg: &Config,
+    file: &Path,
+    defines: &[String],
+    cancel: &Arc<AtomicBool>,
+) -> Result<String> {
+    let file = crate::absolute(file)?;
+    let out = temp_path("tree.csg");
+    let _cleanup = TempFiles(vec![out.clone()]);
+    export_csg(cfg, &file, defines, &out, cancel)?;
+    std::fs::read_to_string(&out).context("cannot read the CSG export")
 }
 
 /// True for the errors of `render` that mean the piece has no

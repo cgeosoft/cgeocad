@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cocad.cgeosoft.com/schema/model-1.json",
   "title": "CoCAD model definition, version 1",
-  "description": "The file <model>.yml next to <model>.scad. It holds the text about the model, the parts and the parameter sets. The .scad file holds only OpenSCAD code.",
+  "description": "The file <model>.yml next to <model>.scad. It holds the text about the model, the parts, the parameter sets and the values of the units. The .scad file holds only OpenSCAD code.",
   "type": "object",
   "required": ["cocad"],
   "additionalProperties": false,
@@ -71,9 +71,35 @@
       "description": "Parameter sets. The key is the name of the set.",
       "type": "object",
       "additionalProperties": { "$ref": "#/$defs/set" }
+    },
+    "plugins": {
+      "description": "The plugins of the model. The key is the plugin id, the value is the exact version of its library.",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "units": {
+      "description": "The values of the units of the model (cocad_unit in the core SCAD library). The key is the unit id. The .scad file keeps its defaults.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/values" }
+    },
+    "settings": {
+      "description": "Plugin settings of this model. The key is the plugin id.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/values" }
     }
   },
   "$defs": {
+    "values": {
+      "description": "Key and value. A value is a number, a boolean or a text.",
+      "type": ["object", "null"],
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "number" },
+          { "type": "string" },
+          { "type": "boolean" }
+        ]
+      }
+    },
     "part": {
       "type": "object",
       "required": ["id"],
