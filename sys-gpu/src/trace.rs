@@ -140,6 +140,7 @@ struct Params {
     misc: [f32; 4],
     nclip: u32,
     nplanes: u32,
+    /// The first row and the end row of the band.
     pad: [u32; 2],
     planes: [[f32; 4]; 3],
 }
@@ -233,6 +234,8 @@ pub struct PathTracer {
     trace: wgpu::ComputePipeline,
     tone: wgpu::ComputePipeline,
     passes: u32,
+    /// Rows of one submit, 0 for all.
+    band: u32,
 }
 
 fn entry(binding: u32, ty: wgpu::BufferBindingType) -> wgpu::BindGroupLayoutEntry {
@@ -329,6 +332,7 @@ impl PathTracer {
             trace: pipe("trace_pass"),
             tone: pipe("tone_map"),
             passes: 0,
+            band: 0,
         };
         t.set_view(gpu, view);
         t
@@ -383,22 +387,36 @@ impl PathTracer {
         self.passes
     }
 
-    /// Adds `n` samples to each pixel. Each sample is its own submit, so
-    /// that each submit stays short. It does not wait for the GPU.
+    /// Sets the rows of one submit. A slow GPU or a large scene can use
+    /// fewer rows, so that no submit takes long enough for the watchdog of
+    /// the system. 0 (the default) is all rows.
+    pub fn set_band(&mut self, rows: u32) {
+        self.band = rows;
+    }
+
+    /// Adds `n` samples to each pixel. Each sample of each band of rows is
+    /// its own submit. It does not wait for the GPU.
     pub fn step(&mut self, gpu: &Gpu, n: u32) {
         let (w, h) = (self.params.size[0], self.params.size[1]);
+        let band = if self.band == 0 { h } else { self.band.min(h) };
         for _ in 0..n {
             self.params.pass_index = self.passes;
-            gpu.queue
-                .write_buffer(&self.params_buf, 0, bytemuck::bytes_of(&self.params));
-            let mut enc = gpu.device.create_command_encoder(&Default::default());
-            {
-                let mut pass = enc.begin_compute_pass(&Default::default());
-                pass.set_pipeline(&self.trace);
-                pass.set_bind_group(0, &self.bind, &[]);
-                pass.dispatch_workgroups(w.div_ceil(8), h.div_ceil(8), 1);
+            let mut y0 = 0;
+            while y0 < h {
+                let rows = band.min(h - y0);
+                self.params.pad = [y0, y0 + rows];
+                gpu.queue
+                    .write_buffer(&self.params_buf, 0, bytemuck::bytes_of(&self.params));
+                let mut enc = gpu.device.create_command_encoder(&Default::default());
+                {
+                    let mut pass = enc.begin_compute_pass(&Default::default());
+                    pass.set_pipeline(&self.trace);
+                    pass.set_bind_group(0, &self.bind, &[]);
+                    pass.dispatch_workgroups(w.div_ceil(8), rows.div_ceil(8), 1);
+                }
+                gpu.queue.submit([enc.finish()]);
+                y0 += rows;
             }
-            gpu.queue.submit([enc.finish()]);
             self.passes += 1;
         }
     }

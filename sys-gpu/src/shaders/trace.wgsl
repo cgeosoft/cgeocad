@@ -27,8 +27,10 @@ struct Params {
     misc: vec4<f32>,
     nclip: u32,
     nplanes: u32,
-    pad0: u32,
-    pad1: u32,
+    // The first row of this dispatch.
+    row0: u32,
+    // The end of the rows of this dispatch.
+    row_end: u32,
     planes: array<vec4<f32>, 3>,
 };
 
@@ -491,8 +493,8 @@ fn trace(o_in: vec3<f32>, d_in: vec3<f32>) -> vec3<f32> {
 @compute @workgroup_size(8, 8)
 fn trace_pass(@builtin(global_invocation_id) id: vec3<u32>) {
     let x = id.x;
-    let y = id.y;
-    if (x >= P.size.x || y >= P.size.y) {
+    let y = id.y + P.row0;
+    if (x >= P.size.x || y >= min(P.size.y, P.row_end)) {
         return;
     }
     rng = pcg(y * P.size.x + x + pcg(P.pass_index + 0x2545F491u));
