@@ -461,6 +461,7 @@ dependencies = [
 name = "check-slotted-angle"
 version = "0.0.0"
 dependencies = [
+ "cocad-model-tree",
  "cocad-plugin-api",
  "cocad-plugin-slotted-angle",
  "serde_json",

@@ -306,7 +306,7 @@ module _sa_panel(side, W, D, z0, z1, zs, T, G, material, c = 1.5) {
 // Example:
 //   cocad_slotted_angle_frame(7, 7, 3) cocad_slotted_angle_shelf(thick = 12, material = "osb-12");
 module cocad_slotted_angle_shelf(thick = 8, material = "osb-8", cut = 32, clear = 1, size = undef) {
-  fr = $cocad_slotted_angle_frame; t = _sa_t();
+  fr = is_undef($cocad_slotted_angle_frame) ? undef : $cocad_slotted_angle_frame; t = _sa_t();
   if (is_undef(fr)) {
     sz = is_undef(size) ? [500, 500] : size;
     cocad_note("shelf-alone", "The shelf has no frame. It uses its own size");
@@ -333,7 +333,7 @@ module _sa_shelf_sheet(size, material, c) cocad_sheet(size, material) difference
 // Example:
 //   cocad_slotted_angle_frame(7, 7, 3) cocad_slotted_angle_panel("back");
 module cocad_slotted_angle_panel(side = "back", thick = 8, material = "osb-8", gap = 10) {
-  fr = $cocad_slotted_angle_frame;
+  fr = is_undef($cocad_slotted_angle_frame) ? undef : $cocad_slotted_angle_frame;
   if (is_undef(fr)) cocad_warn("panel-alone", "A panel needs a parent frame");
   else let (W = fr[1][0], D = fr[1][1], H = fr[1][2], h = round((H - 2 * _sa_g() - 2 * _sa_e()) / (_sa_n() * _sa_s())))
     translate(fr[0]) _sa_panel(side, W, D, 0, H, _sa_post_plugs(h), thick, gap, material);
@@ -359,7 +359,7 @@ module _sa_top(W, D, H, d, thick, material, gap, over, outs = [0, 0]) {
 // Example:
 //   cocad_slotted_angle_frame(7, 7, 3) cocad_slotted_angle_top(19, "mdf-19");
 module cocad_slotted_angle_top(thick = 19, material = "mdf-19", gap = 10, over = [0, 0, 0, 0]) {
-  fr = $cocad_slotted_angle_frame;
+  fr = is_undef($cocad_slotted_angle_frame) ? undef : $cocad_slotted_angle_frame;
   if (is_undef(fr)) cocad_warn("top-alone", "A top needs a parent frame");
   else let (W = fr[1][0], D = fr[1][1], d = round((D - 2 * _sa_g() - 2 * _sa_e()) / (_sa_n() * _sa_s())))
     translate(fr[0]) _sa_top(W, D, fr[1][2], d, thick, material, gap, over, fr[4]);
@@ -455,7 +455,7 @@ function _sa_base_free(type, TW, h, gaps) = type == "none" ? [0, []]
 //   cocad_slotted_angle_clearance([350, 350, 95], "under");
 module cocad_slotted_angle_clearance(size, way = "under") {
   cocad_mark("slotted-angle/clearance", [["size", size], ["way", way]]);
-  b = $cocad_slotted_angle_base;
+  b = is_undef($cocad_slotted_angle_base) ? undef : $cocad_slotted_angle_base;
   if (!is_undef(b)) {
     widest = max(concat([0], [for (s = b[1]) s[1] - s[0]]));
     if (size[0] > widest || (way == "under" && size[2] > b[0]))
