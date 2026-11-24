@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://cocad.cgeosoft.com/schema/model-1.json
+cocad: 1
+title: Marked parts
+description: >-
+  A wall shelf with printed brackets, a board, screws, a bolt and a box with a
+  tray. Marks of the CoCAD core library name each part, the unit "shelf" and
+  the checks. The marks do not change the geometry.
+author: cgeosoft
+license: MIT
+url: https://github.com/cgeosoft/cocad/blob/main/examples/marked-parts.scad
+
+sets:
+  Wall shelf:
+    description: The default shelf, 600 mm wide, with two brackets and a box.
+  Long shelf:
+    description: A shelf of 1200 mm with two brackets. It gives a warning for the span.
+    values:
+      width: 1200
+  Long shelf, three brackets:
+    description: A shelf of 1200 mm with three brackets and no box.
+    values:
+      width: 1200
+      brackets: 3
+      box: false
