@@ -182,9 +182,10 @@ module _sa_corner_note(always = false) if (always || is_undef($cocad_slotted_ang
   cocad_note("corner-bolt", "Each corner has three bolts. The offset of 1.5 mm is shared, so each joint is 1.06 mm off. If bolt C (depth rail to width rail) does not pass, leave it out or open its hole");
 
 // The opening between the posts and the rails of a box W x D from z0 to z1, with the frame data for sheet modules.
-module _sa_open(W, D, H, z0, z1, seat, cut) {
+// outs: outer faces of the top depth rail flat flanges under the frame top, for a worktop.
+module _sa_open(W, D, H, z0, z1, seat, cut, outs = [0, 0]) {
   f = _sa_f(); t = _sa_t();
-  $cocad_slotted_angle_frame = [[-f, -t, -z0], [W, D, H], seat, cut];
+  $cocad_slotted_angle_frame = [[-f, -t, -z0], [W, D, H], seat, cut, outs];
   translate([f, t, z0]) cocad_opening([W - 2 * f, D - 2 * t, z1 - z0], "hole",
     [for (x = [0, 1], y = [0, 1]) [x, y, _sa_g(), _sa_s(), _sa_g() - _sa_s() + _sa_e() - z0, _sa_kinds()]]) children();
 }
@@ -232,7 +233,8 @@ module cocad_slotted_angle_frame(w, d, h, id = "", no_front_top = false, no_fron
     translate([0, 0, H]) mirror([0, 0, 1]) _sa_face(W, D, w, d, F[1], bolts, steel);
     if (steel) _sa_bolt_rows(_sa_bolts(F[0]) + _sa_bolts(F[1]));
     if (_sa_floor(F[0]) + _sa_floor(F[1]) >= H) cocad_warn("frame-low", "The rails of the top and the bottom face meet. Make the frame higher");
-    _sa_open(W, D, H, _sa_floor(F[0]), H - _sa_floor(F[1]), _sa_seat(F[0]), _sa_cbs(F[0], 0) || _sa_cbs(F[0], 1)) children();
+    _sa_open(W, D, H, _sa_floor(F[0]), H - _sa_floor(F[1]), _sa_seat(F[0]), _sa_cbs(F[0], 0) || _sa_cbs(F[0], 1),
+      [_sa_out(F[1], 0), _sa_out(F[1], 1)]) children();
   }
 }
 
@@ -340,7 +342,7 @@ module cocad_slotted_angle_top(thick = 19, material = "mdf-19", gap = 10, over =
   fr = $cocad_slotted_angle_frame;
   if (is_undef(fr)) cocad_warn("top-alone", "A top needs a parent frame");
   else let (W = fr[1][0], D = fr[1][1], d = round((D - 2 * _sa_g() - 2 * _sa_e()) / (_sa_n() * _sa_s())))
-    translate(fr[0]) _sa_top(W, D, fr[1][2], d, thick, material, gap, over);
+    translate(fr[0]) _sa_top(W, D, fr[1][2], d, thick, material, gap, over, fr[4]);
 }
 
 // ---------------------------------------------------------------------------
