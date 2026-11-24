@@ -99,21 +99,22 @@ function cocad_slotted_angle_fit(mm) = max(1, floor((mm - 2 * _sa_g() - 2 * _sa_
 // ---------------------------------------------------------------------------
 // One angle
 
-module _sa_slot(l, w, fn) {
-  d = min(l, w);
-  hull() for (q = [-1, 1]) translate(l > w ? [q * (l - w) / 2, 0] : [0, q * (w - l) / 2]) circle(d = d, $fn = fn);
-}
-module _sa_hole2d(kind, fn, r, al, ac) {
-  if (kind == "round") circle(d = r, $fn = fn);
-  else if (kind == "along") _sa_slot(al[0], al[1], fn);
-  else _sa_slot(ac[0], ac[1], fn);
-}
+// One flange with its holes. Each hole is one circle or one hull of two circles at its place in the flange, with
+// no module call around it. This keeps the model tree small: a tree has the text of each angle.
 module _sa_flange(units) {
-  L = cocad_slotted_angle_len(units); mode = _sa("holes", "real"); s = _sa_s(); n = _sa_n(); kinds = _sa_kinds();
+  L = cocad_slotted_angle_len(units); mode = _sa("holes", "real"); s = _sa_s(); n = _sa_n(); kinds = _sa_kinds(); g = _sa_g();
   fn = mode == "simple" ? 8 : _sa("hole_fn", 24); r = _sa("round", 9); al = _sa("along", [14, 9]); ac = _sa("across", [8, 12]);
+  // per kind: [diameter, half offset of the two circles]
+  hs = [for (k = kinds) k == "round" ? [r, [0, 0]]
+    : let (a = k == "along" ? al : ac) [min(a), a[0] > a[1] ? [(a[0] - a[1]) / 2, 0] : [0, (a[1] - a[0]) / 2]]];
   linear_extrude(_sa_t()) difference() {
     square([L, _sa_f()]);
-    if (mode != "none") for (k = [0 : n * units + 2]) translate([k * s, _sa_g()]) _sa_hole2d(kinds[k % n], fn, r, al, ac);
+    if (mode != "none") {
+      ks = [0 : n * units + 2];
+      for (k = [for (k = ks) if (hs[k % n][1] == [0, 0]) k]) translate([k * s, g]) circle(d = hs[k % n][0], $fn = fn);
+      for (k = [for (k = ks) if (hs[k % n][1] != [0, 0]) k], h = [hs[k % n]])
+        hull() { translate([k * s, g] - h[1]) circle(d = h[0], $fn = fn); translate([k * s, g] + h[1]) circle(d = h[0], $fn = fn); }
+    }
   }
 }
 
