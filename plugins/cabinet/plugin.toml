@@ -1,0 +1,30 @@
+id = "cabinet"
+name = "Cabinet"
+version = "0.1.0"
+api = "0.1"
+runtime = "none"               # only SCAD for now. The analysis (clearance, travel, hardware) comes in phase 7 task 2
+license = "MIT"
+description = "Wood carcasses, shelves, doors, drawers, trays and cases, for a wood cabinet or any opening."
+
+[scad]
+dir = "scad"                   # gives <cocad/cabinet.scad>
+marks = ["cabinet/*"]
+prefix = "cocad_cabinet"
+
+[permissions]
+engine = false
+net = []
+clipboard = false
+process = false
+
+[[templates]]
+file = "templates/drawer-cabinet.scad"
+title = "Drawer cabinet"
+
+[[templates]]
+file = "templates/wardrobe.scad"
+title = "Wardrobe"
+
+[[templates]]
+file = "templates/drawers-in-frame.scad"
+title = "Drawers in a steel frame"
