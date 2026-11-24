@@ -231,12 +231,20 @@ function cocad_opening_version() = 1;
 //   size   [width, depth, height] inside, in mm.
 //   mount  "hole" (steel with holes), "wood" (screw into a panel) or "none".
 //   lines  for "hole": list of [x side, y side, hole line, step, z0, kinds],
-//          one for each post. x side and y side are 0 or 1. z0 is the height
-//          of hole k = 0 in the opening (it can be negative). kinds is the list
-//          of hole kinds by k modulo 4.
+//          one for each post. The opening box is between the inner faces of
+//          the post flanges. x side 0 is the post at x = 0, 1 the post at
+//          x = width. y side 0 is the post at y = 0, 1 the post at y = depth.
+//          The holes of a line are in the post flange that lies on the side
+//          face of the opening (x = 0 or x = width). A bolt through them goes
+//          along x. hole line: the distance in mm of the hole centers from
+//          the face y = 0 (y side 0) or y = depth (y side 1) of the opening.
+//          Hole k is at the height z0 + k * step in the opening (z0 can be
+//          negative). kinds: the hole kinds by k modulo 4, for example
+//          ["along", "round", "along", "across"]. See docs/plan/opening-lines.md.
 //   thick  for "wood": the panel thickness in mm.
 //   front  the open side: "x-", "x+", "y-" or "y+".
-//   keep   list of boxes [[min], [max]] in the opening that a fill must leave free.
+//   keep   list of boxes [[min], [max]] in the opening that a fill must leave free,
+//          for example the bolt ends of joints on the post holes.
 // Example:
 //   cocad_opening([500, 400, 300], "wood", thick = 18) my_drawers();
 module cocad_opening(size, mount = "none", lines = [], thick = 0, front = "y-", keep = []) {

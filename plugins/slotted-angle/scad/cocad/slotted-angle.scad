@@ -181,13 +181,33 @@ module _sa_bolt_rows(n) if (n > 0) {
 module _sa_corner_note(always = false) if (always || is_undef($cocad_slotted_angle_in))
   cocad_note("corner-bolt", "Each corner has three bolts. The offset of 1.5 mm is shared, so each joint is 1.06 mm off. If bolt C (depth rail to width rail) does not pass, leave it out or open its hole");
 
+// The free box at the inner end of a bolt through a post hole: the nut or the head and the bolt end.
+// side: the face of the frame with the flange ("left", "right", "front", "back"), u: the place of the hole
+// along the face (y for left and right, x for front and back), z: its height. All in frame coords.
+function _sa_bolt_end(side, W, D, u, z) = let (t = _sa_t(), a = 8, b = 13)
+  side == "left" ? [[t, u - a, z - a], [t + b, u + a, z + a]]
+  : side == "right" ? [[W - t - b, u - a, z - a], [W - t, u + a, z + a]]
+  : side == "front" ? [[u - a, t, z - a], [u + a, t + b, z + a]]
+  : [[u - a, D - t - b, z - a], [u + a, D - t, z + a]];
+// The bolt ends of the joints and panel plugs on the given faces, at the plug heights zs.
+function _sa_keep(sides, W, D, zs) = let (g = _sa_g())
+  [for (sd = sides, z = zs, u = (sd == "left" || sd == "right") ? [g, D - g] : [g, W - g]) _sa_bolt_end(sd, W, D, u, z)];
+
 // The opening between the posts and the rails of a box W x D from z0 to z1, with the frame data for sheet modules.
 // outs: outer faces of the top depth rail flat flanges under the frame top, for a worktop.
-module _sa_open(W, D, H, z0, z1, seat, cut, outs = [0, 0]) {
-  f = _sa_f(); t = _sa_t();
-  $cocad_slotted_angle_frame = [[-f, -t, -z0], [W, D, H], seat, cut, outs];
-  translate([f, t, z0]) cocad_opening([W - 2 * f, D - 2 * t, z1 - z0], "hole",
-    [for (x = [0, 1], y = [0, 1]) [x, y, _sa_g(), _sa_s(), _sa_g() - _sa_s() + _sa_e() - z0, _sa_kinds()]]) children();
+// keep: boxes in frame coords that a fill must leave free, for example bolt ends of joints.
+// The opening is the box between the inner faces of the post flanges, see docs/plan/opening-lines.md:
+// x from t to W - t, y from t to D - t. The holes of a line are on the side flange (x side) at hole_line - t
+// from the front or back face of the opening.
+module _sa_open(W, D, H, z0, z1, seat, cut, outs = [0, 0], keep = []) {
+  t = _sa_t(); s = [W - 2 * t, D - 2 * t, z1 - z0]; o = [t, t, z0];
+  $cocad_slotted_angle_frame = [[-t, -t, -z0], [W, D, H], seat, cut, outs];
+  ks = [for (k = keep) let (a = k[0] - o, b = k[1] - o)
+    if (a[0] < s[0] && b[0] > 0 && a[1] < s[1] && b[1] > 0 && a[2] < s[2] && b[2] > 0)
+      [[for (i = [0 : 2]) max(0, a[i])], [for (i = [0 : 2]) min(s[i], b[i])]]];
+  translate(o) cocad_opening(s, "hole",
+    [for (x = [0, 1], y = [0, 1]) [x, y, _sa_g() - t, _sa_s(), _sa_g() - _sa_s() + _sa_e() - z0, _sa_kinds()]],
+    keep = ks) children();
 }
 
 // ---------------------------------------------------------------------------
@@ -234,7 +254,7 @@ module cocad_slotted_angle_frame(w, d, h, id = "", no_front_top = false, no_fron
     if (steel) _sa_bolt_rows(_sa_bolts(F[0]) + _sa_bolts(F[1]));
     if (_sa_floor(F[0]) + _sa_floor(F[1]) >= H) cocad_warn("frame-low", "The rails of the top and the bottom face meet. Make the frame higher");
     _sa_open(W, D, H, _sa_floor(F[0]), H - _sa_floor(F[1]), _sa_seat(F[0]), _sa_cbs(F[0], 0) || _sa_cbs(F[0], 1),
-      [_sa_out(F[1], 0), _sa_out(F[1], 1)]) children();
+      [_sa_out(F[1], 0), _sa_out(F[1], 1)], is_undef($_sa_keep) ? [] : $_sa_keep) children();
   }
 }
 
@@ -478,6 +498,10 @@ module cocad_slotted_angle_stack(nx, ny, nz, w = 7, d = 7, h = 3, id = "", gap =
     _sa_corner_note(true);
     for (ix = [0 : nx - 1], iy = [0 : ny - 1], iz = [0 : nz - 1]) translate([X(ix), Y(iy), Z(iz)]) {
       $cocad_slotted_angle_cell = [ix, iy, iz];
+      // bolt ends of the joints and panels in this frame, for the fill
+      $_sa_keep = _sa_keep([each ix > 0 || (sides != "none") ? ["left"] : [],
+          each ix < nx - 1 || (sides != "none") ? ["right"] : [], each iy > 0 ? ["front"] : [],
+          each iy < ny - 1 || (sides == "back") ? ["back"] : []], W, D, zs);
       cocad_slotted_angle_frame(w, d, h, id = fid(ix, iy, iz), bolts = bolts, steel = steel) children();
     }
     if (steel) {
@@ -599,7 +623,10 @@ module cocad_slotted_angle_rack(bays, depth, height, levels, stiff = "panel", wi
     if (st == "plates") cocad_note("not-tested", "Corner plates as the stiffening of the rack are not tested");
     if (st == "plates" && H > 2460) cocad_warn("plates-height", "Corner plates are for racks of at most 2460 mm");
     if (st == "brace") cocad_note("not-tested", "Braces as the stiffening of the rack are not tested");
-    for (b = [0 : nb - 1]) let (W = Ws[b], w = ws[b], ks = ok(b), L = len(ks), zs = _sa_rack_plugs(height, ks, zone))
+    for (b = [0 : nb - 1]) let (W = Ws[b], w = ws[b], ks = ok(b), L = len(ks), zs = _sa_rack_plugs(height, ks, zone),
+        // bolt ends of the bay joints and the panel plugs, for the fills
+        keep = _sa_keep([each b > 0 || (st == "panel" && sides == "all") ? ["left"] : [],
+          each b < nb - 1 || (st == "panel" && sides == "all") ? ["right"] : [], each st == "panel" ? ["back"] : []], W, D, zs))
       translate([X[b], 0, 0]) cocad_unit(bid(b), [["levels", "text", _sa_join(levels)]]) {
         for (k = kl(b)) if (k < 0 || k > n4) cocad_warn("level-out", str("Level ", k, " is not on the posts (0 to ", n4, ")"));
         for (k = ks) if (k % 4 == 2) cocad_warn("level-across", str("Level ", k, ": the post hole is an across slot. A bolt does not pass"));
@@ -613,7 +640,7 @@ module cocad_slotted_angle_rack(bays, depth, height, levels, stiff = "panel", wi
             else translate([0, 0, k * s]) _sa_face(W, D, w, depth, f, bolts, steel);
             if (steel) _sa_bolt_rows(_sa_bolts(f));
             if (j < L - 1) let (k2 = ks[j + 1], z1 = k2 == n4 ? k2 * s + 2 * _sa_zp() - _sa_floor(f) : k2 * s)
-              if (!top) _sa_open(W, D, H, k * s + _sa_floor(f), z1, k * s + _sa_seat(f), true) {
+              if (!top) _sa_open(W, D, H, k * s + _sa_floor(f), z1, k * s + _sa_seat(f), true, [0, 0], keep) {
                 $cocad_slotted_angle_cell = [b, j];
                 if (shelves) cocad_slotted_angle_shelf();
                 children();
