@@ -3,8 +3,10 @@
 //! file in the OpenSCAD Customizer format: CoCAD reads its sets, and the
 //! first save writes the `.yml` file.
 
+pub use cocad_params::presets::*;
+
 use crate::definition::{self, SetDef};
-use crate::params::{Param, Value};
+use crate::params::Param;
 use anyhow::{Context, Result};
 use std::path::Path;
 
@@ -60,23 +62,6 @@ pub fn autoload(scad: &Path, sets: &[String]) -> Option<String> {
     choose(last_set(scad), sets)
 }
 
-/// `autoload` without the record file. `last` is the value of `last_set`.
-fn choose(last: Option<Option<String>>, sets: &[String]) -> Option<String> {
-    match last {
-        Some(None) => None,
-        Some(Some(n)) if sets.contains(&n) => Some(n),
-        _ => sets.first().cloned(),
-    }
-}
-
-/// The value as the Customizer writes it: strings bare, the rest as source.
-pub(crate) fn to_text(v: &Value) -> String {
-    match v {
-        Value::Str(s) => s.clone(),
-        v => v.to_scad(),
-    }
-}
-
 /// Saves all parameter values as set `name`. Other sets and the
 /// description of the set stay.
 pub fn save(path: &Path, name: &str, params: &[Param]) -> Result<()> {
@@ -112,32 +97,10 @@ pub fn apply(path: &Path, name: &str, params: &mut [Param]) -> Result<Vec<String
     Ok(apply_set(set, params))
 }
 
-/// Applies `set`, as `apply` does.
-pub fn apply_set(set: &SetDef, params: &mut [Param]) -> Vec<String> {
-    let mut skipped = Vec::new();
-    for p in params.iter_mut() {
-        p.value = p.default.clone();
-    }
-    for (key, raw) in &set.values {
-        let Some(text) = definition::value_text(raw) else {
-            skipped.push(key.clone());
-            continue;
-        };
-        match params.iter_mut().find(|p| &p.name == key) {
-            Some(p) => {
-                if !crate::params::set_from_text(p, &text) {
-                    skipped.push(key.clone());
-                }
-            }
-            None => skipped.push(key.clone()),
-        }
-    }
-    skipped
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::params::Value;
 
     fn names(path: &Path) -> Vec<String> {
         try_names(path).unwrap_or_default()
@@ -186,20 +149,6 @@ mod tests {
         assert_eq!(big.description.as_deref(), Some("For B"));
         assert_eq!(big.values, [("w".to_string(), serde_json::json!(7))]);
         std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn autoload_choice() {
-        let sets = ["big".to_string(), "small".to_string()];
-        let s = |n: &str| Some(n.to_string());
-        // No record: the first set.
-        assert_eq!(choose(None, &sets), s("big"));
-        // The last active set, when it is still in the file.
-        assert_eq!(choose(Some(s("small")), &sets), s("small"));
-        assert_eq!(choose(Some(s("gone")), &sets), s("big"));
-        // Model defaults was active last.
-        assert_eq!(choose(Some(None), &sets), None);
-        assert_eq!(choose(None, &[]), None);
     }
 
     #[test]

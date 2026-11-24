@@ -12,7 +12,6 @@ mod mcp;
 mod net;
 mod openscad;
 mod optimize;
-mod params;
 mod part_param;
 mod parts;
 mod pathtrace;
@@ -27,6 +26,7 @@ mod ui;
 mod update;
 
 use cocad_geom::mesh;
+use cocad_params::params;
 
 use anyhow::{Context, Result, bail};
 use std::path::PathBuf;

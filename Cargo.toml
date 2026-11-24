@@ -34,6 +34,7 @@ resolver = "3"
 
 [dependencies]
 cocad-geom = { path = "libs/geom" }
+cocad-params = { path = "libs/params" }
 anyhow = "1"
 bytemuck = { version = "1.25.2", features = ["derive"] }
 eframe = { version = "0.31", default-features = false, features = ["glow", "default_fonts", "x11", "wayland", "persistence"] }

@@ -431,7 +431,6 @@ fn infill(geo: &[LayerGeo], li: usize, s: &Settings) -> Vec<Path> {
 mod tests {
     use super::*;
     use crate::mesh::cube;
-    use glam::Vec3;
 
     #[test]
     fn slices_a_cube() {

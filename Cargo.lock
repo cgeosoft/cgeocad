@@ -457,6 +457,7 @@ dependencies = [
  "anyhow",
  "bytemuck",
  "cocad-geom",
+ "cocad-params",
  "eframe",
  "getrandom 0.3.4",
  "glam",
@@ -501,6 +502,11 @@ version = "0.1.0"
 [[package]]
 name = "cocad-params"
 version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "serde_json",
+ "serde_yaml_ng",
+]
 
 [[package]]
 name = "cocad-parts-list"
