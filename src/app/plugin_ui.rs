@@ -249,7 +249,9 @@ fn number_lines(ui: &mut egui::Ui, label: Option<&str>, w: &Widget, f: &mut Fram
         }
         changed |= ui.add(s).changed();
     }
-    if changed && v != *value {
+    // A slider with a step can move a value off its grid by a rounding error
+    // (7.8 gives 7.800000000000001) without a move of the user.
+    if changed && (v - *value).abs() > 1e-9 * (1.0 + value.abs()) {
         f.change(id, json!(v));
     }
 }

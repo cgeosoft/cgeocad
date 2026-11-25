@@ -35,7 +35,7 @@ impl App {
                 out.push(Entry::Document(
                     id.clone(),
                     d.id.clone(),
-                    format!("{}…", d.title),
+                    format!("Save {}…", lower_first(&d.title)),
                 ));
             }
             for a in m.actions.iter().filter(|a| !a.read_only) {
@@ -262,4 +262,13 @@ fn write_example(t: &TemplateFile, name: &str) -> Result<PathBuf, String> {
         std::fs::write(&path, &t.text).map_err(|e| format!("{}: {e}", path.display()))?;
     }
     Ok(path)
+}
+
+/// The text with a lower case first letter: "Sheet plan" gives "sheet plan".
+fn lower_first(t: &str) -> String {
+    let mut c = t.chars();
+    match c.next() {
+        Some(f) => f.to_lowercase().chain(c).collect(),
+        None => String::new(),
+    }
 }
