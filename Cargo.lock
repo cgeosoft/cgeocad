@@ -933,14 +933,19 @@ name = "cocad-session"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "cocad-export",
  "cocad-geom",
  "cocad-model-tree",
  "cocad-openscad",
  "cocad-params",
  "cocad-parts-list",
+ "cocad-plugin-host",
+ "cocad-plugin-sdk",
+ "cocad-scene",
  "cocad-store",
  "glam",
  "serde_json",
+ "zip",
 ]
 
 [[package]]
