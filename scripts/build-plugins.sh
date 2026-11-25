@@ -8,7 +8,7 @@
 # full LTO, strip) with simd128. The build has its own target folder
 # target/plugins. opt-level "s" made the modules about 30 percent smaller but
 # the slotted angle plan 2.1 times slower.
-# Keep the profile in sync with PROFILE in suite/checks/plugin-wasm/src/lib.rs.
+# The tests build the modules with the same profile. Keep them the same.
 #
 # Usage: scripts/build-plugins.sh [id ...]      (default: all plugins)
 set -euo pipefail

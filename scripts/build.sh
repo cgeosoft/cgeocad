@@ -3,7 +3,8 @@
 #
 # Usage: scripts/build.sh [--debug] [--no-test]
 #   --debug    debug build (default: release)
-#   --no-test  skip the unit tests
+#   --no-test  skip the tests (scripts/suite.sh). Without the private test
+#              suite, the script skips them and tells it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -13,13 +14,19 @@ for a in "$@"; do
     case "$a" in
         --debug) profile=debug ;;
         --no-test) test=0 ;;
-        -h|--help) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "unknown option: $a" >&2; exit 2 ;;
     esac
 done
 
 if [ "$test" = 1 ]; then
-    cargo test --workspace --quiet
+    rc=0
+    scripts/suite.sh || rc=$?
+    if [ "$rc" = 2 ]; then
+        echo "No test suite: the build continues without tests." >&2
+    elif [ "$rc" != 0 ]; then
+        exit "$rc"
+    fi
 fi
 if [ "$profile" = release ]; then
     # Without a key, the app sends no data and does not ask the user about it.
