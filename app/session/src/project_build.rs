@@ -2,7 +2,7 @@
 //!
 //! - `scad`: the tree of the model with the values of the object, then the
 //!   different shapes (with the shape cache) and the rest. A model without
-//!   marks builds as one mesh, as in CgeoCAD 0.8.
+//!   marks builds as one mesh, as in version 0.8.
 //! - `mesh`: an STL or 3MF file.
 //! - `box`: a box with one corner at the origin of the object.
 //!

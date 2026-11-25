@@ -121,7 +121,7 @@ For example, this call turns on the bed chamfer, puts the part "Clip" on its bes
 
 ### Files
 
-- `export_model` writes `.stl` and `.3mf` as the window does: the plate of the Optimize tab, with all print parts in print position and the fixes that are on. A plate 3MF has one object for each print part and one build item for each copy. When print parts are too large for the print area, the reply lists them in `too_large`. They are in the file, but the printer cannot print them. The `plate` argument of CgeoCAD 0.7 now gives an error.
+- `export_model` writes `.stl` and `.3mf` as the window does: the plate of the Optimize tab, with all print parts in print position and the fixes that are on. A plate 3MF has one object for each print part and one build item for each copy. When print parts are too large for the print area, the reply lists them in `too_large`. They are in the file, but the printer cannot print them. The `plate` argument of version 0.7 now gives an error.
 - `export_model` writes `.step` as the model as built. When `only` of the Optimize state names a part, the STEP file has only that part.
 - `export_model` prepares the plate when it is not ready.
 - `export_model` and `save_photo` do not replace a file without `overwrite`.

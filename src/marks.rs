@@ -4,7 +4,7 @@
 //!   builds each different shape one time (`cgeocad_session::tree`). Each
 //!   marked fact with geometry is one part of the `Assembly`, the rest of
 //!   the tree gives the parts "Other N".
-//! - A model without marks takes the path of CgeoCAD 0.8.0. The text of its
+//! - A model without marks takes the path of version 0.8.0. The text of its
 //!   tree goes to the parts job, so that it is not written two times.
 //! - A model with a part list in its definition keeps its view. Its marks
 //!   feed only the Parts list panel.
@@ -192,7 +192,7 @@ pub fn print_assembly(a: &Assembly, marks: &Marks) -> Assembly {
 
 /// What the tree of a model gives.
 pub enum FromTree {
-    /// No marks: the path of CgeoCAD 0.8.0. `tree` is the text for the parts
+    /// No marks: the path of version 0.8.0. `tree` is the text for the parts
     /// job (`csg_split::find_parts_in`).
     Plain { tree: String },
     /// Marks, but the parts come from the part list of the definition, or

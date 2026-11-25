@@ -69,7 +69,7 @@ fn library_base() -> PathBuf {
 
 /// Writes the SCAD folders of the included plugins and puts them on the
 /// library path of each later OpenSCAD run. A model without plugins gets no
-/// extra folder, as in CgeoCAD 0.8. Gives the folders.
+/// extra folder, as in version 0.8. Gives the folders.
 pub fn apply_libraries(host: &PluginHost) -> Vec<PathBuf> {
     let active = host.active();
     let packages: Vec<_> = active

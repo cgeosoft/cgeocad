@@ -2,7 +2,7 @@
 //! notice, the facts after each build, the tabs and cards of the included
 //! plugins, and the requests of their panels.
 //!
-//! A model without plugins and without marks looks as in CgeoCAD 0.8.0: no
+//! A model without plugins and without marks looks as in version 0.8.0: no
 //! new tab, no new menu, no notice.
 
 use super::App;

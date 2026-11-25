@@ -9,7 +9,7 @@
 //!    its triangles.
 //!
 //! A tree without marks gives `Reading::NoMarks`. The caller then takes the
-//! path of CgeoCAD 0.8.0. The export of the whole model is not built here: it
+//! path of version 0.8.0. The export of the whole model is not built here: it
 //! builds as one union, as before.
 
 use anyhow::{Context, Result};

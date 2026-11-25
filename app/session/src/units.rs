@@ -125,7 +125,7 @@ pub fn values(
 
 /// The `-D` arguments of the units and the settings of `def`. Empty when
 /// the `.yml` has no unit values and no settings, so that a model without
-/// them runs with the same arguments as in CgeoCAD 0.8.
+/// them runs with the same arguments as in version 0.8.
 pub fn defines(def: &Definition, units: Option<&[Unit]>) -> (Vec<String>, Vec<Finding>) {
     let (vals, notes) = values(def, units);
     let mut out = Vec::new();

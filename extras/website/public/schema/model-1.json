@@ -4,7 +4,7 @@
   "title": "CgeoCAD model definition, version 1",
   "description": "The file <model>.yml next to <model>.scad. It holds the text about the model, the parts, the parameter sets and the values of the units. The .scad file holds only OpenSCAD code.",
   "type": "object",
-  "required": ["cgeocad"],
+  "anyOf": [{ "required": ["cgeocad"] }, { "required": ["cocad"] }],
   "additionalProperties": false,
   "patternProperties": {
     "^x-": {
@@ -14,6 +14,10 @@
   "properties": {
     "cgeocad": {
       "description": "The version of this format.",
+      "const": 1
+    },
+    "cocad": {
+      "description": "The version of this format in files of CoCAD 0.8 (old name). CgeoCAD reads it and writes cgeocad in its place. With both keys, cgeocad wins.",
       "const": 1
     },
     "title": {

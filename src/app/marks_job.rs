@@ -1,7 +1,7 @@
 //! The build job of the window (see `crate::marks`).
 //!
 //! - `copies = off`, or a file that cannot have marks: one build of the
-//!   whole model, then the parts job, as in CgeoCAD 0.8.0.
+//!   whole model, then the parts job, as in version 0.8.0.
 //! - Else the union build and the tree start at the same time. A tree
 //!   without marks waits for the union build and gives its text to the
 //!   parts job. A tree with marks shows its parts at once. The union build
@@ -54,7 +54,7 @@ pub(super) struct BuildInput {
 }
 
 /// The result of the union build as `Rendered`: the shells of the mesh, as
-/// in CgeoCAD 0.8.0.
+/// in version 0.8.0.
 pub(super) fn union_rendered(out: RenderOutput, params: &[Param]) -> Rendered {
     let mesh = Arc::new(out.mesh);
     let label = crate::part_param::shown_label(params);

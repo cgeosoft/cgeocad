@@ -43,7 +43,7 @@ pub struct Options {
 #[derive(Clone, Debug)]
 pub enum Reading {
     /// The tree has no mark of this version. The caller uses the path of
-    /// CgeoCAD 0.8.0. `findings` tells about marks of other versions.
+    /// version 0.8.0. `findings` tells about marks of other versions.
     NoMarks { findings: Vec<Finding> },
     /// The tree has marks.
     Marked(Model),

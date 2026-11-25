@@ -353,7 +353,7 @@ fn marks_tools(wait: Json) -> Vec<Json> {
     ]
 }
 
-/// The tools of CgeoCAD 0.8.
+/// The tools of version 0.8.
 fn old_tools(photo: Json, wait: Json) -> Vec<Json> {
     let tools = json!([
         tool(

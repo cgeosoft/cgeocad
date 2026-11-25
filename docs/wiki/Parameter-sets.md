@@ -80,4 +80,4 @@ sets:
 - When CgeoCAD saves a set, it writes all parameters of the model to the set. The description of the set stays.
 - CgeoCAD writes only the `sets` block again. The other blocks of the file and their comments stay as they are. Comments in the `sets` block are lost.
 - The [command line](Command-line) uses the same sets with `-P`. `cgeocad sets model.scad --json` writes the sets in the format of the OpenSCAD Customizer, for `openscad -p`.
-- A model without a `.yml` file can have a `.json` file in the format of the OpenSCAD Customizer (from CgeoCAD 0.7 or OpenSCAD). CgeoCAD reads its sets and its text. The first save writes the `.yml` file with all of it. The `.json` file stays as it is.
+- A model without a `.yml` file can have a `.json` file in the format of the OpenSCAD Customizer (from version 0.7 or OpenSCAD). CgeoCAD reads its sets and its text. The first save writes the `.yml` file with all of it. The `.json` file stays as it is.

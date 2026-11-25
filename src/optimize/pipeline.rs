@@ -802,7 +802,7 @@ impl PartState {
                 Some(d) if d.length() > 0.5 => orient::Choice::Face(d.normalize()),
                 _ => orient::Choice::Auto,
             },
-            // Auto is the default. CgeoCAD 0.7 stored no key for the model
+            // Auto is the default. Version 0.7 stored no key for the model
             // rotation: these parts also get Auto.
             _ => orient::Choice::Auto,
         };

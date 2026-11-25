@@ -86,7 +86,7 @@ cgeocad photo model.scad -o model.png --size 1600x1200 --samples 256 --color eb6
 | `--no-fixes` | All stored fixes off. The fix options above still turn a fix on. |
 | `--as-built` | The model as built, without the print preparation, as before 0.7. With `--part NAME`, only that part, in its place in the model. |
 
-All print parts go on one plate, in one file. The print area sets the fit of each part and the splits. When the parts need more room than the bed and each part fits, the report shows a note. Your slicer arranges the parts on its plates. CgeoCAD 0.7 had more plates and a `--plate` option. This option now gives an error.
+All print parts go on one plate, in one file. The print area sets the fit of each part and the splits. When the parts need more room than the bed and each part fits, the report shows a note. Your slicer arranges the parts on its plates. Version 0.7 had more plates and a `--plate` option. This option now gives an error.
 
 The command line cannot split a part. It uses the splits that you made in the app. A part that is too large for the print area is on the plate, but your printer cannot print it. The report tells you to split it in the Optimize tab.
 

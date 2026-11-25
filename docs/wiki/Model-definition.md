@@ -49,7 +49,7 @@ The examples in **File > Examples** all have a definition. CgeoCAD writes them t
 
 | Key | Value |
 |---|---|
-| `cgeocad` | The version of the format: `1`. CgeoCAD does not read a file with a newer version. |
+| `cgeocad` | The version of the format: `1`. CgeoCAD does not read a file with a newer version. Files of version 0.8 have the old key `cocad: 1`: CgeoCAD reads it, and the next save writes `cgeocad: 1` in its place. With both keys, `cgeocad` wins and a warning shows. |
 | `title` | The name of the model. The **Parameters** panel and the start page show it. |
 | `description` | What the model is. |
 | `author`, `version`, `license`, `url` | More text about the model. |
@@ -125,7 +125,7 @@ settings:
 - CgeoCAD gives the values to OpenSCAD as `$cgeocad_values`, and the settings as `$cgeocad_settings`. The `.scad` file does not change.
 - A change in the **Unit** card writes only the `units` block again. The other blocks and their comments stay.
 - A value for a unit that the model does not have stays in the file and gives a note. A value of the wrong type or out of the limits is not used and gives a note.
-- CgeoCAD 0.8 shows these keys as unknown keys and does not use them.
+- Version 0.8 shows these keys as unknown keys and does not use them.
 
 ## Problems in the file
 
@@ -135,12 +135,12 @@ settings:
 
 ## Schema
 
-The JSON Schema of the format is at <https://cad.cgeosoft.com/schema/model-1.json>. The first line of the example tells the YAML extension of VS Code and other editors to use it. The editor then completes the keys and marks the errors.
+The JSON Schema of the format is at <https://cad.cgeosoft.com/schema/model-1.json>. The old address in files of version 0.8, <https://cocad.cgeosoft.com/schema/model-1.json>, gives the same file. The schema allows the key `cgeocad` and the old key `cocad`. The first line of the example tells the YAML extension of VS Code and other editors to use it. The editor then completes the keys and marks the errors.
 
-## Models from CgeoCAD 0.7
+## Models from version 0.7
 
-CgeoCAD 0.7 kept the sets in `box.json`, in the format of the OpenSCAD Customizer. The part names were the labels of the `part` list, and a multicolor model had a `cgeocad_part` list and `echo(cgeocad_color = ...)`.
+Version 0.7 kept the sets in `box.json`, in the format of the OpenSCAD Customizer. The part names were the labels of the `part` list, and a multicolor model had a `cocad_part` list and `echo(cocad_color = ...)`. CgeoCAD was CoCAD before 0.9: these old names stay readable.
 
 - A model without a `.yml` file and with a `.json` file: CgeoCAD reads the sets and the text of the `.json` file. The first save of a set writes the `.yml` file. The `.json` file stays.
-- Without `parts` in the definition, the labels of a `part` list are the part names, and a `cgeocad_part` list is a multicolor list. `echo(cgeocad_color = ...)` sets the color of a part without a `color` in the definition.
+- Without `parts` in the definition, the labels of a `part` list are the part names, and a `cocad_part` or `cgeocad_part` list is a multicolor list. `echo(cocad_color = ...)` or `echo(cgeocad_color = ...)` sets the color of a part without a `color` in the definition.
 - For OpenSCAD, `cgeocad sets box.scad --json` writes the sets in the Customizer format: `openscad -p <(cgeocad sets box.scad --json) -P Big -o big.stl box.scad`.

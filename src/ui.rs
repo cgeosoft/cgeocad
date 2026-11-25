@@ -653,7 +653,7 @@ pub fn split_button(
 /// Borderless icon-ish button for toolbars.
 /// A color with alpha, premultiplied in linear space as in egui 0.31.
 /// `Color32::from_rgba_unmultiplied` of egui 0.37 multiplies the gamma
-/// values, which gives a fainter tint than CgeoCAD 0.8 had.
+/// values, which gives a fainter tint than version 0.8 had.
 fn tint(r: u8, g: u8, b: u8, a: u8) -> Color32 {
     use egui::ecolor::{gamma_u8_from_linear_f32, linear_f32_from_gamma_u8};
     let k = a as f32 / 255.0;

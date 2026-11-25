@@ -79,7 +79,7 @@ fn mark_flags<'t>(tree: &Tree<'t>) -> (Vec<u8>, Vec<(u32, &'t str)>) {
 }
 
 /// Removes the marks from the text of a `.csg` file. All other text stays
-/// as it is, so that the reference parts of CgeoCAD 0.8.0 read the same.
+/// as it is, so that the reference parts of version 0.8.0 read the same.
 pub fn strip_marks(text: &str) -> Result<String, ParseError> {
     if !text.contains(mark::PREFIX) {
         return Ok(text.to_string());

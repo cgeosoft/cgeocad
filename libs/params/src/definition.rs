@@ -27,7 +27,9 @@
 //!
 //! - `cgeocad` is the version of the format. CgeoCAD reads versions up to
 //!   `VERSION`. The JSON Schema is `extras/website/public/schema/model-1.json`,
-//!   published at `SCHEMA_URL`.
+//!   published at `SCHEMA_URL`. Files of CoCAD 0.8 have the key `cocad`
+//!   (`OLD_KEY`, old name). CgeoCAD reads it, and a save writes `cgeocad` in
+//!   its place. The schema allows both keys.
 //! - `parts` names the values of the part parameter (`part` by default, or
 //!   `part_parameter`) other than `all`. See `part_param.rs`. With
 //!   `multicolor: true`, the parts are the colors of one object.
@@ -895,6 +897,7 @@ fn block_text(
 ) -> Result<String> {
     Ok(match old {
         Some(old) => {
+            let old = &new_key(old);
             let spliced = splice(old, name, block).or_else(|| {
                 if block.is_empty() {
                     return Some(old.to_string());
@@ -930,6 +933,31 @@ fn block_text(
         }
         None => to_yaml(def),
     })
+}
+
+/// True for a line `<key>: ...` at the start of the line.
+fn is_key_line(line: &str, key: &str) -> bool {
+    (line.strip_prefix(key))
+        .map(str::trim_start)
+        .is_some_and(|r| r.starts_with(':'))
+}
+
+/// The text with the version line of the old key `cocad` (old name) as a
+/// line of `KEY`. All other lines stay as they are. With both keys, the old
+/// line goes.
+fn new_key(text: &str) -> String {
+    let has_new = text.lines().any(|l| is_key_line(l, KEY));
+    (text.split_inclusive('\n'))
+        .filter_map(|l| {
+            if !is_key_line(l, OLD_KEY) {
+                Some(l.to_string())
+            } else if has_new {
+                None
+            } else {
+                Some(format!("{KEY}{}", &l[OLD_KEY.len()..]))
+            }
+        })
+        .collect()
 }
 
 /// True when all blocks but the warnings and the source are equal.

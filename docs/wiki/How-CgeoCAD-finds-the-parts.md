@@ -9,7 +9,7 @@ OpenSCAD joins all shapes of a model into one mesh. CgeoCAD divides the model in
 Methods 1 and 2 use the part list of the model. It comes from the first of these that the model has:
 
 1. `parts` in the [model definition](Model-definition#parts). The parameter is `part`, or the `part_parameter` of the definition. It must be a string parameter of the model. The names are the `name` of each part. With `multicolor: true`, it is a multicolor list.
-2. A `cgeocad_part` dropdown list with string values (models of CgeoCAD 0.7). It is a multicolor list, and the values are the names.
+2. A `cocad_part` or `cgeocad_part` dropdown list with string values (models of version 0.7 have the old name `cocad_part`). It is a multicolor list, and the values are the names.
 3. A `part` dropdown list with string values, the value `all` and two or more other values. The labels are the names.
 
 ## Method 1: a multicolor list

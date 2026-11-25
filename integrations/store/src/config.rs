@@ -25,7 +25,7 @@ pub struct Config {
     pub autosave_sets: bool,
     /// How a model with marks builds: `marked` (default) builds each marked
     /// part one time from the model tree, `off` builds all models as
-    /// CgeoCAD 0.8 does. Other values read as `marked`.
+    /// version 0.8 does. Other values read as `marked`.
     pub copies: Copies,
     /// The cards of the right panel that the user closed, by title. One
     /// choice for all models.
@@ -35,7 +35,7 @@ pub struct Config {
 /// The values of the config key `copies`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Copies {
-    /// All models build as in CgeoCAD 0.8.
+    /// All models build as in version 0.8.
     Off,
     /// A model with marks builds from its tree: each marked part one time.
     #[default]
