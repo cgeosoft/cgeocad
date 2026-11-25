@@ -62,6 +62,8 @@ pub fn read_tree(
 pub struct Piece {
     /// The fact of the copy.
     pub fact: Option<u32>,
+    /// The index of the copy in `Model::copies`.
+    pub copy: usize,
     /// The triangles at the place of the copy.
     pub mesh: Mesh,
 }
@@ -126,11 +128,12 @@ pub fn build_marked(
     } else {
         None
     };
-    let pieces = (model.copies.iter())
-        .filter_map(|c| {
+    let pieces = (model.copies.iter().enumerate())
+        .filter_map(|(k, c)| {
             let mesh = meshes.get(c.shape)?.as_ref()?;
             Some(Piece {
                 fact: c.fact,
+                copy: k,
                 mesh: transformed(mesh, matrix(&c.matrix)),
             })
         })

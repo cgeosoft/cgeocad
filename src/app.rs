@@ -10,7 +10,7 @@ use crate::params::{self, Param, Value, Widget};
 use crate::pathtrace;
 use crate::presets;
 use crate::recent;
-use crate::render::{Renderer, View};
+use crate::render::{self, View};
 use crate::settings::AppSettings;
 use crate::slicer::{self, Settings, Sliced};
 use crate::telemetry::{self, Event, Screen, Source};
@@ -21,7 +21,7 @@ use glam::{Mat4, Vec3};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime};
 
 mod fix_info;
@@ -172,7 +172,7 @@ struct PhotoKey {
 enum Gpu {
     /// Not made yet: the first photo makes it.
     Untried,
-    Ready(pathtrace::gpu::Tracer),
+    Ready(pathtrace::gpu::Queue),
     /// The context cannot run it, or it failed. Photos render on the CPU.
     Off,
 }
@@ -393,6 +393,8 @@ pub struct App {
     cam: Camera,
     wireframe: bool,
     grid: bool,
+    /// The sun shadow in the 3D view (O46).
+    shadow: bool,
     /// The parallel projection (Iso) of the 3D view. The Render tab uses
     /// perspective, as the photo does.
     ortho: bool,
@@ -436,9 +438,9 @@ pub struct App {
     /// The OpenSCAD binary and its probe, while it has no Manifold
     /// backend. The window then shows a notice and CoCAD does not build.
     no_manifold: Option<(String, openscad::Probe)>,
-    renderer: Option<Arc<Mutex<Renderer>>>,
-    /// The OpenGL context, for the GPU path tracer.
-    gl: Option<Arc<eframe::glow::Context>>,
+    /// The 3D view, the thumbnails and the GPU path tracer on the device
+    /// of the window.
+    renderer: Option<render::Screen>,
     gpu: Gpu,
     toast: Option<(String, Instant)>,
     /// A running export: the written files, or the error.
@@ -519,13 +521,7 @@ impl PrivacyEdit {
 impl App {
     pub fn new(cc: &eframe::CreationContext<'_>, file: Option<PathBuf>, mode: &str) -> App {
         ui::fonts(&cc.egui_ctx);
-        let renderer = cc.gl.as_ref().and_then(|gl| match Renderer::new(gl) {
-            Ok(r) => Some(Arc::new(Mutex::new(r))),
-            Err(e) => {
-                eprintln!("renderer: {e}");
-                None
-            }
-        });
+        let renderer = render::Screen::new(cc);
         let cfg = AppSettings::load();
         let (cfg_bed, cfg_preset) = (cfg.bed, cfg.bed_preset.clone());
         let start_mode = Mode::from_name(mode).unwrap_or(Mode::Model);
@@ -576,6 +572,7 @@ impl App {
             },
             wireframe: false,
             grid: true,
+            shadow: false,
             ortho: false,
             show_log: false,
             photo: PhotoSettings {
@@ -623,7 +620,6 @@ impl App {
             settings_page: SettingsPage::Appearance,
             no_manifold: None,
             renderer,
-            gl: cc.gl.clone(),
             gpu: Gpu::Untried,
             toast: None,
             export_rx: None,
@@ -1406,7 +1402,7 @@ impl App {
         let Some(menu) = self.menu else {
             return;
         };
-        let area = egui::Area::new(egui::Id::new("menu"))
+        let area = egui::Area::new(egui::Id::unique("menu"))
             .order(egui::Order::Foreground)
             .fixed_pos(self.menu_at + Vec2::new(0.0, 4.0))
             .show(ctx, |ui| {
@@ -1456,7 +1452,7 @@ impl App {
 
     /// The Examples submenu at `at`. Returns its rectangle.
     fn examples_popup(&mut self, ctx: &egui::Context, at: egui::Pos2) -> egui::Rect {
-        egui::Area::new(egui::Id::new("examples_menu"))
+        egui::Area::new(egui::Id::unique("examples_menu"))
             .order(egui::Order::Foreground)
             .fixed_pos(at)
             .show(ctx, |ui| {
@@ -1564,6 +1560,9 @@ impl App {
         if ui::menu_item(ui, "Grid", "", true, self.grid).clicked() {
             self.grid = !self.grid;
         }
+        if ui::menu_item(ui, "Shadow", "", true, self.shadow).clicked() {
+            self.shadow = !self.shadow;
+        }
         let parts = self.assembly.as_ref().map_or(0, |a| a.parts.len());
         let explode = self.view3d.explode;
         if ui::menu_item(ui, "Explode", "E", parts >= 2, explode).clicked() {
@@ -1606,7 +1605,7 @@ impl App {
             .corner_radius(14)
             .inner_margin(egui::Margin::same(18))
             .stroke(egui::Stroke::new(1.0_f32, ui::c().line));
-        egui::Modal::new(egui::Id::new("consent"))
+        egui::Modal::new(egui::Id::unique("consent"))
             .frame(frame)
             .show(ctx, |ui| {
                 ui.set_width(460.0);
@@ -1672,7 +1671,7 @@ impl App {
             .corner_radius(14)
             .inner_margin(egui::Margin::same(18))
             .stroke(egui::Stroke::new(1.0_f32, ui::c().line));
-        egui::Modal::new(egui::Id::new("openscad_notice"))
+        egui::Modal::new(egui::Id::unique("openscad_notice"))
             .frame(frame)
             .show(ctx, |ui| {
                 ui.set_width(520.0);
@@ -1767,8 +1766,8 @@ impl App {
             .corner_radius(10)
             .inner_margin(egui::Margin::symmetric(14, 10))
             .stroke(egui::Stroke::new(1.5_f32, ui::ACCENT))
-            .shadow(ctx.style().visuals.popup_shadow);
-        let notice = egui::Area::new(egui::Id::new("update_notice"))
+            .shadow(ctx.global_style().visuals.popup_shadow);
+        let notice = egui::Area::new(egui::Id::unique("update_notice"))
             .order(egui::Order::Foreground)
             .anchor(egui::Align2::RIGHT_BOTTOM, [-14.0, -40.0])
             .sense(egui::Sense::click())
@@ -1814,8 +1813,8 @@ impl App {
             .corner_radius(14)
             .inner_margin(egui::Margin::same(18))
             .stroke(egui::Stroke::new(1.0_f32, ui::c().line));
-        let height = (ctx.screen_rect().height() - 170.0).clamp(120.0, 420.0);
-        let modal = egui::Modal::new(egui::Id::new("changes"))
+        let height = (ctx.content_rect().height() - 170.0).clamp(120.0, 420.0);
+        let modal = egui::Modal::new(egui::Id::unique("changes"))
             .frame(frame)
             .show(ctx, |ui| {
                 ui.set_width(460.0);
@@ -2068,9 +2067,9 @@ impl App {
             let id = ui.make_persistent_id("export_menu");
             let toggled = arrow.clicked();
             if toggled {
-                ui.memory_mut(|m| m.toggle_popup(id));
+                egui::Popup::toggle_id(ui.ctx(), id);
             }
-            if !ui.memory(|m| m.is_popup_open(id)) {
+            if !egui::Popup::is_id_open(ui.ctx(), id) {
                 return;
             }
             // The menu opens above the button group. It is at least 300 px
@@ -2110,7 +2109,7 @@ impl App {
                 && !area.response.contains_pointer();
             let escape = ui.input(|i| i.key_pressed(egui::Key::Escape));
             if pick.is_some() || slicer_pick.is_some() || outside || escape {
-                ui.memory_mut(|m| m.close_popup());
+                egui::Popup::close_id(ui.ctx(), id);
             }
         });
         if let Some(fmt) = pick {
@@ -2232,7 +2231,7 @@ impl App {
         let meta = &self.def.meta;
         let stem = file.file_stem().unwrap_or_default().to_string_lossy();
         let name = meta.title.clone().unwrap_or_else(|| stem.into_owned());
-        let id = egui::Id::new("model-info");
+        let id = egui::Id::unique("model-info");
         let mut show = ui.ctx().data(|d| d.get_temp::<bool>(id).unwrap_or(false));
         egui::Frame::NONE
             .fill(ui::c().card)
@@ -2414,6 +2413,11 @@ impl App {
                     let width = ui.available_width() - 4.0 * (row + sp.item_spacing.x);
                     // egui keeps the popup size of the first open. A new id for each
                     // number of sets lets the popup take the new size.
+                    // egui 0.37 makes the text a few pixels wider. Less padding
+                    // keeps the width of 0.8, so that the panel does not grow.
+                    let (pad, gap) = (sp.button_padding, sp.icon_spacing);
+                    ui.spacing_mut().button_padding.x = pad.x - 2.0;
+                    ui.spacing_mut().icon_spacing = gap - 1.0;
                     egui::ComboBox::from_id_salt(("sets", self.sets.len()))
                         .selected_text(label)
                         .width(width)
@@ -2439,6 +2443,8 @@ impl App {
                             "Parameter sets in {}",
                             path.file_name().unwrap_or_default().to_string_lossy()
                         ));
+                    ui.spacing_mut().button_padding = pad;
+                    ui.spacing_mut().icon_spacing = gap;
                     let edited = self.set_edited && self.active_set.is_some();
                     let save =
                         ui::icon_button(ui, ui::Icon::Save, row, edited).on_hover_text(match &self
@@ -2486,7 +2492,7 @@ impl App {
         let mut delete = false;
         if self.sets_menu {
             let ctx = ui.ctx().clone();
-            let area = egui::Area::new(egui::Id::new("sets_menu"))
+            let area = egui::Area::new(egui::Id::unique("sets_menu"))
                 .order(egui::Order::Foreground)
                 .pivot(egui::Align2::RIGHT_TOP)
                 .fixed_pos(gear_rect.right_bottom() + Vec2::new(0.0, 4.0))
@@ -2575,7 +2581,7 @@ impl App {
             .into_owned();
         let mut submit = false;
         let mut cancel = false;
-        let modal = egui::Modal::new(egui::Id::new("new_set"))
+        let modal = egui::Modal::new(egui::Id::unique("new_set"))
             .frame(Self::dialog_frame())
             .show(ctx, |ui| {
                 ui.set_width(360.0);
@@ -2646,7 +2652,7 @@ impl App {
             .into_owned();
         let mut delete = false;
         let mut cancel = false;
-        let modal = egui::Modal::new(egui::Id::new("delete_set"))
+        let modal = egui::Modal::new(egui::Id::unique("delete_set"))
             .frame(Self::dialog_frame())
             .show(ctx, |ui| {
                 ui.set_width(360.0);
@@ -2788,8 +2794,9 @@ impl App {
     /// `None` when the GPU cannot render: photos then render on the CPU.
     fn gpu_queue(&mut self) -> Option<pathtrace::gpu::Queue> {
         if matches!(self.gpu, Gpu::Untried) {
-            self.gpu = match self.gl.as_deref().map(pathtrace::gpu::Tracer::new) {
-                Some(Ok(t)) => Gpu::Ready(t),
+            let gpu = self.renderer.as_ref().map(|r| r.gpu.clone());
+            self.gpu = match gpu.map(pathtrace::gpu::Queue::new) {
+                Some(Ok(q)) => Gpu::Ready(q),
                 Some(Err(e)) => {
                     eprintln!("gpu render: off, {e}");
                     Gpu::Off
@@ -2798,7 +2805,7 @@ impl App {
             };
         }
         match &self.gpu {
-            Gpu::Ready(t) => Some(t.queue()),
+            Gpu::Ready(q) => Some(q.clone()),
             _ => None,
         }
     }
@@ -2814,26 +2821,6 @@ impl App {
     ) -> pathtrace::Job {
         let queue = self.gpu_queue();
         pathtrace::Job::start_with(queue.as_ref(), model, cam, look, size.0, size.1, samples)
-    }
-
-    /// Renders the GPU photo jobs for one frame.
-    fn step_gpu(&mut self, ctx: &egui::Context) {
-        let (Gpu::Ready(t), Some(gl)) = (&mut self.gpu, &self.gl) else {
-            return;
-        };
-        match t.step(gl) {
-            Ok(busy) => {
-                if busy {
-                    ctx.request_repaint();
-                }
-            }
-            Err(e) => {
-                eprintln!("gpu render: off, {e}");
-                t.shutdown(gl);
-                self.gpu = Gpu::Off;
-                ctx.request_repaint();
-            }
-        }
     }
 
     /// Runs the photo render for the current view and draws it over the viewport.
@@ -3310,6 +3297,8 @@ impl App {
                         }
                     });
                 ui.horizontal(|ui| {
+                    // Less space, so that the row fits the default panel width.
+                    ui.spacing_mut().item_spacing.x = 8.0;
                     ui.add(
                         egui::DragValue::new(&mut p.width)
                             .range(64..=8192)
@@ -3342,7 +3331,7 @@ impl App {
     fn view_bar(&mut self, ui: &mut egui::Ui, rect: egui::Rect) -> egui::Rect {
         let m = 16.0;
         let can_cut = (self.view3d.section).bounds(self.section_space()).is_some();
-        egui::Area::new(egui::Id::new("view_bar"))
+        egui::Area::new(egui::Id::unique("view_bar"))
             .order(egui::Order::Middle)
             .pivot(egui::Align2::RIGHT_BOTTOM)
             .fixed_pos(rect.right_bottom() - Vec2::splat(m))
@@ -3393,7 +3382,7 @@ impl App {
         right: egui::Rect,
     ) -> egui::Rect {
         let m = 16.0;
-        let id = egui::Id::new("display_bar");
+        let id = egui::Id::unique("display_bar");
         let width = ui
             .ctx()
             .memory(|mem| mem.area_rect(id))
@@ -3442,17 +3431,6 @@ impl App {
         let resp = ui.allocate_rect(rect, egui::Sense::click_and_drag());
         self.cam.ortho = self.ortho && self.mode != Mode::Render;
 
-        // Background gradient.
-        let mut bg = egui::Mesh::default();
-        let [top, bottom] = ui::c().view;
-        bg.colored_vertex(rect.left_top(), top);
-        bg.colored_vertex(rect.right_top(), top);
-        bg.colored_vertex(rect.right_bottom(), bottom);
-        bg.colored_vertex(rect.left_bottom(), bottom);
-        bg.add_triangle(0, 1, 2);
-        bg.add_triangle(0, 2, 3);
-        ui.painter().add(egui::Shape::mesh(bg));
-
         // Camera input.
         if resp.dragged_by(egui::PointerButton::Primary) && !ui.input(|i| i.modifiers.shift) {
             let d = resp.drag_delta();
@@ -3488,7 +3466,9 @@ impl App {
         let sliced = (self.sliced.clone()).filter(|_| self.sliced_for == self.plate_key());
         let layer_max = sliced.as_ref().map(|s| s.layers.len()).unwrap_or(0);
         let slicing = optimize && self.opt.view == optimize_tab::PlateView::Layers && layer_max > 0;
-        if let Some(r) = &self.renderer {
+        if self.renderer.is_some() {
+            let [top, bottom] = ui::c().view;
+            let rgb = |c: Color32| [c.r(), c.g(), c.b()].map(|v| v as f32 / 255.0);
             let view = View {
                 mvp: self.cam.matrix(rect.width() / rect.height().max(1.0)),
                 eye: self.cam.eye(),
@@ -3503,6 +3483,9 @@ impl App {
                 grid: self.grid,
                 layer: slicing.then_some(self.layer),
                 section: self.section_view(),
+                background: render::Background::Gradient(rgb(top), rgb(bottom)),
+                shadow: self.shadow,
+                line_scale: ui.ctx().pixels_per_point(),
             };
             let (assembly, assembly_rev) = if optimize {
                 self.plate_mesh()
@@ -3513,32 +3496,25 @@ impl App {
             let bounds = self.view_bounds();
             let bed = optimize.then_some(self.opt.state.area);
             let dark = ui::is_dark();
-            let r = r.clone();
-            let cb = egui::PaintCallback {
-                rect,
-                callback: Arc::new(eframe::egui_glow::CallbackFn::new(move |_info, painter| {
-                    let gl = painter.gl();
-                    let mut r = r.lock().unwrap();
-                    r.set_mesh(gl, assembly.as_deref(), assembly_rev);
-                    r.set_overlay(gl, slice_rev, || sliced.as_deref().map(slicer::overlay));
-                    if let Some(a) = bed {
-                        r.set_bed(gl, a.w, a.d, dark);
-                    } else {
-                        let b = bounds.unwrap_or(Bounds {
-                            min: Vec3::splat(-50.0),
-                            max: Vec3::splat(50.0),
-                        });
-                        r.set_grid(gl, b.min, b.max, dark);
-                    }
-                    r.paint(gl, &view);
-                })),
-            };
-            ui.painter().add(cb);
+            let Some(s) = &mut self.renderer else { return };
+            let r = &mut s.view;
+            r.set_mesh(assembly.as_deref(), assembly_rev);
+            r.set_overlay(slice_rev, || sliced.as_deref().map(slicer::overlay));
+            if let Some(a) = bed {
+                r.set_bed(a.w, a.d, dark);
+            } else {
+                let b = bounds.unwrap_or(Bounds {
+                    min: Vec3::splat(-50.0),
+                    max: Vec3::splat(50.0),
+                });
+                r.set_grid(b.min, b.max, dark);
+            }
+            s.show(ui.painter(), rect, &view);
         } else {
             ui.painter().text(
                 rect.center(),
                 egui::Align2::CENTER_CENTER,
-                "OpenGL renderer not available",
+                "GPU renderer not available",
                 egui::FontId::proportional(16.0),
                 ui::c().danger,
             );
@@ -3639,7 +3615,7 @@ impl App {
     }
 
     fn shortcuts(&mut self, ctx: &egui::Context) {
-        if let Some(p) = ctx.input(|i| i.raw.dropped_files.iter().find_map(|f| f.path.clone())) {
+        if let Some(p) = ctx.input(|i| i.raw.dropped_files.first().map(|f| f.path().to_path_buf())) {
             self.open(p);
         }
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Q)) {
@@ -3672,7 +3648,7 @@ impl App {
                 };
             }
         }
-        if ctx.wants_keyboard_input() {
+        if ctx.egui_wants_keyboard_input() {
             return;
         }
         self.select_escape(ctx);
@@ -3749,7 +3725,7 @@ impl App {
             .corner_radius(14)
             .stroke(line);
         // A fixed size keeps the buttons in place when the page changes.
-        let screen = ctx.screen_rect().size();
+        let screen = ctx.content_rect().size();
         let width = (screen.x - 44.0).clamp(456.0, 640.0);
         let height = (screen.y - 170.0).clamp(160.0, 360.0);
         let probe = settings_probe(ctx, &edit);
@@ -3771,7 +3747,7 @@ impl App {
         if crate::telemetry::available() {
             pages.push((SettingsPage::Privacy, "Privacy", None));
         }
-        egui::Modal::new(egui::Id::new("settings"))
+        egui::Modal::new(egui::Id::unique("settings"))
             .frame(frame)
             .show(ctx, |ui| {
                 const PAD: i8 = ui::PANEL_PAD;
@@ -3929,7 +3905,7 @@ impl App {
 
 /// Id of the OpenSCAD binary field.
 fn binary_id() -> egui::Id {
-    egui::Id::new("settings-binary")
+    egui::Id::unique("settings-binary")
 }
 
 /// Checks the OpenSCAD binary, except while its name is being typed.
@@ -4201,7 +4177,8 @@ fn card_header(ui: &mut egui::Ui, title: &str, color: Color32, state: &str) {
 }
 
 impl eframe::App for App {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let ctx = &root.ctx().clone();
         // The Settings window previews its theme before it is saved.
         let theme = self
             .cfg_edit
@@ -4233,15 +4210,16 @@ impl eframe::App for App {
         }
 
         let line = egui::Stroke::new(1.0_f32, ui::c().line);
-        egui::TopBottomPanel::top("top")
-            .exact_height(32.0)
+        // The outer size: 32 points and the stroke above and below.
+        egui::Panel::top("top")
+            .exact_size(34.0)
             .frame(
                 egui::Frame::NONE
                     .fill(ui::dark().bg)
                     .inner_margin(egui::Margin::symmetric(10, 0))
                     .stroke(egui::Stroke::new(1.0_f32, ui::dark().line)),
             )
-            .show(ctx, |ui| ui::dark_scope(ui, |ui| self.menu_bar(ui)));
+            .show(root, |ui| ui::dark_scope(ui, |ui| self.menu_bar(ui)));
         self.settings_window(ctx);
         self.new_set_dialog(ctx);
         self.delete_set_dialog(ctx);
@@ -4257,26 +4235,26 @@ impl eframe::App for App {
         self.changes_window(ctx);
         self.part_colors_window(ctx);
         self.part_color_window(ctx);
-        egui::TopBottomPanel::bottom("status")
-            .exact_height(28.0)
+        egui::Panel::bottom("status")
+            .exact_size(28.0)
             .frame(
                 egui::Frame::NONE
                     .fill(ui::c().bg)
                     .inner_margin(egui::Margin::symmetric(14, 0))
                     .stroke(line),
             )
-            .show(ctx, |ui| self.status_bar(ui));
+            .show(root, |ui| self.status_bar(ui));
         if self.show_log {
-            egui::TopBottomPanel::bottom("log")
+            egui::Panel::bottom("log")
                 .resizable(true)
-                .default_height(160.0)
+                .default_size(160.0)
                 .frame(
                     egui::Frame::NONE
                         .fill(ui::c().bg)
                         .inner_margin(egui::Margin::same(16))
                         .stroke(line),
                 )
-                .show(ctx, |ui| {
+                .show(root, |ui| {
                     ui::section(ui, "OpenSCAD output");
                     egui::ScrollArea::vertical()
                         .stick_to_bottom(true)
@@ -4309,33 +4287,33 @@ impl eframe::App for App {
         if self.file.is_none() {
             egui::CentralPanel::default()
                 .frame(egui::Frame::NONE)
-                .show(ctx, |ui| self.start_page(ui));
+                .show(root, |ui| self.start_page(ui));
             self.menu_popup(ctx);
             self.update_notice(ctx);
             return;
         }
-        let params = egui::SidePanel::left("params")
+        let params = egui::Panel::left("params")
             .resizable(true)
-            .default_width(340.0)
-            .width_range(280.0..=560.0)
+            .default_size(340.0)
+            .size_range(280.0..=560.0)
             .frame(side.inner_margin(egui::Margin {
                 top: ui::PANEL_PAD,
                 ..egui::Margin::ZERO
             }))
-            .show(ctx, |ui| self.param_panel(ui))
+            .show(root, |ui| self.param_panel(ui))
             .response
             .rect;
         edge(ctx, params.right() - 0.5, params);
-        let side_panel = egui::SidePanel::right("side")
+        let side_panel = egui::Panel::right("side")
             .resizable(true)
-            .default_width(320.0)
-            .width_range(280.0..=480.0)
+            .default_size(320.0)
+            .size_range(280.0..=480.0)
             .frame(side.inner_margin(egui::Margin::ZERO))
-            .show(ctx, |ui| {
+            .show(root, |ui| {
                 const PAD: i8 = ui::PANEL_PAD;
                 // The tabs sit in a darker strip. The selected tab has the
                 // panel color, so it joins the panel below it.
-                egui::TopBottomPanel::top("side_tabs")
+                egui::Panel::top("side_tabs")
                     .frame(
                         egui::Frame::NONE
                             .fill(ui::c().bg)
@@ -4347,13 +4325,13 @@ impl eframe::App for App {
                             }),
                     )
                     .show_separator_line(false)
-                    .show_inside(ui, |ui| self.side_tabs(ui));
+                    .show(ui, |ui| self.side_tabs(ui));
                 // The bar at the bottom before the tab, so that the tab gets
                 // the height that is left above it: the figures of the tab,
                 // and Export in the Optimize tab, Render and Save in the
                 // Render tab. The bar goes to the edges of the panel.
                 let bar = |id: &'static str| {
-                    egui::TopBottomPanel::bottom(id)
+                    egui::Panel::bottom(id)
                         .frame(
                             egui::Frame::NONE
                                 .fill(ui::c().card)
@@ -4365,17 +4343,17 @@ impl eframe::App for App {
                     _ if self.plugins.tab.is_some() => None,
                     Mode::Model => self.info.is_some().then(|| {
                         bar("model")
-                            .show_inside(ui, |ui| self.model_bar(ui))
+                            .show(ui, |ui| self.model_bar(ui))
                             .response
                     }),
                     Mode::Optimize => Some(
                         bar("export")
-                            .show_inside(ui, |ui| self.export_bar(ui))
+                            .show(ui, |ui| self.export_bar(ui))
                             .response,
                     ),
                     Mode::Render => Some(
                         bar("render")
-                            .show_inside(ui, |ui| self.render_bar(ui))
+                            .show(ui, |ui| self.render_bar(ui))
                             .response,
                     ),
                 };
@@ -4391,7 +4369,7 @@ impl eframe::App for App {
                         top: PAD,
                         bottom: 0,
                     }))
-                    .show_inside(ui, |ui| match self.mode {
+                    .show(ui, |ui| match self.mode {
                         _ if self.plugins.tab.is_some() => self.plugin_tab_panel(ui),
                         Mode::Model => self.model_panel(ui),
                         Mode::Optimize => self.optimize_panel(ui),
@@ -4403,15 +4381,13 @@ impl eframe::App for App {
         edge(ctx, side_panel.left() + 0.5, side_panel);
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE)
-            .show(ctx, |ui| self.viewport(ui));
+            .show(root, |ui| self.viewport(ui));
         self.menu_popup(ctx);
         self.update_notice(ctx);
         self.plugins_frame(ctx);
-        // Last, so that the jobs of this frame start now.
-        self.step_gpu(ctx);
     }
 
-    fn on_exit(&mut self, gl: Option<&eframe::glow::Context>) {
+    fn on_exit(&mut self) {
         self.flush_autosave();
         self.save_state();
         if let Some(j) = &self.job {
@@ -4420,16 +4396,8 @@ impl eframe::App for App {
         if let Some(j) = &self.parts_job {
             j.cancel.store(true, Ordering::Relaxed);
         }
-        if let Some(gl) = gl {
-            self.queue_thumb();
-            self.draw_thumbs(gl);
-        }
-        if let (Some(gl), Some(r)) = (gl, &self.renderer) {
-            r.lock().unwrap().destroy(gl);
-        }
-        if let (Some(gl), Gpu::Ready(t)) = (gl, &mut self.gpu) {
-            t.shutdown(gl);
-        }
+        self.queue_thumb();
+        self.draw_thumbs();
     }
 }
 

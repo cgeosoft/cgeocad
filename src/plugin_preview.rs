@@ -191,6 +191,7 @@ pub fn run(args: &[String]) -> Result<()> {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1280.0, 820.0])
             .with_title(format!("Plugin preview: {plugin} {panel}")),
+        wgpu_options: crate::render::wgpu_options(),
         ..Default::default()
     };
     eframe::run_native(
@@ -275,16 +276,17 @@ impl Preview {
 }
 
 impl eframe::App for Preview {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let ctx = &root.ctx().clone();
         ui::apply(ctx, !self.light);
         let (plugin, panel) = (self.plugin.clone(), self.panel.clone());
         if self.window {
-            egui::SidePanel::left("preview-log")
-                .default_width(360.0)
-                .show(ctx, |ui| self.side(ui));
+            egui::Panel::left("preview-log")
+                .default_size(360.0)
+                .show(root, |ui| self.side(ui));
             egui::CentralPanel::default()
                 .frame(egui::Frame::NONE.fill(ui::c().panel).inner_margin(12))
-                .show(ctx, |ui| {
+                .show(root, |ui| {
                     egui::ScrollArea::vertical()
                         .auto_shrink([false, false])
                         .show(ui, |ui| {
@@ -292,14 +294,14 @@ impl eframe::App for Preview {
                         });
                 });
         } else {
-            egui::SidePanel::right("preview-panel")
-                .exact_width(400.0)
+            egui::Panel::right("preview-panel")
+                .exact_size(400.0)
                 .frame(
                     egui::Frame::NONE
                         .fill(ui::c().panel)
                         .inner_margin(egui::Margin::symmetric(0, 12)),
                 )
-                .show(ctx, |ui| {
+                .show(root, |ui| {
                     ui::scroll(ui, ui::PANEL_PAD, |ui| {
                         if panel == "settings" {
                             for c in settings_page(ui, &mut self.host, &plugin) {
@@ -313,7 +315,7 @@ impl eframe::App for Preview {
                         }
                     });
                 });
-            egui::CentralPanel::default().show(ctx, |ui| self.side(ui));
+            egui::CentralPanel::default().show(root, |ui| self.side(ui));
         }
         self.panels.show_windows(ctx, &mut self.host);
         for r in self.panels.take_requests() {

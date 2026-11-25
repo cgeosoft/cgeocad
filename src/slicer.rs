@@ -110,6 +110,7 @@ pub fn overlay(s: &Sliced) -> Overlay {
                 lines: Vec::new(),
             })
             .collect(),
+        items: Vec::new(),
     }
 }
 

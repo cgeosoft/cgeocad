@@ -4,7 +4,7 @@
 # thumbnail that CoCAD makes in the settings folder replaces it.
 # Runs the app on a private display with private settings and opens each
 # example through MCP. The window of the user is not touched.
-# Needs Xephyr, ImageMagick and OpenSCAD.
+# Needs Xephyr, ImageMagick, OpenSCAD and mesa-vulkan-drivers.
 #
 # Usage: scripts/example-thumbs.sh
 set -euo pipefail
@@ -37,7 +37,8 @@ trap stop EXIT
 Xephyr "$disp" -screen 1120x700 -ac -br -noreset 2>/dev/null &
 xephyr=$!
 sleep 1
-export DISPLAY=$disp LIBGL_ALWAYS_SOFTWARE=1
+# Software Vulkan (lavapipe, package mesa-vulkan-drivers) on the private display.
+export DISPLAY=$disp COCAD_GPU_ADAPTER=${COCAD_GPU_ADAPTER:-llvmpipe}
 
 "$bin" &
 app=$!

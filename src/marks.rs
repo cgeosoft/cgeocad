@@ -147,6 +147,14 @@ pub fn assembly(built: &Built, refs: &[(String, crate::mesh::Mesh)]) -> (Assembl
     }
     let mut a = Assembly::build(&sources);
     a.kind = Kind::Marked;
+    // The source of a part is its piece: the shape and place of its copy.
+    a.copies = (a.parts.iter())
+        .map(|p| {
+            let c = &built.model.copies[built.pieces.get(p.source)?.copy];
+            let m = glam::Mat4::from_cols_array(&c.matrix.map(|v| v as f32));
+            Some((c.shape, m))
+        })
+        .collect();
     let others = a.parts.iter().filter(|p| p.source == rest).count();
     let mut k = 0;
     for p in a.parts.iter_mut().filter(|p| p.source == rest) {
@@ -175,6 +183,7 @@ pub fn print_assembly(a: &Assembly, marks: &Marks) -> Assembly {
         parts,
         edges: a.edges.clone(),
         kind: a.kind.clone(),
+        copies: a.copies.clone(),
     }
 }
 

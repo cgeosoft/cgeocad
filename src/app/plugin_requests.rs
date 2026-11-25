@@ -19,7 +19,7 @@ pub(crate) fn pdf_font() -> Option<Vec<u8>> {
         .get(&egui::FontFamily::Proportional)?
         .first()?
         .clone();
-    Some(defs.font_data.get(&name)?.font.to_vec())
+    Some(defs.font_data.get(&name)?.font.as_ref().as_ref().to_vec())
 }
 
 impl App {

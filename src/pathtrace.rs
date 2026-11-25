@@ -4,7 +4,7 @@
 use crate::mesh::Mesh;
 use glam::{Vec3, Vec4};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, OnceLock, Weak};
+use std::sync::{Arc, Mutex, Weak};
 
 pub mod gpu;
 
@@ -203,6 +203,7 @@ pub struct Job {
 
 impl Job {
     /// Starts rendering on all cores until `max_samples` per pixel.
+    #[cfg(test)]
     pub fn start(
         model: impl Into<Model>,
         cam: Camera,
@@ -414,8 +415,6 @@ struct Geometry {
     floor: f32,
     center: Vec3,
     radius: f32,
-    /// The texture data of the GPU tracer, made on first use.
-    packed: OnceLock<gpu::Packed>,
 }
 
 struct Scene {
@@ -553,7 +552,6 @@ impl Geometry {
             floor: b.min.z - 1e-3,
             center: b.center(),
             radius: (b.size().length() * 0.5).max(1.0),
-            packed: OnceLock::new(),
         }
     }
 }

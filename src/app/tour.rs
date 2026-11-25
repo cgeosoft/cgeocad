@@ -280,7 +280,7 @@ impl App {
         });
         let texture = tour.texture(ctx);
 
-        let screen = ctx.screen_rect().size();
+        let screen = ctx.content_rect().size();
         let width = (screen.x - 48.0).clamp(520.0, 940.0) - 2.0 * MARGIN;
         let image_width = width - TEXT_WIDTH - 20.0;
         let height = (image_width * 10.0 / 16.0).min((screen.y - 190.0).max(120.0));
@@ -290,7 +290,7 @@ impl App {
             .inner_margin(egui::Margin::same(MARGIN as i8))
             .stroke(egui::Stroke::new(1.0_f32, ui::c().line));
         let current = &STEPS[tour.step];
-        egui::Modal::new(egui::Id::new("tour"))
+        egui::Modal::new(egui::Id::unique("tour"))
             .frame(frame)
             .show(ctx, |ui| {
                 ui.set_width(width);

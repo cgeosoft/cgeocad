@@ -374,7 +374,7 @@ impl App {
              the cut. The export does not use it."
         };
         let s = &mut self.view3d.section;
-        let r = egui::Area::new(egui::Id::new("section_menu"))
+        let r = egui::Area::new(egui::Id::unique("section_menu"))
             .order(egui::Order::Middle)
             .pivot(egui::Align2::RIGHT_BOTTOM)
             .fixed_pos(egui::pos2(bar.right(), bar.top() - 8.0))

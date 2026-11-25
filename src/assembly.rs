@@ -21,7 +21,7 @@
 use crate::mesh::{Bounds, Mesh};
 use crate::parts::Part;
 use crate::pathtrace::{self, Paint};
-use glam::{Vec3, Vec4};
+use glam::{Mat4, Vec3, Vec4};
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::sync::Arc;
@@ -75,6 +75,10 @@ pub struct Assembly {
     /// Where the parts come from. `Kind::Modules` also for the shells of
     /// one mesh.
     pub kind: Kind,
+    /// For each part of a marked model: its shape (an index of the model
+    /// tree) and the place of the copy. The 3D view then draws each shape
+    /// one time and each copy as an instance. Empty for other models.
+    pub copies: Vec<Option<(usize, Mat4)>>,
 }
 
 /// How a source divides into parts.
@@ -418,6 +422,7 @@ impl Assembly {
             parts,
             edges,
             kind: Kind::Modules,
+            copies: Vec::new(),
         }
     }
 

@@ -361,7 +361,7 @@ impl App {
             Color(String),
         }
         let mut act = None;
-        let area = egui::Area::new(egui::Id::new("part_menu"))
+        let area = egui::Area::new(egui::Id::unique("part_menu"))
             .order(egui::Order::Foreground)
             .fixed_pos(menu.at)
             .show(ctx, |ui| {
@@ -439,9 +439,9 @@ impl App {
             .corner_radius(14)
             .inner_margin(egui::Margin::same(16))
             .stroke(egui::Stroke::new(1.0_f32, ui::c().line))
-            .shadow(ctx.style().visuals.popup_shadow);
+            .shadow(ctx.global_style().visuals.popup_shadow);
         let mut window = egui::Window::new("Part color")
-            .id(egui::Id::new("part_color"))
+            .id(egui::Id::unique("part_color"))
             .title_bar(false)
             .resizable(false)
             .collapsible(false)

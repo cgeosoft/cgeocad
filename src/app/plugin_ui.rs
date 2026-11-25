@@ -160,8 +160,20 @@ fn row(ui: &mut egui::Ui, label: &str, item: &Widget, f: &mut Frame) {
         Widget::Text {
             id: None, value, ..
         } => {
-            ui.horizontal(|ui| {
+            // A long value goes to a line of its own, so that it does not
+            // cover the label.
+            let width = |t: &str, size: f32| {
+                let font = egui::FontId::proportional(size);
+                ui.fonts_mut(|f| f.layout_no_wrap(t.to_string(), font, ui::c().text).size().x)
+            };
+            let need = width(label, 14.5) + width(value, 14.0) + ui.spacing().item_spacing.x;
+            if need > ui.available_width() {
                 ui.label(ui::dim(label));
+            }
+            ui.horizontal(|ui| {
+                if need <= ui.available_width() {
+                    ui.label(ui::dim(label));
+                }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.label(RichText::new(value).size(14.0));
                 });

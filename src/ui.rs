@@ -145,6 +145,9 @@ pub fn visuals(dark: bool) -> egui::Visuals {
     } else {
         egui::Visuals::light()
     };
+    // The text of 0.8: no hinting and whole pixel glyph positions.
+    v.text_options.font_hinting = false;
+    v.text_options.subpixel_binning = false;
     v.panel_fill = p.panel;
     v.window_fill = p.card;
     v.window_stroke = Stroke::new(1.0_f32, p.line);
@@ -212,7 +215,7 @@ pub fn visuals(dark: bool) -> egui::Visuals {
 }
 
 fn style(ctx: &egui::Context) {
-    ctx.style_mut(|s| {
+    ctx.global_style_mut(|s| {
         use FontFamily::{Monospace, Proportional};
         s.text_styles = [
             (TextStyle::Small, FontId::new(12.0, Proportional)),
@@ -308,7 +311,7 @@ pub fn scroll<R>(ui: &mut egui::Ui, pad: i8, add: impl FnOnce(&mut egui::Ui) -> 
                 .inner
         });
     let view = out.inner_rect;
-    let top = out.state.offset.y;
+    let top = out.state.clamped_offset().y;
     let below = out.content_size.y - view.height() - top;
     edge_shadow(ui, view, true, (top / 24.0).clamp(0.0, 1.0));
     edge_shadow(ui, view, false, (below / 24.0).clamp(0.0, 1.0));
@@ -361,7 +364,7 @@ pub fn group_header(ui: &mut egui::Ui, title: &str, open: bool, edited: usize) -
             &format!("{edited} edited"),
             FontId::proportional(11.0),
             ACCENT,
-            Color32::from_rgba_unmultiplied(0xff, 0x93, 0x00, 30),
+            tint(0xff, 0x93, 0x00, 30),
         );
     }
     resp
@@ -532,7 +535,7 @@ pub fn segmented<T: PartialEq + Copy>(
 pub fn vertical_slider(ui: &mut egui::Ui, rect: Rect, value: usize, count: usize) -> usize {
     let max = count.saturating_sub(1);
     let mut value = value.min(max);
-    let resp = ui.interact(rect, ui.id().with("vslider"), Sense::click_and_drag());
+    let resp = ui.interact(rect, ui.scope_id().with("vslider"), Sense::click_and_drag());
     let track = rect.shrink2(vec2(0.0, 10.0));
     if let Some(p) = resp
         .interact_pointer_pos()
@@ -542,7 +545,14 @@ pub fn vertical_slider(ui: &mut egui::Ui, rect: Rect, value: usize, count: usize
         value = (t * max as f32).round() as usize;
     }
     if resp.hovered() {
-        let wheel = ui.input(|i| i.raw_scroll_delta.y);
+        let wheel: f32 = ui.input(|i| {
+            (i.events.iter())
+                .map(|e| match e {
+                    egui::Event::MouseWheel { delta, .. } => delta.y,
+                    _ => 0.0,
+                })
+                .sum()
+        });
         if wheel > 0.0 {
             value = (value + 1).min(max);
         } else if wheel < 0.0 {
@@ -641,11 +651,21 @@ pub fn split_button(
 }
 
 /// Borderless icon-ish button for toolbars.
+/// A color with alpha, premultiplied in linear space as in egui 0.31.
+/// `Color32::from_rgba_unmultiplied` of egui 0.37 multiplies the gamma
+/// values, which gives a fainter tint than CoCAD 0.8 had.
+fn tint(r: u8, g: u8, b: u8, a: u8) -> Color32 {
+    use egui::ecolor::{gamma_u8_from_linear_f32, linear_f32_from_gamma_u8};
+    let k = a as f32 / 255.0;
+    let c = |v: u8| gamma_u8_from_linear_f32(linear_f32_from_gamma_u8(v) * k);
+    Color32::from_rgba_premultiplied(c(r), c(g), c(b), a)
+}
+
 pub fn ghost(text: &str, active: bool) -> egui::Button<'static> {
     let color = if active { ACCENT } else { c().text };
     egui::Button::new(RichText::new(text.to_string()).color(color))
         .fill(if active {
-            Color32::from_rgba_unmultiplied(0xff, 0x93, 0x00, 28)
+            tint(0xff, 0x93, 0x00, 28)
         } else {
             Color32::TRANSPARENT
         })
@@ -875,11 +895,11 @@ fn one_line(ui: &egui::Ui, text: &str, font: FontId, max: f32) -> Arc<egui::Gall
     let mut job =
         egui::text::LayoutJob::simple_singleline(text.to_owned(), font, Color32::PLACEHOLDER);
     job.wrap = egui::text::TextWrapping::truncate_at_width(max);
-    ui.fonts(|f| f.layout_job(job))
+    ui.fonts_mut(|f| f.layout_job(job))
 }
 
 fn accent_tint() -> Color32 {
-    Color32::from_rgba_unmultiplied(0xff, 0x93, 0x00, 42)
+    tint(0xff, 0x93, 0x00, 42)
 }
 
 /// Row of a side navigation list, with an optional state dot at the right.
@@ -1074,7 +1094,7 @@ pub fn tabs<T: PartialEq + Copy>(
             rect.min + vec2((w + GAP) * i as f32, 0.0),
             vec2(w, rect.height()),
         );
-        let resp = ui.interact(cell, ui.id().with(("tab", i)), Sense::click());
+        let resp = ui.interact(cell, ui.scope_id().with(("tab", i)), Sense::click());
         let sel = *value == *v;
         if resp.clicked() && !sel {
             *value = *v;
@@ -1105,7 +1125,7 @@ pub fn tabs<T: PartialEq + Copy>(
             c().dim
         };
         let font = FontId::proportional(14.5);
-        let galley = ui.fonts(|f| f.layout_no_wrap(label.to_string(), font, fg));
+        let galley = ui.fonts_mut(|f| f.layout_no_wrap(label.to_string(), font, fg));
         let center = cell.center() + vec2(0.0, if sel { 0.0 } else { 1.5 });
         ui.painter()
             .galley(center - galley.size() / 2.0, galley, fg);

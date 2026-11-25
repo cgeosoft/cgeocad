@@ -157,7 +157,7 @@ impl App {
         let texture = info.texture(ctx);
         let fix = &FIXES[info.index];
 
-        let screen = ctx.screen_rect().size();
+        let screen = ctx.content_rect().size();
         let width = (screen.x - 48.0).clamp(420.0, 780.0) - 2.0 * MARGIN;
         let image_height = texture.as_ref().map_or(0.0, |t| {
             let [w, h] = t.size();
@@ -169,7 +169,7 @@ impl App {
             .corner_radius(14)
             .inner_margin(egui::Margin::same(MARGIN as i8))
             .stroke(egui::Stroke::new(1.0_f32, ui::c().line));
-        egui::Modal::new(egui::Id::new("fix_info"))
+        egui::Modal::new(egui::Id::unique("fix_info"))
             .frame(frame)
             .show(ctx, |ui| {
                 ui.set_width(width);

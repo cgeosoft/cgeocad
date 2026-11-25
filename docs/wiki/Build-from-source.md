@@ -6,11 +6,14 @@
 
 - Rust (stable, 1.97 or later: the `wasm` loader uses `wasmtime` 51)
 - An OpenSCAD development snapshot with the Manifold backend. See [Install](Install#step-1-install-an-openscad-development-snapshot).
-- Debian and Ubuntu: the GTK 3 and OpenGL development files
+- Debian and Ubuntu: the GTK 3 development files and a Vulkan driver
+- A graphics driver with Vulkan (Linux and Windows), Metal (macOS) or DirectX 12 (Windows). CoCAD does not use OpenGL
 
 ```bash
-sudo apt install libgtk-3-dev libxkbcommon-dev libgl-dev
+sudo apt install libgtk-3-dev libxkbcommon-dev libvulkan1 mesa-vulkan-drivers
 ```
+
+`mesa-vulkan-drivers` has lavapipe, a software Vulkan driver. The tests and the screenshot scripts use it (`COCAD_GPU_ADAPTER=llvmpipe`).
 
 - Windows: the Visual Studio C++ build tools
 - macOS: the Xcode command line tools
@@ -104,7 +107,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/app/view3d.rs` | 3D view options for the parts: part colors, explode, Parts and Explode cards, part colors window |
 | `src/app/state.rs` | State of each model: right panel settings and last parameter values. `cocad-store` writes them to `models.json` |
 | `src/app/section.rs` | Section cut: planes on X, Y and Z in model or bed coordinates, the Section menu of the 3D view, MCP section state |
-| `src/render.rs` | OpenGL shaders and buffers. Draws each part with its own color, offset and transparency, the section cut with stencil cut faces, and an overlay of tubes and lines |
+| `src/render.rs` | The 3D view on `sys-gpu`: one mesh and one instance for each part with its own color, offset and transparency, the section cut with cut faces, the grid and the overlay of tubes and lines. `render/screen.rs`: the `wgpu` setup of the window, the own texture of the 3D view, the renderer of the thumbnails |
 | `src/assembly.rs` | Parts of the 3D view: shells, named parts, part palette, moved mesh for the photo |
 | `src/csg_split.rs` | Module split: parses the CSG tree, finds the module calls and renders each one |
 | `src/ui.rs` | Dark and light palettes and widgets |
@@ -117,8 +120,8 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/optimize/` | Print preparation: `pipeline.rs` (print parts, plate, cache), `plate.rs` (same parts, overlap, layout), `orient.rs`, `split.rs`, `fixes.rs` with `teardrop.rs`, `holes.rs`, `bridges.rs`, `brim.rs` and `ears.rs`, `check.rs`, `scad.rs` (OpenSCAD runs on part meshes), `headless.rs` (CLI print options and report) |
 | `src/printer.rs` | Printer presets and the print area editor |
 | `src/pathtrace.rs` | Path tracer for photo renders (BVH, plastic material, studio light, section cut). A job runs on the GPU or on all CPU cores |
-| `src/pathtrace/gpu.rs` | GPU path tracer: scene textures, tiles for each frame, CPU fallback when the GPU stops |
-| `src/pathtrace/trace.glsl` | Fragment shader of the GPU path tracer. It follows the CPU code in `pathtrace.rs` |
+| `src/pathtrace/gpu.rs` | GPU path tracer: the compute shader of `sys-gpu` (`PathTracer`) on a thread for each job, bands of rows, CPU fallback when the GPU stops |
+| `sys-gpu/` | `cocad-sys-gpu`: the `wgpu` renderer (own texture, meshes and instances, lines as quads, section caps, overlay, shadow, picking) and the path tracer as a WGSL compute shader |
 | `libs/geom/` | `cocad-geom`: indexed mesh, STL reader, checks, moves of a mesh, sections |
 | `libs/params/` | `cocad-params`: Customizer parameter parser, part list, multicolor part list and colors, model definition `<model>.yml` (text, part names and colors, parameter sets, the OpenSCAD `.json` format of older models), apply a parameter set |
 | `libs/model-tree/` | `cocad-model-tree`: reads the marks of the CoCAD library in the CSG tree: facts, shapes, copies, the rest, units, findings. The doc blocks of a SCAD library |
@@ -139,7 +142,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `docs/wiki/` | The source of these wiki pages. `scripts/publish-wiki.sh` copies them to the GitHub wiki. |
 | `libs/plugin-sdk/`, `integrations/plugin-wasm/`, `integrations/plugin-store/` | The plugin SDK, the `wasm` loader and the plugin store. See [Plugin development](Plugin-development) |
 
-Stack: Rust 2024, `eframe`/`egui` 0.31 with the `glow` (OpenGL 3.3) backend and an own renderer in an egui paint callback. `glam` for math, `zip` for 3MF, `rfd` for file dialogs.
+Stack: Rust 2024, `eframe`/`egui` 0.37 on `wgpu` 30 (Vulkan, Metal, DirectX 12; no OpenGL). The 3D view draws into its own texture, and egui shows it. `glam` for math, `zip` for 3MF, `rfd` for file dialogs.
 
 ## Change these pages
 

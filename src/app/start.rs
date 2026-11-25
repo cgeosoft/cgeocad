@@ -469,7 +469,7 @@ fn one_line(ui: &egui::Ui, text: &str, font: FontId, max: f32) -> std::sync::Arc
     let mut job =
         egui::text::LayoutJob::simple_singleline(text.to_owned(), font, Color32::PLACEHOLDER);
     job.wrap = egui::text::TextWrapping::truncate_at_width(max);
-    ui.fonts(|f| f.layout_job(job))
+    ui.fonts_mut(|f| f.layout_job(job))
 }
 
 #[cfg(test)]

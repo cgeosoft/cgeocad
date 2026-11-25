@@ -61,7 +61,7 @@ fn shown_name(area: Area, picked: Option<&str>) -> &'static str {
 pub fn area_editor(ui: &mut egui::Ui, area: &mut Area, picked: &mut String) -> bool {
     let before = *area;
     let shown = shown_name(*area, Some(picked.as_str()));
-    egui::ComboBox::from_id_salt(ui.id().with("printer-preset"))
+    egui::ComboBox::from_id_salt(ui.scope_id().with("printer-preset"))
         .selected_text(shown)
         .width(ui.available_width())
         .show_ui(ui, |ui| {
@@ -76,21 +76,25 @@ pub fn area_editor(ui: &mut egui::Ui, area: &mut Area, picked: &mut String) -> b
                 }
             }
         });
-    ui.columns(3, |cols| {
-        for (col, (label, v)) in cols.iter_mut().zip([
-            ("Width", &mut area.w),
-            ("Depth", &mut area.d),
-            ("Height", &mut area.h),
-        ]) {
-            col.label(ui::dim(label));
-            col.add(
-                egui::DragValue::new(v)
-                    .range(MIN_MM..=MAX_MM)
-                    .speed(1.0)
-                    .max_decimals(1)
-                    .suffix(" mm"),
-            );
-        }
+    // Less padding, so that the fields fit the default panel width.
+    ui.scope(|ui| {
+        ui.spacing_mut().button_padding.x = 10.0;
+        ui.columns(3, |cols| {
+            for (col, (label, v)) in cols.iter_mut().zip([
+                ("Width", &mut area.w),
+                ("Depth", &mut area.d),
+                ("Height", &mut area.h),
+            ]) {
+                col.label(ui::dim(label));
+                col.add(
+                    egui::DragValue::new(v)
+                        .range(MIN_MM..=MAX_MM)
+                        .speed(1.0)
+                        .max_decimals(1)
+                        .suffix(" mm"),
+                );
+            }
+        });
     });
     *area != before
 }
