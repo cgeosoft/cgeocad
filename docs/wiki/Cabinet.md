@@ -2,6 +2,8 @@
 
 The plugin **Cabinet** makes wood furniture: carcasses, shelves, doors, drawers, trays and cases. The same drawer module works in a wood cabinet and in a steel frame of the [Slotted angle](Slotted-angle) plugin. See [Plugins](Plugins) for how a model includes a plugin.
 
+In a steel frame, the drawers, trays and cases bring their own carcass. It stands behind the flanges of the frame, and the drawer fronts are flush with the front of the frame.
+
 ## Start with a template
 
 On the start page, the card **New from a template** has:
