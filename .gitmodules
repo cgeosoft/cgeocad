@@ -1,0 +1,5 @@
+[submodule "suite"]
+	path = suite
+	url = ../cgeocad-suite.git
+	branch = main
+	update = none

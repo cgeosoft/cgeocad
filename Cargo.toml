@@ -39,6 +39,8 @@ members = [
     "plugins/price-list/wasm",
     "app/session",
 ]
+# `suite/` is the private test suite (a git submodule) with its own workspace.
+exclude = ["suite"]
 resolver = "3"
 
 [features]
