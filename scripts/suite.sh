@@ -51,12 +51,12 @@ cargo build --quiet || exit 1
 if [ -z "$crate" ] || [[ "$crate" == check-* ]]; then
     sel=(--workspace)
     [ -n "$crate" ] && sel=(-p "$crate")
-    run cargo test --manifest-path suite/Cargo.toml "${sel[@]}" -- "${rest[@]}"
+    run cargo test --no-fail-fast --manifest-path suite/Cargo.toml "${sel[@]}" -- "${rest[@]}"
 fi
 if [ -z "$crate" ] || [[ "$crate" != check-* ]]; then
     sel=(--workspace)
     [ -n "$crate" ] && sel=(-p "$crate")
-    run cargo test "${sel[@]}" --features suite -- "${rest[@]}"
+    run cargo test --no-fail-fast "${sel[@]}" --features suite -- "${rest[@]}"
 fi
 
 sum() { grep -E '^test result:' "$log" | grep -oE "[0-9]+ $1" | awk '{s += $1} END {print s + 0}'; }
