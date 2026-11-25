@@ -10,6 +10,7 @@ use crate::loader::{BuiltinLoader, Loader, NoCode, PluginBox};
 use crate::merge::{Merged, merge, row_to_api};
 use crate::registry::{Package, Registry};
 use crate::services::{Callbacks, MemoryStore, Progress, Services, Store};
+use crate::setup::{PackageSource, Shared, registered};
 use crate::settings::{Layers, Resolved, all_settings, resolve, scad_define, scad_entries};
 use crate::types::{
     ActionInfo, CallError, Changes, ModelInput, PluginInfo, SettingChange, TemplateFile,
@@ -45,6 +46,7 @@ struct Slot {
 pub struct PluginHost {
     registry: Registry,
     loaders: Vec<Box<dyn Loader>>,
+    sources: Vec<PackageSource>,
     slots: HashMap<String, Slot>,
     included: Included,
     layers: HashMap<String, Layers>,
@@ -64,6 +66,7 @@ impl PluginHost {
         PluginHost {
             registry,
             loaders: Vec::new(),
+            sources: Vec::new(),
             slots: HashMap::new(),
             included: Included::new(),
             layers: HashMap::new(),
@@ -78,11 +81,40 @@ impl PluginHost {
         }
     }
 
-    /// A host with the builtin plugins and the builtin loader.
+    /// A host with the builtin plugins, the builtin loader, and the loaders and package sources that the app
+    /// registered (see [`crate::register_loader`]).
     pub fn builtin() -> PluginHost {
         let mut h = PluginHost::new(Registry::builtin());
         h.add_loader(Box::new(BuiltinLoader::new()));
+        let (loaders, sources) = registered();
+        for l in loaders {
+            h.add_loader(Box::new(Shared(l)));
+        }
+        h.sources = sources;
         h
+    }
+
+    /// Adds a package source to this host. It is asked before the other sources.
+    pub fn add_package_source(&mut self, source: PackageSource) {
+        self.sources.insert(0, source);
+    }
+
+    /// Makes the registry hold the named version of each included plugin: the builtin package when it has that
+    /// version, else the package of the first source that has it. A plugin with no such version stays as it is.
+    fn resolve_versions(&mut self) {
+        let wanted: Vec<(String, String)> = (self.included.iter())
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+        for (id, version) in wanted {
+            if self.registry.get(&id).map(|p| &p.manifest.version) == Some(&version) {
+                continue;
+            }
+            let builtin = Registry::builtin_package(&id).filter(|p| p.manifest.version == version);
+            let found = builtin.or_else(|| self.sources.iter().find_map(|s| s(&id, &version)));
+            if let Some(p) = found.filter(|p| p.id() == id && p.manifest.version == version) {
+                self.add_package(p);
+            }
+        }
     }
 
     /// Adds a loader. A later loader of the same runtime wins.
@@ -120,6 +152,7 @@ impl PluginHost {
     /// Sets the `plugins:` of the open model. Calls go only to these plugins.
     pub fn set_included(&mut self, included: Included) {
         self.included = included;
+        self.resolve_versions();
         self.recompute();
     }
 

@@ -572,8 +572,10 @@ dependencies = [
 name = "check-plugin-wasm"
 version = "0.0.0"
 dependencies = [
+ "cocad-model-tree",
  "cocad-plugin-api",
  "cocad-plugin-cabinet",
+ "cocad-plugin-host",
  "cocad-plugin-price-list",
  "cocad-plugin-sdk",
  "cocad-plugin-sheet-cut",
@@ -628,6 +630,7 @@ dependencies = [
  "cocad-openscad",
  "cocad-params",
  "cocad-plugin-host",
+ "cocad-plugin-store",
  "cocad-scene",
  "cocad-session",
  "cocad-store",
@@ -712,6 +715,9 @@ dependencies = [
  "cocad-parts-list",
  "cocad-plugin-api",
  "cocad-plugin-host",
+ "cocad-plugin-sdk",
+ "cocad-plugin-store",
+ "cocad-plugin-wasm",
  "cocad-scene",
  "cocad-session",
  "cocad-store",
@@ -921,6 +927,7 @@ name = "cocad-plugin-wasm"
 version = "0.1.0"
 dependencies = [
  "cocad-plugin-api",
+ "cocad-plugin-host",
  "cocad-plugin-sdk",
  "serde",
  "serde_json",
@@ -948,6 +955,7 @@ dependencies = [
  "cocad-parts-list",
  "cocad-plugin-host",
  "cocad-plugin-sdk",
+ "cocad-plugin-store",
  "cocad-scene",
  "cocad-store",
  "glam",

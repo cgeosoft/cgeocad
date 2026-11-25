@@ -30,10 +30,14 @@
 //! let workers = loader.compile(&wasm_bytes)?.with_manifest(&manifest)?.instances(8)?;
 //! ```
 //!
+//! [`HostLoader`] is the `cocad_plugin_host::Loader` of the runtime `wasm`. It makes the engine on the first
+//! load, not at the start.
+//!
 //! Tests are in `suite/checks/plugin-wasm`.
 
 mod boundary;
 mod cache;
+mod host_loader;
 mod imports;
 mod instance;
 mod loader;
@@ -41,6 +45,7 @@ mod state;
 
 pub use cache::WASMTIME_VERSION;
 pub use cocad_plugin_api::Failure;
+pub use host_loader::HostLoader;
 pub use instance::WasmPlugin;
 pub use loader::{Compiled, Loader, Options, TICK};
 

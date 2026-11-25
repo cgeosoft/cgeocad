@@ -1,0 +1,163 @@
+//! The installed plugins of the store in the session (PLAN.md section 7, "Life of a plugin").
+//!
+//! - The installed versions live in `<data>/plugins/<id>/<version>/` ([`store_dir`]).
+//! - [`register`] lets each plugin host find an installed version that a model or project names. A newer
+//!   installed version never replaces the version that a model names (O17).
+//! - [`available`] gives the builtin and the installed versions of a plugin, for the version choice of a
+//!   project (ranges and lock file).
+//! - [`set_model_version`] writes a version to `plugins:` of a model `.yml`: the user accepts an update for this
+//!   model only, or goes back one step.
+//!
+//! An install never includes a plugin in a model (P14).
+
+use anyhow::{Context, Result, bail};
+use cocad_params::definition::Definition;
+use cocad_plugin_host::{Package, Registry, register_package_source};
+use cocad_plugin_store::Store;
+use cocad_scene::{Version, VersionReq};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+/// The folder of the data of the user: `%APPDATA%\cocad\data` on Windows, `~/Library/Application Support/cocad`
+/// on macOS, else `$XDG_DATA_HOME/cocad` or `~/.local/share/cocad`.
+pub fn data_dir() -> Option<PathBuf> {
+    let base = if cfg!(windows) {
+        PathBuf::from(std::env::var_os("APPDATA")?).join("cocad").join("data")
+    } else if cfg!(target_os = "macos") {
+        PathBuf::from(std::env::var_os("HOME")?).join("Library/Application Support/cocad")
+    } else {
+        std::env::var_os("XDG_DATA_HOME")
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from)
+            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))?
+            .join("cocad")
+    };
+    Some(base)
+}
+
+static STORE_DIR: std::sync::RwLock<Option<PathBuf>> = std::sync::RwLock::new(None);
+
+/// Sets another folder for the installed plugins, for tests and portable installs. `None`: the normal folder.
+pub fn set_store_dir(dir: Option<PathBuf>) {
+    *STORE_DIR.write().unwrap_or_else(|e| e.into_inner()) = dir;
+}
+
+/// The folder of the installed plugins: `<data>/plugins`, or the folder of [`set_store_dir`].
+pub fn store_dir() -> Option<PathBuf> {
+    if let Some(d) = STORE_DIR.read().unwrap_or_else(|e| e.into_inner()).clone() {
+        return Some(d);
+    }
+    Some(data_dir()?.join("plugins"))
+}
+
+/// The store of the installed plugins. `None` when the system has no data folder.
+pub fn store() -> Option<Store> {
+    store_dir().map(Store::new)
+}
+
+/// The host package of an installed version.
+pub fn installed_package(id: &str, version: &str) -> Option<Package> {
+    let v: Version = version.parse().ok()?;
+    let installed = store()?.get(id, &v).ok()?;
+    if !installed.compatible() {
+        return None;
+    }
+    Package::from_dir(&installed.dir).ok()
+}
+
+/// Lets each plugin host that is made later find the installed versions. The app calls it one time at the start.
+pub fn register() {
+    register_package_source(Arc::new(installed_package));
+}
+
+/// Where a version of a plugin comes from.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Origin {
+    /// Compiled into the app.
+    Builtin,
+    /// Installed from the store, with the SHA-256 of its package.
+    Installed { sha256: String, dir: PathBuf },
+}
+
+/// One version of a plugin that CoCAD has.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Available {
+    pub version: Version,
+    pub origin: Origin,
+}
+
+/// The versions of a plugin that CoCAD has, builtin and installed, the oldest first. An installed version that
+/// is equal to the builtin version is not listed two times: the builtin one wins.
+pub fn available(id: &str) -> Vec<Available> {
+    let mut out: Vec<Available> = Vec::new();
+    if let Some(v) = Registry::builtin_package(id).and_then(|p| p.manifest.version.parse().ok()) {
+        out.push(Available {
+            version: v,
+            origin: Origin::Builtin,
+        });
+    }
+    if let Some(s) = store() {
+        for i in s.versions(id) {
+            if i.compatible() && !out.iter().any(|a| a.version == i.version) {
+                out.push(Available {
+                    version: i.version,
+                    origin: Origin::Installed {
+                        sha256: i.info.sha256.clone(),
+                        dir: i.dir.clone(),
+                    },
+                });
+            }
+        }
+    }
+    out.sort_by_key(|a| a.version);
+    out
+}
+
+/// The newest version that CoCAD has in a range.
+pub fn newest_in(id: &str, range: &VersionReq) -> Option<Available> {
+    available(id)
+        .into_iter()
+        .rfind(|a| range.matches(&a.version))
+}
+
+/// The host package of a version that CoCAD has.
+pub fn package_of(id: &str, version: &str) -> Option<Package> {
+    Registry::builtin_package(id)
+        .filter(|p| p.manifest.version == version)
+        .or_else(|| installed_package(id, version))
+}
+
+/// The version that `plugin update` gives a model: the newest version that CoCAD has (`back` false), or the
+/// version before the present one (`back` true).
+pub fn next_version(id: &str, present: &str, back: bool) -> Option<Version> {
+    let present: Version = present.parse().ok()?;
+    let list = available(id);
+    if back {
+        list.iter().rev().map(|a| a.version).find(|v| *v < present)
+    } else {
+        list.last().map(|a| a.version).filter(|v| *v > present)
+    }
+}
+
+/// Writes the version of a plugin to `plugins:` of the `.yml` of a model. The model must include the plugin
+/// already: this changes a version, it does not include a plugin (P14). Gives the old version.
+pub fn set_model_version(scad: &Path, id: &str, version: &Version) -> Result<String> {
+    let yml = cocad_params::definition::path_for(scad);
+    let text = std::fs::read_to_string(&yml)
+        .with_context(|| format!("cannot read {}", yml.display()))?;
+    let def: Definition = cocad_params::definition::parse(&text, false)?;
+    let Some(old) = def.plugins.iter().find(|(k, _)| k == id).map(|(_, v)| v.clone()) else {
+        bail!("{} does not include the plugin {id}", yml.display());
+    };
+    if package_of(id, &version.to_string()).is_none() {
+        bail!("CoCAD has no version {version} of {id}");
+    }
+    let mut new = def.clone();
+    for p in new.plugins.iter_mut() {
+        if p.0 == id {
+            p.1 = version.to_string();
+        }
+    }
+    cocad_store::definition::write_plugins(&yml, &new)?;
+    Ok(old)
+}
