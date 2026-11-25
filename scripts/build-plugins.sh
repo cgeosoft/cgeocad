@@ -4,8 +4,10 @@
 # plugin.wasm, scad/, data/, templates/, examples/).
 #
 # The modules come from the wrapper crates plugins/<id>/wasm with the target
-# wasm32-unknown-unknown and the profile "plugin" (release, opt-level "s",
-# full LTO, strip). The build has its own target folder target/plugins.
+# wasm32-unknown-unknown and the profile "plugin" (release, opt-level 3,
+# full LTO, strip) with simd128. The build has its own target folder
+# target/plugins. opt-level "s" made the modules about 30 percent smaller but
+# the slotted angle plan 2.1 times slower.
 # Keep the profile in sync with PROFILE in suite/checks/plugin-wasm/src/lib.rs.
 #
 # Usage: scripts/build-plugins.sh [id ...]      (default: all plugins)
@@ -34,7 +36,8 @@ done
 
 cargo build --offline --target "$target" --target-dir target/plugins \
     --config 'profile.plugin.inherits="release"' \
-    --config 'profile.plugin.opt-level="s"' \
+    --config 'profile.plugin.opt-level=3' \
+    --config 'target.wasm32-unknown-unknown.rustflags=["-C", "target-feature=+simd128"]' \
     --config 'profile.plugin.lto=true' \
     --config 'profile.plugin.codegen-units=1' \
     --config 'profile.plugin.strip=true' \
