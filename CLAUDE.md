@@ -6,15 +6,15 @@ trimmedAt: 2026-11-05
 
 ## Project
 
-CoCAD (cgeosoft) is a Rust desktop app for OpenSCAD models. It edits Customizer parameters, exports STL, 3MF and STEP, and shows slice and photo previews. The `openscad` CLI makes the geometry. The UI is egui with an own OpenGL renderer.
+CoCAD (cgeosoft) is a Rust desktop app for OpenSCAD models. It edits Customizer parameters, exports STL, 3MF and STEP, and shows slice and photo previews. The `openscad` CLI makes the geometry. The UI is egui with an own `wgpu` renderer (`sys-gpu/`).
 
 ## Modules
 
 - `src/`: the app. See the "Source layout" table in `docs/wiki/Build-from-source.md`.
-- `libs/`, `integrations/`, `plugins/`: workspace crates. The layers and rules are in `PLAN.md`, section 4.
-- `suite/checks/<unit>/`: the tests of the crates. `suite/INLINE.md` lists the tests that stay inline. `suite/checks/layers` is the layer lint.
-- `examples/`: test models. `// expect: error` on the first line marks a model that must fail. Each menu model has a `<model>.yml` definition with its title, part names and parameter sets. The `.scad` files hold only OpenSCAD code.
-- `scripts/`: build, package, test and asset scripts. Packages go to `dist/`.
+- `libs/`, `integrations/`, `app/session/`, `sys-gpu/`, `plugins/`: workspace crates. See "Layers" below.
+- `suite/`: the private test suite, a git submodule with its own Cargo workspace. A public clone has an empty folder. Fetch it with `git submodule update --init --checkout suite`. Its `CLAUDE.md` has its rules.
+- `examples/`: example models. Each menu model has a `<model>.yml` definition with its title, part names and parameter sets. The `.scad` files hold only OpenSCAD code.
+- `scripts/`: build, package, smoke test, release gate and asset scripts. Packages go to `dist/`.
 - `packaging/`: desktop entry, icon and MIME type for the `.deb`.
 - `assets/preview.png`: the only README image.
 - `assets/tour/`: the tour screenshots. The binary embeds them.
@@ -35,9 +35,10 @@ CoCAD (cgeosoft) is a Rust desktop app for OpenSCAD models. It edits Customizer 
 ## Commands
 
 ```bash
-cargo test --workspace
+scripts/suite.sh                  # all tests (needs the private suite), -p CRATE for one crate
 target/debug/cocad params|export|slice|photo model.scad   # without the GUI
-scripts/test-models.sh --release
+scripts/smoke.sh                  # public smoke test of a built binary, also `cocad gpu-test`
+scripts/release-check.sh          # the local gate of a release: all checks, then the annotated tag
 cargo clippy --workspace --all-targets -- -D warnings
 cargo check --target x86_64-pc-windows-msvc
 cargo check --target aarch64-apple-darwin --no-default-features   # without the wasm loader: wasmtime needs the macOS SDK
@@ -45,8 +46,8 @@ cargo check --target aarch64-apple-darwin --no-default-features   # without the 
 
 ## Rules
 
-1. Run `cargo test --workspace` after changes.
-2. Run clippy before you tag a release. Keep it clean.
+1. Run `scripts/suite.sh` after changes. Without the suite, `cargo test --workspace` runs no tests.
+2. Keep clippy clean. Make a release tag only with `scripts/release-check.sh`: the GitHub workflow stops without its result lines.
 3. Linux (Debian) comes first. Check Windows and macOS with the `cargo check` commands.
 4. Do not send mouse or key input to the user's desktop. Use the `gui-test` skill.
 5. When a major feature or its UI changes, update the steps in `src/app/tour.rs` and the pages in `docs/wiki/`.
@@ -61,3 +62,18 @@ cargo check --target aarch64-apple-darwin --no-default-features   # without the 
 14. When `integrations/http/src/telemetry.rs` sends new data, follow `docs/telemetry-consent.md`. Raise `NOTICE_VERSION` and update the consent text in `src/app.rs`, `README.md`, `docs/wiki/Privacy.md` and the website Privacy Notice.
 15. Write all repo text in ASD-STE100. Do not use em-dashes, emojis or hype. State only verified facts.
 16. A change of the model definition format that old files cannot read needs a new `VERSION` in `libs/params/src/definition.rs` and a new schema file. Keep the reader and `schema/model-1.json` in sync: a test compares their keys. Update `docs/wiki/Model-definition.md`.
+17. Tests go only into the private suite. Do not put a test into a code file. A code file that has tests has only the hook `#[cfg(all(test, feature = "suite"))] #[path = "..."] mod tests;` to its file in `suite/inline/`. Helpers that only tests use go into the suite too.
+18. Nothing of the suite goes into this repository, its docs or its commit messages: no test names, no test data, no notes of the suite.
+19. One change of code and tests has two commits: first in `suite/` (push it), then here with the new submodule pointer. Never commit a pointer to a suite commit that is not pushed.
+20. Parallel agents: one suite branch for each code branch, with the same name. The agent that merges merges the suite branches first and then sets the pointer one time.
+
+## Layers
+
+From left to right: the app (`src/`, `app/session/`), `integrations/` and `sys-gpu/`, `libs/`. A crate does not depend on a layer to its left. Plugin code in `plugins/` depends only on `libs/plugin-api` and on the other crates of `libs/`. Only the plugin host (`integrations/plugin-host`) can depend on the crates of `plugins/`.
+
+1. `libs/` do no I/O: no files, no process, no clock, no network. They get these as parameters. Readers take bytes or text, writers give bytes or text.
+2. `app/session` has no egui. Each user operation is one function there. GUI, CLI and MCP call it.
+3. `forbid(unsafe_code)` in all crates. Exceptions, with `deny(unsafe_code)` and an `allow` at the place: the Windows console code of `src/main.rs` and the boundary of the plugin loader (`integrations/plugin-wasm`, `libs/plugin-sdk` and the `wasm` wrappers in `plugins/<id>/wasm`).
+4. File limit for new files: 400 lines for interfaces and session, 800 lines for geometry.
+5. Each SCAD module of a library has a doc block: what it does, its values, one example.
+6. A new dependency needs a permissive licence (MIT, Apache-2.0, BSD, ISC, Zlib) and the go-ahead of the owner. Write small functions yourself when a specification or test vectors exist.

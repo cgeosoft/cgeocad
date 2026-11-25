@@ -13,7 +13,7 @@
 sudo apt install libgtk-3-dev libxkbcommon-dev libvulkan1 mesa-vulkan-drivers
 ```
 
-`mesa-vulkan-drivers` has lavapipe, a software Vulkan driver. The tests and the screenshot scripts use it (`COCAD_GPU_ADAPTER=llvmpipe`).
+`mesa-vulkan-drivers` has lavapipe, a software Vulkan driver. `cocad gpu-test` and the screenshot scripts can use it (`COCAD_GPU_ADAPTER=llvmpipe`).
 
 - Windows: the Visual Studio C++ build tools
 - macOS: the Xcode command line tools
@@ -32,11 +32,12 @@ sudo apt install libgtk-3-dev libxkbcommon-dev libvulkan1 mesa-vulkan-drivers
 cargo run --release -- examples/demo-box.scad
 ```
 
-On Linux, the scripts build and test in one step:
+On Linux, the scripts build and package:
 
 ```bash
-scripts/build.sh            # release build, runs the tests first
+scripts/build.sh            # release build. It runs the test suite first when it is there
 scripts/build.sh --debug    # debug build
+scripts/smoke.sh            # smoke test of the built binary
 scripts/package-deb.sh      # writes dist/cocad_<version>_<arch>.deb
 ```
 
@@ -48,24 +49,27 @@ A build reads the PostHog project key from `POSTHOG_API_KEY` at compile time. A 
 
 ## Continuous integration
 
-GitHub Actions (`.github/workflows/build.yml`) builds and tests on a version tag, or when you start it by hand:
+GitHub Actions (`.github/workflows/build.yml`) builds on a version tag, or when you start it by hand. The first job reads the annotated tag: without the line `Suite-Result: pass`, or when the line `Code-Tree` is not the tree of the commit, the build stops. `scripts/release-check.sh` makes this tag after the test suite passed.
 
 | System | Steps |
 |---|---|
-| Linux | clippy, unit tests, all test models, a `.deb` and a `.tar.gz` |
-| Windows | unit tests and a `.zip` (`scripts/package-windows.ps1`) |
-| macOS | unit tests and a universal `.app` in a `.zip` (`scripts/package-macos.sh`) |
+| Linux | clippy, release build, smoke test with OpenSCAD and `gpu-test` on lavapipe, a `.deb` and a `.tar.gz` |
+| Windows | release build, smoke test (`version`, `params`, `gpu-test`) and a `.zip` (`scripts/package-windows.ps1`) |
+| macOS | release build for both architectures, smoke test (`version`, `params`, `gpu-test`) and a universal `.app` in a `.zip` (`scripts/package-macos.sh`) |
 
-A tag `v*` (for example `v0.2.0`) also makes a GitHub release with all files attached. A push to `main` starts no build.
+`gpu-test` gives "not tested" on a runner without a graphics adapter. A fault on Windows or macOS stops the package of that system, not the release. A tag `v*` (for example `v0.2.0`) also makes a GitHub release with all files attached. The release notes give the number of tests that passed. A push to `main` starts no build.
 
 ## Tests
 
-- `cargo test --workspace`: the layer lint, parser, mesh, STL round trip, STEP faces, 3MF zip, parameter sets, slicer skin, path tracer BVH, GPU tracer data and CPU fallback, parts of the 3D view, and the print preparation: plate layout, same parts, orientation, fixes, check and split.
-- `cargo test showcase -- --ignored --nocapture`: the Optimize features on `examples/desk-dock.scad`. These tests need OpenSCAD. With `COCAD_SHOWCASE_OUT=<dir>`, they also write the part meshes before and after each change as STL files.
-- `scripts/test-models.sh`: builds every model in `examples/`, exports STL, 3MF and STEP, and slices it. STL and 3MF get the print plate, STEP gets the model as built. Then two print preparation runs: all fixes on `bracket.scad`, and `lid-box.scad` on a small print area, with all parts on one plate. Use `--release` for speed, or give model files to test only those.
-- The STEP export of `examples/demo-box.scad` loads in OpenCASCADE as one valid solid. Its volume is the same as the STL volume.
+The code of CoCAD is open source under the MIT License. The test suite is private. It is the git submodule `suite/`, and a clone of the public repository has an empty folder there. The code builds and runs without it. Each release says how many tests passed. The owner tests pull requests.
 
-| Model | Tests |
+- `cargo test --workspace` runs no tests without the suite.
+- `scripts/suite.sh` runs the suite when you have access. Without access it prints "The test suite is private" and ends with exit code 2.
+- `scripts/smoke.sh` is public. It runs `--version`, and `params`, `export`, `slice` and `parts-list` of two examples, and `cocad gpu-test`. It does not compare values. `--no-openscad` runs only the commands that need no OpenSCAD.
+
+## Example models
+
+| Model | What it shows |
 |---|---|
 | `demo-box.scad` | Every Customizer widget type, text, hull |
 | `gear.scad` | Involute teeth from polygon math, many facets |
@@ -78,10 +82,6 @@ A tag `v*` (for example `v0.2.0`) also makes a GitHub release with all files att
 | `reference-part.scad` | A `%` reference part that is not printed or exported |
 | `part-selector.scad` | A `part` selector list: each value builds on its own, and the parts get the labels as names |
 | `open-mesh.scad` | Open mesh: open-edge warning, STEP as an open shell |
-| `flat-2d.scad` | 2D only: must fail with a clear error |
-| `empty.scad` | No geometry: must fail with a clear error |
-
-Models with `// expect: error` on the first line must fail.
 
 ## Source layout
 
@@ -90,6 +90,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | Path | Content |
 |---|---|
 | `src/main.rs` | CLI and window start |
+| `src/cli_gpu.rs` | `cocad gpu-test` |
 | `src/app.rs` | egui application: panels, camera, jobs |
 | `src/app/remote.rs` | MCP tools inside the window |
 | `src/app/select.rs` | Select a part in the 3D view, part menu, focus, color window of one part |
@@ -132,7 +133,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `scad/cocad/core.scad` | The CoCAD library. The binary embeds it |
 | `integrations/store/` | `cocad-store`: the settings folder: settings file, `models.json`, recent models, thumbnails (`thumbs/`), last parameter sets. Reads and writes `<model>.yml` |
 | `integrations/http/` | `cocad-http`: HTTP client, release list of GitHub, optional analytics and error reports (PostHog, `telemetry.rs`, `telemetry/consent.rs`, `telemetry/report.rs`) |
-| `suite/checks/<unit>/` | Tests of the crates. `suite/INLINE.md` lists the tests that stay in the code. `suite/checks/layers` fails when a crate depends on a layer to its left |
+| `suite/` | The private test suite (git submodule, its own Cargo workspace). Empty in a public clone |
 | `examples/` | Test models. The binary embeds the models that render. |
 | `scripts/` | Build and packaging scripts |
 | `packaging/` | Desktop entry, icon, MIME type for the `.deb` |

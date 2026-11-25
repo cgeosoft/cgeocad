@@ -59,7 +59,15 @@ Requirements: Rust (stable, 1.97 or later), an OpenSCAD development snapshot and
 cargo run --release -- examples/demo-box.scad
 ```
 
-For the system packages, the scripts, the tests, CI and the source layout, see [Build from source](https://github.com/cgeosoft/cocad/wiki/Build-from-source).
+For the system packages, the scripts, CI and the source layout, see [Build from source](https://github.com/cgeosoft/cocad/wiki/Build-from-source).
+
+## Tests
+
+The code is open source under the MIT License. The test suite is private, so a clone has no tests. Each release says how many tests passed. The owner tests pull requests. `scripts/smoke.sh` is a public smoke test of a built binary.
+
+## Roadmap
+
+What comes next is in [ROADMAP.md](ROADMAP.md).
 
 ## Documentation source
 

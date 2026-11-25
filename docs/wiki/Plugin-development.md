@@ -128,4 +128,4 @@ A trap, a timeout or too much memory stops only that instance of the plugin. The
 
 ## Tests
 
-Test a plugin as a normal Rust crate in `suite/checks/<id>/`. The checks in `suite/checks/plugin-wasm/` build the modules and compare them with the builtin plugins: the JSON of all functions must be equal.
+The test suite of CoCAD is private. It builds the modules of the plugins of this repository and compares them with the builtin plugins: the JSON of all functions must be equal. Test your own plugin as a normal Rust crate, with `cargo test` on the host. `cocad plugin dev FOLDER FILE.scad --wasm FILE` runs the analysis of your module on a model.

@@ -33,6 +33,7 @@ The names before 0.7, `--slice` and `--photo`, also work.
 | `cocad run PLUGIN ACTION FILE.scad` | Build the model and run an action of a plugin that the model includes, for example `cut_plan` of `slotted-angle`. Writes the JSON answer. `--json` writes it on one line. `--input JSON` gives more input to the action. |
 | `cocad documents FILE.scad -o DIR` | Write all documents of the plugins that the model includes to `DIR`: the beam cut list, the sheet plan, the panel drawings (PDF and DXF) and the shopping list. |
 | `cocad mcp` | Serve MCP on stdin and stdout. See [MCP reference](MCP-reference). |
+| `cocad gpu-test [-o OUT.png]` | Draw a test scene without a window with the renderer of the 3D view. It checks that the picture is not empty and names the graphics adapter. The exit code is 3 ("not tested") when the computer has no Vulkan, Metal or DirectX 12 adapter. `COCAD_GPU_ADAPTER` selects an adapter by a part of its name. |
 | `cocad --help` | Show the usage text |
 | `cocad --version` | Show the version |
 
