@@ -31,6 +31,7 @@ mod optimize_tab;
 mod plugin_mcp;
 pub(crate) mod plugin_menu;
 mod plugin_notices;
+mod rename_notice;
 mod plugin_requests;
 pub(crate) mod plugin_tabs;
 pub(crate) use plugin_requests::write_document;
@@ -438,6 +439,8 @@ pub struct App {
     /// The OpenSCAD binary and its probe, while it has no Manifold
     /// backend. The window then shows a notice and CgeoCAD does not build.
     no_manifold: Option<(String, openscad::Probe)>,
+    /// The notice of the copy of the settings of version 0.8, one time.
+    copy_notice: Option<Result<(), String>>,
     /// The 3D view, the thumbnails and the GPU path tracer on the device
     /// of the window.
     renderer: Option<render::Screen>,
@@ -619,6 +622,7 @@ impl App {
             cfg_edit: None,
             settings_page: SettingsPage::Appearance,
             no_manifold: None,
+            copy_notice: cgeocad_store::rename::take_notice(),
             renderer,
             gpu: Gpu::Untried,
             toast: None,
@@ -1750,6 +1754,7 @@ impl App {
     fn update_notice(&mut self, ctx: &egui::Context) {
         let covered = self.consent.is_some()
             || self.no_manifold.is_some()
+            || self.copy_notice.is_some()
             || self.tour.is_some()
             || self.cfg_edit.is_some()
             || self.show_changes
@@ -4225,6 +4230,8 @@ impl eframe::App for App {
             self.consent_window(ctx);
         } else if self.no_manifold.is_some() {
             self.openscad_notice(ctx);
+        } else if self.copy_notice.is_some() {
+            self.copy_notice_window(ctx);
         } else {
             self.tour_window(ctx);
         }

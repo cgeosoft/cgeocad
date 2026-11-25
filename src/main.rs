@@ -159,7 +159,18 @@ CgeoCAD needs an OpenSCAD development snapshot with the Manifold backend, and ad
 --backend=manifold. Get one at https://openscad.org/downloads.html#snapshots
 ";
 
+/// The app id of the window and the name of its data folder.
+const APP_ID: &str = "cgeocad";
+
 fn main() -> Result<()> {
+    // Before all else: the first start copies the settings of 0.8 (old name).
+    let copy = cgeocad_store::rename::first_start(
+        eframe::storage_dir(cgeocad_store::rename::OLD_NAME),
+        eframe::storage_dir(APP_ID),
+    );
+    if let cgeocad_store::rename::Copy::Failed(e) = copy {
+        eprintln!("The settings of version 0.8 were not copied: {e}. CgeoCAD starts with the defaults.");
+    }
     telemetry::set_app_version(env!("CARGO_PKG_VERSION"));
     plugin_setup::register();
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -243,7 +254,7 @@ fn gui(file: Option<PathBuf>, mode: &str) -> Result<()> {
         viewport: eframe::egui::ViewportBuilder::default()
             .with_inner_size([1400.0, 900.0])
             .with_min_inner_size([1280.0, 720.0])
-            .with_app_id("cgeocad")
+            .with_app_id(APP_ID)
             .with_icon(window_icon())
             .with_title("CgeoCAD"),
         // Window position and size, panel widths: ~/.local/share/cgeocad.
