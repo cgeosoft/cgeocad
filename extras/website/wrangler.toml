@@ -1,3 +1,7 @@
+# Cloudflare Pages project of the website. The custom domains are set in the Cloudflare dashboard:
+# cad.cgeosoft.com (the site) and cocad.cgeosoft.com (the host before version 0.9, old name).
+# functions/_middleware.js sends all paths of the old host to the new host with 301, except /schema/*,
+# which the old host still serves.
 name = "cgeocad"
 pages_build_output_dir = "public"
 compatibility_date = "2026-10-01"

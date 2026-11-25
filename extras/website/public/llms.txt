@@ -2,6 +2,8 @@
 
 > CgeoCAD is a free, MIT licensed desktop app for OpenSCAD models on Linux, Windows and macOS. An AI agent changes the model over MCP, and the window builds it again. The Optimize tab prepares the parts for the printer and shows a layers preview. The app exports STL, 3MF and STEP, and the Render tab makes path traced photos.
 
+CgeoCAD had the name CoCAD before version 0.9. The old website address cocad.cgeosoft.com redirects to cad.cgeosoft.com.
+
 OpenSCAD does the geometry through its CLI, so the user must install OpenSCAD too. CgeoCAD needs an OpenSCAD development snapshot (nightly) with the Manifold backend. The 2021.01 release does not have Manifold. Get a snapshot at https://openscad.org/downloads.html#snapshots. When CgeoCAD finds no snapshot, the window shows the install steps.
 
 The Section menu at the bottom right of the 3D view cuts the view across X, Y and Z in all tabs. The export does not use the cut. The right panel has three tabs: Model (build, parts, explode, mesh check), Optimize (print preparation and the layers preview) and Render (path traced photo). Export 3MF at the bottom of the Optimize tab writes the print plate as 3MF. Its menu writes the plate as STL, or the model as STEP. A 3MF of a plate has one object for each print part. The Model menu has the export commands too.

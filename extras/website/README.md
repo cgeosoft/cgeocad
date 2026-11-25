@@ -1,6 +1,6 @@
 # CgeoCAD website
 
-Static site for <https://cad.cgeosoft.com>. It uses plain HTML, CSS and JavaScript, with no build step and no library. It sets no cookies, and it loads fonts from its own domain. PostHog analytics run only after consent.
+Static site for <https://cad.cgeosoft.com>. Before version 0.9 the app had the name CoCAD and the site the host `cocad.cgeosoft.com`, which now redirects. It uses plain HTML, CSS and JavaScript, with no build step and no library. It sets no cookies, and it loads fonts from its own domain. PostHog analytics run only after consent.
 
 The look follows the Portfolio website (`portfolio/extras/website`). The colors follow `src/ui.rs`.
 
@@ -24,7 +24,8 @@ The look follows the Portfolio website (`portfolio/extras/website`). The colors 
 | `public/assets/fonts/` | Self-hosted fonts (Latin subset) with their OFL licenses |
 | `public/schema/model-1.json` | JSON Schema of the model definition `<model>.yml`, version 1. `src/definition.rs` has the URL. A new version gets a new file |
 | `public/_headers` | Security and cache headers |
-| `wrangler.toml` | Cloudflare Pages project |
+| `wrangler.toml` | Cloudflare Pages project. Its comment names the two custom domains |
+| `functions/_middleware.js` | The old host `cocad.cgeosoft.com` (the name before 0.9) sends all paths to `cad.cgeosoft.com` with 301, except `/schema/*` |
 
 ## Demo data
 
