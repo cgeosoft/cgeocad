@@ -86,6 +86,10 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/app/start.rs` | Start page when no model is open, new model and its template |
 | `src/app/thumb.rs` | Model thumbnails: drawn when a model opens and closes, start page cache of thumbnails, titles and descriptions |
 | `src/app/optimize_tab.rs` | The Optimize tab: cards, plate view, pipeline runs in the background, plate export, MCP Optimize state |
+| `src/app/marks_job.rs` | The build job of the window: a model with marks shows its parts from the tree, the union build of the whole model follows |
+| `src/app/marks_ui.rs` | The Unit card, the Parts list and the Checks cards, the offer of the `use` line of the CoCAD library |
+| `src/marks.rs` | Models with marks: the parts of the 3D view from the facts, the parts of the print plate |
+| `src/cli_marks.rs` | `cocad parts-list` and `cocad checks` |
 | `src/app/fix_info.rs` | The info window of each print fix: text and the pictures in `assets/fixes/` |
 | `src/mcp.rs` | MCP server, tool list, window listener |
 | `src/app/view3d.rs` | 3D view options for the parts: part colors, explode, Parts and Explode cards, part colors window |
@@ -108,8 +112,12 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/pathtrace/trace.glsl` | Fragment shader of the GPU path tracer. It follows the CPU code in `pathtrace.rs` |
 | `libs/geom/` | `cocad-geom`: indexed mesh, STL reader, checks, moves of a mesh, sections |
 | `libs/params/` | `cocad-params`: Customizer parameter parser, part list, multicolor part list and colors, model definition `<model>.yml` (text, part names and colors, parameter sets, the OpenSCAD `.json` format of older models), apply a parameter set |
+| `libs/model-tree/` | `cocad-model-tree`: reads the marks of the CoCAD library in the CSG tree: facts, shapes, copies, the rest, units, findings. The doc blocks of a SCAD library |
+| `libs/parts-list/` | `cocad-parts-list`: the rows of the parts list, join, groups, totals, CSV, Markdown and JSON |
 | `libs/export/` | `cocad-export`: STL, 3MF, multicolor 3MF and STEP writers, the face colors of a multicolor model |
-| `integrations/openscad/` | `cocad-openscad`: finds and runs `openscad`, reads the STL, exports the CSG tree, builds `.csg` pieces and the parts of a multicolor model |
+| `integrations/openscad/` | `cocad-openscad`: finds and runs `openscad`, reads the STL, exports the CSG tree, builds `.csg` pieces and the parts of a multicolor model. The CoCAD library on the library path of each run (`library.rs`), the shape cache (`shapes.rs`) |
+| `app/session/` | `cocad-session`: the use cases without egui that the window, the CLI and the MCP server share: the build from the tree, the parts list, the checks, the units, the library |
+| `scad/cocad/core.scad` | The CoCAD library. The binary embeds it |
 | `integrations/store/` | `cocad-store`: the settings folder: settings file, `models.json`, recent models, thumbnails (`thumbs/`), last parameter sets. Reads and writes `<model>.yml` |
 | `integrations/http/` | `cocad-http`: HTTP client, release list of GitHub, optional analytics and error reports (PostHog, `telemetry.rs`, `telemetry/consent.rs`, `telemetry/report.rs`) |
 | `suite/checks/<unit>/` | Tests of the crates. `suite/INLINE.md` lists the tests that stay in the code. `suite/checks/layers` fails when a crate depends on a layer to its left |
