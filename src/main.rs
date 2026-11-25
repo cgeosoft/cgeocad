@@ -8,6 +8,7 @@
 
 mod app;
 mod assembly;
+mod cli_gpu;
 mod cli_marks;
 mod cli_project;
 mod cli_plugin_store;
@@ -124,6 +125,9 @@ Usage:
   cocad documents FILE.scad -o DIR       Write the documents of the included plugins
                                                (cut lists, sheet plans, panel drawings,
                                                shopping list) to DIR
+  cocad gpu-test [-o OUT.png]            Draw a test scene without a window, check the picture
+                                               and name the graphics adapter. Exit code 3:
+                                               not tested (no adapter)
 
 Parameter sets:
   -P SET      Apply a saved parameter set before the -D values
@@ -174,6 +178,7 @@ fn main() -> Result<()> {
                     | "run"
                     | "documents"
                     | "plugin"
+                    | "gpu-test"
             )
     }) {
         attach_console();
@@ -194,6 +199,7 @@ fn main() -> Result<()> {
         Some("sets") => cmd_sets(&args[1..]),
         Some("plugin-preview") => plugin_preview::run(&args[1..]),
         Some("plugin") => cli_plugins::cmd_plugin(&args[1..]),
+        Some("gpu-test") => cli_gpu::cmd_gpu_test(&args[1..]),
         Some(
             cmd @ ("mcp" | "export" | "slice" | "photo" | "parts-list" | "checks" | "run"
             | "documents"),
