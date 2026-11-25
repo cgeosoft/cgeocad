@@ -26,6 +26,7 @@ The model file needs only the assembled model. The **Optimize** tab does the pri
 | STL and 3MF of the print plate, STEP of the model, with a mesh check | [Export](https://github.com/cgeosoft/cocad/wiki/Export) |
 | Multicolor 3MF for PrusaSlicer 2.9 and OrcaSlicer | [Multicolor prints](https://github.com/cgeosoft/cocad/wiki/Multicolor-prints) |
 | Path traced studio photo of the part | [Render](https://github.com/cgeosoft/cocad/wiki/Render) |
+| Plugins for furniture: slotted angle racks with a beam cut plan, cabinets and drawers, sheet cut plans and panel drawings, prices | [Plugins](https://github.com/cgeosoft/cocad/wiki/Plugins), [Prices](https://github.com/cgeosoft/cocad/wiki/Prices) |
 | MCP server for Claude Desktop and other AI clients | [AI assistant](https://github.com/cgeosoft/cocad/wiki/AI-assistant), [MCP reference](https://github.com/cgeosoft/cocad/wiki/MCP-reference) |
 | Batch export, slice and photo without the window, with the print options | [Command line](https://github.com/cgeosoft/cocad/wiki/Command-line) |
 
