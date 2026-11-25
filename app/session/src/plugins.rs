@@ -20,7 +20,7 @@ use cocad_geom::ops::transformed;
 use cocad_model_tree::{Bounds, Finding, Model};
 use cocad_params::definition::{Definition, KeyValues};
 use cocad_plugin_host::{
-    Callbacks, Included, IncludeState, Layers, ModelInput, PluginHost, core_findings, core_rows,
+    Callbacks, IncludeState, Included, Layers, ModelInput, PluginHost, core_findings, core_rows,
     facts_from_model, include_plugin, include_states, write_libraries,
 };
 use serde_json::{Map, Value};
@@ -248,7 +248,12 @@ pub fn notices(source: &str, host: &PluginHost) -> Vec<IncludeState> {
 /// Includes the plugin `id`: writes its version to `plugins:` of the
 /// definition file and gives the new definition. Only a click of the user
 /// calls this.
-pub fn include(host: &PluginHost, def_file: &Path, def: &Definition, id: &str) -> Result<Definition> {
+pub fn include(
+    host: &PluginHost,
+    def_file: &Path,
+    def: &Definition,
+    id: &str,
+) -> Result<Definition> {
     let map = include_plugin(&included(def), id, host.registry())
         .with_context(|| format!("CoCAD has no plugin {id}"))?;
     let mut new = def.clone();

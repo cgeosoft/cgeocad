@@ -60,7 +60,9 @@ impl App {
         let mut last = String::new();
         for e in self.furniture_entries() {
             let (id, title) = match &e {
-                Entry::Window(p, _, t) | Entry::Document(p, _, t) | Entry::Action(p, _, t) => (p, t),
+                Entry::Window(p, _, t) | Entry::Document(p, _, t) | Entry::Action(p, _, t) => {
+                    (p, t)
+                }
             };
             if !last.is_empty() && *id != last {
                 ui::menu_separator(ui);
@@ -72,10 +74,9 @@ impl App {
             match e {
                 Entry::Window(p, w, _) => self.plugins.panels.open_window(&p, &w),
                 Entry::Document(p, d, _) => self.save_document(&p, &d),
-                Entry::Action(p, a, _) => self.plugin_request(super::plugin_tabs::Request::Action {
-                    plugin: p,
-                    id: a,
-                }),
+                Entry::Action(p, a, _) => {
+                    self.plugin_request(super::plugin_tabs::Request::Action { plugin: p, id: a })
+                }
             }
         }
     }

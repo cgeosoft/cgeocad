@@ -83,7 +83,10 @@ impl App {
         let stem = format!("{}-{}", self.stem(), id);
         let mut d = rfd::FileDialog::new()
             .set_title(format!("Save {}", doc.title))
-            .set_file_name(format!("{stem}.{}", doc.formats.first().map_or("pdf", |f| f.as_str())));
+            .set_file_name(format!(
+                "{stem}.{}",
+                doc.formats.first().map_or("pdf", |f| f.as_str())
+            ));
         for f in &doc.formats {
             d = d.add_filter(f.to_uppercase(), &[f.as_str()]);
         }

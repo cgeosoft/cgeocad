@@ -26,8 +26,12 @@ impl App {
                 Ok(json!({ "actions": list }))
             }
             "run_action" => {
-                let plugin = args["plugin"].as_str().ok_or("plugin must be a plugin id")?;
-                let action = args["action"].as_str().ok_or("action must be an action id")?;
+                let plugin = args["plugin"]
+                    .as_str()
+                    .ok_or("plugin must be a plugin id")?;
+                let action = args["action"]
+                    .as_str()
+                    .ok_or("action must be an action id")?;
                 let input = args.get("input").cloned().unwrap_or(json!({}));
                 self.mcp_action(plugin, action, &input)
             }

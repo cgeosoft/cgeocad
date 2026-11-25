@@ -12,7 +12,7 @@ use cocad_plugin_host::{IncludeState, PluginHost};
 use cocad_session::plugin_report::{has_plugins, merged_checks, merged_list};
 use cocad_session::plugins::{self as sp, ShapeMeshes};
 use cocad_session::prices::ModelStore;
-use eframe::egui::{self, RichText};
+use eframe::egui;
 use serde_json::json;
 use std::path::PathBuf;
 use std::time::Instant;
@@ -31,9 +31,9 @@ pub(super) struct Plugins {
     /// The selected plugin tab: plugin id and tab id. `None`: a tab of `Mode`.
     pub tab: Option<(String, String)>,
     /// The notices of the open model.
-    notices: Vec<IncludeState>,
+    pub notices: Vec<IncludeState>,
     /// The offers that the user closed with "Not now", by plugin id.
-    dismissed: Vec<String>,
+    pub dismissed: Vec<String>,
     /// The fact of the part that the last `pick` sent.
     picked: Option<u32>,
 }
@@ -55,7 +55,6 @@ impl Default for Plugins {
         }
     }
 }
-
 
 /// One tab of the tab strip: a tab of `Mode` or a plugin tab.
 #[derive(Clone, Copy, PartialEq)]
@@ -197,7 +196,9 @@ impl App {
             let rest = tabs.split_off(super::Mode::ALL.len());
             let a = ui::tabs(ui, &mut tab, &tabs);
             ui.add_space(4.0);
-            let b = ui.push_id("plugin-tabs", |ui| ui::tabs(ui, &mut tab, &rest)).inner;
+            let b = ui
+                .push_id("plugin-tabs", |ui| ui::tabs(ui, &mut tab, &rest))
+                .inner;
             a || b
         } else {
             ui::tabs(ui, &mut tab, &tabs)
@@ -261,127 +262,6 @@ impl App {
         }
     }
 
-    /// The include notices and the offers of plugins that the model can use.
-    pub(super) fn plugin_notices(&mut self, ui: &mut egui::Ui) {
-        let mut cards: Vec<(String, String, bool)> = Vec::new();
-        for n in &self.plugins.notices {
-            match n {
-                IncludeState::NotIncluded { id, notice, .. } => {
-                    cards.push((id.clone(), notice.clone(), true));
-                }
-                IncludeState::OtherVersion { id, wanted, have } => cards.push((
-                    id.clone(),
-                    format!(
-                        "The model wants {id} {wanted}. CoCAD has {have}. Include {have}?"
-                    ),
-                    true,
-                )),
-                IncludeState::Unknown { name } => cards.push((
-                    name.clone(),
-                    format!("The model uses the library {name}. CoCAD has no plugin for it."),
-                    false,
-                )),
-                IncludeState::Included { .. } => {}
-            }
-        }
-        cards.extend(self.plugin_offers());
-        let mut include = None;
-        let mut dismiss = None;
-        for (id, text, can) in cards {
-            if self.plugins.dismissed.contains(&id) {
-                continue;
-            }
-            ui::card(ui, |ui| {
-                ui.label(RichText::new("Plugin").strong());
-                ui.label(&text);
-                ui.add_space(4.0);
-                ui.horizontal(|ui| {
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if can
-                            && ui
-                                .add(ui::primary("Include"))
-                                .on_hover_text("Write the plugin to the .yml file of the model")
-                                .clicked()
-                        {
-                            include = Some(id.clone());
-                        }
-                        if ui.add(ui::ghost("Not now", false)).clicked() {
-                            dismiss = Some(id.clone());
-                        }
-                    });
-                });
-            });
-            ui.add_space(4.0);
-        }
-        if let Some(id) = dismiss {
-            self.plugins.dismissed.push(id);
-        }
-        if let Some(id) = include {
-            self.include_plugin(&id);
-        }
-    }
-
-    /// Offers of plugins without a SCAD library: sheet cutting for a model
-    /// with sheet parts, the price list for a model with parts to buy.
-    fn plugin_offers(&self) -> Vec<(String, String, bool)> {
-        let mut out = Vec::new();
-        let Some(m) = &self.marks else { return out };
-        let host = &self.plugins.host;
-        let included = |id: &str| host.included().contains_key(id);
-        let offer = |id: &str, why: &str| {
-            let p = host.registry().get(id)?;
-            let v = cocad_plugin_host::short_version(&p.manifest.version);
-            Some((
-                id.to_string(),
-                format!("{why} Include {} {v}?", p.manifest.name),
-                true,
-            ))
-        };
-        let facts = &m.marks.report.model.facts;
-        if !included("sheet-cut") && facts.iter().any(|f| f.kind == "sheet") {
-            out.extend(offer(
-                "sheet-cut",
-                "This model has sheet parts. Sheet cutting makes a sheet plan and panel drawings.",
-            ));
-        }
-        let list = self.shown_list().unwrap_or_default();
-        let buy = list
-            .rows
-            .iter()
-            .any(|r| r.make == cocad_parts_list::Make::Buy);
-        if !included("price-list") && buy && has_plugins(host) {
-            out.extend(offer(
-                "price-list",
-                "This model has parts to buy. The price list gives their prices and totals.",
-            ));
-        }
-        out
-    }
-
-    /// Includes a plugin on a click: writes `plugins:` of the `.yml`, then
-    /// builds again with its library.
-    pub(super) fn include_plugin(&mut self, id: &str) {
-        match sp::include(&self.plugins.host, &self.def_file, &self.def, id) {
-            Ok(_) => {
-                self.load_def();
-                self.start_render();
-                let name = self.plugin_name(id);
-                self.toast = Some((format!("Included {name}"), Instant::now()));
-            }
-            Err(e) => {
-                self.toast = Some((format!("Cannot include {id}: {e:#}"), Instant::now()));
-            }
-        }
-    }
-
-    fn plugin_name(&self, id: &str) -> String {
-        self.plugins
-            .host
-            .registry()
-            .get(id)
-            .map_or_else(|| id.to_string(), |p| p.manifest.name.clone())
-    }
-
     /// The cards of the included plugins (the Cabinet card), below the
     /// Unit card. The card gets the unit of the selected part.
     pub(super) fn plugin_cards(&mut self, ui: &mut egui::Ui) {
@@ -393,26 +273,30 @@ impl App {
                 continue;
             };
             let prefix = format!("{id}/");
-            if !m.marks.report.model.facts.iter().any(|f| f.kind.starts_with(&prefix)) {
+            if !m
+                .marks
+                .report
+                .model
+                .facts
+                .iter()
+                .any(|f| f.kind.starts_with(&prefix))
+            {
                 continue;
             }
             for c in &p.manifest.cards {
-                cards.push((id.clone(), c.id.clone(), c.title.clone()));
+                cards.push((id.clone(), c.id.clone()));
             }
         }
-        for (plugin, card, title) in cards {
+        // The plugin draws its own card with its title.
+        for (plugin, card) in cards {
             if let Some(u) = &unit {
-                self.plugins.panels.set_state(&plugin, &card, "unit", json!(u));
+                self.plugins
+                    .panels
+                    .set_state(&plugin, &card, "unit", json!(u));
             }
-            ui::card(ui, |ui| {
-                if !self.card_head(ui, &title, "") {
-                    return;
-                }
-                let p = &mut self.plugins;
-                p.panels.show(ui, &mut p.host, &plugin, &card);
-            });
+            let p = &mut self.plugins;
+            p.panels.show(ui, &mut p.host, &plugin, &card);
             ui.add_space(4.0);
         }
     }
-
 }

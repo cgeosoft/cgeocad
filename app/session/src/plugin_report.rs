@@ -8,7 +8,9 @@
 //! plugin code.
 
 use crate::marked::PartsList;
-use crate::plugins::{ShapeMeshes, apply_libraries, input, new_host, open, sheet_meshes, with_settings};
+use crate::plugins::{
+    ShapeMeshes, apply_libraries, input, new_host, open, sheet_meshes, with_settings,
+};
 use crate::prices::ModelStore;
 use crate::report::{Report, valued_tree};
 use crate::tree::{build_marked, cache_folder};

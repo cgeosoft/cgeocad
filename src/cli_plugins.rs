@@ -190,11 +190,15 @@ pub fn priced_list(r: &mut PluginReport, mode: &str) -> Result<String> {
         .unwrap_or("")
         .to_string();
     let state_of = |key: &str| -> String {
-        (items.get("items").and_then(Value::as_array).into_iter().flatten())
-            .find(|i| i.get("key").and_then(Value::as_str) == Some(key))
-            .and_then(|i| i.get("state").and_then(Value::as_str))
-            .unwrap_or("")
-            .to_string()
+        (items
+            .get("items")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten())
+        .find(|i| i.get("key").and_then(Value::as_str) == Some(key))
+        .and_then(|i| i.get("state").and_then(Value::as_str))
+        .unwrap_or("")
+        .to_string()
     };
     let csv = r
         .host
@@ -240,9 +244,7 @@ pub fn priced_list(r: &mut PluginReport, mode: &str) -> Result<String> {
     }
     out += &format!("\nTotal ({mode}): {total:.2} {currency}\n");
     if missing > 0 {
-        out += &format!(
-            "{missing} rows have no price. The total does not include them.\n"
-        );
+        out += &format!("{missing} rows have no price. The total does not include them.\n");
     }
     Ok(out)
 }
