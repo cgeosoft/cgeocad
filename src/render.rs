@@ -17,8 +17,6 @@ use glam::{Mat4, Vec3, Vec4};
 use std::collections::HashMap;
 use std::sync::Arc;
 
-#[cfg(test)]
-mod bench;
 mod screen;
 
 pub use screen::{NO_GPU, Screen, has_adapter, wgpu_options};
