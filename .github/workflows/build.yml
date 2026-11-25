@@ -11,15 +11,53 @@ env:
   POSTHOG_API_KEY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.POSTHOG_API_KEY || '' }}
 
 jobs:
+  # The tests are in a private suite. scripts/release-check.sh runs them
+  # before the tag and writes the result into the annotated tag. This job
+  # reads it. It finds a forgotten check. It is not a protection against a
+  # person who can push tags.
+  gate:
+    name: Release gate
+    runs-on: ubuntu-24.04
+    outputs:
+      tests: ${{ steps.tag.outputs.tests }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the tag
+        id: tag
+        run: |
+          if [ "$GITHUB_REF_TYPE" != tag ]; then
+            echo "No tag (manual build): there is no result to check, and no release."
+            exit 0
+          fi
+          git fetch --force --depth=1 origin "+refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          if [ "$(git cat-file -t "$GITHUB_REF_NAME")" != tag ]; then
+            echo "::error::$GITHUB_REF_NAME is not an annotated tag. Make it with scripts/release-check.sh."
+            exit 1
+          fi
+          msg=$(git cat-file tag "$GITHUB_REF_NAME" | sed '1,/^$/d')
+          echo "$msg"
+          if ! echo "$msg" | grep -qx 'Suite-Result: pass'; then
+            echo "::error::The tag has no line \"Suite-Result: pass\". Make it with scripts/release-check.sh."
+            exit 1
+          fi
+          want=$(echo "$msg" | sed -n 's/^Code-Tree: //p')
+          have=$(git rev-parse "$GITHUB_SHA^{tree}")
+          if [ "$want" != "$have" ]; then
+            echo "::error::Code-Tree is \"$want\", the tree of the commit is $have."
+            exit 1
+          fi
+          echo "tests=$(echo "$msg" | sed -n 's/^Suite-Tests: //p')" >> "$GITHUB_OUTPUT"
+
   linux:
     name: Linux (deb)
+    needs: gate
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install build and test packages
+      - name: Install build and smoke test packages
         # CoCAD needs an OpenSCAD build with the Manifold backend. Ubuntu has
-        # only 2021.01, so the tests use openscad-nightly from the OpenSCAD
-        # repository on download.opensuse.org.
+        # only 2021.01, so the smoke test uses openscad-nightly from the
+        # OpenSCAD repository on download.opensuse.org.
         run: |
           repo=https://download.opensuse.org/repositories/home:/t-paul/xUbuntu_24.04
           curl -fsSL "$repo/Release.key" | gpg --dearmor | sudo tee /usr/share/keyrings/openscad-nightly.gpg > /dev/null
@@ -33,15 +71,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: Unit tests
-        # The GPU tests (suite/checks/sys-gpu) use software Vulkan
-        # (lavapipe of mesa-vulkan-drivers). A test without an adapter
-        # prints "skip" and passes.
+      - name: Build
+        run: cargo build --release --locked
+      - name: Smoke test
+        # gpu-test uses software Vulkan (lavapipe of mesa-vulkan-drivers).
         env:
           COCAD_GPU_ADAPTER: llvmpipe
-        run: cargo test --workspace --locked
-      - name: Test models (render, export, slice)
-        run: scripts/test-models.sh --release
+        run: scripts/smoke.sh --bin target/release/cocad
       - name: Package
         run: |
           scripts/package-deb.sh --no-build
@@ -56,17 +92,22 @@ jobs:
             dist/*.deb
             dist/*.tar.gz
 
+  # A fault on Windows or macOS stops the package of that system only. The
+  # release then has no file for it.
   windows:
     name: Windows (zip)
+    needs: gate
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Unit tests
-        run: cargo test --workspace --locked
       - name: Build
         run: cargo build --release --locked
+      - name: Smoke test
+        # No OpenSCAD on this runner: version, params and gpu-test.
+        shell: bash
+        run: scripts/smoke.sh --bin target/release/cocad.exe --no-openscad
       - name: Package
         shell: pwsh
         run: scripts/package-windows.ps1
@@ -77,6 +118,7 @@ jobs:
 
   macos:
     name: macOS (universal app)
+    needs: gate
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -84,12 +126,14 @@ jobs:
         with:
           targets: aarch64-apple-darwin,x86_64-apple-darwin
       - uses: Swatinem/rust-cache@v2
-      - name: Unit tests
-        run: cargo test --workspace --locked
       - name: Build both architectures
         run: |
           cargo build --release --locked --target aarch64-apple-darwin
           cargo build --release --locked --target x86_64-apple-darwin
+      - name: Smoke test
+        # The runner is arm64. No OpenSCAD on this runner: version, params
+        # and gpu-test.
+        run: scripts/smoke.sh --bin target/aarch64-apple-darwin/release/cocad --no-openscad
       - name: Package
         run: scripts/package-macos.sh
       - uses: actions/upload-artifact@v4
@@ -99,8 +143,10 @@ jobs:
 
   release:
     name: Release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [linux, windows, macos]
+    needs: [gate, linux, windows, macos]
+    # Linux must pass. Windows and macOS can fail: the release then has no
+    # file for them.
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.gate.result == 'success' && needs.linux.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -110,11 +156,15 @@ jobs:
           fetch-depth: 0
       # The update notice of the app lists the bullets of the release notes.
       # GitHub lists only pull requests, and most changes go directly to main.
+      # The last line gives the result of the private test suite from the tag.
       - name: Write release notes
+        env:
+          TESTS: ${{ needs.gate.outputs.tests }}
         run: |
           prev=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)
           git log --no-merges --pretty='* %s' "${prev:+$prev..}$GITHUB_REF_NAME" \
             | { grep -vE '^\* (Version |Website: )' || true; } > notes.md
+          printf '\nTests: %s (private test suite, run before the tag)\n' "$TESTS" >> notes.md
       - uses: actions/download-artifact@v4
         with:
           path: dist
