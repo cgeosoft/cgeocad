@@ -1,45 +1,41 @@
-//! The commands `cocad parts-list FILE [--csv]` and `cocad checks FILE`
-//! (PLAN.md, section 13). Both read the marks of the CoCAD library in the
-//! tree of the model (`cocad_session::report`).
+//! The commands `cocad parts-list FILE [--csv] [--mode net|buy]` and
+//! `cocad checks FILE` (PLAN.md, section 13). Both read the marks of the
+//! CoCAD library in the tree of the model. With plugins, the rows and the
+//! checks of the plugins come in (`cocad_session::plugin_report`).
 
-use crate::{definition, openscad, params};
 use anyhow::{Result, bail};
 use cocad_model_tree::Level;
 use cocad_session::marked::{level_name, warnings};
-use cocad_session::report::{Report, report};
-use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
-
-/// The report of the model of the batch arguments.
-fn model_report(args: &[String]) -> Result<Report> {
-    let b = crate::parse_batch(args)?;
-    let def = definition::load(&definition::path_for(&b.file)).unwrap_or_default();
-    let cancel = Arc::new(AtomicBool::new(false));
-    report(
-        &openscad::Config::load(),
-        &b.file,
-        &params::defines(&b.params),
-        &def,
-        &cancel,
-    )
-}
+use cocad_session::plugin_report::list_and_checks;
 
 /// `cocad parts-list FILE [--csv]`: the amounts of the parts, in the groups
 /// buy, cut, print and own. Markdown, or CSV with `--csv`.
 pub fn cmd_parts_list(args: &[String]) -> Result<()> {
     let csv = args.iter().any(|a| a == "--csv");
-    let rest: Vec<String> = args.iter().filter(|a| *a != "--csv").cloned().collect();
-    let r = model_report(&rest)?;
-    if !r.marked {
+    let mut rest: Vec<String> = args.iter().filter(|a| *a != "--csv").cloned().collect();
+    let mode = match rest.iter().position(|a| a == "--mode") {
+        Some(i) if i + 1 < rest.len() => {
+            let m = rest.remove(i + 1);
+            rest.remove(i);
+            Some(m)
+        }
+        Some(_) => bail!("--mode needs net or buy"),
+        None => None,
+    };
+    let mut r = crate::cli_plugins::model(&rest)?;
+    if !r.report.marked {
         eprintln!("The model has no marks of the CoCAD library. The parts list is empty.");
     }
-    for n in &r.list.notes {
+    let (list, _) = list_and_checks(&r);
+    for n in &list.notes {
         eprintln!("note: {n}");
     }
-    if csv {
-        print!("{}", cocad_parts_list::to_csv(&r.list.rows));
+    if let Some(m) = mode {
+        print!("{}", crate::cli_plugins::priced_list(&mut r, &m)?);
+    } else if csv {
+        print!("{}", cocad_parts_list::to_csv(&list.rows));
     } else {
-        print!("{}", cocad_parts_list::to_markdown(&r.list.rows, None, ""));
+        print!("{}", cocad_parts_list::to_markdown(&list.rows, None, ""));
     }
     Ok(())
 }
@@ -47,11 +43,12 @@ pub fn cmd_parts_list(args: &[String]) -> Result<()> {
 /// `cocad checks FILE`: one line for each check. The exit code is not 0
 /// when a check is a warning.
 pub fn cmd_checks(args: &[String]) -> Result<()> {
-    let r = model_report(args)?;
-    if !r.marked {
+    let r = crate::cli_plugins::model(args)?;
+    if !r.report.marked {
         eprintln!("The model has no marks of the CoCAD library.");
     }
-    for f in &r.checks {
+    let (_, checks) = list_and_checks(&r);
+    for f in &checks {
         let facts = if f.facts.is_empty() {
             String::new()
         } else {
@@ -60,8 +57,8 @@ pub fn cmd_checks(args: &[String]) -> Result<()> {
         };
         println!("{} {}: {}{facts}", level_name(f.level), f.code, f.text);
     }
-    let n = warnings(&r.checks);
-    let notes = r.checks.iter().filter(|f| f.level == Level::Note).count();
+    let n = warnings(&checks);
+    let notes = checks.iter().filter(|f| f.level == Level::Note).count();
     eprintln!("{n} warnings, {notes} notes");
     if n > 0 {
         bail!("the model has {n} warnings");

@@ -36,6 +36,9 @@ pub struct Marks {
     pub part_fact: Vec<Option<u32>>,
     /// True when the parts of the 3D view come from the marks.
     pub view: bool,
+    /// The meshes of the sheet parts by shape hash, for the panel drawings
+    /// of the plugins (`cocad_session::plugins::sheet_meshes`).
+    pub sheets: std::collections::HashMap<String, crate::mesh::Mesh>,
 }
 
 /// How a fact is made: `make` of the mark, else `cut` for a sheet and `buy`
@@ -220,6 +223,7 @@ pub fn from_tree(
                 report,
                 part_fact: Vec::new(),
                 view: false,
+                sheets: Default::default(),
             },
             note,
         }
@@ -259,6 +263,7 @@ pub fn from_tree(
                 report,
                 part_fact: Vec::new(),
                 view: false,
+                sheets: Default::default(),
             },
             note: None,
         }
@@ -269,6 +274,7 @@ pub fn from_tree(
                 report,
                 part_fact,
                 view: true,
+                sheets: cocad_session::plugins::sheet_meshes(&built.model, &built.pieces),
             },
             elapsed: start.elapsed(),
         }

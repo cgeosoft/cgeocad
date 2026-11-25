@@ -28,7 +28,11 @@ mod fix_info;
 mod marks_job;
 mod marks_ui;
 mod optimize_tab;
+pub(crate) mod plugin_menu;
 pub(crate) mod plugin_tabs;
+mod plugin_requests;
+pub(crate) use plugin_requests::write_document;
+mod plugins;
 mod remote;
 mod section;
 mod select;
@@ -108,13 +112,15 @@ enum Menu {
     File,
     Model,
     View,
+    Furniture,
     Help,
 }
 
-const MENUS: [(Menu, &str); 4] = [
+const MENUS: [(Menu, &str); 5] = [
     (Menu::File, "File"),
     (Menu::Model, "Model"),
     (Menu::View, "View"),
+    (Menu::Furniture, "Furniture"),
     (Menu::Help, "Help"),
 ];
 
@@ -178,6 +184,7 @@ enum SettingsPage {
     Printer,
     Mcp,
     Updates,
+    Plugins,
     Privacy,
 }
 
@@ -467,6 +474,8 @@ pub struct App {
     thumb_jobs: Vec<thumb::Job>,
     /// Thumbnails and titles of the start page.
     start_cache: thumb::StartCache,
+    /// The plugins of the open model.
+    plugins: plugins::Plugins,
 }
 
 /// The boxes of the privacy question.
@@ -634,6 +643,7 @@ impl App {
             thumb_due: false,
             thumb_jobs: Vec::new(),
             start_cache: thumb::StartCache::default(),
+            plugins: plugins::Plugins::default(),
         };
         app.sync_server(&cc.egui_ctx);
         app.check_openscad();
@@ -761,6 +771,7 @@ impl App {
         }
         self.def_notes = notes;
         self.sets = self.def.set_names();
+        self.plugins_open();
     }
 
     /// Re-reads the definition after a change. The parts follow it. The
@@ -910,7 +921,7 @@ impl App {
             cfg: self.cfg.clone(),
             file,
             params: self.params.clone(),
-            def: self.def.clone(),
+            def: self.plugins_def(),
         };
         let c = cancel.clone();
         // The shells and the checks can take a moment for a large mesh.
@@ -1364,6 +1375,9 @@ impl App {
             ui::paint_app_mark(ui.painter(), r);
             ui.add_space(6.0);
             for (menu, label) in MENUS {
+                if menu == Menu::Furniture && !self.has_furniture_menu() {
+                    continue;
+                }
                 let open = self.menu == Some(menu);
                 let r = ui::menu_trigger(ui, label, open);
                 if r.clicked() {
@@ -1399,6 +1413,7 @@ impl App {
                         Menu::File => self.file_menu(ui),
                         Menu::Model => self.model_menu(ui),
                         Menu::View => self.view_menu(ui),
+                        Menu::Furniture => self.furniture_menu(ui),
                         Menu::Help => self.help_menu(ui),
                     })
                 })
@@ -2112,6 +2127,7 @@ impl App {
         }
         let refit = (mode == Mode::Optimize) != (self.mode == Mode::Optimize);
         self.mode = mode;
+        self.plugins.tab = None;
         // The Optimize tab shows the bed, the other tabs the model.
         if refit {
             self.fit();
@@ -3526,6 +3542,9 @@ impl App {
             );
         }
 
+        if self.mode == Mode::Model {
+            self.paint_overlays(ui, rect);
+        }
         if self.mode == Mode::Render {
             self.photo_view(ui, rect);
         } else {
@@ -3745,6 +3764,7 @@ impl App {
             (SettingsPage::Printer, "Printer", None),
             (SettingsPage::Mcp, "MCP server", running.then_some(ui::GOOD)),
             (SettingsPage::Updates, "Updates", None),
+            (SettingsPage::Plugins, "Plugins", None),
         ];
         if crate::telemetry::available() {
             pages.push((SettingsPage::Privacy, "Privacy", None));
@@ -3838,6 +3858,7 @@ impl App {
                                 SettingsPage::Updates => {
                                     ui::card(ui, |ui| update_settings(ui, &mut edit));
                                 }
+                                SettingsPage::Plugins => self.plugin_settings_pages(ui),
                                 SettingsPage::Privacy => {
                                     ui::card(ui, |ui| privacy_settings(ui, &mut self.privacy));
                                 }
@@ -4324,13 +4345,7 @@ impl eframe::App for App {
                             }),
                     )
                     .show_separator_line(false)
-                    .show_inside(ui, |ui| {
-                        let mut mode = self.mode;
-                        let tabs = Mode::ALL.map(|m| (m, m.label(), m.key().map(|(_, at)| at)));
-                        if ui::tabs(ui, &mut mode, &tabs) {
-                            self.set_mode(mode);
-                        }
-                    });
+                    .show_inside(ui, |ui| self.side_tabs(ui));
                 // The bar at the bottom before the tab, so that the tab gets
                 // the height that is left above it: the figures of the tab,
                 // and Export in the Optimize tab, Render and Save in the
@@ -4345,6 +4360,7 @@ impl eframe::App for App {
                         .show_separator_line(false)
                 };
                 let shown = match self.mode {
+                    _ if self.plugins.tab.is_some() => None,
                     Mode::Model => self.info.is_some().then(|| {
                         bar("model")
                             .show_inside(ui, |ui| self.model_bar(ui))
@@ -4374,6 +4390,7 @@ impl eframe::App for App {
                         bottom: 0,
                     }))
                     .show_inside(ui, |ui| match self.mode {
+                        _ if self.plugins.tab.is_some() => self.plugin_tab_panel(ui),
                         Mode::Model => self.model_panel(ui),
                         Mode::Optimize => self.optimize_panel(ui),
                         Mode::Render => self.render_panel(ui),
@@ -4387,6 +4404,7 @@ impl eframe::App for App {
             .show(ctx, |ui| self.viewport(ui));
         self.menu_popup(ctx);
         self.update_notice(ctx);
+        self.plugins_frame(ctx);
         // Last, so that the jobs of this frame start now.
         self.step_gpu(ctx);
     }

@@ -41,6 +41,7 @@ struct Inner {
     project: Option<PathBuf>,
     undo: Option<Undo>,
     error: Option<String>,
+    revision: u64,
 }
 
 /// The store of one model. Clones share the same data, so that the app
@@ -95,6 +96,7 @@ impl ModelStore {
                 project,
                 undo: None,
                 error: None,
+                revision: 0,
             })),
         }
     }
@@ -117,7 +119,13 @@ impl ModelStore {
             None => std::fs::remove_file(&u.path),
         };
         r.map_err(|e| format!("{}: {e}", u.path.display()))?;
+        inner.revision += 1;
         Ok(u.path)
+    }
+
+    /// A number that grows with each change of a book file by the store.
+    pub fn revision(&self) -> u64 {
+        self.lock().revision
     }
 
     /// The last error of a write, if there is one.
@@ -177,6 +185,7 @@ impl Store for ModelStore {
                 Ok(()) => {
                     inner.undo = Some(Undo { path, old });
                     inner.error = None;
+                    inner.revision += 1;
                 }
                 Err(e) => inner.error = Some(format!("{}: {e}", path.display())),
             }

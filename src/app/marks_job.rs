@@ -198,6 +198,7 @@ impl App {
                 .flatten();
             MarkState { marks, print }
         });
+        self.plugins_after_build();
     }
 
     /// Takes the union build of a model whose view comes from the marks.

@@ -139,15 +139,21 @@ pub fn layers(def: &Definition, user: &Map<String, Value>, id: &str) -> Layers {
 /// Gives the host the plugins, the settings and the store of the model
 /// `file` with the definition `def`, and sets the library path.
 pub fn open(host: &mut PluginHost, file: &Path, def: &Definition) -> ModelStore {
+    configure(host, def);
+    let store = ModelStore::open(file);
+    host.set_store(Box::new(store.clone()));
+    store
+}
+
+/// Gives the host the plugins and the settings of `def`, and sets the
+/// library path. The store stays.
+pub fn configure(host: &mut PluginHost, def: &Definition) {
     host.set_included(included(def));
     let user = user_settings();
     for id in host.active() {
         host.set_layers(&id, layers(def, &user, &id));
     }
-    let store = ModelStore::open(file);
-    host.set_store(Box::new(store.clone()));
     apply_libraries(host);
-    store
 }
 
 /// A copy of `def` whose `settings` have the values of the host for each

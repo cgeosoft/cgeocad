@@ -60,7 +60,7 @@ fn list_row(ui: &mut egui::Ui, on: bool, click: bool, text: &str, size: &str) ->
 
 impl App {
     /// The fact of the selected part.
-    fn selected_fact(&self) -> Option<u32> {
+    pub(super) fn selected_fact(&self) -> Option<u32> {
         let m = self.marks.as_ref()?;
         let a = self.assembly.as_ref()?;
         let name = self.view3d.sel.part()?;
@@ -69,7 +69,7 @@ impl App {
     }
 
     /// Selects the parts of the facts in the 3D view.
-    fn select_facts(&mut self, facts: &[u32]) {
+    pub(super) fn select_facts(&mut self, facts: &[u32]) {
         let (Some(m), Some(a)) = (&self.marks, &self.assembly) else {
             return;
         };
@@ -132,18 +132,20 @@ impl App {
 
     /// The cards of the marks, under the Parts card.
     pub(super) fn marks_cards(&mut self, ui: &mut egui::Ui) {
+        self.plugin_notices(ui);
         self.core_use_card(ui);
         if self.marks.is_none() {
             return;
         }
         self.unit_card(ui);
+        self.plugin_cards(ui);
         self.parts_list_card(ui);
         self.checks_card(ui);
     }
 
     fn parts_list_card(&mut self, ui: &mut egui::Ui) {
         let Some(m) = &self.marks else { return };
-        let list = m.marks.report.list.clone();
+        let Some(list) = self.shown_list() else { return };
         if list.rows.is_empty() {
             return;
         }
@@ -185,8 +187,10 @@ impl App {
     }
 
     fn checks_card(&mut self, ui: &mut egui::Ui) {
-        let Some(m) = &self.marks else { return };
-        let checks = m.marks.report.checks.clone();
+        if self.marks.is_none() {
+            return;
+        }
+        let checks = self.shown_checks();
         if checks.is_empty() {
             return;
         }
