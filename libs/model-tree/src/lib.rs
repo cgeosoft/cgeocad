@@ -15,6 +15,7 @@
 //! Tests of this unit are in `suite/checks/model-tree/tests/`.
 
 mod args;
+mod docs;
 mod emit;
 mod mark;
 mod parse;
@@ -23,6 +24,7 @@ mod sha;
 mod size;
 
 pub use args::{Value, settings_define, values_define};
+pub use docs::{ModuleDoc, library_docs};
 pub use mark::{MARK_VERSION, escape, unescape};
 pub use parse::ParseError;
 pub use reader::{read, strip_marks};

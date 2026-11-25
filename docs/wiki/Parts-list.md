@@ -1,0 +1,47 @@
+# Parts list
+
+A model can name its parts with the [CoCAD library](Library). CoCAD then makes a parts list: what to buy, what to cut, what to print and what you have. Equal parts are on one row with their number.
+
+The example **Marked parts** (**File > Examples**) is a wall shelf with brackets, a board, screws, a bolt and a box. Open it to try the parts list.
+
+## The Parts list card
+
+The **Parts list** card is in the **Model** tab. It shows only for a model that names its parts. It has four groups:
+
+| Group | Parts |
+|---|---|
+| Buy | Parts to buy, for example screws, bolts and wall plugs |
+| Cut | Parts to cut, for example panels from a sheet of plywood |
+| Print | Parts to print |
+| Own | Parts that you have already |
+
+Each row shows the number, the name and the size in mm. A sheet shows its two large sizes. The name of a sheet has its material and its thickness.
+
+## Select the parts of a row
+
+- Click a row. CoCAD selects all parts of this row in the 3D view.
+- Click a part in the 3D view. Its row in the parts list shows in the selection color.
+
+The **Parts** card shows the selected part and the number of equal parts, for example "4 equal".
+
+## Checks
+
+The **Checks** card shows warnings and notes about the model:
+
+- The model can give them, for example "The span between the brackets is more than 600 mm".
+- CoCAD can give them, for example when a value in the model definition is not used. See [Units](Units).
+
+Click a check to select the parts that it is about. Hold the pointer on a check to see its code.
+
+## Print plate
+
+Only the parts in the **Print** group, and the parts that the model does not name, go to the print plate of the [Optimize](Optimize) tab. Screws, sheets and the other parts to buy or to cut do not go to the plate.
+
+## Export the parts list
+
+- On the command line: `cocad parts-list model.scad` writes the list. Add `--csv` for a table that a spreadsheet can open. See [Command line](Command-line).
+- An AI assistant can read the list with the tool `get_parts_list`. See [AI assistant](AI-assistant).
+
+The parts list stays on your computer. CoCAD does not send it to a shop or to a server. An AI assistant that you connect gets the list when it asks for it.
+
+A model that does not name its parts has no parts list. Its parts show as before. See [Parts](Parts).

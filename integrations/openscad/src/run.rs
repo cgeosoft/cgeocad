@@ -235,10 +235,11 @@ pub fn check(cfg: &Config) -> Result<()> {
     bail!(text)
 }
 
-/// A command that does not open a console window on Windows.
-fn command(binary: &str) -> Command {
-    #[allow(unused_mut)]
+/// A command that does not open a console window on Windows. It has the
+/// library path of CoCAD in `OPENSCADPATH` (see `library`).
+pub(crate) fn command(binary: &str) -> Command {
     let mut cmd = Command::new(binary);
+    cmd.env("OPENSCADPATH", crate::library::openscad_path());
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -331,7 +332,7 @@ pub fn render(
         .arg(&out)
         .arg("--export-format")
         .arg("binstl");
-    for d in defines {
+    for d in defines.iter().chain(&crate::library::model_defines(&file)) {
         cmd.arg("-D").arg(d);
     }
     cmd.arg(&file)

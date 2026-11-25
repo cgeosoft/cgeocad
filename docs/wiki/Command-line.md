@@ -23,11 +23,13 @@ The names before 0.7, `--slice` and `--photo`, also work.
 | `cocad export FILE.scad -o OUT` | Build and write `OUT`. The extension sets the format: `.stl`, `.3mf` or `.step`. STL and 3MF get the print plate, STEP gets the model as built. |
 | `cocad slice FILE.scad` | Slice the plate and show the estimates |
 | `cocad photo FILE.scad -o OUT.png` | Make a path traced photo from the iso view. It uses all CPU cores, not the GPU. |
+| `cocad parts-list FILE.scad` | Write the [parts list](Parts-list) of a model with the [CoCAD library](Library): the amounts in the groups buy, cut, print and own, as Markdown. With `--csv`, as a CSV table. |
+| `cocad checks FILE.scad` | Write the checks of the model, one on each line. The exit code is 1 when a check is a warning. |
 | `cocad mcp` | Serve MCP on stdin and stdout. See [MCP reference](MCP-reference). |
 | `cocad --help` | Show the usage text |
 | `cocad --version` | Show the version |
 
-`export`, `slice`, `photo` and `mcp` stop with an error when the OpenSCAD binary has no Manifold backend. The error shows the install steps. `params` does not run OpenSCAD.
+`export`, `slice`, `photo`, `parts-list`, `checks` and `mcp` stop with an error when the OpenSCAD binary has no Manifold backend. The error shows the install steps. `params` does not run OpenSCAD.
 
 ## Examples
 
@@ -42,6 +44,8 @@ cocad export model.scad -o lid.stl --part Lid --orient auto
 cocad export model.scad -o model.stl --as-built     # the whole model, as before 0.7
 cocad export badge.scad -o badge.3mf --for orca     # multicolor 3MF for OrcaSlicer
 cocad slice model.scad --layer-height 0.2 --infill 20 --walls 3
+cocad parts-list shelf.scad --csv > parts.csv        # the parts list as a table
+cocad checks shelf.scad || echo "the model has warnings"
 cocad photo model.scad -o model.png --size 1600x1200 --samples 256 --color eb6f40 --finish satin --layer-lines
 ```
 

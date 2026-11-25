@@ -620,6 +620,14 @@ dependencies = [
 [[package]]
 name = "check-session"
 version = "0.0.0"
+dependencies = [
+ "cocad-model-tree",
+ "cocad-openscad",
+ "cocad-params",
+ "cocad-session",
+ "cocad-store",
+ "serde_json",
+]
 
 [[package]]
 name = "check-sheet-cut"
@@ -695,8 +703,10 @@ dependencies = [
  "cocad-model-tree",
  "cocad-openscad",
  "cocad-params",
+ "cocad-parts-list",
  "cocad-plugin-api",
  "cocad-plugin-host",
+ "cocad-session",
  "cocad-store",
  "eframe",
  "getrandom 0.3.4",
@@ -761,6 +771,7 @@ dependencies = [
  "anyhow",
  "cocad-export",
  "cocad-geom",
+ "cocad-model-tree",
  "cocad-params",
  "cocad-store",
 ]
@@ -920,6 +931,17 @@ dependencies = [
 [[package]]
 name = "cocad-session"
 version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cocad-geom",
+ "cocad-model-tree",
+ "cocad-openscad",
+ "cocad-params",
+ "cocad-parts-list",
+ "cocad-store",
+ "glam",
+ "serde_json",
+]
 
 [[package]]
 name = "cocad-store"

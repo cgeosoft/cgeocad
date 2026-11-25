@@ -154,7 +154,7 @@ fn run(
     let mut pieces = Vec::new();
     if let Some(m) = &mesh {
         // A failed CSG export only costs the module split: the build stays.
-        if let Ok(Some(texts)) = crate::csg_split::split_texts(cfg, file, &defs, cancel)
+        if let Ok(Some(texts)) = crate::csg_split::split_texts(cfg, file, &defs, None, cancel)
             && texts.len() > crate::assembly::Assembly::solid_count(m)
         {
             pieces = texts;

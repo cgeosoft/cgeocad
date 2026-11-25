@@ -11,7 +11,8 @@ cd "$(dirname "$0")/.."
 cargo build --quiet
 bin=$PWD/target/debug/cocad
 out=$PWD/assets/tour
-disp=:9
+# COCAD_TEST_DISPLAY selects another private display.
+disp=${COCAD_TEST_DISPLAY:-:9}
 width=1120
 height=700
 
@@ -129,6 +130,17 @@ start "$models/lid-box.scad"
 sleep 2
 mcp set_view '{"part_colors":true,"explode":24,"explode_axis":"z","section":{"y":{"keep":"+"}},"view":"iso","fit":true}'
 shot 5-parts 3
+quit
+
+# A model with marks: a click on the shelf board selects it, shows the Unit
+# card and marks its row in the Parts list.
+start "$models/marked-parts.scad"
+sleep 2
+mcp set_view '{"part_colors":true,"view":"iso","fit":true}'
+sleep 1
+xdotool mousemove 600 330 sleep 0.3 click 1
+xdotool mousemove 600 680
+shot 11-marks 2
 quit
 
 # Optimize tab: the desk dock on the plate, with the print fixes on, the

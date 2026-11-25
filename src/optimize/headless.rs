@@ -112,8 +112,12 @@ pub fn inputs(
     let (main, found) = std::thread::scope(|s| {
         let job = s.spawn(|| {
             let t = Instant::now();
+            // A model with marks: the print parts and the unmarked geometry.
+            if let Some(a) = crate::marks::print_parts(cfg, file, params, &stop) {
+                return ((Ok(None), Some(a)), t.elapsed());
+            }
             let r = csg_split::find_parts(cfg, file, params, &defines, &stop);
-            (r, t.elapsed())
+            ((r, None), t.elapsed())
         });
         let main = openscad::render(cfg, file, &defines, cancel);
         if main.is_err() {
@@ -129,7 +133,7 @@ pub fn inputs(
         (main, found)
     });
     let main = main?;
-    let (found, parts_elapsed) = found;
+    let ((found, marked), parts_elapsed) = found;
     let mut warnings = Vec::new();
     let split = match found {
         Ok(s) => {
@@ -149,7 +153,9 @@ pub fn inputs(
         }
     };
     let mesh = Arc::new(main.mesh);
-    let (assembly, found) = match &split {
+    let (assembly, found) = match (&split, marked) {
+        (_, Some(a)) => (a, Found::Modules),
+        (split, None) => match split {
         Some(s) => {
             let a = Assembly::from_split(&mesh, s);
             // One shown value: its pieces give sources after the first.
@@ -159,14 +165,15 @@ pub fn inputs(
                 (assembly::Kind::Shown(_), _) | (_, true) => Found::Shells,
                 (assembly::Kind::Colors, false) => Found::List,
                 (assembly::Kind::Labeled, false) => Found::Selector,
-                (assembly::Kind::Modules, false) => Found::Modules,
+                (assembly::Kind::Modules | assembly::Kind::Marked, false) => Found::Modules,
             };
             (a, found)
         }
-        None => (
-            Assembly::shells(&mesh, part_param::shown_label(params).as_deref()),
-            Found::Shells,
-        ),
+            None => (
+                Assembly::shells(&mesh, part_param::shown_label(params).as_deref()),
+                Found::Shells,
+            ),
+        },
     };
     let parts = (assembly.parts.iter())
         .filter(|p| !p.reference)

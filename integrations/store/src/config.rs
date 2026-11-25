@@ -23,9 +23,40 @@ pub struct Config {
     pub update_check: bool,
     /// Save the values to the active parameter set when they change.
     pub autosave_sets: bool,
+    /// How a model with marks builds: `marked` (default) builds each marked
+    /// part one time from the model tree, `off` builds all models as
+    /// CoCAD 0.8 does. Other values read as `marked`.
+    pub copies: Copies,
     /// The cards of the right panel that the user closed, by title. One
     /// choice for all models.
     pub closed_cards: BTreeSet<String>,
+}
+
+/// The values of the config key `copies`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Copies {
+    /// All models build as in CoCAD 0.8.
+    Off,
+    /// A model with marks builds from its tree: each marked part one time.
+    #[default]
+    Marked,
+}
+
+impl Copies {
+    /// Reads a value of the key. Unknown values give the default.
+    pub fn parse(v: &str) -> Copies {
+        match v.trim() {
+            "off" => Copies::Off,
+            _ => Copies::Marked,
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Copies::Off => "off",
+            Copies::Marked => "marked",
+        }
+    }
 }
 
 impl Default for Config {
@@ -37,6 +68,7 @@ impl Default for Config {
             mcp: true,
             update_check: true,
             autosave_sets: false,
+            copies: Copies::Marked,
             closed_cards: BTreeSet::new(),
         }
     }
@@ -54,6 +86,23 @@ pub fn config_dir() -> Option<PathBuf> {
         std::env::var_os("XDG_CONFIG_HOME")
             .map(PathBuf::from)
             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))?
+    };
+    Some(base.join("cocad"))
+}
+
+/// Per-user cache folder: `%LOCALAPPDATA%` on Windows, `~/Library/Caches`
+/// on macOS, else `$XDG_CACHE_HOME` or `~/.cache`. CoCAD puts its files in
+/// the subfolder `cocad`. A file in it can go away at any time.
+pub fn cache_dir() -> Option<PathBuf> {
+    let base = if cfg!(windows) {
+        PathBuf::from(std::env::var_os("LOCALAPPDATA").or_else(|| std::env::var_os("APPDATA"))?)
+    } else if cfg!(target_os = "macos") {
+        PathBuf::from(std::env::var_os("HOME")?).join("Library/Caches")
+    } else {
+        std::env::var_os("XDG_CACHE_HOME")
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from)
+            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))?
     };
     Some(base.join("cocad"))
 }
@@ -96,6 +145,7 @@ impl Config {
                     "mcp" => c.mcp = v != "false",
                     "update_check" => c.update_check = v != "false",
                     "autosave_sets" => c.autosave_sets = v == "true",
+                    "copies" => c.copies = Copies::parse(&v),
                     "closed_cards" => {
                         c.closed_cards = (v.split(','))
                             .map(str::trim)
@@ -118,13 +168,14 @@ impl Config {
         let closed: Vec<&str> = self.closed_cards.iter().map(String::as_str).collect();
         format!(
             "openscad = {}\nopenscad_args = {}\ntheme = {}\nmcp = {}\nupdate_check = {}\n\
-             autosave_sets = {}\nclosed_cards = {}\n",
+             autosave_sets = {}\ncopies = {}\nclosed_cards = {}\n",
             self.binary,
             self.args,
             self.theme,
             self.mcp,
             self.update_check,
             self.autosave_sets,
+            self.copies.as_str(),
             closed.join(","),
         )
     }

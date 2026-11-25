@@ -8,6 +8,7 @@ publish = false
 [dependencies]
 cocad-export = { path = "../../libs/export" }
 cocad-geom = { path = "../../libs/geom" }
+cocad-model-tree = { path = "../../libs/model-tree" }
 cocad-params = { path = "../../libs/params" }
 cocad-store = { path = "../store" }
 anyhow = "1"

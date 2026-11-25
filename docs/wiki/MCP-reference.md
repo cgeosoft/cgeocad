@@ -56,6 +56,11 @@ The client starts `cocad mcp`. This process has no window. It sends each tool ca
 | `slice` | Slice the plate and return layers, filament, weight and a rough print time |
 | `set_view` | Change the tab, camera direction, projection, wireframe, grid, Layers view, part colors, explode, section cut and the layer of the Optimize tab. Start or stop the render of the Render tab |
 | `list_windows`, `select_window` | Choose a window when more than one is open |
+| `list_library` | List the modules of the [CoCAD library](Library): name, signature, text, values and an example. Needs no window |
+| `get_parts_list` | Get the [parts list](Parts-list) of the model: `{ "rows": [ { "key", "label", "size", "qty", "make", "facts" } ] }` |
+| `get_checks` | Get the checks of the model: `{ "findings": [ { "level", "code", "text", "facts" } ] }` |
+| `get_units` | Get the [units](Units) of the model: `{ "units": [ { "id", "fact", "fields": [ { "key", "type", "default", "value" } ] } ] }` |
+| `set_unit` | Set one value of a unit: `{ "unit", "key", "value" }`. The value goes to the `.yml` file and the model builds again. `null` removes the value |
 
 ## Behavior
 
@@ -124,6 +129,16 @@ For example, this call turns on the bed chamfer, puts the part "Clip" on its bes
 ### `slice`
 
 `slice` slices the plate of the Optimize tab, with the fixes. Given values (`layer_height`, `first_layer`, `line_width`, `walls`, `infill`, `solid_layers`, `speed`) also change the print settings of the window. The result has the layers, the path and filament length, the weight and a rough print time in minutes.
+
+### Parts list, checks and units
+
+- These tools read the marks of the [CoCAD library](Library) in the model. A model without marks gives empty lists and a `note`.
+- `facts` are the ids of the parts that a row or a check is about. They are the same in all three tools.
+- `value` in `get_units` is the value that the model used in the last build, as text.
+- `set_unit` checks the value against the type and the limits of the field. A bad value gives an error, and the file does not change. The `.scad` file never changes. With `"wait": true` (the default), the call returns the units after the build.
+- The tools wait for a running build, as `get_state` does.
+
+An AI assistant can design a model this way: read `list_library`, write the `.scad` file with its own file tools, call `build`, then read `get_parts_list`, `get_checks` and `view_model`.
 
 ### `set_view`: tab and layer
 

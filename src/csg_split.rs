@@ -644,20 +644,28 @@ struct Exported {
     temp: TempFiles,
 }
 
-/// Writes and parses the CSG tree of `file`. `None` when this parser cannot
-/// read it: the app can still show the shells, so that is no error.
+/// Writes and parses the CSG tree of `file`. `tree` is the text of the
+/// tree when the caller has it already, with the same `defines`. `None`
+/// when this parser cannot read it: the app can still show the shells, so
+/// that is no error.
 fn exported(
     cfg: &Config,
     file: &Path,
     defines: &[String],
+    tree: Option<&str>,
     cancel: &Arc<AtomicBool>,
 ) -> Result<Option<Exported>> {
     let file = openscad::absolute(file)?;
     let dir = file.parent().unwrap_or(Path::new("")).to_path_buf();
     let csg_path = temp_path("tree.csg");
     let temp = TempFiles(vec![csg_path.clone()]);
-    export_csg(cfg, &file, defines, &csg_path, cancel)?;
-    let text = std::fs::read_to_string(&csg_path).context("cannot read the CSG export")?;
+    let text = match tree {
+        Some(t) => t.to_string(),
+        None => {
+            export_csg(cfg, &file, defines, &csg_path, cancel)?;
+            std::fs::read_to_string(&csg_path).context("cannot read the CSG export")?
+        }
+    };
     let Ok(tree) = parse(text) else {
         return Ok(None);
     };
@@ -713,9 +721,10 @@ pub fn render(
     cfg: &Config,
     file: &Path,
     defines: &[String],
+    tree: Option<&str>,
     cancel: &Arc<AtomicBool>,
 ) -> Result<Option<Split>> {
-    let Some(mut e) = exported(cfg, file, defines, cancel)? else {
+    let Some(mut e) = exported(cfg, file, defines, tree, cancel)? else {
         return Ok(None);
     };
     let pieces = split(&e.tree, MAX_PIECES, LEVELS).unwrap_or_default();
@@ -757,9 +766,10 @@ pub fn render_references(
     cfg: &Config,
     file: &Path,
     defines: &[String],
+    tree: Option<&str>,
     cancel: &Arc<AtomicBool>,
 ) -> Result<Vec<Part>> {
-    let Some(mut e) = exported(cfg, file, defines, cancel)? else {
+    let Some(mut e) = exported(cfg, file, defines, tree, cancel)? else {
         return Ok(Vec::new());
     };
     let texts = reference_texts(&e);
@@ -797,8 +807,21 @@ pub fn find_parts(
     defines: &[String],
     cancel: &Arc<AtomicBool>,
 ) -> Result<Option<Split>> {
+    find_parts_in(cfg, file, params, defines, None, cancel)
+}
+
+/// `find_parts` with the text of the tree of `file`, when the caller has it
+/// already (with the same `defines`, see `crate::marks`).
+pub fn find_parts_in(
+    cfg: &Config,
+    file: &Path,
+    params: &[Param],
+    defines: &[String],
+    tree: Option<&str>,
+    cancel: &Arc<AtomicBool>,
+) -> Result<Option<Split>> {
     let only_references = |kind: Kind| -> Result<Option<Split>> {
-        let references = render_references(cfg, file, defines, cancel)?;
+        let references = render_references(cfg, file, defines, tree, cancel)?;
         Ok((!references.is_empty()).then_some(Split {
             references,
             kind,
@@ -807,7 +830,7 @@ pub fn find_parts(
     };
     if parts::needs_render(params) {
         let parts = parts::render(cfg, file, params, cancel)?;
-        let references = render_references(cfg, file, defines, cancel)?;
+        let references = render_references(cfg, file, defines, tree, cancel)?;
         return Ok(Some(Split {
             parts,
             references,
@@ -822,7 +845,7 @@ pub fn find_parts(
     if part_param::needs_render(params) {
         match part_param::render(cfg, file, params, cancel) {
             Ok(built) => {
-                let references = render_references(cfg, file, defines, cancel)?;
+                let references = render_references(cfg, file, defines, tree, cancel)?;
                 return Ok(Some(Split {
                     parts: built.parts,
                     references,
@@ -834,7 +857,7 @@ pub fn find_parts(
             }
             Err(_) if cancel.load(Ordering::Relaxed) => bail!("cancelled"),
             Err(e) => {
-                let mut split = render(cfg, file, defines, cancel)?.unwrap_or_default();
+                let mut split = render(cfg, file, defines, tree, cancel)?.unwrap_or_default();
                 let name = part_param::selector(params).map_or("part", |(p, _)| p.name.as_str());
                 split.notes.push(format!(
                     "The builds of the {name} values failed. The module split finds the parts: {e:#}"
@@ -847,7 +870,7 @@ pub fn find_parts(
         // Parts of the value that touch are one solid of the build. The
         // pieces of the module split can divide them: see `Kind::Shown`.
         let mut notes = Vec::new();
-        let pieces = match split_texts(cfg, file, defines, cancel)
+        let pieces = match split_texts(cfg, file, defines, tree, cancel)
             .and_then(|t| build_texts(cfg, &t.unwrap_or_default(), cancel))
         {
             Ok(meshes) => meshes.into_iter().flatten().collect(),
@@ -864,7 +887,7 @@ pub fn find_parts(
                 mesh,
             })
             .collect();
-        let references = render_references(cfg, file, defines, cancel)?;
+        let references = render_references(cfg, file, defines, tree, cancel)?;
         return Ok(Some(Split {
             parts,
             references,
@@ -873,7 +896,7 @@ pub fn find_parts(
             ..Split::default()
         }));
     }
-    render(cfg, file, defines, cancel)
+    render(cfg, file, defines, tree, cancel)
 }
 
 /// The .csg texts of the module split of `file`, one for each piece.
@@ -883,9 +906,10 @@ pub(crate) fn split_texts(
     cfg: &Config,
     file: &Path,
     defines: &[String],
+    tree: Option<&str>,
     cancel: &Arc<AtomicBool>,
 ) -> Result<Option<Vec<String>>> {
-    let Some(e) = exported(cfg, file, defines, cancel)? else {
+    let Some(e) = exported(cfg, file, defines, tree, cancel)? else {
         return Ok(None);
     };
     let pieces = split(&e.tree, MAX_PIECES, LEVELS).unwrap_or_default();
@@ -1282,7 +1306,7 @@ group() {
             let main = openscad::render(&cfg, &f, &[], &cancel);
             let main_time = start.elapsed();
             let start = std::time::Instant::now();
-            let parts = render(&cfg, &f, &[], &cancel);
+            let parts = render(&cfg, &f, &[], None, &cancel);
             let time = start.elapsed();
             println!("== {}", f.display());
             let csg = temp_path("test.csg");

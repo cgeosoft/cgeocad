@@ -25,6 +25,8 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
 mod fix_info;
+mod marks_job;
+mod marks_ui;
 mod optimize_tab;
 pub(crate) mod plugin_tabs;
 mod remote;
@@ -273,10 +275,17 @@ impl Camera {
 struct Rendered {
     mesh: Arc<Mesh>,
     info: Option<MeshInfo>,
-    /// The shells of the mesh.
+    /// The shells of the mesh, or the parts of the marks.
     assembly: Assembly,
     log: String,
     elapsed: Duration,
+    /// The marks of the model, when its tree has marks.
+    marks: Option<crate::marks::Marks>,
+    /// The text of the tree without marks, for the parts job.
+    tree: Option<String>,
+    /// The mesh is the view of the marks. The union build comes later
+    /// (`marks_job::UnionJob`).
+    union_later: bool,
 }
 
 struct RenderJob {
@@ -315,6 +324,16 @@ impl MeshInfo {
             open_edges: m.open_edges(),
         })
     }
+
+    /// The figures of the view of a model with marks. The open edges of
+    /// separate parts mean nothing: the union build gives them later.
+    fn of_view(m: &Mesh) -> Option<MeshInfo> {
+        m.bounds().map(|bounds| MeshInfo {
+            bounds,
+            volume: m.volume().abs(),
+            open_edges: 0,
+        })
+    }
 }
 
 /// The files that an export wrote, and a note (for example the parts that
@@ -339,6 +358,12 @@ pub struct App {
     assembly: Option<Arc<Assembly>>,
     assembly_rev: u64,
     parts_job: Option<PartsJob>,
+    /// The union build of a model whose view comes from its marks.
+    union_job: Option<marks_job::UnionJob>,
+    /// The marks of the model: the parts list, the checks and the units.
+    marks: Option<marks_job::MarkState>,
+    /// A change of a unit value that is not saved yet.
+    unit_edit: Option<marks_ui::UnitEdit>,
     view3d: view3d::View3d,
     info: Option<MeshInfo>,
     fit_pending: bool,
@@ -514,6 +539,9 @@ impl App {
             assembly: None,
             assembly_rev: 0,
             parts_job: None,
+            union_job: None,
+            marks: None,
+            unit_edit: None,
             view3d: Default::default(),
             info: None,
             fit_pending: true,
@@ -639,6 +667,8 @@ impl App {
                 self.sliced = None;
                 self.mesh_rev += 1;
                 self.cancel_parts();
+                self.cancel_union();
+                self.marks = None;
                 self.set_assembly(None);
                 self.view3d.new_model();
                 self.collapsed.clear();
@@ -871,37 +901,23 @@ impl App {
         if let Some(j) = self.parts_job.take() {
             j.cancel.store(true, Ordering::Relaxed);
         }
+        self.cancel_union();
         self.dirty_since = None;
-        let defines = params::defines(&self.params);
-        let params = self.params.clone();
         let cancel = Arc::new(AtomicBool::new(false));
         let (tx, rx) = channel();
+        let (utx, urx) = channel();
+        let input = marks_job::BuildInput {
+            cfg: self.cfg.clone(),
+            file,
+            params: self.params.clone(),
+            def: self.def.clone(),
+        };
         let c = cancel.clone();
-        let cfg = self.cfg.clone();
-        std::thread::spawn(move || {
-            let r = openscad::render(&cfg, &file, &defines, &c).map_err(|e| e.to_string());
-            if c.load(Ordering::Relaxed) {
-                let _ = tx.send(Err("cancelled".into()));
-                return;
-            }
-            // The shells and the checks can take a moment for a large mesh.
-            let r = r.map(|out| {
-                let mesh = Arc::new(out.mesh);
-                let label = crate::part_param::shown_label(&params);
-                let mut assembly = Assembly::shells(&mesh, label.as_deref());
-                // One shown part of a multicolor model: all shells take its color.
-                if let Some(color) = crate::parts::shown_color(&params, &out.log) {
-                    assembly.paint_all(color);
-                }
-                Rendered {
-                    info: MeshInfo::of(&mesh),
-                    mesh,
-                    assembly,
-                    log: out.log,
-                    elapsed: out.elapsed,
-                }
-            });
-            let _ = tx.send(r);
+        // The shells and the checks can take a moment for a large mesh.
+        std::thread::spawn(move || marks_job::run(input, tx, utx, c));
+        self.union_job = Some(marks_job::UnionJob {
+            rx: urx,
+            cancel: cancel.clone(),
         });
         self.job = Some(RenderJob {
             rx,
@@ -913,6 +929,12 @@ impl App {
 
     fn cancel_parts(&mut self) {
         if let Some(j) = self.parts_job.take() {
+            j.cancel.store(true, Ordering::Relaxed);
+        }
+    }
+
+    fn cancel_union(&mut self) {
+        if let Some(j) = self.union_job.take() {
             j.cancel.store(true, Ordering::Relaxed);
         }
     }
@@ -930,7 +952,7 @@ impl App {
     /// that shows one part of its multicolor list keeps the shells,
     /// in the color of that part. Call it after `self.log` has the log of
     /// the build.
-    fn color_parts(&mut self, params: Vec<Param>) {
+    fn color_parts(&mut self, params: Vec<Param>, tree: Option<String>) {
         self.cancel_parts();
         let Some(file) = self.file.clone() else {
             return;
@@ -947,7 +969,7 @@ impl App {
             "Finding the parts…"
         };
         self.start_parts_job(paint, note, move |cancel| {
-            crate::csg_split::find_parts(&cfg, &file, &params, &defines, cancel)
+            crate::csg_split::find_parts_in(&cfg, &file, &params, &defines, tree.as_deref(), cancel)
         });
     }
 
@@ -1021,6 +1043,8 @@ impl App {
     }
 
     fn poll(&mut self, ctx: &egui::Context) {
+        self.poll_union();
+        self.poll_unit_edit(ctx);
         if let Some(job) = &self.job
             && let Ok(r) = job.rx.try_recv()
         {
@@ -1031,8 +1055,13 @@ impl App {
                     self.mesh = Some(out.mesh);
                     self.mesh_rev += 1;
                     self.set_assembly(Some(out.assembly));
-                    self.log = out.log;
-                    self.color_parts(params);
+                    self.set_marks(out.marks);
+                    if out.union_later {
+                        self.log = "Building the whole model for the export…".into();
+                    } else {
+                        self.log = out.log;
+                        self.color_parts(params, out.tree);
+                    }
                     self.last_time = Some(out.elapsed);
                     self.error = None;
                     if self.fit_pending {
@@ -1321,7 +1350,10 @@ impl App {
     }
 
     fn can_export(&self) -> bool {
-        self.mesh.is_some() && self.job.is_none() && self.export_rx.is_none()
+        self.mesh.is_some()
+            && self.job.is_none()
+            && self.union_job.is_none()
+            && self.export_rx.is_none()
     }
 
     fn menu_bar(&mut self, ui: &mut egui::Ui) {
@@ -1919,6 +1951,7 @@ impl App {
             });
             ui.add_space(4.0);
             self.parts_card(ui);
+            self.marks_cards(ui);
             self.explode_card(ui);
         });
     }

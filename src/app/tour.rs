@@ -27,9 +27,9 @@ macro_rules! shot {
 }
 
 /// The step that also shows how to connect an MCP client.
-const CONNECT: usize = 8;
+const CONNECT: usize = 9;
 
-const STEPS: [Step; 10] = [
+const STEPS: [Step; 11] = [
     Step {
         title: "Welcome to CoCAD",
         intro: "View and change OpenSCAD models. OpenSCAD does the geometry in the background.",
@@ -86,6 +86,17 @@ const STEPS: [Step; 10] = [
             "Click a part to select it. Right click a part to focus on it or to change its color.",
         ],
         image: shot!("5-parts"),
+    },
+    Step {
+        title: "Parts list and units",
+        intro: "A model can name its parts with the CoCAD library. The Model tab then shows a parts list, the checks and the units.",
+        points: &[
+            "The Parts list has the groups Buy, Cut, Print and Own. Click a row to select its parts in the 3D view.",
+            "Checks shows the warnings and notes of the model. Click a check to see its parts.",
+            "Click a part of a unit to open the Unit card. A change goes to the .yml file of the model, not to the code.",
+            "Only the Print parts go to the plate of the Optimize tab. Open File > Examples > Marked parts to try it.",
+        ],
+        image: shot!("11-marks"),
     },
     Step {
         title: "Optimize for the printer",

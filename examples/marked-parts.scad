@@ -10,9 +10,7 @@ brackets = 2;        // [2:1:4]
 thickness = 18;      // [12, 15, 18]
 box = true;
 
-// The unit "shelf": a click on the shelf shows these fields.
-n = cocad_value("shelf", "brackets", brackets);
-w = cocad_value("shelf", "width", width);
+shelf();
 
 module bracket() cocad_part("Shelf bracket", make = "print", size = [depth - 10, 30, 150])
   color("#4e8fd6") difference() {
@@ -26,7 +24,12 @@ module bracket() cocad_part("Shelf bracket", make = "print", size = [depth - 10,
     translate([depth / 2, 15, -1]) cylinder(d = 4.5, h = 8, $fn = 16);
   }
 
-cocad_unit("shelf", [["brackets", "2:1:4", brackets], ["width", "300:10:1200", width]]) {
+// The unit "shelf": a click on the shelf shows these fields. CoCAD gives
+// the values of the unit to cocad_value(). Call it inside a module: a
+// top-level assignment does not see the values.
+module shelf() cocad_unit("shelf", [["brackets", "2:1:4", brackets], ["width", "300:10:1200", width]]) {
+  n = cocad_value("shelf", "brackets", brackets);
+  w = cocad_value("shelf", "width", width);
   if ((w - 60) / (n - 1) > 600) cocad_warn("span", "The span between the brackets is more than 600 mm. Add a bracket");
   cocad_note("wall", "Use wall plugs that suit the wall");
   // brackets, with two screws in the wall and one in the shelf each

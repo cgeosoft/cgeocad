@@ -570,13 +570,17 @@ impl App {
     pub(super) fn opt_inputs(&self) -> Option<Inputs> {
         if self.job.is_some()
             || self.parts_job.is_some()
+            || self.union_job.is_some()
             || (self.auto_render && self.dirty_since.is_some())
         {
             return None;
         }
         let names = crate::parts::names(&self.params);
+        // A model with marks: only the print parts and the unmarked
+        // geometry go to the plate.
+        let print = self.marks.as_ref().and_then(|m| m.print.clone());
         Some(Inputs {
-            assembly: self.assembly.clone()?,
+            assembly: print.or_else(|| self.assembly.clone())?,
             assembly_rev: self.assembly_rev,
             mesh: self.mesh.clone()?,
             // The parts of a multicolor part list are the colors of one object
@@ -598,7 +602,7 @@ impl App {
     /// True while a tool call waits for the outcome: the parts or the
     /// pipeline are not ready.
     pub(super) fn optimize_waits(&self) -> bool {
-        if self.parts_job.is_some() {
+        if self.parts_job.is_some() || self.union_job.is_some() {
             return true;
         }
         match self.opt_inputs() {

@@ -3,6 +3,8 @@
 //! features, the build of a model into a mesh and the CSG export.
 
 pub mod csg;
+pub mod library;
+pub mod shapes;
 pub mod parts;
 mod run;
 

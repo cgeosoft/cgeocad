@@ -120,6 +120,9 @@ pub enum Kind {
     /// module split of the value) give more solids, they replace the main
     /// mesh, for example for segments that touch.
     Shown(String),
+    /// A model with marks: each marked fact is one part with its name, the
+    /// shells of the unmarked geometry are "Other N" (see `crate::marks`).
+    Marked,
 }
 
 /// A part before the measurements.
@@ -288,7 +291,7 @@ impl Assembly {
     ) -> Assembly {
         let other = match kind {
             Kind::Colors | Kind::Labeled => leftover(main, cover),
-            Kind::Modules | Kind::Shown(_) => Mesh::default(),
+            Kind::Modules | Kind::Shown(_) | Kind::Marked => Mesh::default(),
         };
         let mut sources: Vec<Source> = match kind {
             Kind::Shown(label) if divides(parts, main) => (parts.iter())

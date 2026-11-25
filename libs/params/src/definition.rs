@@ -35,7 +35,12 @@
 //!   the OpenSCAD Customizer. CoCAD reads its text and its sets. The first
 //!   save of a set writes the `.yml` file. The `.json` file stays.
 //! - A save of a set writes only the `sets` block again. The other blocks
-//!   and their comments stay as they are.
+//!   and their comments stay as they are. A change of a unit value writes
+//!   only the `units` block again in the same way.
+//! - `plugins` (plugin id: exact version), `units` (unit id: key: value)
+//!   and `settings` (plugin id: key: value) are optional. `units` gives the
+//!   values of the units of the model (`cocad_unit` in the core SCAD
+//!   library). The `.scad` file keeps its defaults.
 
 use crate::params::{Param, Value};
 use anyhow::{Result, bail};
@@ -103,6 +108,21 @@ pub struct SetDef {
     pub values: Vec<(String, Json)>,
 }
 
+/// The values of one unit, or the settings of one plugin, in file order.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct KeyValues {
+    /// The unit id or the plugin id.
+    pub id: String,
+    /// Key and value. A value is a number, a bool or a text.
+    pub values: Vec<(String, Json)>,
+}
+
+impl KeyValues {
+    pub fn get(&self, key: &str) -> Option<&Json> {
+        self.values.iter().find(|(k, _)| k == key).map(|(_, v)| v)
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Definition {
     pub meta: Meta,
@@ -112,6 +132,12 @@ pub struct Definition {
     pub multicolor: bool,
     pub parts: Vec<PartDef>,
     pub sets: Vec<SetDef>,
+    /// The plugins of the model: id and exact library version.
+    pub plugins: Vec<(String, String)>,
+    /// The values of the units, by unit id.
+    pub units: Vec<KeyValues>,
+    /// The plugin settings of this model, by plugin id.
+    pub settings: Vec<KeyValues>,
     /// Problems that did not stop the read. CoCAD skips the bad entries.
     pub warnings: Vec<String>,
     /// The `.json` file in the OpenSCAD format that the definition comes
@@ -120,6 +146,38 @@ pub struct Definition {
 }
 
 impl Definition {
+    /// The values of the unit `id`.
+    pub fn unit(&self, id: &str) -> Option<&KeyValues> {
+        self.units.iter().find(|u| u.id == id)
+    }
+
+    /// Sets a value of a unit. `None` removes the key, and a unit without
+    /// keys goes away.
+    pub fn set_unit_value(&mut self, id: &str, key: &str, value: Option<Json>) {
+        let at = match self.units.iter().position(|u| u.id == id) {
+            Some(i) => i,
+            None => {
+                self.units.push(KeyValues {
+                    id: id.to_string(),
+                    values: Vec::new(),
+                });
+                self.units.len() - 1
+            }
+        };
+        let u = &mut self.units[at];
+        match (u.values.iter().position(|(k, _)| k == key), value) {
+            (Some(i), Some(v)) => u.values[i].1 = v,
+            (None, Some(v)) => u.values.push((key.to_string(), v)),
+            (Some(i), None) => {
+                u.values.remove(i);
+            }
+            (None, None) => {}
+        }
+        if self.units[at].values.is_empty() {
+            self.units.remove(at);
+        }
+    }
+
     pub fn set(&self, name: &str) -> Option<&SetDef> {
         self.sets.iter().find(|s| s.name == name)
     }
@@ -239,7 +297,7 @@ fn from_root(root: &Map<String, Json>) -> Result<Definition> {
     }
     for (key, value) in root {
         match key.as_str() {
-            "cocad" | "parts" | "sets" => {}
+            "cocad" | "parts" | "sets" | "plugins" | "units" | "settings" => {}
             k if META_KEYS.contains(&k) => {}
             "part_parameter" => match value.as_str().map(str::trim) {
                 Some(s) if !s.is_empty() => def.part_parameter = Some(s.to_string()),
@@ -286,7 +344,58 @@ fn from_root(root: &Map<String, Json>) -> Result<Definition> {
         }
         Some(_) => w.push("`sets` must be a mapping of set names".into()),
     }
+    match root.get("plugins") {
+        None | Some(Json::Null) => {}
+        Some(Json::Object(list)) => {
+            for (id, v) in list {
+                match text(v) {
+                    Some(version) => def.plugins.push((id.clone(), version)),
+                    None => w.push(format!("plugin `{id}` must have a version")),
+                }
+            }
+        }
+        Some(_) => w.push("`plugins` must be a mapping of plugin ids".into()),
+    }
+    def.units = key_values(root.get("units"), "units", "unit", w);
+    def.settings = key_values(root.get("settings"), "settings", "plugin", w);
     Ok(def)
+}
+
+/// A block `id: { key: value }` of `units` or `settings`.
+fn key_values(v: Option<&Json>, block: &str, what: &str, w: &mut Vec<String>) -> Vec<KeyValues> {
+    let mut out = Vec::new();
+    match v {
+        None | Some(Json::Null) => {}
+        Some(Json::Object(list)) => {
+            for (id, item) in list {
+                let mut kv = KeyValues {
+                    id: id.clone(),
+                    values: Vec::new(),
+                };
+                match item {
+                    Json::Null => {}
+                    Json::Object(values) => {
+                        for (k, v) in values {
+                            if matches!(v, Json::String(_) | Json::Number(_) | Json::Bool(_)) {
+                                kv.values.push((k.clone(), v.clone()));
+                            } else {
+                                w.push(format!(
+                                    "{what} `{id}`: `{k}` must be a number, a bool or a text"
+                                ));
+                            }
+                        }
+                    }
+                    _ => {
+                        w.push(format!("{what} `{id}` must be a mapping"));
+                        continue;
+                    }
+                }
+                out.push(kv);
+            }
+        }
+        Some(_) => w.push(format!("`{block}` must be a mapping of {what} ids")),
+    }
+    out
 }
 
 /// Text of a scalar. Numbers and booleans become text. Empty text is `None`.
@@ -615,6 +724,39 @@ fn sets_yaml(sets: &[SetDef]) -> String {
     out
 }
 
+/// A block of `units` or `settings`, with a line break at the end. Empty
+/// for no entries.
+fn key_values_yaml(name: &str, list: &[KeyValues]) -> String {
+    if list.is_empty() {
+        return String::new();
+    }
+    let mut out = format!("{name}:\n");
+    for u in list {
+        out += &format!("  {}:", key(&u.id));
+        if u.values.is_empty() {
+            out += " {}\n";
+            continue;
+        }
+        out += "\n";
+        for (k, v) in &u.values {
+            out += &format!("    {}: {}\n", key(k), value_yaml(v));
+        }
+    }
+    out
+}
+
+/// The `plugins` block, with a line break at the end. Empty for no plugins.
+fn plugins_yaml(list: &[(String, String)]) -> String {
+    if list.is_empty() {
+        return String::new();
+    }
+    let mut out = String::from("plugins:\n");
+    for (id, v) in list {
+        out += &format!("  {}: {}\n", key(id), scalar(v));
+    }
+    out
+}
+
 /// The full file.
 pub fn to_yaml(def: &Definition) -> String {
     let mut out = format!("# yaml-language-server: $schema={SCHEMA_URL}\ncocad: {VERSION}\n");
@@ -641,10 +783,16 @@ pub fn to_yaml(def: &Definition) -> String {
             }
         }
     }
-    let sets = sets_yaml(&def.sets);
-    if !sets.is_empty() {
-        out += "\n";
-        out += &sets;
+    for block in [
+        plugins_yaml(&def.plugins),
+        key_values_yaml("units", &def.units),
+        key_values_yaml("settings", &def.settings),
+        sets_yaml(&def.sets),
+    ] {
+        if !block.is_empty() {
+            out += "\n";
+            out += &block;
+        }
     }
     out
 }
@@ -655,14 +803,14 @@ fn top_level(line: &str) -> bool {
     line.starts_with(|c: char| !c.is_whitespace() && c != '#')
 }
 
-/// `text` with the `sets` block replaced by `block`. Blank lines and
-/// comments at the start of the line after the block stay: they belong to
-/// the next key. `None` when the file has no `sets:` line at the start of a
-/// line.
-fn splice(text: &str, block: &str) -> Option<String> {
+/// `text` with the block of the root key `name` replaced by `block`. Blank
+/// lines and comments at the start of the line after the block stay: they
+/// belong to the next key. `None` when the file has no `<name>:` line at the
+/// start of a line.
+fn splice(text: &str, name: &str, block: &str) -> Option<String> {
     let lines: Vec<&str> = text.split_inclusive('\n').collect();
     let start = lines.iter().position(|l| {
-        l.strip_prefix("sets")
+        l.strip_prefix(name)
             .map(str::trim_start)
             .is_some_and(|r| r.starts_with(':'))
     })?;
@@ -687,10 +835,35 @@ fn splice(text: &str, block: &str) -> Option<String> {
 /// text of the file, `None` when there is no file. An old `.yml` text keeps
 /// all its other lines. A new file gets all of `def`.
 pub fn sets_text(old: Option<&str>, def: &Definition) -> Result<String> {
-    let block = sets_yaml(&def.sets);
+    block_text(old, def, "sets", &sets_yaml(&def.sets), |a, b| {
+        a.sets == b.sets
+    })
+}
+
+/// The text of the definition file with the unit values of `def`, as
+/// `sets_text` does it for the sets. All other lines stay.
+pub fn units_text(old: Option<&str>, def: &Definition) -> Result<String> {
+    block_text(
+        old,
+        def,
+        "units",
+        &key_values_yaml("units", &def.units),
+        |a, b| a.units == b.units,
+    )
+}
+
+/// The text of the file with the root block `name` replaced by `block`.
+/// `same` tells when two definitions have the same block.
+fn block_text(
+    old: Option<&str>,
+    def: &Definition,
+    name: &str,
+    block: &str,
+    same: fn(&Definition, &Definition) -> bool,
+) -> Result<String> {
     Ok(match old {
         Some(old) => {
-            let spliced = splice(old, &block).or_else(|| {
+            let spliced = splice(old, name, block).or_else(|| {
                 if block.is_empty() {
                     return Some(old.to_string());
                 }
@@ -701,36 +874,40 @@ pub fn sets_text(old: Option<&str>, def: &Definition) -> Result<String> {
                 if !t.trim().is_empty() {
                     t.push('\n');
                 }
-                t += &block;
+                t += block;
                 Some(t)
             });
             // The result must read back with the same blocks and the new
             // sets. If not (for example a file in the JSON style), all of
             // the file is written again.
-            let want = parse(old, false)?;
+            let mut full = parse(old, false)?;
+            match name {
+                "units" => full.units = def.units.clone(),
+                _ => full.sets = def.sets.clone(),
+            }
             match spliced {
                 Some(t)
-                    if parse(&t, false)
-                        .is_ok_and(|d| d.sets == def.sets && same_but_sets(&d, &want)) =>
+                    if parse(&t, false).is_ok_and(|d| same(&d, def) && same_blocks(&d, &full)) =>
                 {
                     t
                 }
-                _ => {
-                    let mut full = want;
-                    full.sets = def.sets.clone();
-                    to_yaml(&full)
-                }
+                _ => to_yaml(&full),
             }
         }
         None => to_yaml(def),
     })
 }
 
-fn same_but_sets(a: &Definition, b: &Definition) -> bool {
+/// True when all blocks but the warnings and the source are equal.
+fn same_blocks(a: &Definition, b: &Definition) -> bool {
     a.meta == b.meta
         && a.part_parameter == b.part_parameter
         && a.multicolor == b.multicolor
         && a.parts == b.parts
+        && a.sets == b.sets
+        && a.plugins == b.plugins
+        && a.units == b.units
+        && a.settings == b.settings
 }
 
 #[cfg(test)]
@@ -751,7 +928,16 @@ mod tests {
             .collect();
         keys.sort_unstable();
         let mut known: Vec<&str> = META_KEYS.to_vec();
-        known.extend(["cocad", "part_parameter", "multicolor", "parts", "sets"]);
+        known.extend([
+            "cocad",
+            "part_parameter",
+            "multicolor",
+            "parts",
+            "sets",
+            "plugins",
+            "units",
+            "settings",
+        ]);
         known.sort_unstable();
         assert_eq!(keys, known);
     }
