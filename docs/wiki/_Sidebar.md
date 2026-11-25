@@ -21,6 +21,10 @@
 - [Export](Export)
 - [Multicolor prints](Multicolor-prints)
 
+**Projects**
+
+- [Projects](Projects)
+
 **More**
 
 - [AI assistant](AI-assistant)
@@ -37,6 +41,7 @@
 - [Write models for CoCAD](Write-models-for-CoCAD)
 - [Library](Library)
 - [Model definition](Model-definition)
+- [Project file](Project-file)
 - [How CoCAD finds the parts](How-CoCAD-finds-the-parts)
 - [OpenSCAD engine and files](OpenSCAD-engine-and-files)
 - [Build from source](Build-from-source)

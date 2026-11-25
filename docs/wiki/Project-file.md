@@ -2,7 +2,7 @@
 
 *Advanced topic. This page is for persons who write project files or tools for them.*
 
-*Draft. The crate `libs/scene` reads and writes this format. The app does not open project files yet.*
+*The crate `libs/scene` reads and writes this format. The command line uses it: see [Projects](Projects) and [Command line](Command-line#projects). The window does not open project files yet.*
 
 A project is a folder with a `.cocad` file. The file is YAML. It lists the objects of the project, their places and values, the scenes and the saved views. The objects are OpenSCAD models, mesh files and boxes.
 
@@ -178,7 +178,9 @@ plugins:
 - `sha256` is the SHA-256 of the plugin package, in 64 lower case hex digits.
 - The plugins are sorted by id.
 - CoCAD tells when a version in the lock file is not in the range of the project, or when a plugin of the project is not in the lock file.
-- Opening a project never installs a plugin.
+- For a plugin that is part of CoCAD, `sha256` is the SHA-256 of its manifest and its SCAD library files.
+- CoCAD writes the lock file when it saves a project with included plugins.
+- Opening a project never installs a plugin. CoCAD includes the plugins of a project only when the user accepts them. In the command line, this is the option `--include-plugins`. The lock file does not accept plugins.
 
 ## Save
 
