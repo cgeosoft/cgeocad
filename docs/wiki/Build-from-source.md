@@ -120,6 +120,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `assets/examples/` | Thumbnails of the examples (`scripts/example-thumbs.sh`), embedded in the binary |
 | `assets/guide/` | Screenshots (`scripts/guide-shots.sh`) and before and after pictures of the guide [Prepare a model for printing](Prepare-a-model-for-printing) |
 | `docs/wiki/` | The source of these wiki pages. `scripts/publish-wiki.sh` copies them to the GitHub wiki. |
+| `libs/plugin-sdk/`, `integrations/plugin-wasm/`, `integrations/plugin-store/` | The plugin SDK, the `wasm` loader and the plugin store. See [Plugin development](Plugin-development) |
 
 Stack: Rust 2024, `eframe`/`egui` 0.31 with the `glow` (OpenGL 3.3) backend and an own renderer in an egui paint callback. `glam` for math, `zip` for 3MF, `rfd` for file dialogs.
 

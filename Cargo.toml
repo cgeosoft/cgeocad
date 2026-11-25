@@ -33,6 +33,10 @@ members = [
     "integrations/plugin-wasm",
     "integrations/plugin-store",
     "libs/plugin-sdk",
+    "plugins/slotted-angle/wasm",
+    "plugins/cabinet/wasm",
+    "plugins/sheet-cut/wasm",
+    "plugins/price-list/wasm",
     "app/session",
 ]
 resolver = "3"

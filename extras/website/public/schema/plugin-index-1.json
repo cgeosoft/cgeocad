@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cocad.cgeosoft.com/schema/plugin-index-1.json",
+  "title": "CoCAD plugin index, version 1",
+  "description": "The file plugins/index-1.json of the website. It lists the plugins of the store and their packages. CoCAD checks the SHA-256 and the signature of a package before it installs it.",
+  "type": "object",
+  "required": ["cocad_plugin_index", "plugins"],
+  "additionalProperties": false,
+  "properties": {
+    "cocad_plugin_index": {
+      "description": "The version of this format.",
+      "const": 1
+    },
+    "plugins": {
+      "description": "The plugins.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/plugin" }
+    }
+  },
+  "$defs": {
+    "plugin": {
+      "type": "object",
+      "required": ["id", "versions"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "The plugin id.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$"
+        },
+        "name": {
+          "description": "The name for the user.",
+          "type": "string"
+        },
+        "description": {
+          "description": "One sentence about the plugin.",
+          "type": "string"
+        },
+        "versions": {
+          "description": "The published versions.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/version" }
+        }
+      }
+    },
+    "version": {
+      "type": "object",
+      "required": ["version", "api", "url", "sha256", "size"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "description": "The version of the plugin: three numbers.",
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "api": {
+          "description": "The contract version that the plugin uses, for example 0.1.",
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$"
+        },
+        "url": {
+          "description": "The URL of the package: https, or a path relative to the index.",
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "description": "The SHA-256 of the package: 64 lower case hex digits.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "size": {
+          "description": "The size of the package in bytes.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "license": {
+          "description": "The licence of the plugin, for example an SPDX identifier.",
+          "type": "string"
+        },
+        "signature": {
+          "description": "The text of the minisign signature (ed25519) of the package. Empty: not signed.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}

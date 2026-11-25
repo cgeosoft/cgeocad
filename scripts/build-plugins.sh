@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Builds the plugins as WebAssembly modules and writes their store packages
+# dist/plugins/<id>-<version>.cocad-plugin (a zip with plugin.toml,
+# plugin.wasm, scad/, data/, templates/, examples/).
+#
+# The modules come from the wrapper crates plugins/<id>/wasm with the target
+# wasm32-unknown-unknown and the profile "plugin" (release, opt-level "s",
+# full LTO, strip). The build has its own target folder target/plugins.
+# Keep the profile in sync with PROFILE in suite/checks/plugin-wasm/src/lib.rs.
+#
+# Usage: scripts/build-plugins.sh [id ...]      (default: all plugins)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+target=wasm32-unknown-unknown
+ids=("$@")
+if [ ${#ids[@]} -eq 0 ]; then
+    ids=()
+    for d in plugins/*/wasm; do
+        ids+=("$(basename "$(dirname "$d")")")
+    done
+fi
+
+if ! rustup target list --installed 2>/dev/null | grep -qx "$target"; then
+    echo "The Rust target $target is missing. Install it: rustup target add $target" >&2
+    exit 1
+fi
+
+packages=()
+for id in "${ids[@]}"; do
+    [ -f "plugins/$id/wasm/Cargo.toml" ] || { echo "No wrapper crate plugins/$id/wasm" >&2; exit 1; }
+    packages+=(-p "cocad-plugin-$id-wasm")
+done
+
+cargo build --offline --target "$target" --target-dir target/plugins \
+    --config 'profile.plugin.inherits="release"' \
+    --config 'profile.plugin.opt-level="s"' \
+    --config 'profile.plugin.lto=true' \
+    --config 'profile.plugin.codegen-units=1' \
+    --config 'profile.plugin.strip=true' \
+    --config 'profile.plugin.panic="abort"' \
+    --profile=plugin "${packages[@]}"
+
+cargo build --offline --quiet -p cocad-plugin-store --example plugin-tool
+tool=target/debug/examples/plugin-tool
+mkdir -p dist/plugins
+for id in "${ids[@]}"; do
+    wasm=target/plugins/$target/plugin/cocad_plugin_${id//-/_}_wasm.wasm
+    printf '%s: module %s bytes\n' "$id" "$(stat -c %s "$wasm")"
+    "$tool" pack "plugins/$id" "$wasm" dist/plugins
+done

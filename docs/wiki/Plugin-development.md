@@ -1,0 +1,122 @@
+# Plugin development
+
+*Advanced topic. This page is for plugin authors and developers.*
+
+**State:** the SDK (`libs/plugin-sdk`), the `wasm` loader (`integrations/plugin-wasm`) and the store logic (`integrations/plugin-store`) are in the repository with tests. The app does not use them yet. The window, the store window and the commands `cocad plugin ...` come later in phase 5.
+
+A CoCAD plugin is a Rust crate that implements the `Plugin` trait of `cocad-plugin-api`. The same source compiles two ways:
+
+- As a Rust crate. CoCAD links it into the app (the `builtin` loader). Use this for fast debug and normal tests.
+- As a WebAssembly module. CoCAD runs it in a sandbox (the `wasm` loader). The store gives plugins in this form.
+
+A plugin can also bring a SCAD library, data files and templates. A plugin with only a SCAD library needs no code (`runtime = "none"`).
+
+## Files of a plugin
+
+```
+plugins/<id>/
+  plugin.toml          the manifest
+  Cargo.toml           the plugin crate (pure, no WASM code)
+  src/                 the Plugin implementation
+  scad/cocad/<id>.scad the SCAD library: use <cocad/<id>.scad>
+  data/                data files of the manifest
+  templates/           .scad files for the start page
+  examples/            example models
+  wasm/                a small cdylib crate for the module
+```
+
+The crate of the plugin depends only on `cocad-plugin-api` and on other crates of `libs/`. It does no I/O. All access to the outside goes through the `Host` that each call gets: log, progress, store, shape meshes, OpenSCAD builds and fetch.
+
+## The WASM wrapper crate
+
+The folder `plugins/<id>/wasm/` has a crate of type `cdylib` with one line of code:
+
+```rust
+cocad_plugin_sdk::export_plugin!(cocad_plugin_slotted_angle::SlottedAngle);
+```
+
+The type must implement `Plugin` and `Default`. On other targets than `wasm32` the macro makes nothing, so `cargo test --workspace` builds the crate on the host.
+
+## Build the modules and the packages
+
+```bash
+rustup target add wasm32-unknown-unknown    # one time
+scripts/build-plugins.sh                    # all plugins
+scripts/build-plugins.sh slotted-angle      # one plugin
+```
+
+The script builds each wrapper crate for `wasm32-unknown-unknown` with the profile `plugin` (release, `opt-level = "s"`, full LTO, strip) in `target/plugins/`. Then it writes the store package `dist/plugins/<id>-<version>.cocad-plugin`.
+
+The package is a zip file:
+
+| Path | Content |
+|---|---|
+| `plugin.toml` | The manifest, with `runtime = "wasm"` (or `"none"`) |
+| `plugin.wasm` | The module |
+| `scad/` | The SCAD library |
+| `data/`, `templates/`, `examples/`, `docs/` | The other files |
+| `README.md`, `LICENSE` | Text for the user |
+
+Other paths are refused. The same files give the same bytes, so a package has a stable SHA-256.
+
+## The index and the signatures
+
+```bash
+scripts/make-plugin-index.sh                         # unsigned
+COCAD_PLUGIN_KEY=path/to/key scripts/make-plugin-index.sh
+```
+
+The script writes `dist/plugins/index-1.json`. Each version has the contract version, the URL, the SHA-256, the size, the licence and the minisign signature. The JSON Schema is `https://cocad.cgeosoft.com/schema/plugin-index-1.json`. With `COCAD_PLUGIN_KEY`, the script signs each package with `minisign -S` first. The signing key is not in the repository.
+
+CoCAD installs a package only when the SHA-256 and the signature agree with the index and the store key. A changed byte stops the install.
+
+## Rules for a SCAD library from the store
+
+A library uses only its own folder and the core library:
+
+- `include` and `use` of `cocad/core.scad`, `cocad/core/...`, `cocad/<id>.scad`, `cocad/<id>/...` or a file of the package relative to the file.
+- `import` and `surface` of a file of the package relative to the file, with a plain text path.
+- No absolute paths, no `..`, no files of other plugins.
+
+Templates and examples are models of the user. They can use other plugins, but also without absolute paths and `..`.
+
+## Develop with `cocad plugin dev`
+
+`cocad plugin dev <folder>` (planned) loads a plugin from a folder with the layout of a package and loads it again after each change. Put the module at `<folder>/plugin.wasm`, or give the file of `scripts/build-plugins.sh`. A dev plugin has no signature check, because you chose the folder. The SCAD check shows its findings as warnings.
+
+## The guest ABI
+
+The module is a plain core module, not a WebAssembly component. Version 1 of the ABI:
+
+| Export | Type | What it does |
+|---|---|---|
+| `memory` | memory | The linear memory |
+| `cocad_abi` | `() -> i32` | Gives 1 |
+| `cocad_alloc` | `(len) -> ptr` | Gives a buffer. 0: no memory |
+| `cocad_free` | `(ptr, len)` | Releases a buffer |
+| `cocad_call` | `(op, ptr, len) -> i64` | Runs one function of the contract |
+
+The ops are 1 `describe`, 2 `analyze`, 3 `panel`, 4 `event`, 5 `act` and 6 `document`. The input is JSON: `{}`, `{ "facts", "settings" }`, `{ "id", "state" }`, `{ "id", "event", "state" }` or `{ "id", "input" }`. The result of `cocad_call` is the pointer (high 32 bits) and the length (low 32 bits) of the reply. The reply starts with a tag byte: 0 and the JSON value, or 1 and the JSON of a failure `{ "code", "text" }`.
+
+The imports of the module `cocad` are the host functions of the contract: `log`, `progress`, `store_get`, `store_set`, `shape_mesh`, `build_scad` and `fetch`. The JSON shapes are those of the serde types of `cocad-plugin-api`. Thus the WIT file `libs/plugin-api/wit/cocad-plugin.wit` stays the description of the contract.
+
+The SDK makes all of this. A plugin author writes only the `Plugin` implementation.
+
+## The sandbox
+
+| Limit | Value |
+|---|---|
+| Files, clock, network, processes | None. No WASI imports |
+| Memory of one instance | 256 MB (the host can change it) |
+| Time of one call | 10 s (the host can change it) |
+| Cancel | `progress` gives `false`. The plugin has 200 ms to return |
+| `fetch` | Only `https` URLs of the hosts in `[permissions] net` |
+| `build_scad` | Only with `[permissions] engine = true` |
+
+A trap, a timeout or too much memory stops only that instance of the plugin. The call gives a failure with the code `trap`, `timeout`, `memory` or `cancelled`, and the host can make a new instance. The geometry does not depend on plugin code, because it comes from OpenSCAD.
+
+`analyze` must be pure: the same facts and settings give the same result. The host can run more instances of one module at the same time, for example for the layers of the slicer. Each instance starts with `Default::default()`.
+
+## Tests
+
+Test a plugin as a normal Rust crate in `suite/checks/<id>/`. The checks in `suite/checks/plugin-wasm/` build the modules and compare them with the builtin plugins: the JSON of all functions must be equal.
