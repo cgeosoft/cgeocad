@@ -4,7 +4,7 @@ use crate::check::{self, Bolt, BoltState, Collision};
 use crate::marks::{self, Angle};
 use crate::plan::{Plan, plan_beams};
 use crate::settings::Settings;
-use cocad_plugin_api::{Analysis, Fact, Finding, Level, Make, MaterialUse, Overlay, PartRow};
+use cgeocad_plugin_api::{Analysis, Fact, Finding, Level, Make, MaterialUse, Overlay, PartRow};
 
 /// All results of one analysis.
 #[derive(Clone, Debug)]

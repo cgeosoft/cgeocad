@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=CoCAD
+Name=CgeoCAD
 GenericName=Parametric CAD
 Comment=View OpenSCAD models, edit parameters, export and preview slices
-Exec=cocad %f
-Icon=cocad
+Exec=cgeocad %f
+Icon=cgeocad
 Terminal=false
 Categories=Graphics;3DGraphics;Engineering;
 MimeType=application/x-openscad;
-StartupWMClass=cocad
+StartupWMClass=cgeocad

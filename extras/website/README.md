@@ -1,6 +1,6 @@
-# CoCAD website
+# CgeoCAD website
 
-Static site for <https://cocad.cgeosoft.com>. It uses plain HTML, CSS and JavaScript, with no build step and no library. It sets no cookies, and it loads fonts from its own domain. PostHog analytics run only after consent.
+Static site for <https://cad.cgeosoft.com>. It uses plain HTML, CSS and JavaScript, with no build step and no library. It sets no cookies, and it loads fonts from its own domain. PostHog analytics run only after consent.
 
 The look follows the Portfolio website (`portfolio/extras/website`). The colors follow `src/ui.rs`.
 
@@ -41,7 +41,7 @@ The chat text is scripted. The tool names and the numbers are real. The page dra
 
 ## Screenshots
 
-The files `images/screen-*.jpg` are screenshots of the app at 1600 × 1040, in the dark theme. `scripts/website-shots.sh` makes all of them on a private display (`:39`), as the `gui-test` skill does. The render shot takes some minutes. The Optimize tab shots use `examples/desk-dock.scad` with all print fixes on, Auto orientation, the split that CoCAD proposes and a 250 × 220 mm print area. The Export shot uses `examples/lid-box.scad` in the Optimize tab, with the menu of Export 3MF open. `scripts/website-shots.sh fixinfo` makes the shot with the info window of a fix. The six fix pictures of the Optimize section come from `assets/fixes/` (`scripts/showcase-shots.sh`). After a change, run `scripts/website-assets.py --images-only`.
+The files `images/screen-*.jpg` are screenshots of the app at 1600 × 1040, in the dark theme. `scripts/website-shots.sh` makes all of them on a private display (`:39`), as the `gui-test` skill does. The render shot takes some minutes. The Optimize tab shots use `examples/desk-dock.scad` with all print fixes on, Auto orientation, the split that CgeoCAD proposes and a 250 × 220 mm print area. The Export shot uses `examples/lid-box.scad` in the Optimize tab, with the menu of Export 3MF open. `scripts/website-shots.sh fixinfo` makes the shot with the info window of a fix. The six fix pictures of the Optimize section come from `assets/fixes/` (`scripts/showcase-shots.sh`). After a change, run `scripts/website-assets.py --images-only`.
 
 ## Behavior
 
@@ -59,9 +59,9 @@ The files `images/screen-*.jpg` are screenshots of the app at 1600 × 1040, in t
 
 - `analytics.js` loads PostHog from the EU cloud only after the visitor accepts. Before that, the page makes no request to PostHog.
 - PostHog runs with `localStorage` persistence, so the site sets no cookies. Autocapture, page view autocapture, session recording, surveys and feature flags are off.
-- The events are `page_view`, `download_clicked` (os, type) and `demo_prompt` (model). Each event has `site: cocad` and `consent_version`.
+- The events are `page_view`, `download_clicked` (os, type) and `demo_prompt` (model). Each event has `site: cgeocad` and `consent_version`.
 - The `before_send` hook drops other events and removes all properties that `PROPERTIES` does not list, such as the page address and the referrer.
-- `cocad_consent_v2` stores the value, the time, the source and the notice version. The choice lasts 12 months. A choice for an older `NOTICE_VERSION` does not count. The footer `analytics` button opens the box again.
+- `cgeocad_consent_v2` stores the value, the time, the source and the notice version. The choice lasts 12 months. A choice for an older `NOTICE_VERSION` does not count. The footer `analytics` button opens the box again.
 - When you add a service, event, property or storage key, update `public/privacy/index.html` and `PROPERTIES`.
 - `bun test` in `extras/website` runs the consent tests. They use a fake browser and reach no vendor.
 
@@ -83,9 +83,9 @@ This command also applies `_headers`.
 ## Deploy
 
 1. Run `wrangler login`, or set `CLOUDFLARE_API_TOKEN`.
-2. Make the project one time: `wrangler pages project create cocad --production-branch main`.
+2. Make the project one time: `wrangler pages project create cgeocad --production-branch main`.
 3. Deploy: `bun run deploy`, from `extras/website`. This runs `deploy.sh`, which writes the PostHog key into a staged copy. Without a key, analytics stay off and the box does not show.
-4. In the Cloudflare dashboard, open **Workers & Pages > cocad > Custom domains** and add `cocad.cgeosoft.com`.
+4. In the Cloudflare dashboard, open **Workers & Pages > cgeocad > Custom domains** and add `cad.cgeosoft.com`.
 
 Use `deploy.sh`, not a git build. A git build has no PostHog key.
 

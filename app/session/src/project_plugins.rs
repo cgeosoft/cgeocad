@@ -11,16 +11,16 @@
 //! - The `.yml` of a single model includes its plugins, as in Phase 3.
 //! - An included plugin puts its SCAD library on the library path of
 //!   OpenSCAD and analyzes the facts of the objects.
-//! - `save` writes `<name>.cocad.lock` with the versions of the included
+//! - `save` writes `<name>.cgeocad.lock` with the versions of the included
 //!   plugins and a SHA-256 of each package (for a builtin plugin: of its
 //!   manifest and its SCAD library files).
 
 use crate::plugin_store::{Available, Origin, available, newest_in, package_of};
 use crate::project::{Note, ProjectSession, write_atomic};
 use anyhow::Result;
-use cocad_plugin_host::{Included, Layers, Package, PluginHost, write_libraries};
-use cocad_scene::Version;
-use cocad_scene::lock::{Lock, Locked, lock_file_name};
+use cgeocad_plugin_host::{Included, Layers, Package, PluginHost, write_libraries};
+use cgeocad_scene::Version;
+use cgeocad_scene::lock::{Lock, Locked, lock_file_name};
 use std::path::{Path, PathBuf};
 
 /// The plugin state of a session.
@@ -37,9 +37,9 @@ pub(crate) struct Plugins {
 
 impl Plugins {
     pub(crate) fn read_model_yml(&mut self, scad: &Path) {
-        let yml = cocad_params::definition::path_for(scad);
+        let yml = cgeocad_params::definition::path_for(scad);
         let text = std::fs::read_to_string(yml).unwrap_or_default();
-        self.model = Some(cocad_plugin_host::included_in_yml(&text));
+        self.model = Some(cgeocad_plugin_host::included_in_yml(&text));
     }
 }
 
@@ -48,7 +48,7 @@ impl Plugins {
 pub enum PluginState {
     /// The plugin is included: its library is on the path and it analyzes.
     Included { id: String, version: String },
-    /// The project lists the plugin and CoCAD has a version in the range,
+    /// The project lists the plugin and CgeoCAD has a version in the range,
     /// but the user did not accept it yet.
     NotAccepted {
         id: String,
@@ -56,13 +56,13 @@ pub enum PluginState {
         /// "This project uses Slotted angle 0.1. Include it?"
         notice: String,
     },
-    /// CoCAD has a version that is not in the range of the project.
+    /// CgeoCAD has a version that is not in the range of the project.
     OtherVersion {
         id: String,
         wanted: String,
         have: String,
     },
-    /// CoCAD does not know the plugin.
+    /// CgeoCAD does not know the plugin.
     Unknown { id: String },
 }
 
@@ -80,7 +80,7 @@ impl PluginState {
 /// The SHA-256 of a package for the lock file, in 64 hex digits: of the
 /// manifest and the SCAD library files, in name order.
 pub fn package_sha256(p: &Package) -> String {
-    let mut h = cocad_plugin_sdk::hash::Sha256::new();
+    let mut h = cgeocad_plugin_sdk::hash::Sha256::new();
     h.update(p.manifest_text.as_bytes());
     let mut files = p.library_files();
     files.sort_by(|a, b| a.0.cmp(&b.0));
@@ -90,14 +90,14 @@ pub fn package_sha256(p: &Package) -> String {
         h.update(&[0]);
         h.update(&bytes);
     }
-    cocad_plugin_sdk::hash::hex(&h.finish())
+    cgeocad_plugin_sdk::hash::hex(&h.finish())
 }
 
 /// The folder where the SCAD libraries of the plugins go.
 fn library_base() -> PathBuf {
-    cocad_store::cache_dir()
+    cgeocad_store::cache_dir()
         .map(|c| c.join("lib"))
-        .unwrap_or_else(|| std::env::temp_dir().join("cocad-lib"))
+        .unwrap_or_else(|| std::env::temp_dir().join("cgeocad-lib"))
 }
 
 impl ProjectSession {
@@ -116,7 +116,7 @@ impl ProjectSession {
     }
 
     /// The state of each plugin of the project, in file order. The versions
-    /// that CoCAD has are the builtin and the installed ones
+    /// that CgeoCAD has are the builtin and the installed ones
     /// (`plugin_store::available`).
     pub fn plugin_states(&self) -> Vec<PluginState> {
         if let Some(model) = &self.plugins.model {
@@ -170,7 +170,7 @@ impl ProjectSession {
                         .unwrap_or_else(|| id.clone());
                     let notice = format!(
                         "This project uses {name} {}. Include it?",
-                        cocad_plugin_host::short_version(&version)
+                        cgeocad_plugin_host::short_version(&version)
                     );
                     PluginState::NotAccepted {
                         id: id.clone(),
@@ -201,10 +201,10 @@ impl ProjectSession {
                 PluginState::NotAccepted { notice, .. } => out.push(Note::info(None, notice)),
                 PluginState::OtherVersion { id, wanted, have } => out.push(Note::warning(
                     None,
-                    format!("the project needs {id} {wanted}, but CoCAD has {have}"),
+                    format!("the project needs {id} {wanted}, but CgeoCAD has {have}"),
                 )),
                 PluginState::Unknown { id } => {
-                    out.push(Note::warning(None, format!("CoCAD has no plugin `{id}`")))
+                    out.push(Note::warning(None, format!("CgeoCAD has no plugin `{id}`")))
                 }
             }
         }
@@ -219,7 +219,7 @@ impl ProjectSession {
     }
 
     /// The problems of the lock file against the project and against the
-    /// versions that CoCAD has. Empty when there is no lock file.
+    /// versions that CgeoCAD has. Empty when there is no lock file.
     pub fn lock_problems(&self) -> Vec<String> {
         let Some(lock) = &self.plugins.lock else {
             return Vec::new();
@@ -230,7 +230,7 @@ impl ProjectSession {
         for l in &lock.plugins {
             if !available(&l.id).iter().any(|a| a.version == l.version) {
                 out.push(format!(
-                    "the lock file has `{}` {}, but CoCAD does not have this version",
+                    "the lock file has `{}` {}, but CgeoCAD does not have this version",
                     l.id, l.version
                 ));
             }
@@ -320,7 +320,7 @@ impl ProjectSession {
         let included = self.included_plugins();
         let obj = object.and_then(|id| self.project.object(id));
         for id in included.keys() {
-            let get = |m: &cocad_scene::Nested| match m.get(id) {
+            let get = |m: &cgeocad_scene::Nested| match m.get(id) {
                 Some(serde_json::Value::Object(o)) => o.clone(),
                 _ => serde_json::Map::new(),
             };

@@ -1,10 +1,10 @@
-//! The package file `<id>-<version>.cocad-plugin`: a zip file.
+//! The package file `<id>-<version>.cgeocad-plugin`: a zip file.
 //!
 //! | Path in the zip | Content |
 //! |---|---|
 //! | `plugin.toml` | The manifest. Always there |
-//! | `plugin.wasm` | The module (guest ABI of `cocad-plugin-sdk`). Only for `runtime = "wasm"` |
-//! | `scad/` | The SCAD library, for example `scad/cocad/slotted-angle.scad` |
+//! | `plugin.wasm` | The module (guest ABI of `cgeocad-plugin-sdk`). Only for `runtime = "wasm"` |
+//! | `scad/` | The SCAD library, for example `scad/cgeocad/slotted-angle.scad` |
 //! | `data/` | Data files of the manifest |
 //! | `templates/`, `examples/` | `.scad` files for the start page |
 //! | `docs/`, `README.md`, `LICENSE` | Text for the user |
@@ -16,12 +16,12 @@
 //! bytes and the same SHA-256.
 
 use crate::error::StoreError;
-use cocad_plugin_api::{Manifest, Runtime};
+use cgeocad_plugin_api::{Manifest, Runtime};
 use std::collections::BTreeMap;
 use std::io::{Cursor, Read, Write};
 
 /// The file extension of a package.
-pub const PACKAGE_EXT: &str = "cocad-plugin";
+pub const PACKAGE_EXT: &str = "cgeocad-plugin";
 /// The most files in a package.
 pub const MAX_FILES: usize = 4000;
 /// The largest size of all files of a package together, after unpacking.
@@ -45,13 +45,13 @@ impl Package {
         self.files.get("plugin.wasm").map(Vec::as_slice)
     }
 
-    /// The file name of the package: `<id>-<version>.cocad-plugin`.
+    /// The file name of the package: `<id>-<version>.cgeocad-plugin`.
     pub fn file_name(&self) -> String {
         package_file_name(&self.manifest.id, &self.manifest.version)
     }
 }
 
-/// The file name of a package: `<id>-<version>.cocad-plugin`.
+/// The file name of a package: `<id>-<version>.cgeocad-plugin`.
 pub fn package_file_name(id: &str, version: &str) -> String {
     format!("{id}-{version}.{PACKAGE_EXT}")
 }

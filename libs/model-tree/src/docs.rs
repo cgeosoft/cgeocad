@@ -3,13 +3,13 @@
 //! A doc block is the comment block right above a `module` or `function`:
 //!
 //! ```text
-//! // cocad_part: names the children as one part of your own.
+//! // cgeocad_part: names the children as one part of your own.
 //! // Values:
 //! //   name  text, the name in the parts list.
 //! //   make  "buy", "cut", "print" or "own".
 //! // Example:
-//! //   cocad_part("Cable clip") cube([20, 10, 5]);
-//! module cocad_part(name, make = "print") { ... }
+//! //   cgeocad_part("Cable clip") cube([20, 10, 5]);
+//! module cgeocad_part(name, make = "print") { ... }
 //! ```
 
 /// The doc of one module or function of a library.
@@ -18,7 +18,7 @@ pub struct ModuleDoc {
     pub name: String,
     /// `module` or `function`.
     pub kind: String,
-    /// The name and the arguments, for example `cocad_part(name, make = "print")`.
+    /// The name and the arguments, for example `cgeocad_part(name, make = "print")`.
     pub signature: String,
     /// What it does: the text of the block before `Values:`, without the
     /// name in front.

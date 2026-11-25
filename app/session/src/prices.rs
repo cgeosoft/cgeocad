@@ -8,7 +8,7 @@
 //! - All other keys are in a JSON file of the config folder, one for each
 //!   model: `<config>/stores/<hash of the model path>.json`.
 
-use cocad_plugin_host::{FileStore, MemoryStore, Store};
+use cgeocad_plugin_host::{FileStore, MemoryStore, Store};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -52,20 +52,20 @@ pub struct ModelStore {
 
 /// The user book: `prices.yml` in the config folder.
 pub fn user_book() -> Option<PathBuf> {
-    Some(cocad_store::config_dir()?.join("prices.yml"))
+    Some(cgeocad_store::config_dir()?.join("prices.yml"))
 }
 
 /// The project book of a model: `prices.yml` next to it.
 pub fn project_book(model: &Path) -> Option<PathBuf> {
-    let abs = cocad_openscad::absolute(model).ok()?;
+    let abs = cgeocad_openscad::absolute(model).ok()?;
     Some(abs.parent()?.join("prices.yml"))
 }
 
 fn store_file(model: &Path) -> Option<PathBuf> {
-    let abs = cocad_openscad::absolute(model).ok()?;
-    let hash = cocad_model_tree::shape_hash(&abs.to_string_lossy());
+    let abs = cgeocad_openscad::absolute(model).ok()?;
+    let hash = cgeocad_model_tree::shape_hash(&abs.to_string_lossy());
     Some(
-        cocad_store::config_dir()?
+        cgeocad_store::config_dir()?
             .join("stores")
             .join(format!("{}.json", &hash[..16])),
     )

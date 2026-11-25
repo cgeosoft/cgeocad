@@ -1,5 +1,5 @@
 [package]
-name = "cocad-plugin-price-list-wasm"
+name = "cgeocad-plugin-price-list-wasm"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
@@ -10,5 +10,5 @@ description = "The price-list plugin as a WebAssembly module. scripts/build-plug
 crate-type = ["cdylib"]
 
 [dependencies]
-cocad-plugin-price-list = { path = ".." }
-cocad-plugin-sdk = { path = "../../../libs/plugin-sdk" }
+cgeocad-plugin-price-list = { path = ".." }
+cgeocad-plugin-sdk = { path = "../../../libs/plugin-sdk" }

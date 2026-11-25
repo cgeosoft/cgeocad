@@ -1,4 +1,4 @@
-//! The functions behind `cocad plugin list`, `install`, `update` and `remove`. The interface parses the arguments and prints the result. `cocad plugin dev` is in [`crate::dev`].
+//! The functions behind `cgeocad plugin list`, `install`, `update` and `remove`. The interface parses the arguments and prints the result. `cgeocad plugin dev` is in [`crate::dev`].
 
 use crate::error::StoreError;
 use crate::index::{Index, resolve_url};
@@ -6,10 +6,10 @@ use crate::local::Fetch;
 use crate::sign::PublicKey;
 use crate::store::{Expect, Installed, Store};
 use crate::versions::update_available;
-use cocad_plugin_api::CONTRACT_VERSION;
-use cocad_scene::{Version, VersionReq};
+use cgeocad_plugin_api::CONTRACT_VERSION;
+use cgeocad_scene::{Version, VersionReq};
 
-/// One row of `cocad plugin list`.
+/// One row of `cgeocad plugin list`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ListRow {
     /// The plugin id.
@@ -86,7 +86,7 @@ pub fn install(
     let entry = plugin.newest(want, CONTRACT_VERSION).ok_or_else(|| {
         StoreError::new(
             "not-found",
-            format!("The index has no version of `{id}` for this CoCAD in the range."),
+            format!("The index has no version of `{id}` for this CgeoCAD in the range."),
         )
     })?;
     let url = resolve_url(source.index_url, &entry.url);

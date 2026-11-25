@@ -2,14 +2,14 @@
 
 *Advanced topic. This page is for technical readers.*
 
-The `cocad` program also works in a terminal, without the window. Use it to export, slice or make photos of many models in a script.
+The `cgeocad` program also works in a terminal, without the window. Use it to export, slice or make photos of many models in a script.
 
 ## Open the window
 
 ```bash
-cocad model.scad              # open in the Model tab
-cocad --optimize model.scad   # open in the Optimize tab
-cocad --render model.scad     # open in the Render tab
+cgeocad model.scad              # open in the Model tab
+cgeocad --optimize model.scad   # open in the Optimize tab
+cgeocad --render model.scad     # open in the Render tab
 ```
 
 The names before 0.7, `--slice` and `--photo`, also work.
@@ -18,46 +18,46 @@ The names before 0.7, `--slice` and `--photo`, also work.
 
 | Command | Action |
 |---|---|
-| `cocad params FILE.scad` | List the Customizer parameters. A part list shows the part names of the [model definition](Model-definition). |
-| `cocad sets FILE.scad` | List the [parameter sets](Parameter-sets) of `FILE.yml`. With `--json`, write them in the format of the OpenSCAD Customizer, for `openscad -p`. |
-| `cocad export FILE.scad -o OUT` | Build and write `OUT`. The extension sets the format: `.stl`, `.3mf` or `.step`. STL and 3MF get the print plate, STEP gets the model as built. |
-| `cocad slice FILE.scad` | Slice the plate and show the estimates |
-| `cocad photo FILE.scad -o OUT.png` | Make a path traced photo from the iso view. It uses all CPU cores, not the GPU. |
-| `cocad parts-list FILE.scad` | Write the [parts list](Parts-list) of a model with the [CoCAD library](Library): the amounts in the groups buy, cut, print and own, as Markdown. With `--csv`, as a CSV table. With `--mode net` or `--mode buy`, the rows with their [prices](Prices) and the total. A row without a price does not count as 0: the last line gives their number. |
-| `cocad checks FILE.scad` | Write the checks of the model, one on each line. The exit code is 1 when a check is a warning. |
-| `cocad plugin list [FILE.scad]` | List the builtin and the installed [plugins](Plugins) with their versions. With a file: the version of each plugin that the model uses. |
-| `cocad plugin install PACKAGE\|ID --index FOLDER\|FILE [--key FILE]` | Install a plugin package from a local index or folder ([installed plugins](Plugins#installed-plugins)). It checks the SHA-256, the signature, the contract version and the SCAD library. `ID@^0.2` gives a range. Without `--key`, the key is `plugin-key.pub` in the settings folder. It changes no model. |
-| `cocad plugin update [ID] FILE.scad [--back]` | Use the newest version that CoCAD has for this model only, or go one version back. Without `ID`: all plugins of the model. |
-| `cocad plugin remove ID [VERSION]` | Remove an installed version, or all installed versions. |
-| `cocad plugin dev FOLDER [FILE.scad] [--wasm FILE]` | Load a plugin from a folder. It tells the changed files since the last call and the warnings of the SCAD check. With a model: run the analysis of the plugin on it once and write the JSON. See [Plugin development](Plugin-development). |
-| `cocad run PLUGIN ACTION FILE.scad` | Build the model and run an action of a plugin that the model includes, for example `cut_plan` of `slotted-angle`. Writes the JSON answer. `--json` writes it on one line. `--input JSON` gives more input to the action. |
-| `cocad documents FILE.scad -o DIR` | Write all documents of the plugins that the model includes to `DIR`: the beam cut list, the sheet plan, the panel drawings (PDF and DXF) and the shopping list. |
-| `cocad mcp` | Serve MCP on stdin and stdout. See [MCP reference](MCP-reference). |
-| `cocad gpu-test [-o OUT.png]` | Draw a test scene without a window with the renderer of the 3D view. It checks that the picture is not empty and names the graphics adapter. The exit code is 3 ("not tested") when the computer has no Vulkan, Metal or DirectX 12 adapter. `COCAD_GPU_ADAPTER` selects an adapter by a part of its name. |
-| `cocad --help` | Show the usage text |
-| `cocad --version` | Show the version |
+| `cgeocad params FILE.scad` | List the Customizer parameters. A part list shows the part names of the [model definition](Model-definition). |
+| `cgeocad sets FILE.scad` | List the [parameter sets](Parameter-sets) of `FILE.yml`. With `--json`, write them in the format of the OpenSCAD Customizer, for `openscad -p`. |
+| `cgeocad export FILE.scad -o OUT` | Build and write `OUT`. The extension sets the format: `.stl`, `.3mf` or `.step`. STL and 3MF get the print plate, STEP gets the model as built. |
+| `cgeocad slice FILE.scad` | Slice the plate and show the estimates |
+| `cgeocad photo FILE.scad -o OUT.png` | Make a path traced photo from the iso view. It uses all CPU cores, not the GPU. |
+| `cgeocad parts-list FILE.scad` | Write the [parts list](Parts-list) of a model with the [CgeoCAD library](Library): the amounts in the groups buy, cut, print and own, as Markdown. With `--csv`, as a CSV table. With `--mode net` or `--mode buy`, the rows with their [prices](Prices) and the total. A row without a price does not count as 0: the last line gives their number. |
+| `cgeocad checks FILE.scad` | Write the checks of the model, one on each line. The exit code is 1 when a check is a warning. |
+| `cgeocad plugin list [FILE.scad]` | List the builtin and the installed [plugins](Plugins) with their versions. With a file: the version of each plugin that the model uses. |
+| `cgeocad plugin install PACKAGE\|ID --index FOLDER\|FILE [--key FILE]` | Install a plugin package from a local index or folder ([installed plugins](Plugins#installed-plugins)). It checks the SHA-256, the signature, the contract version and the SCAD library. `ID@^0.2` gives a range. Without `--key`, the key is `plugin-key.pub` in the settings folder. It changes no model. |
+| `cgeocad plugin update [ID] FILE.scad [--back]` | Use the newest version that CgeoCAD has for this model only, or go one version back. Without `ID`: all plugins of the model. |
+| `cgeocad plugin remove ID [VERSION]` | Remove an installed version, or all installed versions. |
+| `cgeocad plugin dev FOLDER [FILE.scad] [--wasm FILE]` | Load a plugin from a folder. It tells the changed files since the last call and the warnings of the SCAD check. With a model: run the analysis of the plugin on it once and write the JSON. See [Plugin development](Plugin-development). |
+| `cgeocad run PLUGIN ACTION FILE.scad` | Build the model and run an action of a plugin that the model includes, for example `cut_plan` of `slotted-angle`. Writes the JSON answer. `--json` writes it on one line. `--input JSON` gives more input to the action. |
+| `cgeocad documents FILE.scad -o DIR` | Write all documents of the plugins that the model includes to `DIR`: the beam cut list, the sheet plan, the panel drawings (PDF and DXF) and the shopping list. |
+| `cgeocad mcp` | Serve MCP on stdin and stdout. See [MCP reference](MCP-reference). |
+| `cgeocad gpu-test [-o OUT.png]` | Draw a test scene without a window with the renderer of the 3D view. It checks that the picture is not empty and names the graphics adapter. The exit code is 3 ("not tested") when the computer has no Vulkan, Metal or DirectX 12 adapter. `CGEOCAD_GPU_ADAPTER` selects an adapter by a part of its name. |
+| `cgeocad --help` | Show the usage text |
+| `cgeocad --version` | Show the version |
 
 `export`, `slice`, `photo`, `parts-list`, `checks`, `run`, `documents` and `mcp` stop with an error when the OpenSCAD binary has no Manifold backend. The error shows the install steps. `params` does not run OpenSCAD.
 
 ## Examples
 
 ```bash
-cocad params model.scad
-cocad export model.scad -o model.3mf -D width=80 -D 'shape="square"'
-cocad export model.scad -o big.stl -P big           # saved set 'big' from model.yml
-cocad sets model.scad --json > sets.json            # the sets for openscad -p sets.json -P big
-cocad export model.scad -o box.3mf --chamfer --teardrops --bridges=stepped --brim
-cocad export model.scad -o box.stl --bed 250x210x220
-cocad export model.scad -o lid.stl --part Lid --orient auto
-cocad export model.scad -o model.stl --as-built     # the whole model, as before 0.7
-cocad export badge.scad -o badge.3mf --for orca     # multicolor 3MF for OrcaSlicer
-cocad slice model.scad --layer-height 0.2 --infill 20 --walls 3
-cocad parts-list shelf.scad --csv > parts.csv        # the parts list as a table
-cocad checks shelf.scad || echo "the model has warnings"
-cocad parts-list rack.scad --mode buy                # the cost of whole packs and beams
-cocad run slotted-angle cut_plan rack.scad --json    # the beam cut plan as JSON
-cocad documents cabinet.scad -o out/                 # cut lists, sheet plan, drawings
-cocad photo model.scad -o model.png --size 1600x1200 --samples 256 --color eb6f40 --finish satin --layer-lines
+cgeocad params model.scad
+cgeocad export model.scad -o model.3mf -D width=80 -D 'shape="square"'
+cgeocad export model.scad -o big.stl -P big           # saved set 'big' from model.yml
+cgeocad sets model.scad --json > sets.json            # the sets for openscad -p sets.json -P big
+cgeocad export model.scad -o box.3mf --chamfer --teardrops --bridges=stepped --brim
+cgeocad export model.scad -o box.stl --bed 250x210x220
+cgeocad export model.scad -o lid.stl --part Lid --orient auto
+cgeocad export model.scad -o model.stl --as-built     # the whole model, as before 0.7
+cgeocad export badge.scad -o badge.3mf --for orca     # multicolor 3MF for OrcaSlicer
+cgeocad slice model.scad --layer-height 0.2 --infill 20 --walls 3
+cgeocad parts-list shelf.scad --csv > parts.csv        # the parts list as a table
+cgeocad checks shelf.scad || echo "the model has warnings"
+cgeocad parts-list rack.scad --mode buy                # the cost of whole packs and beams
+cgeocad run slotted-angle cut_plan rack.scad --json    # the beam cut plan as JSON
+cgeocad documents cabinet.scad -o out/                 # cut lists, sheet plan, drawings
+cgeocad photo model.scad -o model.png --size 1600x1200 --samples 256 --color eb6f40 --finish satin --layer-lines
 ```
 
 ## Parameter values
@@ -86,7 +86,7 @@ cocad photo model.scad -o model.png --size 1600x1200 --samples 256 --color eb6f4
 | `--no-fixes` | All stored fixes off. The fix options above still turn a fix on. |
 | `--as-built` | The model as built, without the print preparation, as before 0.7. With `--part NAME`, only that part, in its place in the model. |
 
-All print parts go on one plate, in one file. The print area sets the fit of each part and the splits. When the parts need more room than the bed and each part fits, the report shows a note. Your slicer arranges the parts on its plates. CoCAD 0.7 had more plates and a `--plate` option. This option now gives an error.
+All print parts go on one plate, in one file. The print area sets the fit of each part and the splits. When the parts need more room than the bed and each part fits, the report shows a note. Your slicer arranges the parts on its plates. CgeoCAD 0.7 had more plates and a `--plate` option. This option now gives an error.
 
 The command line cannot split a part. It uses the splits that you made in the app. A part that is too large for the print area is on the plate, but your printer cannot print it. The report tells you to split it in the Optimize tab.
 
@@ -133,40 +133,40 @@ A 3MF plate has one object for each print part and one build item for each copy.
 
 ## Projects
 
-A project is a `.cocad` file with many objects. See [Projects](Projects) and [Project file](Project-file). The window cannot open a project yet: `cocad FILE.cocad` shows a message.
+A project is a `.cgeocad` file with many objects. See [Projects](Projects) and [Project file](Project-file). The window cannot open a project yet: `cgeocad FILE.cgeocad` shows a message.
 
 ```bash
-cocad project new room.cocad --title "Storage room"
-cocad project add room.cocad models/rack.scad --at 0,0,0 -D bays=2
-cocad project add room.cocad box:400x300x250 --id crate --at 1500,50,0
-cocad project check room.cocad
-cocad parts-list room.cocad --include-plugins
-cocad checks room.cocad --scene room --include-plugins
-cocad export room.cocad -o room.glb --include-plugins
-cocad export room.cocad -o room.zip
+cgeocad project new room.cgeocad --title "Storage room"
+cgeocad project add room.cgeocad models/rack.scad --at 0,0,0 -D bays=2
+cgeocad project add room.cgeocad box:400x300x250 --id crate --at 1500,50,0
+cgeocad project check room.cgeocad
+cgeocad parts-list room.cgeocad --include-plugins
+cgeocad checks room.cgeocad --scene room --include-plugins
+cgeocad export room.cgeocad -o room.glb --include-plugins
+cgeocad export room.cgeocad -o room.zip
 ```
 
 | Command | Action |
 |---|---|
-| `project new FILE.cocad [--title T]` | Writes a new empty project with one scene `main`. The file must not exist. |
-| `project add FILE.cocad SOURCE` | Adds an object and shows it in the first scene. `SOURCE` is a `.scad`, `.stl` or `.3mf` file, or `box:WxDxH` in mm. The path in the project file is relative to the project file. |
-| `project check FILE.cocad` | Reads the project, finds the files of the objects and checks the plugins and the lock file. It builds nothing. The exit code is 1 when a file does not read, a file of an object is missing, a plugin is not available or the lock file does not fit. |
-| `parts-list FILE.cocad` | The parts list of the visible objects of the scene: equal rows of all objects are joined. Markdown, or CSV with `--csv`. |
-| `checks FILE.cocad` | The checks of all visible objects, the findings of the plugins, and a warning when two scenes show one object with different parts. The exit code is 1 when a check is a warning. |
-| `export FILE.cocad -o OUT.glb` | The visible scene as a GLB file with the materials. Each different part is in the file one time, each copy is a node. |
-| `export FILE.cocad -o OUT.zip` | The package: the project folder as one zip with the SCAD libraries that the models use. |
+| `project new FILE.cgeocad [--title T]` | Writes a new empty project with one scene `main`. The file must not exist. |
+| `project add FILE.cgeocad SOURCE` | Adds an object and shows it in the first scene. `SOURCE` is a `.scad`, `.stl` or `.3mf` file, or `box:WxDxH` in mm. The path in the project file is relative to the project file. |
+| `project check FILE.cgeocad` | Reads the project, finds the files of the objects and checks the plugins and the lock file. It builds nothing. The exit code is 1 when a file does not read, a file of an object is missing, a plugin is not available or the lock file does not fit. |
+| `parts-list FILE.cgeocad` | The parts list of the visible objects of the scene: equal rows of all objects are joined. Markdown, or CSV with `--csv`. |
+| `checks FILE.cgeocad` | The checks of all visible objects, the findings of the plugins, and a warning when two scenes show one object with different parts. The exit code is 1 when a check is a warning. |
+| `export FILE.cgeocad -o OUT.glb` | The visible scene as a GLB file with the materials. Each different part is in the file one time, each copy is a node. |
+| `export FILE.cgeocad -o OUT.zip` | The package: the project folder as one zip with the SCAD libraries that the models use. |
 
 Options of `project add`:
 
 | Option | Action |
 |---|---|
 | `--id ID` | The object id. Default: from the name or the file name. |
-| `--name N` | The name that CoCAD shows. |
+| `--name N` | The name that CgeoCAD shows. |
 | `--at x,y,z` | The place in mm. |
 | `--turn x,y,z` | The turn in degrees about x, then y, then z. |
 | `--set NAME` | A parameter set of the model definition. |
 | `--material M` | A material of the project. |
-| `-D name=value` | A parameter value of a `.scad` object. CoCAD checks it against the parameter. |
+| `-D name=value` | A parameter value of a `.scad` object. CgeoCAD checks it against the parameter. |
 
 Options of `parts-list`, `checks` and `export` for a project:
 
@@ -175,7 +175,7 @@ Options of `parts-list`, `checks` and `export` for a project:
 | `--scene ID` | The scene. Default: the first scene. |
 | `--include-plugins` | Includes the plugins that the project lists. Without it, a model that uses a plugin library does not build. |
 
-A project file can come from another person, and plugins run code. Thus CoCAD includes the plugins of a project only with `--include-plugins`. The lock file does not include them: it can come in a package from another person too. Use the option only for files that you trust.
+A project file can come from another person, and plugins run code. Thus CgeoCAD includes the plugins of a project only with `--include-plugins`. The lock file does not include them: it can come in a package from another person too. Use the option only for files that you trust.
 
 ## Environment
 

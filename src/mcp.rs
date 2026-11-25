@@ -1,6 +1,6 @@
 //! MCP server, so that Claude Desktop and other MCP clients can drive the app.
 //!
-//! The client starts `cocad mcp` and speaks JSON-RPC on stdin and stdout.
+//! The client starts `cgeocad mcp` and speaks JSON-RPC on stdin and stdout.
 //! That process holds no model. It passes each tool call to a running window.
 //!
 //! Each window listens on a free loopback TCP port and writes the port and a
@@ -26,7 +26,7 @@ const MAX_LINE: u64 = 1 << 20;
 /// on waits sooner, see `remote::WAIT`.
 const CALL_TIMEOUT: Duration = Duration::from_secs(70);
 
-const INSTRUCTIONS: &str = "CoCAD shows one OpenSCAD model in a desktop window. \
+const INSTRUCTIONS: &str = "CgeoCAD shows one OpenSCAD model in a desktop window. \
 Start with get_state, then get_params to see the Customizer parameters and their limits. \
 Use get_source to read the model code. Use view_model to see the model as an image. \
 set_params changes values in the window and waits for the build (the OpenSCAD run). \
@@ -167,9 +167,9 @@ struct Instance {
 
 impl Instance {
     fn call(&self, tool: &str, args: &Json) -> Result<Json, String> {
-        let closed = |e: std::io::Error| format!("CoCAD connection failed: {e}");
+        let closed = |e: std::io::Error| format!("CgeoCAD connection failed: {e}");
         let stream = TcpStream::connect_timeout(&self.addr, Duration::from_secs(2))
-            .map_err(|e| format!("CoCAD window is gone: {e}"))?;
+            .map_err(|e| format!("CgeoCAD window is gone: {e}"))?;
         stream
             .set_read_timeout(Some(CALL_TIMEOUT))
             .map_err(closed)?;
@@ -228,7 +228,7 @@ fn launch() -> Result<Instance, String> {
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .spawn()
-        .map_err(|e| format!("Cannot start CoCAD: {e}"))?;
+        .map_err(|e| format!("Cannot start CgeoCAD: {e}"))?;
     let until = Instant::now() + Duration::from_secs(15);
     while Instant::now() < until {
         std::thread::sleep(Duration::from_millis(200));
@@ -236,7 +236,7 @@ fn launch() -> Result<Instance, String> {
             return Ok(i);
         }
     }
-    Err("CoCAD started, but its window does not answer. \
+    Err("CgeoCAD started, but its window does not answer. \
          Check that the MCP option is on in File > Settings."
         .into())
 }
@@ -303,33 +303,33 @@ pub(crate) fn tools() -> Json {
     Json::Array(list)
 }
 
-/// The tools of the marks of the CoCAD library.
+/// The tools of the marks of the CgeoCAD library.
 fn marks_tools(wait: Json) -> Vec<Json> {
     vec![
         tool(
             "list_library",
-            "List the modules of the CoCAD SCAD library: name, signature, what it does, its values and an example. A model that calls them needs the use line of the library. Write the .scad file with your own file tools, then call build, get_parts_list and get_checks.",
+            "List the modules of the CgeoCAD SCAD library: name, signature, what it does, its values and an example. A model that calls them needs the use line of the library. Write the .scad file with your own file tools, then call build, get_parts_list and get_checks.",
             true,
             false,
             no_args(),
         ),
         tool(
             "get_parts_list",
-            "Get the parts list of the loaded model from the marks of the CoCAD library: equal parts on one row, with label, size, quantity, make (buy, cut, print or own) and the fact ids of the parts.",
+            "Get the parts list of the loaded model from the marks of the CgeoCAD library: equal parts on one row, with label, size, quantity, make (buy, cut, print or own) and the fact ids of the parts.",
             true,
             false,
             no_args(),
         ),
         tool(
             "get_checks",
-            "Get the checks of the loaded model: the warnings and notes of cocad_warn and cocad_note, and the notes of CoCAD, each with its level, code, text and fact ids.",
+            "Get the checks of the loaded model: the warnings and notes of cgeocad_warn and cgeocad_note, and the notes of CgeoCAD, each with its level, code, text and fact ids.",
             true,
             false,
             no_args(),
         ),
         tool(
             "get_units",
-            "Get the units of the loaded model (cocad_unit): for each unit its id and its fields, with key, type, default and the value that the model used.",
+            "Get the units of the loaded model (cgeocad_unit): for each unit its id and its fields, with key, type, default and the value that the model used.",
             true,
             false,
             no_args(),
@@ -353,12 +353,12 @@ fn marks_tools(wait: Json) -> Vec<Json> {
     ]
 }
 
-/// The tools of CoCAD 0.8.
+/// The tools of CgeoCAD 0.8.
 fn old_tools(photo: Json, wait: Json) -> Vec<Json> {
     let tools = json!([
         tool(
             "list_windows",
-            "List the open CoCAD windows and their models. Use this when more than one window is open.",
+            "List the open CgeoCAD windows and their models. Use this when more than one window is open.",
             true,
             false,
             no_args()
@@ -404,7 +404,7 @@ fn old_tools(photo: Json, wait: Json) -> Vec<Json> {
         ),
         tool(
             "open_model",
-            "Open a .scad file in the window. Starts CoCAD when it is not running. Edited values of the previous model are lost.",
+            "Open a .scad file in the window. Starts CgeoCAD when it is not running. Edited values of the previous model are lost.",
             false,
             false,
             json!({
@@ -418,7 +418,7 @@ fn old_tools(photo: Json, wait: Json) -> Vec<Json> {
         ),
         tool(
             "new_model",
-            "Write a new .scad file and open it in the window. Starts CoCAD when it is not running. The file must not exist. Without source, the file gets a small model with four parameters. Edit the file later and call build to see the change.",
+            "Write a new .scad file and open it in the window. Starts CgeoCAD when it is not running. The file must not exist. Without source, the file gets a small model with four parameters. Edit the file later and call build to see the change.",
             false,
             false,
             json!({
@@ -655,7 +655,7 @@ impl Bridge {
     fn window(&self) -> Result<Instance, String> {
         let mut all = instances();
         if all.is_empty() {
-            return Err("CoCAD is not running, or its MCP option is off. \
+            return Err("CgeoCAD is not running, or its MCP option is off. \
                  Call open_model with a path to start it."
                 .into());
         }
@@ -689,7 +689,7 @@ impl Bridge {
             "list_windows" => self.list_windows(),
             // The library needs no window.
             "list_library" => {
-                use cocad_session::library::{library_json, list_library};
+                use cgeocad_session::library::{library_json, list_library};
                 // The libraries of the plugins that the model of the window
                 // includes.
                 let st = (self.window().ok()).and_then(|w| w.call("get_state", &json!({})).ok());
@@ -739,7 +739,7 @@ impl Bridge {
                 json!({
                     "protocolVersion": version,
                     "capabilities": { "tools": {}, "prompts": {} },
-                    "serverInfo": { "name": "cocad", "version": env!("CARGO_PKG_VERSION") },
+                    "serverInfo": { "name": "cgeocad", "version": env!("CARGO_PKG_VERSION") },
                     "instructions": INSTRUCTIONS,
                 })
             }
@@ -780,7 +780,7 @@ impl Bridge {
     }
 }
 
-/// `cocad mcp`: serves MCP on stdin and stdout until the client closes them.
+/// `cgeocad mcp`: serves MCP on stdin and stdout until the client closes them.
 pub fn run() -> Result<()> {
     let mut bridge = Bridge::default();
     let stdin = std::io::stdin();

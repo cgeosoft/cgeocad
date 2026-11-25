@@ -1,17 +1,17 @@
 # Multicolor prints
 
-Some printers can print one object with more than one filament. For such a print, the slicer must know which part of the object uses which filament. CoCAD can write a 3MF file with this data, for PrusaSlicer or for OrcaSlicer.
+Some printers can print one object with more than one filament. For such a print, the slicer must know which part of the object uses which filament. CgeoCAD can write a 3MF file with this data, for PrusaSlicer or for OrcaSlicer.
 
 ## What you need
 
-The model must name its parts and their colors. The author of the model does this in the [model definition](Model-definition), the `.yml` file next to the model, with `multicolor: true`. See [Write models for CoCAD](Write-models-for-CoCAD#parts-for-a-multicolor-print).
+The model must name its parts and their colors. The author of the model does this in the [model definition](Model-definition), the `.yml` file next to the model, with `multicolor: true`. See [Write models for CgeoCAD](Write-models-for-CgeoCAD#parts-for-a-multicolor-print).
 
 To try it, open **File > Examples > Multicolor badge**.
 
 ## What you see
 
 - The 3D view shows each part in its color.
-- After the first build, CoCAD builds each part in the background. Until this is done, the view shows the model in orange.
+- After the first build, CgeoCAD builds each part in the background. Until this is done, the view shows the model in orange.
 - Shapes that are in no part stay orange. With **Part colors** on, they get other colors.
 
 ## How to export
@@ -42,8 +42,8 @@ The order of the parts in the `parts` list of the definition sets the filament n
 
 - **PrusaSlicer 3.0 alpha** is not supported. It loads the file as one object.
 - The tests used PrusaSlicer 2.9.7 and OrcaSlicer 2.4.2.
-- CoCAD builds each part in a separate OpenSCAD run. A model with 5 parts takes 5 builds.
+- CgeoCAD builds each part in a separate OpenSCAD run. A model with 5 parts takes 5 builds.
 
 ---
 
-**For technical readers.** On the command line, use `cocad export badge.scad -o badge.3mf --for prusa` or `--for orca`. See [Command line](Command-line).
+**For technical readers.** On the command line, use `cgeocad export badge.scad -o badge.3mf --for prusa` or `--for orca`. See [Command line](Command-line).

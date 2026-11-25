@@ -8,8 +8,8 @@ use crate::error::StoreError;
 use crate::index::{INDEX_VERSION, Index, IndexPlugin, IndexVersion};
 use crate::package::{PACKAGE_EXT, read_package};
 use crate::store::check_contents;
-use cocad_plugin_sdk::hash::sha256_hex;
-use cocad_scene::Version;
+use cgeocad_plugin_sdk::hash::sha256_hex;
+use cgeocad_scene::Version;
 use std::path::{Path, PathBuf};
 
 /// Gets the bytes at a URL. The app gives a function that uses its HTTP client. Tests give a closure.
@@ -45,7 +45,7 @@ impl Fetch for FolderFetch {
     }
 }
 
-/// Makes an index of the packages `*.cocad-plugin` in a folder. A file `<package>.minisig` next to a package
+/// Makes an index of the packages `*.cgeocad-plugin` in a folder. A file `<package>.minisig` next to a package
 /// gives its signature. The URLs are the file names, thus relative to the index.
 pub fn index_from_folder(dir: &Path) -> Result<Index, StoreError> {
     let list = std::fs::read_dir(dir).map_err(|e| StoreError::io("the package folder", e))?;
@@ -56,7 +56,7 @@ pub fn index_from_folder(dir: &Path) -> Result<Index, StoreError> {
         .collect();
     files.sort();
     let mut index = Index {
-        cocad_plugin_index: INDEX_VERSION,
+        cgeocad_plugin_index: INDEX_VERSION,
         plugins: Vec::new(),
     };
     for path in files {

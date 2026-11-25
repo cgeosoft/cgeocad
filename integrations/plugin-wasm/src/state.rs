@@ -1,7 +1,7 @@
 //! The data of one store: the host slot, the memory limit, the time limit and the reason of a stop.
 
 use crate::boundary::HostSlot;
-use cocad_plugin_api::manifest::Permissions;
+use cgeocad_plugin_api::manifest::Permissions;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};

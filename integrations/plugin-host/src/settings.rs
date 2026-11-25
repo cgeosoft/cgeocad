@@ -4,7 +4,7 @@
 //! with a good value wins. A value of a wrong type or out of the limits is not used and gives a note. Keys that
 //! `describe` does not list pass through in the same order, without a check.
 
-use cocad_plugin_api::Setting;
+use cgeocad_plugin_api::Setting;
 use serde_json::{Map, Number, Value};
 
 /// The values of one plugin in each layer. Each map has the keys of the settings of the plugin.
@@ -32,7 +32,7 @@ impl Layers {
     }
 }
 
-/// The type of a setting, from the text of `cocad_unit`.
+/// The type of a setting, from the text of `cgeocad_unit`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum SettingType {
     /// `min:step:max`.
@@ -57,14 +57,14 @@ pub enum SettingType {
 impl SettingType {
     /// Reads a type text.
     pub fn parse(kind: &str) -> SettingType {
-        match cocad_model_tree::FieldType::parse(kind) {
-            cocad_model_tree::FieldType::Range { min, step, max } => {
+        match cgeocad_model_tree::FieldType::parse(kind) {
+            cgeocad_model_tree::FieldType::Range { min, step, max } => {
                 SettingType::Range { min, step, max }
             }
-            cocad_model_tree::FieldType::Choice(c) => SettingType::Choice(c),
-            cocad_model_tree::FieldType::Bool => SettingType::Bool,
-            cocad_model_tree::FieldType::Text => SettingType::Text,
-            cocad_model_tree::FieldType::Other(_) => SettingType::Other,
+            cgeocad_model_tree::FieldType::Choice(c) => SettingType::Choice(c),
+            cgeocad_model_tree::FieldType::Bool => SettingType::Bool,
+            cgeocad_model_tree::FieldType::Text => SettingType::Text,
+            cgeocad_model_tree::FieldType::Other(_) => SettingType::Other,
         }
     }
 
@@ -128,7 +128,7 @@ pub fn resolve(name: &str, settings: &[Setting], layers: &Layers) -> Resolved {
                     break;
                 }
                 Err(why) => out.notes.push(format!(
-                    "{name}: the value {v} of {} in {layer} {why}. CoCAD does not use it.",
+                    "{name}: the value {v} of {} in {layer} {why}. CgeoCAD does not use it.",
                     s.key
                 )),
             }
@@ -146,20 +146,20 @@ pub fn resolve(name: &str, settings: &[Setting], layers: &Layers) -> Resolved {
     out
 }
 
-/// The settings of a plugin as entries of `$cocad_settings`: `[plugin, key, value]`. Only the settings of
+/// The settings of a plugin as entries of `$cgeocad_settings`: `[plugin, key, value]`. Only the settings of
 /// `describe` with a number, bool or text value.
 pub fn scad_entries(
     plugin: &str,
     settings: &[Setting],
     values: &Map<String, Value>,
-) -> Vec<(String, String, cocad_model_tree::Value)> {
+) -> Vec<(String, String, cgeocad_model_tree::Value)> {
     settings
         .iter()
         .filter_map(|s| {
             let v = match values.get(&s.key)? {
-                Value::Number(n) => cocad_model_tree::Value::Number(n.as_f64()?),
-                Value::Bool(b) => cocad_model_tree::Value::Bool(*b),
-                Value::String(t) => cocad_model_tree::Value::Text(t.clone()),
+                Value::Number(n) => cgeocad_model_tree::Value::Number(n.as_f64()?),
+                Value::Bool(b) => cgeocad_model_tree::Value::Bool(*b),
+                Value::String(t) => cgeocad_model_tree::Value::Text(t.clone()),
                 _ => return None,
             };
             Some((plugin.to_string(), s.key.clone(), v))
@@ -167,13 +167,13 @@ pub fn scad_entries(
         .collect()
 }
 
-/// The `-D` argument `$cocad_settings=[...]` of entries.
-pub fn scad_define(entries: &[(String, String, cocad_model_tree::Value)]) -> String {
-    let list: Vec<(&str, &str, cocad_model_tree::Value)> = entries
+/// The `-D` argument `$cgeocad_settings=[...]` of entries.
+pub fn scad_define(entries: &[(String, String, cgeocad_model_tree::Value)]) -> String {
+    let list: Vec<(&str, &str, cgeocad_model_tree::Value)> = entries
         .iter()
         .map(|(p, k, v)| (p.as_str(), k.as_str(), v.clone()))
         .collect();
-    cocad_model_tree::settings_define(&list)
+    cgeocad_model_tree::settings_define(&list)
 }
 
 /// The settings of `describe` and the settings of the manifest that `describe` does not have.

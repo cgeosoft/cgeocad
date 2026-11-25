@@ -31,38 +31,38 @@ mod slicer;
 mod ui;
 mod update;
 
-use cocad_geom::mesh;
-use cocad_http::telemetry;
-use cocad_params::params;
-use cocad_store::{recent, thumbs};
+use cgeocad_geom::mesh;
+use cgeocad_http::telemetry;
+use cgeocad_params::params;
+use cgeocad_store::{recent, thumbs};
 
-/// The model definition: the format (`cocad_params`) and its file
-/// (`cocad_store`).
+/// The model definition: the format (`cgeocad_params`) and its file
+/// (`cgeocad_store`).
 mod definition {
-    pub use cocad_params::definition::*;
-    pub use cocad_store::definition::*;
+    pub use cgeocad_params::definition::*;
+    pub use cgeocad_store::definition::*;
 }
 
-/// Runs of the OpenSCAD program (`cocad_openscad`) and the settings folder.
+/// Runs of the OpenSCAD program (`cgeocad_openscad`) and the settings folder.
 mod openscad {
-    pub use cocad_openscad::*;
-    pub use cocad_store::config_dir;
+    pub use cgeocad_openscad::*;
+    pub use cgeocad_store::config_dir;
 }
 
-/// Multicolor models: the part list (`cocad_params`), the parts and their
-/// face colors (`cocad_export`) and the build of each part
-/// (`cocad_openscad`).
+/// Multicolor models: the part list (`cgeocad_params`), the parts and their
+/// face colors (`cgeocad_export`) and the build of each part
+/// (`cgeocad_openscad`).
 mod parts {
-    pub use cocad_export::parts::{Part, face_colors};
-    pub use cocad_openscad::parts::render;
-    pub use cocad_params::multicolor::*;
+    pub use cgeocad_export::parts::{Part, face_colors};
+    pub use cgeocad_openscad::parts::render;
+    pub use cgeocad_params::multicolor::*;
 }
 
-/// Parameter sets: apply a set (`cocad_params`), and the files
-/// (`cocad_store`).
+/// Parameter sets: apply a set (`cgeocad_params`), and the files
+/// (`cgeocad_store`).
 mod presets {
-    pub use cocad_params::presets::*;
-    pub use cocad_store::presets::*;
+    pub use cgeocad_params::presets::*;
+    pub use cgeocad_store::presets::*;
 }
 
 use anyhow::{Context, Result, bail};
@@ -71,61 +71,61 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
 const USAGE: &str =
-    "CoCAD: view OpenSCAD models, edit Customizer parameters, export and preview slices.
+    "CgeoCAD: view OpenSCAD models, edit Customizer parameters, export and preview slices.
 
 Usage:
-  cocad [--optimize|--render] [FILE.scad]
+  cgeocad [--optimize|--render] [FILE.scad]
                                                Open the viewer (start in the Optimize or
                                                Render tab; --slice and --photo also work)
-  cocad mcp                              Serve MCP on stdin and stdout, for Claude Desktop and
+  cgeocad mcp                              Serve MCP on stdin and stdout, for Claude Desktop and
                                                other MCP clients. Controls the open window.
-  cocad params FILE.scad                 List the Customizer parameters
-  cocad sets FILE.scad [--json]          List the parameter sets of FILE.yml. --json writes
+  cgeocad params FILE.scad                 List the Customizer parameters
+  cgeocad sets FILE.scad [--json]          List the parameter sets of FILE.yml. --json writes
                                                them in the OpenSCAD Customizer format, for
                                                openscad -p
-  cocad export FILE.scad -o OUT [-P SET] [-D name=value]... [PRINT OPTIONS] [--for prusa|orca]
+  cgeocad export FILE.scad -o OUT [-P SET] [-D name=value]... [PRINT OPTIONS] [--for prusa|orca]
                                                Build and write OUT (.stl, .3mf or .step).
                                                STL and 3MF get the print plate, STEP gets
                                                the model as built.
                                                --for writes a multicolor 3MF for that slicer.
-  cocad slice FILE.scad [-P SET] [-D name=value]... [PRINT OPTIONS]
+  cgeocad slice FILE.scad [-P SET] [-D name=value]... [PRINT OPTIONS]
                     [--layer-height MM] [--first-layer MM] [--infill PCT] [--walls N]
                     [--line-width MM] [--solid-layers N] [--speed MM/S]
                                                Slice the plate and print estimates
-  cocad photo FILE.scad -o OUT.png [-P SET] [-D name=value]... [--size WxH] [--samples N]
+  cgeocad photo FILE.scad -o OUT.png [-P SET] [-D name=value]... [--size WxH] [--samples N]
                     [--color RRGGBB] [--finish matte|satin|gloss] [--studio dark|light] [--layer-lines]
                                                Photo render (path traced) from the iso view
-  cocad parts-list FILE.scad [-P SET] [-D name=value]... [--csv] [--mode net|buy]
-                                               The parts list from the marks of the CoCAD
+  cgeocad parts-list FILE.scad [-P SET] [-D name=value]... [--csv] [--mode net|buy]
+                                               The parts list from the marks of the CgeoCAD
                                                library: the amounts in the groups buy, cut,
                                                print and own. Markdown, or CSV with --csv.
                                                --mode adds the prices of the price books:
                                                net (amount times unit price) or buy (whole
                                                packs), with the total
-  cocad checks FILE.scad [-P SET] [-D name=value]...
+  cgeocad checks FILE.scad [-P SET] [-D name=value]...
                                                The checks of the model. The exit code is 1
                                                when a check is a warning
-  cocad project --help                   Projects (.cocad): new, add, check, and
+  cgeocad project --help                   Projects (.cgeocad): new, add, check, and
                                                parts-list, checks and export of a project
-  cocad plugin list [FILE.scad]          List the builtin and installed plugins, and the
+  cgeocad plugin list [FILE.scad]          List the builtin and installed plugins, and the
                                                versions that the model uses
-  cocad plugin install PACKAGE|ID --index FILE|DIR [--key FILE]
+  cgeocad plugin install PACKAGE|ID --index FILE|DIR [--key FILE]
                                                Install a plugin from a local index or folder.
                                                It checks the SHA-256 and the signature
-  cocad plugin update [ID] FILE.scad [--back]
-                                               Use the newest version that CoCAD has for this
+  cgeocad plugin update [ID] FILE.scad [--back]
+                                               Use the newest version that CgeoCAD has for this
                                                model only, or go back one version
-  cocad plugin remove ID [VERSION]       Remove an installed plugin
-  cocad plugin dev FOLDER [FILE.scad] [--wasm FILE]
+  cgeocad plugin remove ID [VERSION]       Remove an installed plugin
+  cgeocad plugin dev FOLDER [FILE.scad] [--wasm FILE]
                                                Load a plugin from a folder, tell the changed
                                                files and run its analysis on the model
-  cocad run PLUGIN ACTION FILE.scad [--input JSON] [--json]
+  cgeocad run PLUGIN ACTION FILE.scad [--input JSON] [--json]
                                                Run an action of a plugin that the model
                                                includes and write its JSON answer
-  cocad documents FILE.scad -o DIR       Write the documents of the included plugins
+  cgeocad documents FILE.scad -o DIR       Write the documents of the included plugins
                                                (cut lists, sheet plans, panel drawings,
                                                shopping list) to DIR
-  cocad gpu-test [-o OUT.png]            Draw a test scene without a window, check the picture
+  cgeocad gpu-test [-o OUT.png]            Draw a test scene without a window, check the picture
                                                and name the graphics adapter. Exit code 3:
                                                not tested (no adapter)
 
@@ -134,7 +134,7 @@ Parameter sets:
   -p FILE     Read sets from FILE (default: FILE.yml, else FILE.json in the OpenSCAD format)
 
 Print options (export and slice):
-  CoCAD starts from the Optimize values that the app stored for the model, else
+  CgeoCAD starts from the Optimize values that the app stored for the model, else
   from the defaults (all parts, Auto orientation, all fixes off). The options change them.
   --part NAME|all      Only this print part, or all print parts
   --bed WxDxH          Print area in mm (default: the stored value, else Settings > Printer)
@@ -154,8 +154,8 @@ Environment:
   OPENSCAD       OpenSCAD binary (overrides the saved setting; default: openscad)
   OPENSCAD_ARGS  Extra OpenSCAD arguments (overrides the saved setting)
 
-Settings are saved in $XDG_CONFIG_HOME/cocad/config (Settings window in the app).
-CoCAD needs an OpenSCAD development snapshot with the Manifold backend, and adds
+Settings are saved in $XDG_CONFIG_HOME/cgeocad/config (Settings window in the app).
+CgeoCAD needs an OpenSCAD development snapshot with the Manifold backend, and adds
 --backend=manifold. Get one at https://openscad.org/downloads.html#snapshots
 ";
 
@@ -189,10 +189,10 @@ fn main() -> Result<()> {
             Ok(())
         }
         Some("-V" | "--version") => {
-            println!("cocad {}", env!("CARGO_PKG_VERSION"));
+            println!("cgeocad {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
-        // Projects: `project`, and `parts-list`, `checks`, `export` of a `.cocad` file.
+        // Projects: `project`, and `parts-list`, `checks`, `export` of a `.cgeocad` file.
         Some(_) if cli_project::wants(&args) => cli_project::run(&args),
         // `params` does not run OpenSCAD, so it needs no check.
         Some("params") => cmd_params(&args[1..]),
@@ -243,10 +243,10 @@ fn gui(file: Option<PathBuf>, mode: &str) -> Result<()> {
         viewport: eframe::egui::ViewportBuilder::default()
             .with_inner_size([1400.0, 900.0])
             .with_min_inner_size([1280.0, 720.0])
-            .with_app_id("cocad")
+            .with_app_id("cgeocad")
             .with_icon(window_icon())
-            .with_title("CoCAD"),
-        // Window position and size, panel widths: ~/.local/share/cocad.
+            .with_title("CgeoCAD"),
+        // Window position and size, panel widths: ~/.local/share/cgeocad.
         persist_window: true,
         multisampling: 4,
         // The 3D view has its own depth, stencil and samples (render.rs).
@@ -260,26 +260,26 @@ fn gui(file: Option<PathBuf>, mode: &str) -> Result<()> {
         bail!("no graphics adapter with Vulkan, Metal or DirectX 12");
     }
     eframe::run_native(
-        "CoCAD",
+        "CgeoCAD",
         options,
         Box::new(move |cc| Ok(Box::new(app::App::new(cc, file, &mode)))),
     )
     .map_err(|e| anyhow::anyhow!("{e}"))
 }
 
-/// Tells the user that the computer has no graphics driver that CoCAD can
+/// Tells the user that the computer has no graphics driver that CgeoCAD can
 /// use: on the terminal and in a message window.
 fn no_gpu() {
     eprintln!("{}", render::NO_GPU);
     rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Error)
-        .set_title("CoCAD")
+        .set_title("CgeoCAD")
         .set_description(render::NO_GPU)
         .set_buttons(rfd::MessageButtons::Ok)
         .show();
 }
 
-/// The app icon (packaging/cocad.svg at 256 px) for the title bar and the task bar.
+/// The app icon (packaging/cgeocad.svg at 256 px) for the title bar and the task bar.
 fn window_icon() -> eframe::egui::IconData {
     let decode = || -> Option<eframe::egui::IconData> {
         let mut dec = png::Decoder::new(std::io::Cursor::new(include_bytes!("../assets/icon.png")));
@@ -401,9 +401,9 @@ fn parse_batch(args: &[String]) -> Result<Batch> {
             }
             // The unit values and settings of the definition go to each run,
             // and the SCAD folders of its plugins to the library path.
-            cocad_session::plugin_report::apply_model_libraries(&def);
-            let def = cocad_session::plugin_report::settings_of(&def);
-            cocad_session::report::register_values(&file, &def);
+            cgeocad_session::plugin_report::apply_model_libraries(&def);
+            let def = cgeocad_session::plugin_report::settings_of(&def);
+            cgeocad_session::report::register_values(&file, &def);
         }
         Err(e) => eprintln!("warning: {e:#}"),
     }
@@ -492,7 +492,7 @@ fn need_plate(o: &optimize::pipeline::Outcome) -> Result<()> {
     Ok(())
 }
 
-/// `cocad sets FILE.scad [--json]`: the sets of the definition. `--json`
+/// `cgeocad sets FILE.scad [--json]`: the sets of the definition. `--json`
 /// writes them in the format of the OpenSCAD Customizer.
 fn cmd_sets(args: &[String]) -> Result<()> {
     let mut json = false;
@@ -707,9 +707,9 @@ fn cmd_photo(args: &[String]) -> Result<()> {
     };
     let cam = pathtrace::iso_camera(&mesh, p.size.0 as f32 / p.size.1 as f32);
     let t = std::time::Instant::now();
-    // The CPU renders, as in 0.8. COCAD_RENDER=gpu uses a GPU without a
-    // window (COCAD_GPU_ADAPTER selects it).
-    let queue = (std::env::var("COCAD_RENDER").as_deref() == Ok("gpu"))
+    // The CPU renders, as in 0.8. CGEOCAD_RENDER=gpu uses a GPU without a
+    // window (CGEOCAD_GPU_ADAPTER selects it).
+    let queue = (std::env::var("CGEOCAD_RENDER").as_deref() == Ok("gpu"))
         .then(render::Gpu::headless)
         .and_then(|g| g.map_err(|e| eprintln!("gpu render: off, {e}")).ok())
         .and_then(|g| pathtrace::gpu::Queue::new(std::sync::Arc::new(g)).ok());

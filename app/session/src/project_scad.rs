@@ -3,7 +3,7 @@
 //! with the unit values and the plugin settings of the object.
 //!
 //! The arguments go to each OpenSCAD run of the object itself. They are not
-//! kept per model file (`cocad_openscad::library::set_model_defines`), so two
+//! kept per model file (`cgeocad_openscad::library::set_model_defines`), so two
 //! objects of one `.scad` file can have different values.
 
 use crate::project_build::{ObjectBuild, ShapeCopy, bounds};
@@ -11,12 +11,12 @@ use crate::report::Report;
 use crate::tree::read_tree;
 use crate::units;
 use anyhow::{Context, Result, bail};
-use cocad_model_tree::{Finding, Level, Reading, fact_sizes};
-use cocad_openscad::Config;
-use cocad_openscad::shapes::build_shapes;
-use cocad_params::definition::{Definition, KeyValues, path_for};
-use cocad_params::params;
-use cocad_scene::resolve::Visible;
+use cgeocad_model_tree::{Finding, Level, Reading, fact_sizes};
+use cgeocad_openscad::Config;
+use cgeocad_openscad::shapes::build_shapes;
+use cgeocad_params::definition::{Definition, KeyValues, path_for};
+use cgeocad_params::params;
+use cgeocad_scene::resolve::Visible;
 use glam::Mat4;
 use serde_json::Value as Json;
 use std::path::Path;
@@ -65,7 +65,7 @@ fn set_key(list: &mut Vec<KeyValues>, id: &str, key: &str, v: Json) {
 }
 
 /// Puts the maps of `layer` (id to a map of values) over `list`.
-fn overlay(list: &mut Vec<KeyValues>, layer: &cocad_scene::Nested) {
+fn overlay(list: &mut Vec<KeyValues>, layer: &cgeocad_scene::Nested) {
     for (id, map) in layer {
         if let Json::Object(m) = map {
             for (k, v) in m {
@@ -81,7 +81,7 @@ pub fn scad_inputs(v: &Visible, file: &Path) -> Result<ScadInputs> {
         std::fs::read_to_string(file).with_context(|| format!("cannot read {}", file.display()))?;
     let mut list = params::parse(&src);
     let mut notes = Vec::new();
-    let mut def = match cocad_store::definition::load(&path_for(file)) {
+    let mut def = match cgeocad_store::definition::load(&path_for(file)) {
         Ok(d) => d,
         Err(e) => {
             notes.push(note(format!("{e:#}")));
@@ -91,7 +91,7 @@ pub fn scad_inputs(v: &Visible, file: &Path) -> Result<ScadInputs> {
     if let Some(name) = &v.set {
         match def.set(name) {
             Some(set) => {
-                for k in cocad_params::presets::apply_set(set, &mut list) {
+                for k in cgeocad_params::presets::apply_set(set, &mut list) {
                     notes.push(note(format!(
                         "the set `{name}` has a value `{k}` that is not used"
                     )));
@@ -135,7 +135,7 @@ pub(crate) fn build_scad(
     let (model, defines, mut notes) = match tree.reading {
         Reading::NoMarks { findings } => {
             let all = args(&inputs.first);
-            let out = cocad_openscad::render(cfg, file, &all, cancel)?;
+            let out = cgeocad_openscad::render(cfg, file, &all, cancel)?;
             let mut b = ObjectBuild::plain(id, out.mesh);
             let mut notes = inputs.notes;
             notes.extend(findings);

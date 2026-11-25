@@ -1,10 +1,10 @@
-//! The guest side of `cocad_call`: reads the input of an op, calls the [`Plugin`] and makes the reply bytes.
+//! The guest side of `cgeocad_call`: reads the input of an op, calls the [`Plugin`] and makes the reply bytes.
 //!
 //! This module has no `unsafe` code and is the same on all targets, so that tests can run it on the host with any
 //! [`Host`].
 
 use crate::abi::{Op, reply_err, reply_ok};
-use cocad_plugin_api::{Fact, Failure, Host, Plugin};
+use cgeocad_plugin_api::{Fact, Failure, Host, Plugin};
 use serde::Deserialize;
 use serde_json::Value;
 

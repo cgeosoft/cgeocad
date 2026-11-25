@@ -5,8 +5,9 @@ use serde_json::Value;
 use std::fmt;
 use std::time::Duration;
 
-/// The releases of CoCAD on GitHub.
-pub const RELEASES_URL: &str = "https://api.github.com/repos/cgeosoft/cocad/releases?per_page=100";
+/// The releases of CgeoCAD on GitHub.
+pub const RELEASES_URL: &str =
+    "https://api.github.com/repos/cgeosoft/cgeocad/releases?per_page=100";
 const TIMEOUT: Duration = Duration::from_secs(10);
 
 /// A release number. The order of the fields gives the order of the versions.

@@ -1,4 +1,4 @@
-//! `cocad plugin dev <folder>`: a plugin from a folder of its author, loaded again after each change.
+//! `cgeocad plugin dev <folder>`: a plugin from a folder of its author, loaded again after each change.
 //!
 //! The folder has the layout of a package (`plugin.toml`, `scad/`, `data/`, ...). The module is `plugin.wasm` in
 //! the folder, or a file that the author gives (for example the output of `scripts/build-plugins.sh`). The app
@@ -9,8 +9,8 @@ use crate::error::StoreError;
 use crate::package::{Package, check_path, read_package, write_package};
 use crate::scad_check::{ScadFinding, check_scad};
 use crate::store::check_contents;
-use cocad_plugin_api::Manifest;
-use cocad_plugin_sdk::hash::sha256;
+use cgeocad_plugin_api::Manifest;
+use cgeocad_plugin_sdk::hash::sha256;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 

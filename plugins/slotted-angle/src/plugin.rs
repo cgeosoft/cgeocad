@@ -5,7 +5,7 @@ use crate::drawing;
 use crate::panel;
 use crate::plan::plan_beams;
 use crate::settings::{Settings, demand_of, describe, facts_of};
-use cocad_plugin_api::{Analysis, Fact, Failure, Host, Plugin};
+use cgeocad_plugin_api::{Analysis, Fact, Failure, Host, Plugin};
 use serde_json::{Value, json};
 
 /// The id of the plugin.

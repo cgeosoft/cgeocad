@@ -11,7 +11,7 @@ import sys
 
 root = pathlib.Path(sys.argv[1])
 wiki = root / "docs" / "wiki"
-raw = "https://raw.githubusercontent.com/cgeosoft/cocad/main/"
+raw = "https://raw.githubusercontent.com/cgeosoft/cgeocad/main/"
 pages = {p.stem: p.read_text(encoding="utf-8") for p in wiki.glob("*.md")}
 
 

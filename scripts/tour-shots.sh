@@ -9,24 +9,24 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 cargo build --quiet
-bin=$PWD/target/debug/cocad
+bin=$PWD/target/debug/cgeocad
 out=$PWD/assets/tour
-# COCAD_TEST_DISPLAY selects another private display.
-disp=${COCAD_TEST_DISPLAY:-:9}
+# CGEOCAD_TEST_DISPLAY selects another private display.
+disp=${CGEOCAD_TEST_DISPLAY:-:9}
 width=1120
 height=700
 
 work=$(mktemp -d)
 models=$work/models
 export XDG_CONFIG_HOME=$work/config XDG_DATA_HOME=$work/data
-mkdir -p "$models" "$XDG_CONFIG_HOME/cocad" "$out"
+mkdir -p "$models" "$XDG_CONFIG_HOME/cgeocad" "$out"
 cp examples/*.scad examples/*.yml "$models/"
 # The tour must not cover the app in its own screenshots.
-touch "$XDG_CONFIG_HOME/cocad/tour_seen"
-echo 'theme = dark' > "$XDG_CONFIG_HOME/cocad/config"
+touch "$XDG_CONFIG_HOME/cgeocad/tour_seen"
+echo 'theme = dark' > "$XDG_CONFIG_HOME/cgeocad/config"
 for m in vase gear knob honeycomb-tray; do
     echo "$models/$m.scad"
-done > "$XDG_CONFIG_HOME/cocad/recent"
+done > "$XDG_CONFIG_HOME/cgeocad/recent"
 
 xephyr=
 app=
@@ -46,13 +46,13 @@ Xephyr "$disp" -screen "${width}x${height}" -ac -br -noreset 2>/dev/null &
 xephyr=$!
 sleep 1
 # Software Vulkan (lavapipe, package mesa-vulkan-drivers) on the private display.
-export DISPLAY=$disp COCAD_GPU_ADAPTER=${COCAD_GPU_ADAPTER:-llvmpipe}
+export DISPLAY=$disp CGEOCAD_GPU_ADAPTER=${CGEOCAD_GPU_ADAPTER:-llvmpipe}
 
 start() {
     "$bin" "$@" &
     app=$!
     sleep 2
-    xdotool search --name 'CoCAD' windowmove 0 0 windowsize "$width" "$height" windowfocus
+    xdotool search --name 'CgeoCAD' windowmove 0 0 windowsize "$width" "$height" windowfocus
     sleep 1
 }
 
@@ -88,7 +88,7 @@ quit
 # The opens changed the order of the recent list. Write it again.
 for m in vase gear knob honeycomb-tray; do
     echo "$models/$m.scad"
-done > "$XDG_CONFIG_HOME/cocad/recent"
+done > "$XDG_CONFIG_HOME/cgeocad/recent"
 
 # Start page: new model, open, agent card, and the Recent tab.
 start
@@ -148,9 +148,9 @@ quit
 # .yml includes the plugin and the price list, as after a click on Include.
 # The project price book has some prices and one proposal of an agent.
 cp plugins/slotted-angle/templates/storage-rack.scad "$models/storage-rack.scad"
-printf 'cocad: 1\nplugins:\n  slotted-angle: 0.1.0\n  price-list: 0.1.0\n' > "$models/storage-rack.yml"
+printf 'cgeocad: 1\nplugins:\n  slotted-angle: 0.1.0\n  price-list: 0.1.0\n' > "$models/storage-rack.yml"
 cat > "$models/prices.yml" <<'YML'
-cocad_prices: 1
+cgeocad_prices: 1
 currency: EUR
 items:
   bolt-m8x16:

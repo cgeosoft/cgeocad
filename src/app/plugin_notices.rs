@@ -4,9 +4,9 @@
 
 use super::App;
 use crate::ui;
-use cocad_plugin_host::IncludeState;
-use cocad_session::plugin_report::has_plugins;
-use cocad_session::plugins as sp;
+use cgeocad_plugin_host::IncludeState;
+use cgeocad_session::plugin_report::has_plugins;
+use cgeocad_session::plugins as sp;
 use eframe::egui::{self, RichText};
 use std::time::Instant;
 
@@ -21,12 +21,12 @@ impl App {
                 }
                 IncludeState::OtherVersion { id, wanted, have } => cards.push((
                     id.clone(),
-                    format!("The model wants {id} {wanted}. CoCAD has {have}. Include {have}?"),
+                    format!("The model wants {id} {wanted}. CgeoCAD has {have}. Include {have}?"),
                     true,
                 )),
                 IncludeState::Unknown { name } => cards.push((
                     name.clone(),
-                    format!("The model uses the library {name}. CoCAD has no plugin for it."),
+                    format!("The model uses the library {name}. CgeoCAD has no plugin for it."),
                     false,
                 )),
                 IncludeState::Included { .. } => {}
@@ -78,7 +78,7 @@ impl App {
         let included = |id: &str| host.included().contains_key(id);
         let offer = |id: &str, why: &str| {
             let p = host.registry().get(id)?;
-            let v = cocad_plugin_host::short_version(&p.manifest.version);
+            let v = cgeocad_plugin_host::short_version(&p.manifest.version);
             Some((
                 id.to_string(),
                 format!("{why} Include {} {v}?", p.manifest.name),
@@ -96,7 +96,7 @@ impl App {
         let buy = list
             .rows
             .iter()
-            .any(|r| r.make == cocad_parts_list::Make::Buy);
+            .any(|r| r.make == cgeocad_parts_list::Make::Buy);
         if !included("price-list") && buy && has_plugins(host) {
             out.extend(offer(
                 "price-list",

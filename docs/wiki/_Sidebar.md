@@ -1,4 +1,4 @@
-**[CoCAD user guide](Home)**
+**[CgeoCAD user guide](Home)**
 
 **Start**
 
@@ -46,10 +46,10 @@
 
 - [Command line](Command-line)
 - [MCP reference](MCP-reference)
-- [Write models for CoCAD](Write-models-for-CoCAD)
+- [Write models for CgeoCAD](Write-models-for-CgeoCAD)
 - [Library](Library)
 - [Model definition](Model-definition)
 - [Project file](Project-file)
-- [How CoCAD finds the parts](How-CoCAD-finds-the-parts)
+- [How CgeoCAD finds the parts](How-CgeoCAD-finds-the-parts)
 - [OpenSCAD engine and files](OpenSCAD-engine-and-files)
 - [Build from source](Build-from-source)

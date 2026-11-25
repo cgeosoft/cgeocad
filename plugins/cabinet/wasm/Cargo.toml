@@ -1,5 +1,5 @@
 [package]
-name = "cocad-plugin-cabinet-wasm"
+name = "cgeocad-plugin-cabinet-wasm"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
@@ -10,5 +10,5 @@ description = "The cabinet plugin as a WebAssembly module. scripts/build-plugins
 crate-type = ["cdylib"]
 
 [dependencies]
-cocad-plugin-cabinet = { path = ".." }
-cocad-plugin-sdk = { path = "../../../libs/plugin-sdk" }
+cgeocad-plugin-cabinet = { path = ".." }
+cgeocad-plugin-sdk = { path = "../../../libs/plugin-sdk" }

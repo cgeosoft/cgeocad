@@ -44,7 +44,7 @@ impl PdfFont {
                     .collect::<String>()
             })
             .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| "CoCADFont".into());
+            .unwrap_or_else(|| "CgeoCADFont".into());
         let b = face.global_bounding_box();
         let units_per_em = f64::from(face.units_per_em());
         let font = PdfFont {

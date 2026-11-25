@@ -2,16 +2,16 @@
 //! notice, the facts after each build, the tabs and cards of the included
 //! plugins, and the requests of their panels.
 //!
-//! A model without plugins and without marks looks as in CoCAD 0.8.0: no
+//! A model without plugins and without marks looks as in CgeoCAD 0.8.0: no
 //! new tab, no new menu, no notice.
 
 use super::App;
 use super::plugin_tabs::{PluginPanels, plugin_tabs};
 use crate::ui;
-use cocad_plugin_host::{IncludeState, PluginHost};
-use cocad_session::plugin_report::{has_plugins, merged_checks, merged_list};
-use cocad_session::plugins::{self as sp, ShapeMeshes};
-use cocad_session::prices::ModelStore;
+use cgeocad_plugin_host::{IncludeState, PluginHost};
+use cgeocad_session::plugin_report::{has_plugins, merged_checks, merged_list};
+use cgeocad_session::plugins::{self as sp, ShapeMeshes};
+use cgeocad_session::prices::ModelStore;
 use eframe::egui;
 use serde_json::json;
 use std::path::PathBuf;
@@ -97,7 +97,7 @@ impl App {
     }
 
     /// The definition for a build: with the settings of the plugins.
-    pub(super) fn plugins_def(&mut self) -> cocad_params::definition::Definition {
+    pub(super) fn plugins_def(&mut self) -> cgeocad_params::definition::Definition {
         sp::with_settings(&mut self.plugins.host, &self.def)
     }
 
@@ -124,7 +124,7 @@ impl App {
 
     /// The parts list that the window shows: the merged rows of the
     /// plugins, else the rows of the core.
-    pub(super) fn shown_list(&self) -> Option<cocad_session::marked::PartsList> {
+    pub(super) fn shown_list(&self) -> Option<cgeocad_session::marked::PartsList> {
         let m = self.marks.as_ref()?;
         Some(if self.plugins_merge() {
             merged_list(&self.plugins.host)
@@ -134,7 +134,7 @@ impl App {
     }
 
     /// The checks that the window shows.
-    pub(super) fn shown_checks(&self) -> Vec<cocad_model_tree::Finding> {
+    pub(super) fn shown_checks(&self) -> Vec<cgeocad_model_tree::Finding> {
         match &self.marks {
             Some(_) if self.plugins_merge() => merged_checks(&self.plugins.host),
             Some(m) => m.marks.report.checks.clone(),
@@ -234,7 +234,7 @@ impl App {
     }
 
     /// The Undo button of the Prices tab: it writes back the text of the
-    /// price book before the last accepted change. CoCAD has no undo for
+    /// price book before the last accepted change. CgeoCAD has no undo for
     /// other changes yet.
     fn price_undo_row(&mut self, ui: &mut egui::Ui) {
         let Some(store) = self.plugins.store.clone() else {

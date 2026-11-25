@@ -1,6 +1,6 @@
 //! The library path of OpenSCAD for the included plugins.
 //!
-//! Each included plugin gets its own folder `<base>/plugins/<id>/<version>/` with `cocad/<id>.scad` (and the
+//! Each included plugin gets its own folder `<base>/plugins/<id>/<version>/` with `cgeocad/<id>.scad` (and the
 //! other files of its `scad/` folder). Each folder is one entry of `OPENSCADPATH`. The core library folder and
 //! the folders of the user come from the caller; this module does not know them.
 

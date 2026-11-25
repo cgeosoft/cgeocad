@@ -3,7 +3,7 @@
 use crate::facts::{Part, Settings, parts};
 use crate::input::{Grain, StockGrain, same_material};
 use crate::plan::{Plan, fmt, plan};
-use cocad_plugin_api::{Analysis, Fact, Finding, Level, Make, MaterialUse, PartRow};
+use cgeocad_plugin_api::{Analysis, Fact, Finding, Level, Make, MaterialUse, PartRow};
 
 /// All that the analysis, the panels and the documents need.
 #[derive(Clone, Debug)]

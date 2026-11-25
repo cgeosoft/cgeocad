@@ -1,8 +1,8 @@
-//! The store commands of `cocad plugin`:
+//! The store commands of `cgeocad plugin`:
 //!
 //! - `list [FILE.scad]`: the builtin and installed plugins, and the versions that a model uses.
 //! - `install PACKAGE|ID --index FILE|DIR [--key FILE]`: from a local index or folder only.
-//! - `update ID|--all FILE.scad [--back]`: the newest version that CoCAD has, for this model only.
+//! - `update ID|--all FILE.scad [--back]`: the newest version that CgeoCAD has, for this model only.
 //! - `remove ID [VERSION]`.
 //! - `dev FOLDER [FILE.scad] [--wasm FILE]`: a plugin from a folder.
 //!
@@ -10,15 +10,15 @@
 //! `.yml` of the model includes already.
 
 use anyhow::{Context, Result, bail};
-use cocad_plugin_host::{Package, register_package_source};
-use cocad_plugin_sdk::hash::{hex, sha256};
-use cocad_plugin_store::cli::{self, Source};
-use cocad_plugin_store::dev::DevPlugin;
-use cocad_plugin_store::index::INDEX_FILE;
-use cocad_plugin_store::local::{FolderFetch, index_from_folder};
-use cocad_plugin_store::{Expect, Index, PublicKey, Store};
-use cocad_scene::{Version, VersionReq};
-use cocad_session::plugin_store::{self as ps, Origin};
+use cgeocad_plugin_host::{Package, register_package_source};
+use cgeocad_plugin_sdk::hash::{hex, sha256};
+use cgeocad_plugin_store::cli::{self, Source};
+use cgeocad_plugin_store::dev::DevPlugin;
+use cgeocad_plugin_store::index::INDEX_FILE;
+use cgeocad_plugin_store::local::{FolderFetch, index_from_folder};
+use cgeocad_plugin_store::{Expect, Index, PublicKey, Store};
+use cgeocad_scene::{Version, VersionReq};
+use cgeocad_session::plugin_store::{self as ps, Origin};
 use serde_json::{Map, Value, json};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -42,17 +42,17 @@ fn store() -> Result<Store> {
 
 /// The plugins of a model `.yml`: id and version.
 fn model_plugins(scad: &Path) -> Result<Vec<(String, String)>> {
-    let yml = cocad_params::definition::path_for(scad);
+    let yml = cgeocad_params::definition::path_for(scad);
     let text = std::fs::read_to_string(&yml).unwrap_or_default();
-    Ok(cocad_params::definition::parse(&text, false)
+    Ok(cgeocad_params::definition::parse(&text, false)
         .with_context(|| format!("{} does not read", yml.display()))?
         .plugins)
 }
 
-/// `cocad plugin list [FILE.scad]`.
+/// `cgeocad plugin list [FILE.scad]`.
 pub fn list(args: &[String]) -> Result<()> {
     let store = store()?;
-    let mut ids: Vec<String> = cocad_plugin_host::BUILTINS
+    let mut ids: Vec<String> = cgeocad_plugin_host::BUILTINS
         .iter()
         .map(|b| b.id.to_string())
         .collect();
@@ -92,7 +92,7 @@ pub fn list(args: &[String]) -> Result<()> {
                     Origin::Builtin => "builtin".to_string(),
                     Origin::Installed { dir, .. } => format!("installed, {}", dir.display()),
                 },
-                None => "CoCAD does not have this version".to_string(),
+                None => "CgeoCAD does not have this version".to_string(),
             };
             println!("{} uses {id} {v} ({from})", file.display());
         }
@@ -104,7 +104,7 @@ pub fn list(args: &[String]) -> Result<()> {
 fn key(arg: Option<String>) -> Result<PublicKey> {
     let path = match arg {
         Some(p) => PathBuf::from(p),
-        None => cocad_store::config_dir()
+        None => cgeocad_store::config_dir()
             .map(|c| c.join("plugin-key.pub"))
             .filter(|p| p.exists())
             .context("give the public key of the store with --key FILE (or put it in <config>/plugin-key.pub)")?,
@@ -118,7 +118,7 @@ fn key(arg: Option<String>) -> Result<PublicKey> {
 fn index(arg: &str) -> Result<(Index, PathBuf)> {
     let p = PathBuf::from(arg);
     if arg.contains("://") {
-        bail!("this CoCAD installs only from a local index file or folder, not from a URL");
+        bail!("this CgeoCAD installs only from a local index file or folder, not from a URL");
     }
     let (text, dir) = if p.is_dir() {
         let file = p.join(INDEX_FILE);
@@ -141,13 +141,13 @@ fn index(arg: &str) -> Result<(Index, PathBuf)> {
     ))
 }
 
-/// `cocad plugin install PACKAGE|ID[@RANGE] --index FILE|DIR [--key FILE]`.
+/// `cgeocad plugin install PACKAGE|ID[@RANGE] --index FILE|DIR [--key FILE]`.
 pub fn install(args: &[String]) -> Result<()> {
     let mut rest = args.to_vec();
     let index_arg = take(&mut rest, "--index")?.context("install needs --index FILE|DIR")?;
     let key = key(take(&mut rest, "--key")?)?;
     let Some(target) = rest.first() else {
-        bail!("usage: cocad plugin install PACKAGE|ID --index FILE|DIR [--key FILE]");
+        bail!("usage: cgeocad plugin install PACKAGE|ID --index FILE|DIR [--key FILE]");
     };
     let (index, dir) = index(&index_arg)?;
     let store = store()?;
@@ -196,13 +196,13 @@ pub fn install(args: &[String]) -> Result<()> {
         installed.dir.display()
     );
     println!(
-        "No model uses it yet. Use `cocad plugin update {} FILE.scad` for each model that must use it.",
+        "No model uses it yet. Use `cgeocad plugin update {} FILE.scad` for each model that must use it.",
         installed.id()
     );
     Ok(())
 }
 
-/// `cocad plugin update ID|--all FILE.scad [--back]`.
+/// `cgeocad plugin update ID|--all FILE.scad [--back]`.
 pub fn update(args: &[String]) -> Result<()> {
     let back = args.iter().any(|a| a == "--back");
     let rest: Vec<&String> = args.iter().filter(|a| *a != "--back").collect();
@@ -216,7 +216,7 @@ pub fn update(args: &[String]) -> Result<()> {
             let f = PathBuf::from(file);
             (model_plugins(&f)?.into_iter().map(|(i, _)| i).collect(), f)
         }
-        _ => bail!("usage: cocad plugin update [ID] FILE.scad [--back]"),
+        _ => bail!("usage: cgeocad plugin update [ID] FILE.scad [--back]"),
     };
     let present = model_plugins(&file)?;
     for id in ids {
@@ -231,9 +231,12 @@ pub fn update(args: &[String]) -> Result<()> {
                 let old = ps::set_model_version(&file, &id, &v)?;
                 println!("{}: {id} {old} -> {v}", file.display());
             }
-            None if back => println!("{}: {id} {now}, CoCAD has no older version", file.display()),
+            None if back => println!(
+                "{}: {id} {now}, CgeoCAD has no older version",
+                file.display()
+            ),
             None => println!(
-                "{}: {id} {now} is the newest version that CoCAD has",
+                "{}: {id} {now} is the newest version that CgeoCAD has",
                 file.display()
             ),
         }
@@ -241,10 +244,10 @@ pub fn update(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// `cocad plugin remove ID [VERSION]`.
+/// `cgeocad plugin remove ID [VERSION]`.
 pub fn remove(args: &[String]) -> Result<()> {
     let Some(id) = args.first() else {
-        bail!("usage: cocad plugin remove ID [VERSION]");
+        bail!("usage: cgeocad plugin remove ID [VERSION]");
     };
     let version = match args.get(1) {
         Some(v) => Some(v.parse::<Version>().map_err(|e| anyhow::anyhow!(e))?),
@@ -264,18 +267,18 @@ fn dev_state_dir(folder: &Path) -> PathBuf {
         .canonicalize()
         .unwrap_or_else(|_| folder.to_path_buf());
     let key = hex(&sha256(abs.to_string_lossy().as_bytes()));
-    cocad_store::cache_dir()
+    cgeocad_store::cache_dir()
         .unwrap_or_else(std::env::temp_dir)
         .join("plugin-dev")
         .join(&key[..16])
 }
 
-/// `cocad plugin dev FOLDER [FILE.scad] [--wasm FILE]`.
+/// `cgeocad plugin dev FOLDER [FILE.scad] [--wasm FILE]`.
 pub fn dev(args: &[String]) -> Result<()> {
     let mut rest = args.to_vec();
     let wasm = take(&mut rest, "--wasm")?.map(PathBuf::from);
     let Some(folder) = rest.first().map(PathBuf::from) else {
-        bail!("usage: cocad plugin dev FOLDER [FILE.scad] [--wasm FILE]");
+        bail!("usage: cgeocad plugin dev FOLDER [FILE.scad] [--wasm FILE]");
     };
     let dev = DevPlugin::open(&folder, wasm).map_err(|e| anyhow::anyhow!("{e}"))?;
     let manifest = dev.manifest().map_err(|e| anyhow::anyhow!("{e}"))?;
@@ -347,13 +350,13 @@ pub fn dev(args: &[String]) -> Result<()> {
             .then(|| Package::from_dir(&dir).ok())
             .flatten()
     }));
-    let def_path = cocad_params::definition::path_for(&model);
+    let def_path = cgeocad_params::definition::path_for(&model);
     let text = std::fs::read_to_string(&def_path).unwrap_or_default();
-    let mut def = cocad_params::definition::parse(&text, false).unwrap_or_default();
+    let mut def = cgeocad_params::definition::parse(&text, false).unwrap_or_default();
     def.plugins.retain(|(i, _)| *i != manifest.id);
     def.plugins.push((manifest.id.clone(), version));
     let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));
-    let r = cocad_session::plugin_report::plugin_report(
+    let r = cgeocad_session::plugin_report::plugin_report(
         &crate::openscad::Config::load(),
         &model,
         &[],

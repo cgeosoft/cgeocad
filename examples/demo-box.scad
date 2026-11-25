@@ -1,4 +1,4 @@
-// Demo model for CoCAD. It uses every Customizer widget type.
+// Demo model for CgeoCAD. It uses every Customizer widget type.
 
 /* [Size] */
 // Outer width of the box

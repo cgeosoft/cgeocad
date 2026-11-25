@@ -3,8 +3,8 @@
 
 use super::App;
 use super::plugin_tabs::Request;
-use cocad_plugin_host::{Format, PluginHost, unit_changes, write_pages};
-use cocad_session::plugins as sp;
+use cgeocad_plugin_host::{Format, PluginHost, unit_changes, write_pages};
+use cgeocad_session::plugins as sp;
 use eframe::egui;
 use serde_json::{Value, json};
 use std::path::Path;
@@ -125,7 +125,7 @@ pub(crate) fn write_document(
         std::fs::write(path, text).map_err(|e| e.to_string())?;
         return Ok(vec![name(path)]);
     }
-    let format = Format::parse(&ext).ok_or_else(|| format!("CoCAD cannot write .{ext}"))?;
+    let format = Format::parse(&ext).ok_or_else(|| format!("CgeoCAD cannot write .{ext}"))?;
     let pages = host
         .document(plugin, id, &json!({}))
         .map_err(|e| e.to_string())?;

@@ -49,7 +49,7 @@ pub fn tools() -> Vec<Json> {
     vec![
         tool(
             "list_plugins",
-            "List the plugins of CoCAD: id, name, version, what they do, and if the loaded model includes them. Only the user can include a plugin, in the window.",
+            "List the plugins of CgeoCAD: id, name, version, what they do, and if the loaded model includes them. Only the user can include a plugin, in the window.",
             true,
             json!({ "type": "object", "properties": {} }),
         ),
@@ -61,7 +61,7 @@ pub fn tools() -> Vec<Json> {
         ),
         tool(
             "run_action",
-            "Run an action of a plugin that the loaded model includes, and get its JSON answer. CoCAD gives the facts, the settings and the parts list of the model. An action that changes unit values builds the model again.",
+            "Run an action of a plugin that the loaded model includes, and get its JSON answer. CgeoCAD gives the facts, the settings and the parts list of the model. An action that changes unit values builds the model again.",
             false,
             json!({
                 "type": "object",
@@ -118,8 +118,8 @@ pub fn tools() -> Vec<Json> {
 
 /// `prompts/list`: the prompts of the plugins.
 pub fn prompts_list() -> Json {
-    let reg = cocad_plugin_host::Registry::builtin();
-    let list: Vec<Json> = cocad_plugin_host::prompts(&reg)
+    let reg = cgeocad_plugin_host::Registry::builtin();
+    let list: Vec<Json> = cgeocad_plugin_host::prompts(&reg)
         .iter()
         .map(|p| json!({ "name": p.name, "title": p.title, "description": p.title, "arguments": [] }))
         .collect();
@@ -129,8 +129,8 @@ pub fn prompts_list() -> Json {
 /// `prompts/get`: the text of one prompt as one user message.
 pub fn prompts_get(params: &Json) -> Result<Json, String> {
     let name = params["name"].as_str().unwrap_or("");
-    let reg = cocad_plugin_host::Registry::builtin();
-    let p = cocad_plugin_host::prompts(&reg)
+    let reg = cgeocad_plugin_host::Registry::builtin();
+    let p = cgeocad_plugin_host::prompts(&reg)
         .into_iter()
         .find(|p| p.name == name)
         .ok_or_else(|| format!("Unknown prompt {name}."))?;
@@ -147,5 +147,5 @@ pub fn library_for(file: Option<&str>) {
         .map(|f| crate::definition::path_for(std::path::Path::new(f)))
         .and_then(|p| crate::definition::load(&p).ok())
         .unwrap_or_default();
-    cocad_session::plugin_report::apply_model_libraries(&def);
+    cgeocad_session::plugin_report::apply_model_libraries(&def);
 }

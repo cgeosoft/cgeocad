@@ -3,7 +3,7 @@
 use crate::check::BOLT;
 use crate::plan::RawBeam;
 use crate::profile::Profile;
-use cocad_plugin_api::{Describe, Fact, KindInfo, Make, Setting};
+use cgeocad_plugin_api::{Describe, Fact, KindInfo, Make, Setting};
 use serde_json::{Value, json};
 
 /// Plan the angles of the model only, or of the whole project.

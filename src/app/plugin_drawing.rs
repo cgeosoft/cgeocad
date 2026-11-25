@@ -1,10 +1,10 @@
-//! The `drawing` widget: a page of `cocad-drawing` on paper, painted with the egui painter. Drag pans, the
+//! The `drawing` widget: a page of `cgeocad-drawing` on paper, painted with the egui painter. Drag pans, the
 //! mouse wheel zooms at the pointer, a double click shows the full page again.
 
 use super::plugin_ui::Frame;
 use crate::ui;
-use cocad_drawing::geom::{flatten_path, hatch, polygon};
-use cocad_drawing::{Align, Fill, HATCH_ANGLE, HATCH_SPACING, Page, Shape};
+use cgeocad_drawing::geom::{flatten_path, hatch, polygon};
+use cgeocad_drawing::{Align, Fill, HATCH_ANGLE, HATCH_SPACING, Page, Shape};
 use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Vec2, vec2};
 use serde_json::Value;
 use std::sync::Arc;

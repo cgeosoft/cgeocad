@@ -1,4 +1,4 @@
-//! The reader of a `.cocad` project file.
+//! The reader of a `.cgeocad` project file.
 
 use crate::layout;
 use crate::model::*;
@@ -12,7 +12,7 @@ use std::fmt;
 pub enum Level {
     /// Information. The project is correct.
     Note,
-    /// A problem. CoCAD skips or changes the bad item.
+    /// A problem. CgeoCAD skips or changes the bad item.
     Warning,
 }
 
@@ -128,10 +128,10 @@ fn vec3(v: &Json) -> Option<[f64; 3]> {
     (n.len() == 3 && n.iter().all(|x| x.is_finite())).then(|| [n[0], n[1], n[2]])
 }
 
-/// Parses the text of a `.cocad` file.
+/// Parses the text of a `.cgeocad` file.
 ///
 /// The read stops with an error for: text that is not YAML, a root that is
-/// not a mapping, no `cocad_project` key or a newer version, an object or a
+/// not a mapping, no `cgeocad_project` key or a newer version, an object or a
 /// scene without a correct id, two objects or two scenes with the same id,
 /// an object without a correct source. Other problems are issues.
 pub fn parse(text: &str) -> Result<Loaded, ReadError> {
@@ -148,7 +148,7 @@ pub fn parse(text: &str) -> Result<Loaded, ReadError> {
         _ => {
             return Err(err(
                 None,
-                "the file is not a CoCAD project: the root must be a mapping",
+                "the file is not a CgeoCAD project: the root must be a mapping",
             ));
         }
     };
@@ -156,28 +156,28 @@ pub fn parse(text: &str) -> Result<Loaded, ReadError> {
         text,
         issues: Vec::new(),
     };
-    match root.get("cocad_project") {
+    match root.get("cgeocad_project") {
         None => {
             return Err(err(
                 None,
-                "the file is not a CoCAD project: the key `cocad_project` is missing",
+                "the file is not a CgeoCAD project: the key `cgeocad_project` is missing",
             ));
         }
         Some(v) => match v.as_u64() {
             Some(n) if n > VERSION => {
                 return Err(err(
-                    c.key("cocad_project"),
+                    c.key("cgeocad_project"),
                     format!(
-                        "the project has version {n}. This CoCAD reads version {VERSION}. \
-                         Update CoCAD"
+                        "the project has version {n}. This CgeoCAD reads version {VERSION}. \
+                         Update CgeoCAD"
                     ),
                 ));
             }
             Some(n) if n >= 1 => {}
             _ => {
                 return Err(err(
-                    c.key("cocad_project"),
-                    format!("`cocad_project` must be a version number, for example {VERSION}"),
+                    c.key("cgeocad_project"),
+                    format!("`cgeocad_project` must be a version number, for example {VERSION}"),
                 ));
             }
         },
@@ -186,7 +186,7 @@ pub fn parse(text: &str) -> Result<Loaded, ReadError> {
     for (key, value) in &root {
         let line = c.key(key);
         match key.as_str() {
-            "cocad_project" => {}
+            "cgeocad_project" => {}
             "title" => match as_text(value) {
                 Some(t) => p.title = Some(t),
                 None if value.is_null() => {}
@@ -196,7 +196,7 @@ pub fn parse(text: &str) -> Result<Loaded, ReadError> {
                 Some(u) => p.length_unit = u,
                 None => c.warn(
                     line,
-                    "`length_unit` must be mm, cm, m or in. CoCAD uses mm".into(),
+                    "`length_unit` must be mm, cm, m or in. CgeoCAD uses mm".into(),
                 ),
             },
             "plugins" => p.plugins = plugins(value, &mut c),
@@ -207,7 +207,7 @@ pub fn parse(text: &str) -> Result<Loaded, ReadError> {
                 if !k.starts_with("x-") {
                     c.note(
                         line,
-                        format!("unknown key `{k}`. CoCAD keeps it but does not use it"),
+                        format!("unknown key `{k}`. CgeoCAD keeps it but does not use it"),
                     );
                 }
                 p.extra.insert(k.to_string(), value.clone());
@@ -364,7 +364,7 @@ fn extra(
         if !k.starts_with("x-") {
             c.note(
                 line,
-                format!("{what}: unknown key `{k}`. CoCAD keeps it but does not use it"),
+                format!("{what}: unknown key `{k}`. CgeoCAD keeps it but does not use it"),
             );
         }
         out.insert(k.clone(), v.clone());

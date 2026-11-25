@@ -1,20 +1,20 @@
-# How CoCAD finds the parts
+# How CgeoCAD finds the parts
 
 *Advanced topic. This page is for technical readers. For the part functions, see [Parts](Parts).*
 
-OpenSCAD joins all shapes of a model into one mesh. CoCAD divides the model into parts again. It uses four methods, in this order.
+OpenSCAD joins all shapes of a model into one mesh. CgeoCAD divides the model into parts again. It uses four methods, in this order.
 
 ## The part list
 
 Methods 1 and 2 use the part list of the model. It comes from the first of these that the model has:
 
 1. `parts` in the [model definition](Model-definition#parts). The parameter is `part`, or the `part_parameter` of the definition. It must be a string parameter of the model. The names are the `name` of each part. With `multicolor: true`, it is a multicolor list.
-2. A `cocad_part` dropdown list with string values (models of CoCAD 0.7). It is a multicolor list, and the values are the names.
+2. A `cgeocad_part` dropdown list with string values (models of CgeoCAD 0.7). It is a multicolor list, and the values are the names.
 3. A `part` dropdown list with string values, the value `all` and two or more other values. The labels are the names.
 
 ## Method 1: a multicolor list
 
-For a model with a multicolor list that shows all parts, CoCAD builds each part in the background. See [Write models for CoCAD](Write-models-for-CoCAD#parts-for-a-multicolor-print).
+For a model with a multicolor list that shows all parts, CgeoCAD builds each part in the background. See [Write models for CgeoCAD](Write-models-for-CgeoCAD#parts-for-a-multicolor-print).
 
 - When the parts are done, they replace the solids, so parts that touch stay separate.
 - Shapes that are in no part become "Other" parts. A seam where two parts touch is not an "Other" part.
@@ -23,19 +23,19 @@ For a model with a multicolor list that shows all parts, CoCAD builds each part 
 
 ## Method 2: the part list
 
-Many OpenSCAD models select a part with a `part` parameter. CoCAD uses this list to find and name the parts when it is not a multicolor list. See [Write models for CoCAD](Write-models-for-CoCAD#names-for-the-parts).
+Many OpenSCAD models select a part with a `part` parameter. CgeoCAD uses this list to find and name the parts when it is not a multicolor list. See [Write models for CgeoCAD](Write-models-for-CgeoCAD#names-for-the-parts).
 
 When `part` is `all`:
 
-1. CoCAD builds each other value in a separate OpenSCAD run, with `part` set to that value. The runs are in parallel. The **Parts** card shows "Building the parts…" while they run.
+1. CgeoCAD builds each other value in a separate OpenSCAD run, with `part` set to that value. The runs are in parallel. The **Parts** card shows "Building the parts…" while they run.
 2. Each solid of each value is one part, so parts of different values that touch stay separate.
-3. Solids that touch in one value become one solid, for example four segments of one board. So CoCAD also applies the [module split](#method-3-the-module-split) to each value. When its pieces give more solids than the build of the value, each solid of each piece is one part.
+3. Solids that touch in one value become one solid, for example four segments of one board. So CgeoCAD also applies the [module split](#method-3-the-module-split) to each value. When its pieces give more solids than the build of the value, each solid of each piece is one part.
 4. A part gets the name of its value. A value that gives two or more parts gives "Name 1", "Name 2" and so on. The solids of one build are in volume order, the largest first. The pieces of the module split are in the order of the model.
 5. Shapes of the `all` build that are in no value become "Other" parts. Where two parts touch, for example a stand on a plate, the `all` build can divide the faces there in a different way. These areas are on the surface of a part, so they are not "Other" parts.
 6. A value that gives no 3D geometry gives no part.
 7. In the [Optimize](Optimize) tab, each part is a separate print part.
 
-When `part` is one value, the solids of the build are the parts. As with `all`, CoCAD also applies the module split, and uses its pieces when they give more solids. The parts get the name of that value.
+When `part` is one value, the solids of the build are the parts. As with `all`, CgeoCAD also applies the module split, and uses its pieces when they give more solids. The parts get the name of that value.
 
 When a run fails, the module split finds the parts. The error goes to the OpenSCAD output.
 
@@ -43,9 +43,9 @@ When a run fails, the module split finds the parts. The error goes to the OpenSC
 
 For a model without a part list:
 
-1. After each build, CoCAD runs OpenSCAD one more time to write the CSG tree of the model. This run makes no geometry.
-2. In the tree, each module call is a group. CoCAD finds the highest level with two or more module calls, and one more level below it. An example is `assembly() { board(); pieces(); }`.
-3. CoCAD builds each module call on its own, in parallel.
+1. After each build, CgeoCAD runs OpenSCAD one more time to write the CSG tree of the model. This run makes no geometry.
+2. In the tree, each module call is a group. CgeoCAD finds the highest level with two or more module calls, and one more level below it. An example is `assembly() { board(); pieces(); }`.
+3. CgeoCAD builds each module call on its own, in parallel.
 4. Each solid of each module is one part, so parts that touch stay separate.
 
 The **Parts** card shows "Finding the parts…" while this runs.
@@ -60,7 +60,7 @@ Limits of the module split:
 
 ## Reference parts: the `%` subtrees
 
-OpenSCAD keeps the `%` (background) subtrees in the CSG tree, and leaves them out of the mesh. After each build, CoCAD builds each outermost `%` subtree on its own, as a [reference part](Parts#reference-parts). This works with all methods.
+OpenSCAD keeps the `%` (background) subtrees in the CSG tree, and leaves them out of the mesh. After each build, CgeoCAD builds each outermost `%` subtree on its own, as a [reference part](Parts#reference-parts). This works with all methods.
 
 - A `%` subtree inside a `*` (disabled) subtree stays hidden, as in OpenSCAD.
 - More than 64 `%` subtrees build as one reference part.
@@ -69,7 +69,7 @@ OpenSCAD keeps the `%` (background) subtrees in the CSG tree, and leaves them ou
 
 ## Method 4: the solids of the mesh
 
-For all other models, or when the module split finds no parts, CoCAD uses the solids of the mesh.
+For all other models, or when the module split finds no parts, CgeoCAD uses the solids of the mesh.
 
 - A solid is a set of triangles that connect at their edges.
 - A cavity stays with the solid around it.

@@ -2,8 +2,8 @@
 
 use crate::loader::{Compiled, fail};
 use crate::state::{State, Stop, on_tick};
-use cocad_plugin_api::{Analysis, Fact, Failure, Host, NullHost, Plugin};
-use cocad_plugin_sdk::abi::{self, Call, unpack};
+use cgeocad_plugin_api::{Analysis, Fact, Failure, Host, NullHost, Plugin};
+use cgeocad_plugin_sdk::abi::{self, Call, unpack};
 use serde_json::Value;
 use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
@@ -106,12 +106,12 @@ impl Live {
             .get_typed_func::<(), u32>(&mut store, abi::EXPORT_ABI)
             .map_err(bad)?
             .call(&mut store, ())
-            .map_err(|e| fail("trap", "cocad_abi", e))?;
+            .map_err(|e| fail("trap", "cgeocad_abi", e))?;
         if version != abi::ABI_VERSION {
             return Err(Failure::new(
                 "abi",
                 format!(
-                    "The module has the ABI version {version}. This CoCAD has the version {}.",
+                    "The module has the ABI version {version}. This CgeoCAD has the version {}.",
                     abi::ABI_VERSION
                 ),
             ));
@@ -240,7 +240,7 @@ impl WasmPlugin {
             .map_or(0, |l| l.memory.data_size(&l.store))
     }
 
-    /// Runs one call and gives the reply bytes (see `cocad_plugin_sdk::abi`).
+    /// Runs one call and gives the reply bytes (see `cgeocad_plugin_sdk::abi`).
     pub fn call(&mut self, host: &mut dyn Host, call: Call<'_>) -> Result<Vec<u8>, Failure> {
         let Some(live) = self.live.as_mut() else {
             return Err(self

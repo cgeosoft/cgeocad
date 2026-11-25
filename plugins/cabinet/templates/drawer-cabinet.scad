@@ -1,6 +1,6 @@
 // Drawer cabinet: a wood carcass with a back and drawers on slides.
-use <cocad/core.scad>
-use <cocad/cabinet.scad>
+use <cgeocad/core.scad>
+use <cgeocad/cabinet.scad>
 
 width = 600;        // [300:10:1200]
 depth = 500;        // [300:10:700]
@@ -11,6 +11,6 @@ pull = "bar";       // [bar, edge, recessed, none]
 joint = "screws";   // [screws, confirmat, dowels]
 panel = 18;         // [12, 15, 16, 18, 19, 22, 25]
 
-cocad_cabinet(width, depth, height, t = panel, joint = joint)
-  cocad_cabinet_back()
-    cocad_cabinet_drawers(drawers, slide = slide, front = pull, joint = joint, id = "drawers", flush = true);
+cgeocad_cabinet(width, depth, height, t = panel, joint = joint)
+  cgeocad_cabinet_back()
+    cgeocad_cabinet_drawers(drawers, slide = slide, front = pull, joint = joint, id = "drawers", flush = true);

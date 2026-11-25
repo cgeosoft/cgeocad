@@ -1,5 +1,5 @@
-# yaml-language-server: $schema=https://cocad.cgeosoft.com/schema/model-1.json
-cocad: 1
+# yaml-language-server: $schema=https://cad.cgeosoft.com/schema/model-1.json
+cgeocad: 1
 title: Desk dock
 description: >-
   A phone stand on a base plate, with three cable clips. The model has no
@@ -7,7 +7,7 @@ description: >-
   and add bridges, teardrop holes and a brim.
 author: cgeosoft
 license: MIT
-url: https://github.com/cgeosoft/cocad/blob/main/examples/desk-dock.scad
+url: https://github.com/cgeosoft/cgeocad/blob/main/examples/desk-dock.scad
 
 parts:
   - id: plate

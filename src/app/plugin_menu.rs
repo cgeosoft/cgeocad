@@ -4,9 +4,9 @@
 
 use super::App;
 use crate::ui;
-use cocad_plugin_api::Overlay;
-use cocad_plugin_host::TemplateFile;
-use cocad_session::plugins as sp;
+use cgeocad_plugin_api::Overlay;
+use cgeocad_plugin_host::TemplateFile;
+use cgeocad_session::plugins as sp;
 use eframe::egui::{self, RichText};
 use glam::Vec4;
 use std::path::{Path, PathBuf};
@@ -237,7 +237,7 @@ impl App {
 
 /// Writes a template to `path` with a `.yml` that includes its plugin.
 fn write_template(
-    host: &cocad_plugin_host::PluginHost,
+    host: &cgeocad_plugin_host::PluginHost,
     t: &TemplateFile,
     path: &Path,
 ) -> Result<PathBuf, String> {

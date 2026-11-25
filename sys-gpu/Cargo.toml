@@ -1,5 +1,5 @@
 [package]
-name = "cocad-sys-gpu"
+name = "cgeocad-sys-gpu"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"

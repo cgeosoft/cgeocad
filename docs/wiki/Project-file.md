@@ -4,13 +4,13 @@
 
 *The crate `libs/scene` reads and writes this format. The command line uses it: see [Projects](Projects) and [Command line](Command-line#projects). The window does not open project files yet.*
 
-A project is a folder with a `.cocad` file. The file is YAML. It lists the objects of the project, their places and values, the scenes and the saved views. The objects are OpenSCAD models, mesh files and boxes.
+A project is a folder with a `.cgeocad` file. The file is YAML. It lists the objects of the project, their places and values, the scenes and the saved views. The objects are OpenSCAD models, mesh files and boxes.
 
 ## Example
 
 ```yaml
-# yaml-language-server: $schema=https://cocad.cgeosoft.com/schema/project-1.json
-cocad_project: 1
+# yaml-language-server: $schema=https://cad.cgeosoft.com/schema/project-1.json
+cgeocad_project: 1
 title: Storage room
 length_unit: mm
 
@@ -61,7 +61,7 @@ views:
 
 | Key | Value |
 |---|---|
-| `cocad_project` | The version of the format: `1`. This key is necessary. CoCAD does not read a file with a newer version. |
+| `cgeocad_project` | The version of the format: `1`. This key is necessary. CgeoCAD does not read a file with a newer version. |
 | `title` | The name of the project. |
 | `length_unit` | The unit that the window shows for lengths: `mm`, `cm`, `m` or `in`. Default: `mm`. The file always holds millimeters. |
 | `plugins` | Plugin id and version range. See [Plugins and the lock file](#plugins-and-the-lock-file). |
@@ -70,14 +70,14 @@ views:
 | `objects` | The list of objects. See [Objects](#objects). |
 | `scenes` | The list of scenes. See [Scenes](#scenes). |
 | `views` | The list of saved cameras. See [Views](#views). |
-| `x-...` | A key for other tools. CoCAD keeps it but does not read it. |
+| `x-...` | A key for other tools. CgeoCAD keeps it but does not read it. |
 
 ## Objects
 
 | Key | Value |
 |---|---|
 | `id` | The unique id of the object. Letters, digits, `_` and `-`. Scenes use it. Necessary. |
-| `name` | The name that CoCAD shows. Default: the id. |
+| `name` | The name that CgeoCAD shows. Default: the id. |
 | `type` | `scad` (an OpenSCAD model), `mesh` (an STL or 3MF file) or `box`. Necessary. |
 | `file` | The `.scad` or mesh file. Necessary for `scad` and `mesh`. |
 | `size` | Width, depth and height of a box in mm. Necessary for `box`. One corner of the box is at the origin of the object. |
@@ -89,7 +89,7 @@ views:
 | `settings` | Plugin settings of this object. They win over the settings of the project. |
 
 - Paths are relative to the project file. An absolute path gives a warning, because the project then does not work on other computers.
-- A new object gets its id from its name: `Wall rack` gives `wall_rack`. When the id is used, CoCAD adds `_2`, `_3` and so on. The id does not change when the name changes, so the scenes keep their objects.
+- A new object gets its id from its name: `Wall rack` gives `wall_rack`. When the id is used, CgeoCAD adds `_2`, `_3` and so on. The id does not change when the name changes, so the scenes keep their objects.
 - Two objects with the same id are an error.
 
 ## Places
@@ -118,11 +118,11 @@ The view and the GLB export use the materials.
 | Key | Value |
 |---|---|
 | `id` | The unique id of the scene. Necessary. |
-| `name` | The name that CoCAD shows. Default: the id. |
+| `name` | The name that CgeoCAD shows. Default: the id. |
 | `show` | The ids of the visible objects, in order. |
 | `values` | Values for each object: object id to a mapping of values. They win over the values of the object. |
 
-One `.scad` file can show two forms of one object, for example a bench and a bed with a value `mode`. Two scenes show the two forms. CoCAD compares the parts of the two scenes and gives a warning when they are different.
+One `.scad` file can show two forms of one object, for example a bench and a bed with a value `mode`. Two scenes show the two forms. CgeoCAD compares the parts of the two scenes and gives a warning when they are different.
 
 ## Views
 
@@ -165,11 +165,11 @@ A plugin setting comes from the first of these that has it:
 
 Use quotes. Without them, YAML reads `0.1` as a number.
 
-CoCAD writes the exact versions to `<name>.cocad.lock` next to the project file, for example `room.cocad.lock`. The lock file is YAML:
+CgeoCAD writes the exact versions to `<name>.cgeocad.lock` next to the project file, for example `room.cgeocad.lock`. The lock file is YAML:
 
 ```yaml
-# CoCAD writes this file. Do not change it.
-cocad_lock: 1
+# CgeoCAD writes this file. Do not change it.
+cgeocad_lock: 1
 plugins:
   cabinet: { version: "0.1.2", sha256: "<64 hex digits>" }
   slotted-angle: { version: "0.1.0", sha256: "<64 hex digits>" }
@@ -177,10 +177,10 @@ plugins:
 
 - `sha256` is the SHA-256 of the plugin package, in 64 lower case hex digits.
 - The plugins are sorted by id.
-- CoCAD tells when a version in the lock file is not in the range of the project, or when a plugin of the project is not in the lock file.
-- For a plugin that is part of CoCAD, `sha256` is the SHA-256 of its manifest and its SCAD library files.
-- CoCAD writes the lock file when it saves a project with included plugins.
-- Opening a project never installs a plugin. CoCAD includes the plugins of a project only when the user accepts them. In the command line, this is the option `--include-plugins`. The lock file does not accept plugins.
+- CgeoCAD tells when a version in the lock file is not in the range of the project, or when a plugin of the project is not in the lock file.
+- For a plugin that is part of CgeoCAD, `sha256` is the SHA-256 of its manifest and its SCAD library files.
+- CgeoCAD writes the lock file when it saves a project with included plugins.
+- Opening a project never installs a plugin. CgeoCAD includes the plugins of a project only when the user accepts them. In the command line, this is the option `--include-plugins`. The lock file does not accept plugins.
 
 ## Save
 
@@ -188,9 +188,9 @@ A save writes only the blocks that changed. In `plugins`, `settings`, `materials
 
 ## Problems in the file
 
-- These problems stop the read, with the line number where it is known: text that is not YAML, no `cocad_project` key, a newer version, an object or a scene without a correct `id`, two objects or two scenes with the same id, an object without a correct `type`, `file` or `size`.
-- These problems give a warning: an unknown `length_unit`, a wrong version range, a wrong material value, a material that does not exist, an absolute path, a wrong `place`, an object id in a scene that does not exist. CoCAD skips or changes the bad item.
-- An unknown key gives a note. CoCAD keeps it in the file. Keys that start with `x-` give no note.
+- These problems stop the read, with the line number where it is known: text that is not YAML, no `cgeocad_project` key, a newer version, an object or a scene without a correct `id`, two objects or two scenes with the same id, an object without a correct `type`, `file` or `size`.
+- These problems give a warning: an unknown `length_unit`, a wrong version range, a wrong material value, a material that does not exist, an absolute path, a wrong `place`, an object id in a scene that does not exist. CgeoCAD skips or changes the bad item.
+- An unknown key gives a note. CgeoCAD keeps it in the file. Keys that start with `x-` give no note.
 
 ## Export > Package
 
@@ -207,4 +207,4 @@ The GLB export writes the visible objects of a scene as a binary glTF 2.0 file, 
 
 ## Schema
 
-The JSON Schema of the format is at <https://cocad.cgeosoft.com/schema/project-1.json>. The first line of the example tells the YAML extension of VS Code and other editors to use it.
+The JSON Schema of the format is at <https://cad.cgeosoft.com/schema/project-1.json>. The first line of the example tells the YAML extension of VS Code and other editors to use it.

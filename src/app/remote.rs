@@ -214,7 +214,7 @@ impl App {
     }
 
     fn exec(&mut self, tool: &str, args: &Json, reply: &Reply) -> Outcome {
-        // Without Manifold, CoCAD does not build. The window shows the steps.
+        // Without Manifold, CgeoCAD does not build. The window shows the steps.
         let builds = matches!(
             tool,
             "build"
@@ -232,8 +232,8 @@ impl App {
         if builds && let Some((binary, probe)) = &self.no_manifold {
             let problem = openscad::problem(binary, probe).unwrap_or_default();
             return Err(format!(
-                "{problem} CoCAD needs an OpenSCAD development snapshot with the Manifold \
-                 backend: {}. The CoCAD window shows the steps.",
+                "{problem} CgeoCAD needs an OpenSCAD development snapshot with the Manifold \
+                 backend: {}. The CgeoCAD window shows the steps.",
                 openscad::SNAPSHOTS_URL
             ));
         }
@@ -314,7 +314,7 @@ impl App {
     /// `get_parts_list`, `get_checks` and `get_units`.
     /// A model without marks gives empty lists.
     fn marks_json(&self, tool: &str) -> Result<Json, String> {
-        use cocad_session::marked::{checks_json, parts_list_json, units_json};
+        use cgeocad_session::marked::{checks_json, parts_list_json, units_json};
         self.need_model()?;
         let report = self.marks.as_ref().map(|m| &m.marks.report);
         let mut v = match (tool, report) {
@@ -326,7 +326,7 @@ impl App {
             (_, None) => json!({ "units": [] }),
         };
         if report.is_none() {
-            v["note"] = json!("The model has no marks of the CoCAD library.");
+            v["note"] = json!("The model has no marks of the CgeoCAD library.");
         }
         Ok(v)
     }
@@ -603,7 +603,7 @@ impl App {
         };
         if !args["plate"].is_null() {
             return Err(
-                "plate is not an argument now. CoCAD puts all parts on one plate, and the slicer \
+                "plate is not an argument now. CgeoCAD puts all parts on one plate, and the slicer \
                  arranges them on its plates."
                     .into(),
             );

@@ -28,7 +28,9 @@ use crate::list::{shopping_list, shopping_list_pages};
 use crate::propose::{ProposeOptions, ProposeReport, accept_all, paste_price, propose};
 use crate::state::PriceState;
 use crate::totals::{Totals, totals};
-use cocad_plugin_api::{Analysis, Describe, Fact, Failure, Finding, Host, Level, Plugin, Setting};
+use cgeocad_plugin_api::{
+    Analysis, Describe, Fact, Failure, Finding, Host, Level, Plugin, Setting,
+};
 use serde_json::{Value, json};
 
 /// The id of the plugin.

@@ -1,6 +1,6 @@
 //! A part of a multicolor model, and the part color of each triangle.
 
-use cocad_geom::mesh::Mesh;
+use cgeocad_geom::mesh::Mesh;
 use std::collections::HashMap;
 
 /// One part: its name, its color and its mesh.

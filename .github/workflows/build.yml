@@ -55,7 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install build and smoke test packages
-        # CoCAD needs an OpenSCAD build with the Manifold backend. Ubuntu has
+        # CgeoCAD needs an OpenSCAD build with the Manifold backend. Ubuntu has
         # only 2021.01, so the smoke test uses openscad-nightly from the
         # OpenSCAD repository on download.opensuse.org.
         run: |
@@ -76,15 +76,15 @@ jobs:
       - name: Smoke test
         # gpu-test uses software Vulkan (lavapipe of mesa-vulkan-drivers).
         env:
-          COCAD_GPU_ADAPTER: llvmpipe
-        run: scripts/smoke.sh --bin target/release/cocad
+          CGEOCAD_GPU_ADAPTER: llvmpipe
+        run: scripts/smoke.sh --bin target/release/cgeocad
       - name: Package
         run: |
           scripts/package-deb.sh --no-build
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          mkdir -p dist/tar/cocad-$version-linux-x86_64
-          cp target/release/cocad README.md LICENSE dist/tar/cocad-$version-linux-x86_64/
-          tar -C dist/tar -czf dist/cocad-$version-linux-x86_64.tar.gz cocad-$version-linux-x86_64
+          mkdir -p dist/tar/cgeocad-$version-linux-x86_64
+          cp target/release/cgeocad README.md LICENSE dist/tar/cgeocad-$version-linux-x86_64/
+          tar -C dist/tar -czf dist/cgeocad-$version-linux-x86_64.tar.gz cgeocad-$version-linux-x86_64
       - uses: actions/upload-artifact@v4
         with:
           name: linux
@@ -107,7 +107,7 @@ jobs:
       - name: Smoke test
         # No OpenSCAD on this runner: version, params and gpu-test.
         shell: bash
-        run: scripts/smoke.sh --bin target/release/cocad.exe --no-openscad
+        run: scripts/smoke.sh --bin target/release/cgeocad.exe --no-openscad
       - name: Package
         shell: pwsh
         run: scripts/package-windows.ps1
@@ -133,7 +133,7 @@ jobs:
       - name: Smoke test
         # The runner is arm64. No OpenSCAD on this runner: version, params
         # and gpu-test.
-        run: scripts/smoke.sh --bin target/aarch64-apple-darwin/release/cocad --no-openscad
+        run: scripts/smoke.sh --bin target/aarch64-apple-darwin/release/cgeocad --no-openscad
       - name: Package
         run: scripts/package-macos.sh
       - uses: actions/upload-artifact@v4

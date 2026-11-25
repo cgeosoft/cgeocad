@@ -1,6 +1,6 @@
 // Small box with a lid and a knob: an assembly of parts that touch.
 // OpenSCAD joins the parts into one solid. The part parameter selects one
-// part, also in plain OpenSCAD. CoCAD builds each part on its own and takes
+// part, also in plain OpenSCAD. CgeoCAD builds each part on its own and takes
 // the part names and colors from lid-box.yml.
 // Try Part colors, Explode and Section in the Model tab.
 
@@ -39,7 +39,7 @@ module box() {
     }
 }
 
-// union() keeps the plate and the lip together as one part in CoCAD.
+// union() keeps the plate and the lip together as one part in CgeoCAD.
 module lid() {
     inner = 2 * (wall + clearance);
     union() {

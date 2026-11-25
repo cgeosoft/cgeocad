@@ -1,9 +1,9 @@
-//! The lock file `<name>.cocad.lock`: the exact plugin versions of a project
-//! and the SHA-256 of each plugin package. CoCAD writes it. It is YAML:
+//! The lock file `<name>.cgeocad.lock`: the exact plugin versions of a project
+//! and the SHA-256 of each plugin package. CgeoCAD writes it. It is YAML:
 //!
 //! ```yaml
-//! # CoCAD writes this file. Do not change it.
-//! cocad_lock: 1
+//! # CgeoCAD writes this file. Do not change it.
+//! cgeocad_lock: 1
 //! plugins:
 //!   cabinet: { version: "0.1.2", sha256: "<64 hex digits>" }
 //!   slotted-angle: { version: "0.1.0", sha256: "<64 hex digits>" }
@@ -113,15 +113,15 @@ impl Lock {
         let Some(root) = root.as_object() else {
             return Err(err("the lock file must be a mapping".into()));
         };
-        match root.get("cocad_lock").and_then(Json::as_u64) {
+        match root.get("cgeocad_lock").and_then(Json::as_u64) {
             Some(n) if n > LOCK_VERSION => {
                 return Err(err(format!(
-                    "the lock file has version {n}. This CoCAD reads version {LOCK_VERSION}. \
-                     Update CoCAD"
+                    "the lock file has version {n}. This CgeoCAD reads version {LOCK_VERSION}. \
+                     Update CgeoCAD"
                 )));
             }
             Some(n) if n >= 1 => {}
-            _ => return Err(err("the lock file has no `cocad_lock` version".into())),
+            _ => return Err(err("the lock file has no `cgeocad_lock` version".into())),
         }
         let mut lock = Lock::default();
         let plugins = match root.get("plugins") {
@@ -157,8 +157,9 @@ impl Lock {
 
     /// The text of the lock file, with the plugins sorted by id.
     pub fn to_text(&self) -> String {
-        let mut out =
-            format!("# CoCAD writes this file. Do not change it.\ncocad_lock: {LOCK_VERSION}\n");
+        let mut out = format!(
+            "# CgeoCAD writes this file. Do not change it.\ncgeocad_lock: {LOCK_VERSION}\n"
+        );
         let mut plugins: Vec<&Locked> = self.plugins.iter().collect();
         plugins.sort_by(|a, b| a.id.cmp(&b.id));
         if plugins.is_empty() {

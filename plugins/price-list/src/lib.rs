@@ -1,6 +1,6 @@
 //! Price list plugin: the pure logic.
 //!
-//! - The price book (`prices.yml`, `cocad_prices: 1`): [`parse_book`],
+//! - The price book (`prices.yml`, `cgeocad_prices: 1`): [`parse_book`],
 //!   [`write_book`] (keeps the lines of items that did not change) and
 //!   [`merge`] of the user book and the project book.
 //! - States of a price ([`state`]): set, proposed, old, missing.

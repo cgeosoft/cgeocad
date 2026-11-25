@@ -4,7 +4,7 @@
 
 use crate::mesh::Mesh;
 use crate::render::{Overlay, OverlayStep, Tube};
-use cocad_geom::section::{area, cut};
+use cgeocad_geom::section::{area, cut};
 use glam::Vec2;
 
 #[derive(Clone, Copy, Debug, PartialEq)]

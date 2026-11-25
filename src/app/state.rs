@@ -26,8 +26,8 @@ use super::view3d::Axis;
 use super::{App, Mode};
 use crate::pathtrace::Studio;
 use crate::{params, presets};
-pub(super) use cocad_store::models::load;
-use cocad_store::models::store;
+pub(super) use cgeocad_store::models::load;
+use cgeocad_store::models::store;
 use serde_json::{Map, Value as Json, json};
 
 fn axis_name(a: Axis) -> &'static str {

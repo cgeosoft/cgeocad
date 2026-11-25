@@ -1,6 +1,6 @@
 //! The parts list and the checks of a model with its plugins, for the
-//! window, the command line (`cocad run`, `cocad documents`,
-//! `cocad parts-list`) and the MCP tools.
+//! window, the command line (`cgeocad run`, `cgeocad documents`,
+//! `cgeocad parts-list`) and the MCP tools.
 //!
 //! The plugin rows replace the core rows of their facts: raw beams in place
 //! of single angles, whole sheets, slide pairs. The findings of the plugins
@@ -15,10 +15,10 @@ use crate::prices::ModelStore;
 use crate::report::{Report, valued_tree};
 use crate::tree::{build_marked, cache_folder};
 use anyhow::Result;
-use cocad_model_tree::{Finding, Level, Reading};
-use cocad_openscad::Config;
-use cocad_params::definition::Definition;
-use cocad_plugin_host::{ModelInput, PluginHost};
+use cgeocad_model_tree::{Finding, Level, Reading};
+use cgeocad_openscad::Config;
+use cgeocad_params::definition::Definition;
+use cgeocad_plugin_host::{ModelInput, PluginHost};
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -107,8 +107,8 @@ pub fn has_plugins(host: &PluginHost) -> bool {
 /// The merged rows of the host as a parts list: equal rows joined, in the
 /// groups buy, cut, print and own.
 pub fn merged_list(host: &PluginHost) -> PartsList {
-    let rows = cocad_parts_list::join(&host.merged().rows);
-    let rows = cocad_parts_list::groups(&rows)
+    let rows = cgeocad_parts_list::join(&host.merged().rows);
+    let rows = cgeocad_parts_list::groups(&rows)
         .into_iter()
         .flat_map(|g| g.rows)
         .collect();
@@ -127,8 +127,8 @@ pub fn merged_checks(host: &PluginHost) -> Vec<Finding> {
         .iter()
         .map(|(_, f)| Finding {
             level: match f.level {
-                cocad_plugin_host::api::Level::Warning => Level::Warning,
-                cocad_plugin_host::api::Level::Note => Level::Note,
+                cgeocad_plugin_host::api::Level::Warning => Level::Warning,
+                cgeocad_plugin_host::api::Level::Note => Level::Note,
             },
             code: f.code.clone(),
             text: f.text.clone(),

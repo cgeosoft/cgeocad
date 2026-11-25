@@ -39,12 +39,12 @@ const TIMEOUT: Duration = Duration::from_secs(5);
 const HOOK_WAIT: Duration = Duration::from_secs(2);
 /// All sends run on threads with this name. A panic there is not reported.
 const THREAD: &str = "telemetry";
-pub const PRIVACY_URL: &str = "https://cocad.cgeosoft.com/privacy/";
+pub const PRIVACY_URL: &str = "https://cad.cgeosoft.com/privacy/";
 
 static CLIENT: LazyLock<Client> = LazyLock::new(|| {
     Client::new(
         usable_key(KEY, cfg!(debug_assertions)).map(str::to_string),
-        cocad_store::config_dir(),
+        cgeocad_store::config_dir(),
         Arc::new(Http),
     )
 });
@@ -72,7 +72,7 @@ impl Screen {
 pub enum Event {
     AppStarted { view: Screen, first_run: bool },
     ModelOpened { parameters: usize },
-    ModelExported { format: cocad_export::Format },
+    ModelExported { format: cgeocad_export::Format },
     ViewChanged { view: Screen },
     PhotoSaved { samples: u32 },
 }
@@ -374,7 +374,7 @@ impl Client {
 /// The fields of all events and reports.
 fn common() -> Map<String, Value> {
     let props = json!({
-        "$lib": "cocad",
+        "$lib": "cgeocad",
         "$lib_version": app_version(),
         "$app_version": app_version(),
         "$os": std::env::consts::OS,

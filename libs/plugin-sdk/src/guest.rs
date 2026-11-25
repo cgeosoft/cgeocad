@@ -3,22 +3,22 @@
 //! This is the only module of the crate with `unsafe` code. The
 //! `unsafe` code does only these things:
 //!
-//! - It declares and calls the imports of the module `cocad`.
+//! - It declares and calls the imports of the module `cgeocad`.
 //! - It makes and releases byte buffers that cross the boundary as a pointer and a length.
 //!
-//! Each buffer has the layout `Layout::from_size_align(max(len, 1), 1)`. `cocad_alloc` makes it, `cocad_free`
-//! releases it. A reply of `cocad_call` is a `Box<[u8]>` with at least one byte (the tag), so it has the same
+//! Each buffer has the layout `Layout::from_size_align(max(len, 1), 1)`. `cgeocad_alloc` makes it, `cgeocad_free`
+//! releases it. A reply of `cgeocad_call` is a `Box<[u8]>` with at least one byte (the tag), so it has the same
 //! layout. The host writes and reads the buffers only between the calls of the guest.
 //!
 //! The module exists only on `wasm32`. The macro [`crate::export_plugin`] uses it.
 #![allow(unsafe_code)]
 
 use crate::abi::{self, pack, unpack};
-use cocad_plugin_api::{Failure, Host, Mesh, Plugin};
+use cgeocad_plugin_api::{Failure, Host, Mesh, Plugin};
 use serde_json::Value;
 use std::alloc::{Layout, alloc as raw_alloc, dealloc};
 
-#[link(wasm_import_module = "cocad")]
+#[link(wasm_import_module = "cgeocad")]
 unsafe extern "C" {
     fn log(ptr: *const u8, len: usize);
     fn progress(done: f32) -> i32;
@@ -54,13 +54,13 @@ fn take(ptr: u32, len: u32) -> Vec<u8> {
     if ptr == 0 {
         return Vec::new();
     }
-    // SAFETY: the host made the buffer with `cocad_alloc(len)` and wrote `len` bytes into it.
+    // SAFETY: the host made the buffer with `cgeocad_alloc(len)` and wrote `len` bytes into it.
     let out = unsafe { std::slice::from_raw_parts(ptr as *const u8, len as usize) }.to_vec();
     free(ptr, len);
     out
 }
 
-/// Gives the bytes to the host as a packed pointer and length. The host releases them with `cocad_free`.
+/// Gives the bytes to the host as a packed pointer and length. The host releases them with `cgeocad_free`.
 fn give(bytes: Vec<u8>) -> u64 {
     let boxed = bytes.into_boxed_slice();
     let len = boxed.len() as u32;
@@ -68,7 +68,7 @@ fn give(bytes: Vec<u8>) -> u64 {
     pack(ptr, len)
 }
 
-/// The body of the export `cocad_call`.
+/// The body of the export `cgeocad_call`.
 pub fn call<P: Plugin>(plugin: &mut P, op: u32, ptr: u32, len: u32) -> u64 {
     let input = take(ptr, len);
     give(crate::dispatch::handle(plugin, &mut GuestHost, op, &input))

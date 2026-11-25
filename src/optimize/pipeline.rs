@@ -607,7 +607,7 @@ fn prepare(
     })
 }
 
-/// The joint that CoCAD proposes: a dovetail for a flat part, pins for the
+/// The joint that CgeoCAD proposes: a dovetail for a flat part, pins for the
 /// others.
 pub fn default_joint(mesh: &Mesh) -> split::Joint {
     let b = super::bounds_or_zero(mesh);
@@ -802,7 +802,7 @@ impl PartState {
                 Some(d) if d.length() > 0.5 => orient::Choice::Face(d.normalize()),
                 _ => orient::Choice::Auto,
             },
-            // Auto is the default. CoCAD 0.7 stored no key for the model
+            // Auto is the default. CgeoCAD 0.7 stored no key for the model
             // rotation: these parts also get Auto.
             _ => orient::Choice::Auto,
         };

@@ -8,7 +8,9 @@
 use crate::analysis::{Settings, analyze};
 use crate::marks::{self, open_text};
 use crate::panel::{self, facts_of, rows_of};
-use cocad_plugin_api::{Analysis, Describe, Fact, Failure, Host, KindInfo, Make, Plugin, Setting};
+use cgeocad_plugin_api::{
+    Analysis, Describe, Fact, Failure, Host, KindInfo, Make, Plugin, Setting,
+};
 use serde_json::{Value, json};
 
 /// The id of the plugin.

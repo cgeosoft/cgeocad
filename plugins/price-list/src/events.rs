@@ -21,7 +21,7 @@ use crate::book::PriceBook;
 use crate::contract::{Books, facts_by_key};
 use crate::panel::{PRICES, View, paste_shop, prices, selected_key, view};
 use crate::propose::{accept, accept_all, paste_price, reject};
-use cocad_plugin_api::{Event, EventKind, Failure, Host, Panel};
+use cgeocad_plugin_api::{Event, EventKind, Failure, Host, Panel};
 use serde_json::{Value, json};
 
 /// The answer of `panel`.

@@ -2,7 +2,7 @@
 
 use super::plugin_ui::{Frame, items};
 use crate::ui;
-use cocad_plugin_api::{EventKind, Tab, Widget};
+use cgeocad_plugin_api::{EventKind, Tab, Widget};
 use eframe::egui::{self, Align2, FontId, Rect, Sense, vec2};
 
 const ROW_H: f32 = 24.0;

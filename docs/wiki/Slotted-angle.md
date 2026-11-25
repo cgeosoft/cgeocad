@@ -5,7 +5,7 @@ The plugin **Slotted angle** makes frames, racks and shelves from slotted steel 
 ## Start with a template
 
 1. On the start page, click **New: Storage rack** in the card **New from a template**.
-2. Select a file name. CoCAD writes the model and opens it, with the plugin included.
+2. Select a file name. CgeoCAD writes the model and opens it, with the plugin included.
 3. Change **Bays**, **Height** or **Levels** in the parameters at the left.
 
 The other templates are **Storage wall**, **Workbench** and **Trolley**. The row **Example: Storage room** opens a rack along two walls of a room.
@@ -17,19 +17,19 @@ A size is in units of 76.2 mm (4 hole steps). A frame of 7 x 7 x 3 units is 578.
 A `.scad` file needs these two lines:
 
 ```openscad
-use <cocad/core.scad>
-use <cocad/slotted-angle.scad>
+use <cgeocad/core.scad>
+use <cgeocad/slotted-angle.scad>
 ```
 
 | Module | Makes |
 |---|---|
-| `cocad_slotted_angle(units)` | One angle |
-| `cocad_slotted_angle_frame(w, d, h)` | A box frame of 4 posts and 8 rails |
-| `cocad_slotted_angle_stack(nx, ny, nz)` | Box frames next to and on top of each other |
-| `cocad_slotted_angle_rack(bays, depth, height, levels)` | A rack of bays with posts over the full height |
-| `cocad_slotted_angle_shelf()`, `cocad_slotted_angle_panel()`, `cocad_slotted_angle_top()` | Sheets on a frame |
-| `cocad_slotted_angle_feet()`, `cocad_slotted_angle_legs()`, `cocad_slotted_angle_casters()` | Bases |
-| `cocad_slotted_angle_clearance(size)` | A box that must stay free, for example under a frame |
+| `cgeocad_slotted_angle(units)` | One angle |
+| `cgeocad_slotted_angle_frame(w, d, h)` | A box frame of 4 posts and 8 rails |
+| `cgeocad_slotted_angle_stack(nx, ny, nz)` | Box frames next to and on top of each other |
+| `cgeocad_slotted_angle_rack(bays, depth, height, levels)` | A rack of bays with posts over the full height |
+| `cgeocad_slotted_angle_shelf()`, `cgeocad_slotted_angle_panel()`, `cgeocad_slotted_angle_top()` | Sheets on a frame |
+| `cgeocad_slotted_angle_feet()`, `cgeocad_slotted_angle_legs()`, `cgeocad_slotted_angle_casters()` | Bases |
+| `cgeocad_slotted_angle_clearance(size)` | A box that must stay free, for example under a frame |
 
 An AI assistant gets the full list with values and examples from the MCP tool `list_library`.
 
@@ -39,7 +39,7 @@ The tab **Beams** shows how many raw beams to buy and how to cut them:
 
 - **Length**, **First round hole** and **Saw kerf** of the raw beam. A change is saved in the `.yml` file of the model.
 - **To buy**: the number of raw beams. **Steel**, **In pieces** and **Waste** tell how much of the steel you use.
-- **Pieces**: each angle length with its number. Click a row: CoCAD selects these angles in the 3D view. Click an angle in the 3D view: its row shows in the selection color.
+- **Pieces**: each angle length with its number. Click a row: CgeoCAD selects these angles in the 3D view. Click an angle in the 3D view: its row shows in the selection color.
 
 The [Parts list](Parts-list) shows the raw beams to buy in place of the single angles.
 
@@ -60,8 +60,8 @@ The **Checks** card shows the problems that the plugin finds, for example a bolt
 ## Command line
 
 ```bash
-cocad run slotted-angle cut_plan rack.scad --json   # the cut plan as JSON
-cocad documents rack.scad -o out/                   # the beam cut list PDF
+cgeocad run slotted-angle cut_plan rack.scad --json   # the cut plan as JSON
+cgeocad documents rack.scad -o out/                   # the beam cut list PDF
 ```
 
 See [Command line](Command-line).

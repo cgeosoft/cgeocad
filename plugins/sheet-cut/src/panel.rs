@@ -9,7 +9,7 @@ use crate::analysis::{Report, run};
 use crate::drawing::plan_pages;
 use crate::facts::Settings;
 use crate::plan::fmt;
-use cocad_plugin_api::{Event, EventKind, Failure, Level, Panel, Widget};
+use cgeocad_plugin_api::{Event, EventKind, Failure, Level, Panel, Widget};
 use serde_json::{Value, json};
 
 /// The id of the Sheets tab.
@@ -19,7 +19,7 @@ pub const SHEETS: &str = "sheets";
 pub const PLAN: &str = "plan";
 
 /// The facts of an input object: `{ "facts": [...] }`. Facts that do not read are left out.
-pub fn facts_of(input: &Value) -> Vec<cocad_plugin_api::Fact> {
+pub fn facts_of(input: &Value) -> Vec<cgeocad_plugin_api::Fact> {
     match input.get("facts") {
         Some(Value::Array(list)) => list
             .iter()

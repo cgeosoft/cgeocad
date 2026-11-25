@@ -72,7 +72,7 @@ scripts/build-plugins.sh || stop "the plugin build failed"
 
 [ -z "$(git status --porcelain --ignore-submodules=none)" ] || { git status --short; stop "the checks changed the tree"; }
 
-text="CoCAD $version
+text="CgeoCAD $version
 
 Suite-Result: pass
 Suite-Commit: $want

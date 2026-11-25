@@ -1,9 +1,9 @@
-//! `cocad gpu-test`: draws a built-in scene without a window with the renderer of the 3D view, checks that
+//! `cgeocad gpu-test`: draws a built-in scene without a window with the renderer of the 3D view, checks that
 //! the picture is not empty and names the graphics adapter. Without an adapter the exit code is
 //! [`NOT_TESTED`].
 
 use anyhow::{Context, Result, bail};
-use cocad_sys_gpu::{
+use cgeocad_sys_gpu::{
     Background, Frame, Gpu, GpuError, Instance, MeshData, ORANGE, OrbitCamera, Renderer, Target,
     Theme,
 };
@@ -25,7 +25,7 @@ pub fn cmd_gpu_test(args: &[String]) -> Result<()> {
     while let Some(a) = it.next() {
         match a.as_str() {
             "-o" | "--output" => out = Some(it.next().context("-o needs a file name")?.into()),
-            other => bail!("unknown argument {other}\n\nUsage: cocad gpu-test [-o OUT.png]"),
+            other => bail!("unknown argument {other}\n\nUsage: cgeocad gpu-test [-o OUT.png]"),
         }
     }
     let gpu = match Gpu::headless() {
@@ -60,7 +60,7 @@ pub fn cmd_gpu_test(args: &[String]) -> Result<()> {
 /// An orange cube on the dark background of the 3D view, as RGBA bytes, top row first.
 fn draw(gpu: &Gpu) -> Vec<u8> {
     let mut r = Renderer::new(gpu);
-    let m = cocad_geom::mesh::cube(20.0);
+    let m = cgeocad_geom::mesh::cube(20.0);
     let mesh = r.add_mesh(
         gpu,
         &MeshData {

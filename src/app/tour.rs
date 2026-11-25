@@ -31,7 +31,7 @@ const CONNECT: usize = 11;
 
 const STEPS: [Step; 13] = [
     Step {
-        title: "Welcome to CoCAD",
+        title: "Welcome to CgeoCAD",
         intro: "View and change OpenSCAD models. OpenSCAD does the geometry in the background.",
         points: &[
             "The start page makes a new model, opens a .scad file or opens a sample model.",
@@ -89,7 +89,7 @@ const STEPS: [Step; 13] = [
     },
     Step {
         title: "Parts list and units",
-        intro: "A model can name its parts with the CoCAD library. The Model tab then shows a parts list, the checks and the units.",
+        intro: "A model can name its parts with the CgeoCAD library. The Model tab then shows a parts list, the checks and the units.",
         points: &[
             "The Parts list has the groups Buy, Cut, Print and Own. Click a row to select its parts in the 3D view.",
             "Checks shows the warnings and notes of the model. Click a check to see its parts.",
@@ -115,7 +115,7 @@ const STEPS: [Step; 13] = [
         points: &[
             "Each item has a state: set, proposed, old or missing. A missing price does not count as 0.",
             "An AI agent can find prices with MCP and propose them. You accept them here. A typed or locked price stays.",
-            "The prices are in prices.yml files on your computer. CoCAD sends no prices or parts lists to a shop.",
+            "The prices are in prices.yml files on your computer. CgeoCAD sends no prices or parts lists to a shop.",
         ],
         image: shot!("13-prices"),
     },
@@ -124,7 +124,7 @@ const STEPS: [Step; 13] = [
         intro: "The Optimize tab puts the parts on the bed of your printer. Press O to open it.",
         points: &[
             "All parts go on one plate. Same parts show as one row with a count. Your slicer arranges the parts on its plates.",
-            "CoCAD puts each part on its best face. You can also click the face that goes on the bed.",
+            "CgeoCAD puts each part on its best face. You can also click the face that goes on the bed.",
             "Turn on print fixes: teardrop holes, hole size, bridges, bed chamfer, brims and mouse ears. The info button of a fix tells what it does and why.",
             "A part that is too large has a split button. Change the split later and click Apply. The Check card lists the problems.",
             "Layers, in the Layers card, shows the slice of the plate. Export 3MF at the bottom writes the plate.",
@@ -155,7 +155,7 @@ const STEPS: [Step; 13] = [
     },
     Step {
         title: "Connect an agent",
-        intro: "Add CoCAD to your MCP client. The tool calls go to the open window.",
+        intro: "Add CgeoCAD to your MCP client. The tool calls go to the open window.",
         points: &[],
         image: shot!("9-connect"),
     },
@@ -165,9 +165,9 @@ const STEPS: [Step; 13] = [
         points: &[
             "File > Settings sets the theme, auto save of sets, the OpenSCAD binary, the default \
              print area and your privacy choices.",
-            "CoCAD needs an OpenSCAD development snapshot with the Manifold backend.",
+            "CgeoCAD needs an OpenSCAD development snapshot with the Manifold backend.",
             "Help > About and shortcuts lists all keys.",
-            "The CLI exports, slices and makes photos without the window. Run cocad --help.",
+            "The CLI exports, slices and makes photos without the window. Run cgeocad --help.",
             "Help > Welcome tour shows this tour again.",
         ],
         image: shot!("10-menu"),
@@ -234,18 +234,18 @@ fn claim(marker: &Path) -> bool {
 }
 
 fn binary_path(exe: Option<PathBuf>) -> String {
-    exe.map_or("cocad".into(), |p| p.display().to_string())
+    exe.map_or("cgeocad".into(), |p| p.display().to_string())
 }
 
 fn client_config(binary: &str) -> String {
     let config = json!({
-        "mcpServers": { "cocad": { "command": binary, "args": ["mcp"] } }
+        "mcpServers": { "cgeocad": { "command": binary, "args": ["mcp"] } }
     });
     serde_json::to_string_pretty(&config).unwrap_or_default()
 }
 
 fn claude_code_command(binary: &str) -> String {
-    format!("claude mcp add cocad -- \"{binary}\" mcp")
+    format!("claude mcp add cgeocad -- \"{binary}\" mcp")
 }
 
 fn decode(jpeg: &[u8]) -> Result<([usize; 2], Vec<u8>), String> {

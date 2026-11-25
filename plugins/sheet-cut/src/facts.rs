@@ -1,7 +1,7 @@
 //! Sheet parts from the facts of the kind `sheet`, and the settings of the
 //! plugin.
 //!
-//! A `sheet` mark (core library, `cocad_sheet(size, material)`) has the
+//! A `sheet` mark (core library, `cgeocad_sheet(size, material)`) has the
 //! data `size` (`[x, y, z]` in mm, the full sheet) and `material` (for
 //! example `ply-18`). The smallest of the three sizes is the thickness. The
 //! material name is the text before a last `-<number>`, with the short
@@ -13,7 +13,7 @@
 use crate::data::{SHEETS_YML, stock_from_yaml};
 use crate::input::{Grain, SheetPart, Stock};
 use crate::plan::fmt;
-use cocad_plugin_api::{Fact, Finding, Level};
+use cgeocad_plugin_api::{Fact, Finding, Level};
 use serde_json::Value;
 
 /// The mark kind of a sheet part.

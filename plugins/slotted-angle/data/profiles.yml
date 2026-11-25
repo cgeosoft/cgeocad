@@ -1,5 +1,5 @@
 # Profiles of slotted angle. The library reads the chosen profile through
-# cocad_setting("slotted-angle", key, default). Its defaults are "angle-36".
+# cgeocad_setting("slotted-angle", key, default). Its defaults are "angle-36".
 # A user can add profiles. A value that is not in "measured" shows as a note.
 profiles:
   angle-36:             # from the profile drawing of the owner

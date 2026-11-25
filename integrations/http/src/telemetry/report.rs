@@ -129,7 +129,7 @@ fn safe_function(name: &str) -> Option<&str> {
             && p.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
     };
     let mut parts = name.split("::");
-    let own = parts.next() == Some("cocad");
+    let own = parts.next() == Some("cgeocad");
     let rest: Vec<&str> = parts.collect();
     (own && !rest.is_empty() && rest.iter().all(|p| ident(p))).then_some(name)
 }

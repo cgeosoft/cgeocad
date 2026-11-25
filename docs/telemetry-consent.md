@@ -1,3 +1,5 @@
+*CgeoCAD was CoCAD before 0.9. This file is a record and keeps the old name.*
+
 # Telemetry and consent plan
 
 Standard: App Telemetry and Consent, in the owner's notebook at `CGEO/SOFT/App Telemetry and Consent.md`

@@ -6,7 +6,7 @@ The **Parameters** panel on the left shows all parameters of the open model.
 
 The card at the top of the panel shows the name and the description of the model. Click the **i** button in the card to see all information about the model: for example the author, the license, the model file and the number of parameters and sets.
 
-![The Parameters panel](https://raw.githubusercontent.com/cgeosoft/cocad/main/assets/tour/2-customizer.jpg)
+![The Parameters panel](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/assets/tour/2-customizer.jpg)
 
 ## The controls
 
@@ -18,13 +18,13 @@ The card at the top of the panel shows the name and the description of the model
 | Text box | A text, for example a label on the part |
 | Number boxes in a row | A value with more than one number, for example a position with X and Y |
 
-The parameters are in groups. Click the header of a group to close or open it. The button with two chevrons at the right of the set list closes all groups. When all groups are closed, the same button opens them again. CoCAD remembers the closed groups for each model.
+The parameters are in groups. Click the header of a group to close or open it. The button with two chevrons at the right of the set list closes all groups. When all groups are closed, the same button opens them again. CgeoCAD remembers the closed groups for each model.
 
 If the author wrote a description for a parameter, the panel shows the description as the label.
 
 ## See the result
 
-When you change a value, CoCAD makes the model again. This is the "build". The status bar at the bottom shows the state and the time.
+When you change a value, CgeoCAD makes the model again. This is the "build". The status bar at the bottom shows the state and the time.
 
 A build of a large model can take a long time. In that case you can stop the automatic build:
 
@@ -52,4 +52,4 @@ Some models have no parameters. You can still look at the model, prepare it for 
 
 ---
 
-**For technical readers.** CoCAD reads the same comments as the OpenSCAD Customizer. See [Write models for CoCAD](Write-models-for-CoCAD).
+**For technical readers.** CgeoCAD reads the same comments as the OpenSCAD Customizer. See [Write models for CgeoCAD](Write-models-for-CgeoCAD).

@@ -2,7 +2,7 @@
 
 The **Render** tab makes a picture of the part that looks like a studio photo, with soft light and shadows. You can use it for a shop page, a README or a message to a friend.
 
-![The Render tab](https://raw.githubusercontent.com/cgeosoft/cocad/main/assets/tour/7-photo.jpg)
+![The Render tab](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/assets/tour/7-photo.jpg)
 
 ## Make a photo
 
@@ -55,4 +55,4 @@ The photo shows the model, not the print plate of the [Optimize](Optimize) tab.
 
 ---
 
-**For technical readers.** The render is a path tracer. It runs on the GPU (a compute shader on Vulkan, Metal or DirectX 12) when the graphics driver is not a software renderer. If not, it uses all CPU cores. The bar at the bottom of the tab shows `GPU` or `CPU` below the sample count. If the GPU stops during a render, the render continues on the CPU. To select one, set the environment variable `COCAD_RENDER` to `gpu` or `cpu` before you start CoCAD. One sample is one pass over all pixels of the image. `cocad photo` makes a photo in a terminal. It uses the CPU, or the GPU when `COCAD_RENDER` is `gpu`. See [Command line](Command-line).
+**For technical readers.** The render is a path tracer. It runs on the GPU (a compute shader on Vulkan, Metal or DirectX 12) when the graphics driver is not a software renderer. If not, it uses all CPU cores. The bar at the bottom of the tab shows `GPU` or `CPU` below the sample count. If the GPU stops during a render, the render continues on the CPU. To select one, set the environment variable `CGEOCAD_RENDER` to `gpu` or `cpu` before you start CgeoCAD. One sample is one pass over all pixels of the image. `cgeocad photo` makes a photo in a terminal. It uses the CPU, or the GPU when `CGEOCAD_RENDER` is `gpu`. See [Command line](Command-line).

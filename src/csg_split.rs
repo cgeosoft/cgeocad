@@ -8,7 +8,7 @@
 //! parallel.
 //!
 //! Reference parts: OpenSCAD keeps the `%` (background) subtrees in the CSG
-//! tree, with `%` before the node, and leaves them out of the STL. CoCAD
+//! tree, with `%` before the node, and leaves them out of the STL. CgeoCAD
 //! builds each outermost `%` subtree on its own, as a reference part: the
 //! 3D view shows it, but it is never printed or exported.
 //!
@@ -27,8 +27,8 @@ use crate::params::Param;
 use crate::part_param;
 use crate::parts::{self, Part};
 use anyhow::{Context, Result, bail};
-use cocad_openscad::csg::{TempFiles, build_all, export_csg, temp_path};
-pub use cocad_openscad::csg::{build_texts, is_empty_error};
+use cgeocad_openscad::csg::{TempFiles, build_all, export_csg, temp_path};
+pub use cgeocad_openscad::csg::{build_texts, is_empty_error};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -696,7 +696,7 @@ fn reference_texts(e: &Exported) -> Vec<String> {
 }
 
 /// The names and texts of the reference parts of a tree with marks: the
-/// `%` subtrees that are not marks of the CoCAD library, as in
+/// `%` subtrees that are not marks of the CgeoCAD library, as in
 /// `reference_texts`. `file` is the model, for its folder and its fonts.
 pub fn marked_references(text: &str, file: &Path) -> Vec<(String, String)> {
     let Ok(tree) = parse(text.to_string()) else {
@@ -709,7 +709,7 @@ pub fn marked_references(text: &str, file: &Path) -> Vec<(String, String)> {
     let source = std::fs::read_to_string(&file).unwrap_or_default();
     let uses = font_uses(&source, &dir);
     let refs: Vec<Piece> = (backgrounds(&tree).into_iter())
-        .filter(|r| !tree.text[r.node.span.clone()].contains("\"cocad:"))
+        .filter(|r| !tree.text[r.node.span.clone()].contains("\"cgeocad:"))
         .collect();
     let texts: Vec<String> = if refs.len() <= MAX_REFERENCES {
         (refs.iter())

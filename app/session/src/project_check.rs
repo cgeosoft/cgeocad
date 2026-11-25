@@ -1,9 +1,9 @@
-//! `cocad project check`: reads a project, finds its files and checks the
+//! `cgeocad project check`: reads a project, finds its files and checks the
 //! plugins and the lock file, without a build.
 
 use crate::project::ProjectSession;
 use crate::project_plugins::PluginState;
-use cocad_model_tree::Level;
+use cgeocad_model_tree::Level;
 use std::path::Path;
 
 /// The result of `check_project`.

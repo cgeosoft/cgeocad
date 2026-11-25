@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! plugin-tool pack <plugin folder> <module.wasm | -> <out folder>
-//!     Writes <out folder>/<id>-<version>.cocad-plugin and prints its path, size and SHA-256.
+//!     Writes <out folder>/<id>-<version>.cgeocad-plugin and prints its path, size and SHA-256.
 //! plugin-tool index <package folder>
 //!     Writes <package folder>/index-1.json from the packages and their .minisig files.
 //! plugin-tool check <package file>
@@ -11,12 +11,12 @@
 //!
 //! `scripts/build-plugins.sh` and `scripts/make-plugin-index.sh` run it.
 
-use cocad_plugin_sdk::hash::sha256_hex;
-use cocad_plugin_store::dev::pack_folder;
-use cocad_plugin_store::index::INDEX_FILE;
-use cocad_plugin_store::local::index_from_folder;
-use cocad_plugin_store::store::check_contents;
-use cocad_plugin_store::{StoreError, read_package};
+use cgeocad_plugin_sdk::hash::sha256_hex;
+use cgeocad_plugin_store::dev::pack_folder;
+use cgeocad_plugin_store::index::INDEX_FILE;
+use cgeocad_plugin_store::local::index_from_folder;
+use cgeocad_plugin_store::store::check_contents;
+use cgeocad_plugin_store::{StoreError, read_package};
 use std::path::Path;
 use std::process::ExitCode;
 

@@ -10,7 +10,7 @@ To see the tour again, use **Help > Welcome tour**.
 
 ## The start page
 
-![The start page](https://raw.githubusercontent.com/cgeosoft/cocad/main/assets/tour/1-welcome.jpg)
+![The start page](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/assets/tour/1-welcome.jpg)
 
 When no model is open, the window shows the start page. The start page has:
 
@@ -21,7 +21,7 @@ When no model is open, the window shows the start page. The start page has:
   - **Recent**: the last 8 models that you opened. Each row shows a picture of the model, its title and its description. A model with no title shows its file name. A model with no description shows its folder.
   - **Examples**: the sample models, each with a picture.
 
-The title and the description come from the `title` and `description` fields of the [model definition](Model-definition), the `.yml` file next to the model. The picture is the Iso view of the model. CoCAD makes it again when the model opens (after the first build) and when it closes, so the picture shows your last values.
+The title and the description come from the `title` and `description` fields of the [model definition](Model-definition), the `.yml` file next to the model. The picture is the Iso view of the model. CgeoCAD makes it again when the model opens (after the first build) and when it closes, so the picture shows your last values.
 
 When you have no recent models, for example at the first start, the card shows **Examples**. Otherwise it shows **Recent**.
 
@@ -29,26 +29,26 @@ When you have no recent models, for example at the first start, the card shows *
 
 1. Press Ctrl+N, or click **New model…** on the start page, or use **File > New model…**.
 2. Type a file name and select a folder.
-3. CoCAD writes the file and opens it.
+3. CgeoCAD writes the file and opens it.
 
-The new model is a box with four parameters: width, depth, height and corner radius. Change the file in a text editor, or let an AI assistant write it. CoCAD builds the model again when the file changes on disk.
+The new model is a box with four parameters: width, depth, height and corner radius. Change the file in a text editor, or let an AI assistant write it. CgeoCAD builds the model again when the file changes on disk.
 
 ## Open a model
 
 A model is a file with the extension `.scad`. You can open it in four ways:
 
 - Press Ctrl+O, or use **File > Open…**, and select the file.
-- Drop the file on the CoCAD window.
+- Drop the file on the CgeoCAD window.
 - Select a model in the list of recent models. The **File** menu shows the last 10 models. The **Recent** tab of the start page shows the last 8 models.
 - Use **File > Examples**, or the **Examples** tab of the start page, to open a sample model.
 
 If you have no model, start with an example. **File > Examples > Gear** is a good first model. **File > Examples > Desk dock** shows the print preparation. See [Prepare a model for printing](Prepare-a-model-for-printing).
 
-> The examples are copies in the settings folder of CoCAD. You can change them. Your changes stay.
+> The examples are copies in the settings folder of CgeoCAD. You can change them. Your changes stay.
 
 ## The window
 
-![The CoCAD window](https://raw.githubusercontent.com/cgeosoft/cocad/main/assets/tour/2-customizer.jpg)
+![The CgeoCAD window](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/assets/tour/2-customizer.jpg)
 
 | Area | Position | Content |
 |---|---|---|
@@ -94,7 +94,7 @@ The buttons at the bottom left of the 3D view turn a display on or off:
 
 The status bar shows, from left to right:
 
-- The state of the build and the time it took. **Ready** means that the model is up to date. CoCAD calls the OpenSCAD step "build".
+- The state of the build and the time it took. **Ready** means that the model is up to date. CgeoCAD calls the OpenSCAD step "build".
 - The OpenSCAD version. It shows in red when the program has no Manifold backend. See [Install](Install).
 - The number of open edges, if the model has some. See [Export](Export#check-the-model-before-you-export).
 - The **Console** button. It shows the messages of OpenSCAD. Look there when a model shows an error.
@@ -103,7 +103,7 @@ The bar at the bottom of the right panel shows the data of the tab: in the **Mod
 
 ## When the model file changes
 
-If you or another program change the `.scad` file on disk, CoCAD loads the model again. The values that you changed in CoCAD stay.
+If you or another program change the `.scad` file on disk, CgeoCAD loads the model again. The values that you changed in CgeoCAD stay.
 
 ## Next step
 

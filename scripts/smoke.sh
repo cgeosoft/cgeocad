@@ -3,7 +3,7 @@
 # not compare values. The tests of the values are in the private test suite.
 #
 # Usage: scripts/smoke.sh [--bin PATH] [--no-openscad] [--gpu-out FILE]
-#   --bin PATH      The binary (default: target/release/cocad, else target/debug/cocad)
+#   --bin PATH      The binary (default: target/release/cgeocad, else target/debug/cgeocad)
 #   --no-openscad   Only the commands without OpenSCAD: version, params, gpu-test
 #   --gpu-out FILE  Where gpu-test writes its picture (default: a temporary file)
 # Steps: version; params, export (STL, 3MF), slice and parts-list of two
@@ -26,7 +26,7 @@ while [ $# -gt 0 ]; do
     esac
 done
 if [ -z "$bin" ]; then
-    for b in target/release/cocad target/release/cocad.exe target/debug/cocad target/debug/cocad.exe; do
+    for b in target/release/cgeocad target/release/cgeocad.exe target/debug/cgeocad target/debug/cgeocad.exe; do
         [ -x "$b" ] && { bin=$b; break; }
     done
 fi

@@ -5,7 +5,7 @@
 //!
 //! ```json
 //! {
-//!   "cocad_plugin_index": 1,
+//!   "cgeocad_plugin_index": 1,
 //!   "plugins": [
 //!     {
 //!       "id": "slotted-angle",
@@ -15,7 +15,7 @@
 //!         {
 //!           "version": "0.1.0",
 //!           "api": "0.1",
-//!           "url": "slotted-angle-0.1.0.cocad-plugin",
+//!           "url": "slotted-angle-0.1.0.cgeocad-plugin",
 //!           "sha256": "<64 hex digits>",
 //!           "size": 123456,
 //!           "license": "MIT",
@@ -31,8 +31,8 @@
 //! signature file of the package.
 
 use crate::error::StoreError;
-use cocad_plugin_api::compatible;
-use cocad_scene::{Version, VersionReq};
+use cgeocad_plugin_api::compatible;
+use cgeocad_scene::{Version, VersionReq};
 use serde::{Deserialize, Serialize};
 
 /// The format version of the index.
@@ -45,7 +45,7 @@ pub const INDEX_FILE: &str = "index-1.json";
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Index {
     /// The format version: 1.
-    pub cocad_plugin_index: u64,
+    pub cgeocad_plugin_index: u64,
     /// The plugins.
     #[serde(default)]
     pub plugins: Vec<IndexPlugin>,
@@ -147,10 +147,10 @@ impl Index {
 
     /// Checks the values of the index.
     pub fn check(&self) -> Result<(), StoreError> {
-        if self.cocad_plugin_index != INDEX_VERSION {
+        if self.cgeocad_plugin_index != INDEX_VERSION {
             return Err(bad(format!(
-                "The plugin index has the version {}. This CoCAD reads the version {INDEX_VERSION}.",
-                self.cocad_plugin_index
+                "The plugin index has the version {}. This CgeoCAD reads the version {INDEX_VERSION}.",
+                self.cgeocad_plugin_index
             )));
         }
         let mut ids: Vec<&str> = Vec::new();

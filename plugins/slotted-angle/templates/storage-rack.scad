@@ -1,8 +1,8 @@
 // Storage rack: bays of shelves on posts over the full height.
 // Sizes are in units of 76.2 mm (4 hole steps). The levels stand on round
 // post holes, at equal distances from the floor to the top.
-use <cocad/core.scad>
-use <cocad/slotted-angle.scad>
+use <cgeocad/core.scad>
+use <cgeocad/slotted-angle.scad>
 
 /* [Size] */
 bays = 3;            // [1:1:6]
@@ -21,5 +21,5 @@ shelves = true;
 count = min(levels, stiff == "brace" ? floor(height / 2) + 1 : height + 1);
 ks = [for (j = [0 : count - 1]) 4 * round(j * height / (count - 1))];
 
-cocad_slotted_angle_rack(bays, depth, height, ks, stiff, width = bay_width, id = "rack",
+cgeocad_slotted_angle_rack(bays, depth, height, ks, stiff, width = bay_width, id = "rack",
   sides = sides, shelves = shelves, base = base);

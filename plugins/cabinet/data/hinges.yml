@@ -1,4 +1,4 @@
-# Hinges of the cabinet plugin. The library <cocad/cabinet.scad> has the same values in cocad_cabinet_hinge_data().
+# Hinges of the cabinet plugin. The library <cgeocad/cabinet.scad> has the same values in cgeocad_cabinet_hinge_data().
 # The user can change single keys in the setting "hinge" of the plugin.
 hinges:
   - type: cup-35

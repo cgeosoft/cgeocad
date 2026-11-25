@@ -1,16 +1,16 @@
 [package]
-name = "cocad-openscad"
+name = "cgeocad-openscad"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
 
 [dependencies]
-cocad-export = { path = "../../libs/export" }
-cocad-geom = { path = "../../libs/geom" }
-cocad-model-tree = { path = "../../libs/model-tree" }
-cocad-params = { path = "../../libs/params" }
-cocad-store = { path = "../store" }
+cgeocad-export = { path = "../../libs/export" }
+cgeocad-geom = { path = "../../libs/geom" }
+cgeocad-model-tree = { path = "../../libs/model-tree" }
+cgeocad-params = { path = "../../libs/params" }
+cgeocad-store = { path = "../store" }
 anyhow = "1"
 
 [features]

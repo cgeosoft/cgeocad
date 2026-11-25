@@ -1,7 +1,7 @@
-# yaml-language-server: $schema=https://cocad.cgeosoft.com/schema/project-1.json
+# yaml-language-server: $schema=https://cad.cgeosoft.com/schema/project-1.json
 # Example project: a storage room with a steel rack, a wood cabinet, a crate
 # and a knob from an STL file.
-cocad_project: 1
+cgeocad_project: 1
 title: Storage room
 length_unit: mm
 

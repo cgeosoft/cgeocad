@@ -1,14 +1,14 @@
 //! The modules of the SCAD libraries on the library path, from their doc
 //! blocks.
 
-use cocad_model_tree::{ModuleDoc, library_docs};
-use cocad_openscad::library::{CORE_SCAD, CORE_USE, extra_dirs};
+use cgeocad_model_tree::{ModuleDoc, library_docs};
+use cgeocad_openscad::library::{CORE_SCAD, CORE_USE, extra_dirs};
 use serde_json::{Value as Json, json};
 use std::path::Path;
 
 /// One library file and its modules.
 pub struct Library {
-    /// The `use` line of the file, for example `use <cocad/core.scad>`.
+    /// The `use` line of the file, for example `use <cgeocad/core.scad>`.
     pub use_line: String,
     pub modules: Vec<ModuleDoc>,
 }
@@ -47,7 +47,7 @@ pub fn list_library() -> Vec<Library> {
             let rel = rel.to_string_lossy().replace('\\', "/");
             let modules: Vec<ModuleDoc> = library_docs(&text)
                 .into_iter()
-                .filter(|m| m.name.starts_with("cocad_"))
+                .filter(|m| m.name.starts_with("cgeocad_"))
                 .collect();
             if !modules.is_empty() {
                 out.push(Library {

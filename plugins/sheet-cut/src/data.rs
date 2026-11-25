@@ -25,7 +25,7 @@ fn grain(v: Option<&Value>) -> Result<StockGrain, String> {
     }
 }
 
-/// Reads a sheet data file. The file has `cocad_sheets: 1`, `kerf`, `trim`,
+/// Reads a sheet data file. The file has `cgeocad_sheets: 1`, `kerf`, `trim`,
 /// an optional `min_offcut`, a list `materials` (each with `material`,
 /// `grain`, `sizes` as `[length, width]` and `thicknesses`) and an optional
 /// list `offcuts`. Each size goes with each thickness of its material.
@@ -34,9 +34,9 @@ pub fn stock_from_yaml(text: &str) -> Result<Stock, String> {
         serde_yaml_ng::from_str(text).map_err(|e| format!("sheet data is not valid YAML: {e}"))?;
     let obj = root.as_object().ok_or("sheet data must be a mapping")?;
     let version = obj
-        .get("cocad_sheets")
+        .get("cgeocad_sheets")
         .and_then(Value::as_u64)
-        .ok_or("sheet data has no cocad_sheets version")?;
+        .ok_or("sheet data has no cgeocad_sheets version")?;
     if version > VERSION {
         return Err(format!(
             "sheet data version {version} is newer than this plugin ({VERSION})"

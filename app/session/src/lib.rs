@@ -1,13 +1,13 @@
 #![forbid(unsafe_code)]
-//! The use cases of CoCAD without a window.
+//! The use cases of CgeoCAD without a window.
 //! The window, the command line and the MCP server call these functions.
 //!
 //! - `tree`: the build of a model from its tree. OpenSCAD writes the tree,
-//!   `cocad_model_tree` reads the marks, each different shape builds one
+//!   `cgeocad_model_tree` reads the marks, each different shape builds one
 //!   time with a disk cache, the rest builds as one mesh.
 //! - `marked`: the parts list and the checks of a model with marks.
 //! - `units`: the values of the units in `<model>.yml` and the OpenSCAD
-//!   arguments `$cocad_values` and `$cocad_settings`.
+//!   arguments `$cgeocad_values` and `$cgeocad_settings`.
 //! - `library`: the modules of the core SCAD library from their doc blocks.
 //! - `report`: the parts list and the checks of a model file, for the
 //!   command line and the MCP server.

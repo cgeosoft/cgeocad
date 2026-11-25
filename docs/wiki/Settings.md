@@ -4,7 +4,7 @@ Open the settings with **File > Settings** or Ctrl+, (Ctrl and the comma key).
 
 The window has one page for each topic. The list of pages is at the left. Change what you want, then click **Save**. **Cancel** or Esc closes the window without a change.
 
-![The menu and the settings](https://raw.githubusercontent.com/cgeosoft/cocad/main/assets/tour/10-menu.jpg)
+![The menu and the settings](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/assets/tour/10-menu.jpg)
 
 ## Appearance
 
@@ -16,14 +16,14 @@ The window has one page for each topic. The list of pages is at the left. Change
 
 ## OpenSCAD
 
-This page shows if CoCAD found OpenSCAD, and its version. The version shows in green when the program has the Manifold backend, and in red when it does not.
+This page shows if CgeoCAD found OpenSCAD, and its version. The version shows in green when the program has the Manifold backend, and in red when it does not.
 
-- **Binary**: the OpenSCAD program. Leave it empty and CoCAD finds the program itself. Click **Browse** to select a program, for example a development snapshot that you downloaded.
-- **Extra arguments**: options that CoCAD gives to OpenSCAD. Most users leave this empty.
+- **Binary**: the OpenSCAD program. Leave it empty and CgeoCAD finds the program itself. Click **Browse** to select a program, for example a development snapshot that you downloaded.
+- **Extra arguments**: options that CgeoCAD gives to OpenSCAD. Most users leave this empty.
 
-CoCAD needs an OpenSCAD development snapshot with the Manifold backend. It always adds `--backend=manifold`. When the program has no Manifold backend, the page says so and shows a link to the development snapshots. When you type `--backend=cgal` in **Extra arguments**, the page shows a warning: the builds are much slower, and CoCAD needs Manifold.
+CgeoCAD needs an OpenSCAD development snapshot with the Manifold backend. It always adds `--backend=manifold`. When the program has no Manifold backend, the page says so and shows a link to the development snapshots. When you type `--backend=cgal` in **Extra arguments**, the page shows a warning: the builds are much slower, and CgeoCAD needs Manifold.
 
-If the page shows "Not found. Set the binary.", see [Install](Install#if-cocad-does-not-find-openscad-with-manifold).
+If the page shows "Not found. Set the binary.", see [Install](Install#if-cgeocad-does-not-find-openscad-with-manifold).
 
 ## Printer
 
@@ -39,12 +39,12 @@ The page also shows the state of the server: **Running** or **Off**.
 
 ## Updates
 
-**Check for new versions**: when the window opens and each hour after that, CoCAD asks GitHub for the list of releases.
+**Check for new versions**: when the window opens and each hour after that, CgeoCAD asks GitHub for the list of releases.
 
 - If a newer version exists, a small notice shows at the bottom right of the window.
 - Click the notice to see the changes. The button in that window opens the download section of the website.
 - Click × to hide the notice until a newer version comes.
-- CoCAD does not download or install anything.
+- CgeoCAD does not download or install anything.
 
 For this check, GitHub sees your IP address and the app version. Turn off **Check for new versions** to stop the check.
 

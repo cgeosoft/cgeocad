@@ -1,6 +1,6 @@
-//! Documents: the drawing pages of `document`, written as PDF, SVG or DXF with `cocad-drawing`.
+//! Documents: the drawing pages of `document`, written as PDF, SVG or DXF with `cgeocad-drawing`.
 
-use cocad_drawing::{Page, PdfFont, write_dxf, write_pdf, write_svg};
+use cgeocad_drawing::{Page, PdfFont, write_dxf, write_pdf, write_svg};
 use serde_json::Value;
 
 /// A file format of a document.

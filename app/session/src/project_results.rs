@@ -5,13 +5,13 @@
 
 use crate::project::{Note, ProjectSession};
 use anyhow::{Context, Result, bail};
-use cocad_model_tree::{Finding, Level};
-use cocad_openscad::Config;
-use cocad_parts_list::JoinedRow;
-use cocad_plugin_host::api::Fact;
-use cocad_plugin_host::{ModelInput, PluginHost, core_rows, facts_from_model, join_objects};
-use cocad_scene::compare::{compare_parts, warning};
-use cocad_scene::resolve::Visible;
+use cgeocad_model_tree::{Finding, Level};
+use cgeocad_openscad::Config;
+use cgeocad_parts_list::JoinedRow;
+use cgeocad_plugin_host::api::Fact;
+use cgeocad_plugin_host::{ModelInput, PluginHost, core_rows, facts_from_model, join_objects};
+use cgeocad_scene::compare::{compare_parts, warning};
+use cgeocad_scene::resolve::Visible;
 use serde_json::{Value as Json, json};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -20,7 +20,7 @@ use std::sync::atomic::AtomicBool;
 #[derive(Clone, Debug, Default)]
 pub struct ProjectFacts {
     /// The facts. The ids of each object after the first move up (see
-    /// `cocad_plugin_host::join_objects`). The matrices are in world
+    /// `cgeocad_plugin_host::join_objects`). The matrices are in world
     /// coordinates.
     pub facts: Vec<Fact>,
     /// For each object with facts: its id and the first id of its facts.
@@ -165,7 +165,7 @@ impl ProjectSession {
     ) -> Result<ProjectList> {
         let (host, facts) = self.analyzed_host(cfg, object, cancel)?;
         let merged = host.merged();
-        let rows = cocad_parts_list::groups(&cocad_parts_list::join(&merged.rows))
+        let rows = cgeocad_parts_list::groups(&cgeocad_parts_list::join(&merged.rows))
             .into_iter()
             .flat_map(|g| g.rows)
             .collect();
@@ -232,7 +232,7 @@ impl ProjectSession {
                     source: source.clone(),
                     finding: Finding {
                         level: match f.level {
-                            cocad_plugin_host::api::Level::Warning => Level::Warning,
+                            cgeocad_plugin_host::api::Level::Warning => Level::Warning,
                             _ => Level::Note,
                         },
                         code: f.code.clone(),

@@ -376,6 +376,291 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"
 
 [[package]]
+name = "cgeocad"
+version = "0.9.0-dev.1"
+dependencies = [
+ "anyhow",
+ "bytemuck",
+ "cgeocad-drawing",
+ "cgeocad-export",
+ "cgeocad-geom",
+ "cgeocad-http",
+ "cgeocad-model-tree",
+ "cgeocad-openscad",
+ "cgeocad-params",
+ "cgeocad-parts-list",
+ "cgeocad-plugin-api",
+ "cgeocad-plugin-host",
+ "cgeocad-plugin-sdk",
+ "cgeocad-plugin-store",
+ "cgeocad-plugin-wasm",
+ "cgeocad-scene",
+ "cgeocad-session",
+ "cgeocad-store",
+ "cgeocad-sys-gpu",
+ "eframe",
+ "getrandom 0.3.4",
+ "glam",
+ "png 0.17.16",
+ "rfd",
+ "serde_json",
+ "serde_yaml_ng",
+ "wgpu",
+ "zip",
+ "zune-core",
+ "zune-jpeg",
+]
+
+[[package]]
+name = "cgeocad-drawing"
+version = "0.1.0"
+dependencies = [
+ "miniz_oxide 0.8.9",
+ "serde",
+ "serde_json",
+ "ttf-parser",
+]
+
+[[package]]
+name = "cgeocad-export"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cgeocad-geom",
+ "glam",
+ "serde_json",
+ "zip",
+]
+
+[[package]]
+name = "cgeocad-geom"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "glam",
+]
+
+[[package]]
+name = "cgeocad-http"
+version = "0.1.0"
+dependencies = [
+ "cgeocad-export",
+ "cgeocad-store",
+ "getrandom 0.3.4",
+ "serde_json",
+ "ureq",
+]
+
+[[package]]
+name = "cgeocad-model-tree"
+version = "0.1.0"
+
+[[package]]
+name = "cgeocad-openscad"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cgeocad-export",
+ "cgeocad-geom",
+ "cgeocad-model-tree",
+ "cgeocad-params",
+ "cgeocad-store",
+]
+
+[[package]]
+name = "cgeocad-params"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "serde_json",
+ "serde_yaml_ng",
+]
+
+[[package]]
+name = "cgeocad-parts-list"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "cgeocad-plugin-api"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "cgeocad-plugin-cabinet"
+version = "0.1.0"
+dependencies = [
+ "cgeocad-plugin-api",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "cgeocad-plugin-cabinet-wasm"
+version = "0.1.0"
+dependencies = [
+ "cgeocad-plugin-cabinet",
+ "cgeocad-plugin-sdk",
+]
+
+[[package]]
+name = "cgeocad-plugin-host"
+version = "0.1.0"
+dependencies = [
+ "cgeocad-drawing",
+ "cgeocad-model-tree",
+ "cgeocad-parts-list",
+ "cgeocad-plugin-api",
+ "cgeocad-plugin-cabinet",
+ "cgeocad-plugin-price-list",
+ "cgeocad-plugin-sheet-cut",
+ "cgeocad-plugin-slotted-angle",
+ "serde_json",
+ "serde_yaml_ng",
+]
+
+[[package]]
+name = "cgeocad-plugin-price-list"
+version = "0.1.0"
+dependencies = [
+ "cgeocad-plugin-api",
+ "serde",
+ "serde_json",
+ "serde_yaml_ng",
+]
+
+[[package]]
+name = "cgeocad-plugin-price-list-wasm"
+version = "0.1.0"
+dependencies = [
+ "cgeocad-plugin-price-list",
+ "cgeocad-plugin-sdk",
+]
+
+[[package]]
+name = "cgeocad-plugin-sdk"
+version = "0.1.0"
+dependencies = [
+ "cgeocad-plugin-api",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "cgeocad-plugin-sheet-cut"
+version = "0.1.0"
+dependencies = [
+ "cgeocad-plugin-api",
+ "serde",
+ "serde_json",
+ "serde_yaml_ng",
+]
+
+[[package]]
+name = "cgeocad-plugin-sheet-cut-wasm"
+version = "0.1.0"
+dependencies = [
+ "cgeocad-plugin-sdk",
+ "cgeocad-plugin-sheet-cut",
+]
+
+[[package]]
+name = "cgeocad-plugin-slotted-angle"
+version = "0.1.0"
+dependencies = [
+ "cgeocad-plugin-api",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "cgeocad-plugin-slotted-angle-wasm"
+version = "0.1.0"
+dependencies = [
+ "cgeocad-plugin-sdk",
+ "cgeocad-plugin-slotted-angle",
+]
+
+[[package]]
+name = "cgeocad-plugin-store"
+version = "0.1.0"
+dependencies = [
+ "cgeocad-plugin-api",
+ "cgeocad-plugin-sdk",
+ "cgeocad-scene",
+ "minisign-verify",
+ "serde",
+ "serde_json",
+ "zip",
+]
+
+[[package]]
+name = "cgeocad-plugin-wasm"
+version = "0.1.0"
+dependencies = [
+ "cgeocad-plugin-api",
+ "cgeocad-plugin-host",
+ "cgeocad-plugin-sdk",
+ "serde",
+ "serde_json",
+ "wasmtime",
+]
+
+[[package]]
+name = "cgeocad-scene"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "serde_yaml_ng",
+]
+
+[[package]]
+name = "cgeocad-session"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cgeocad-export",
+ "cgeocad-geom",
+ "cgeocad-model-tree",
+ "cgeocad-openscad",
+ "cgeocad-params",
+ "cgeocad-parts-list",
+ "cgeocad-plugin-host",
+ "cgeocad-plugin-sdk",
+ "cgeocad-plugin-store",
+ "cgeocad-scene",
+ "cgeocad-store",
+ "glam",
+ "serde_json",
+ "zip",
+]
+
+[[package]]
+name = "cgeocad-store"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cgeocad-params",
+ "png 0.17.16",
+ "serde_json",
+]
+
+[[package]]
+name = "cgeocad-sys-gpu"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "glam",
+ "wgpu",
+]
+
+[[package]]
 name = "cgl"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -400,291 +685,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0fa961b519f0b462e3a3b4a34b64d119eeaca1d59af726fe450bbba07a9fc0a1"
 dependencies = [
  "thiserror 2.0.21",
-]
-
-[[package]]
-name = "cocad"
-version = "0.9.0-dev.1"
-dependencies = [
- "anyhow",
- "bytemuck",
- "cocad-drawing",
- "cocad-export",
- "cocad-geom",
- "cocad-http",
- "cocad-model-tree",
- "cocad-openscad",
- "cocad-params",
- "cocad-parts-list",
- "cocad-plugin-api",
- "cocad-plugin-host",
- "cocad-plugin-sdk",
- "cocad-plugin-store",
- "cocad-plugin-wasm",
- "cocad-scene",
- "cocad-session",
- "cocad-store",
- "cocad-sys-gpu",
- "eframe",
- "getrandom 0.3.4",
- "glam",
- "png 0.17.16",
- "rfd",
- "serde_json",
- "serde_yaml_ng",
- "wgpu",
- "zip",
- "zune-core",
- "zune-jpeg",
-]
-
-[[package]]
-name = "cocad-drawing"
-version = "0.1.0"
-dependencies = [
- "miniz_oxide 0.8.9",
- "serde",
- "serde_json",
- "ttf-parser",
-]
-
-[[package]]
-name = "cocad-export"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "cocad-geom",
- "glam",
- "serde_json",
- "zip",
-]
-
-[[package]]
-name = "cocad-geom"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "glam",
-]
-
-[[package]]
-name = "cocad-http"
-version = "0.1.0"
-dependencies = [
- "cocad-export",
- "cocad-store",
- "getrandom 0.3.4",
- "serde_json",
- "ureq",
-]
-
-[[package]]
-name = "cocad-model-tree"
-version = "0.1.0"
-
-[[package]]
-name = "cocad-openscad"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "cocad-export",
- "cocad-geom",
- "cocad-model-tree",
- "cocad-params",
- "cocad-store",
-]
-
-[[package]]
-name = "cocad-params"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "serde_json",
- "serde_yaml_ng",
-]
-
-[[package]]
-name = "cocad-parts-list"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "cocad-plugin-api"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "cocad-plugin-cabinet"
-version = "0.1.0"
-dependencies = [
- "cocad-plugin-api",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "cocad-plugin-cabinet-wasm"
-version = "0.1.0"
-dependencies = [
- "cocad-plugin-cabinet",
- "cocad-plugin-sdk",
-]
-
-[[package]]
-name = "cocad-plugin-host"
-version = "0.1.0"
-dependencies = [
- "cocad-drawing",
- "cocad-model-tree",
- "cocad-parts-list",
- "cocad-plugin-api",
- "cocad-plugin-cabinet",
- "cocad-plugin-price-list",
- "cocad-plugin-sheet-cut",
- "cocad-plugin-slotted-angle",
- "serde_json",
- "serde_yaml_ng",
-]
-
-[[package]]
-name = "cocad-plugin-price-list"
-version = "0.1.0"
-dependencies = [
- "cocad-plugin-api",
- "serde",
- "serde_json",
- "serde_yaml_ng",
-]
-
-[[package]]
-name = "cocad-plugin-price-list-wasm"
-version = "0.1.0"
-dependencies = [
- "cocad-plugin-price-list",
- "cocad-plugin-sdk",
-]
-
-[[package]]
-name = "cocad-plugin-sdk"
-version = "0.1.0"
-dependencies = [
- "cocad-plugin-api",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "cocad-plugin-sheet-cut"
-version = "0.1.0"
-dependencies = [
- "cocad-plugin-api",
- "serde",
- "serde_json",
- "serde_yaml_ng",
-]
-
-[[package]]
-name = "cocad-plugin-sheet-cut-wasm"
-version = "0.1.0"
-dependencies = [
- "cocad-plugin-sdk",
- "cocad-plugin-sheet-cut",
-]
-
-[[package]]
-name = "cocad-plugin-slotted-angle"
-version = "0.1.0"
-dependencies = [
- "cocad-plugin-api",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "cocad-plugin-slotted-angle-wasm"
-version = "0.1.0"
-dependencies = [
- "cocad-plugin-sdk",
- "cocad-plugin-slotted-angle",
-]
-
-[[package]]
-name = "cocad-plugin-store"
-version = "0.1.0"
-dependencies = [
- "cocad-plugin-api",
- "cocad-plugin-sdk",
- "cocad-scene",
- "minisign-verify",
- "serde",
- "serde_json",
- "zip",
-]
-
-[[package]]
-name = "cocad-plugin-wasm"
-version = "0.1.0"
-dependencies = [
- "cocad-plugin-api",
- "cocad-plugin-host",
- "cocad-plugin-sdk",
- "serde",
- "serde_json",
- "wasmtime",
-]
-
-[[package]]
-name = "cocad-scene"
-version = "0.1.0"
-dependencies = [
- "serde_json",
- "serde_yaml_ng",
-]
-
-[[package]]
-name = "cocad-session"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "cocad-export",
- "cocad-geom",
- "cocad-model-tree",
- "cocad-openscad",
- "cocad-params",
- "cocad-parts-list",
- "cocad-plugin-host",
- "cocad-plugin-sdk",
- "cocad-plugin-store",
- "cocad-scene",
- "cocad-store",
- "glam",
- "serde_json",
- "zip",
-]
-
-[[package]]
-name = "cocad-store"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "cocad-params",
- "png 0.17.16",
- "serde_json",
-]
-
-[[package]]
-name = "cocad-sys-gpu"
-version = "0.1.0"
-dependencies = [
- "bytemuck",
- "glam",
- "wgpu",
 ]
 
 [[package]]

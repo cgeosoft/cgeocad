@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the plugins as WebAssembly modules and writes their store packages
-# dist/plugins/<id>-<version>.cocad-plugin (a zip with plugin.toml,
+# dist/plugins/<id>-<version>.cgeocad-plugin (a zip with plugin.toml,
 # plugin.wasm, scad/, data/, templates/, examples/).
 #
 # The modules come from the wrapper crates plugins/<id>/wasm with the target
@@ -31,7 +31,7 @@ fi
 packages=()
 for id in "${ids[@]}"; do
     [ -f "plugins/$id/wasm/Cargo.toml" ] || { echo "No wrapper crate plugins/$id/wasm" >&2; exit 1; }
-    packages+=(-p "cocad-plugin-$id-wasm")
+    packages+=(-p "cgeocad-plugin-$id-wasm")
 done
 
 cargo build --offline --target "$target" --target-dir target/plugins \
@@ -44,11 +44,11 @@ cargo build --offline --target "$target" --target-dir target/plugins \
     --config 'profile.plugin.panic="abort"' \
     --profile=plugin "${packages[@]}"
 
-cargo build --offline --quiet -p cocad-plugin-store --example plugin-tool
+cargo build --offline --quiet -p cgeocad-plugin-store --example plugin-tool
 tool=target/debug/examples/plugin-tool
 mkdir -p dist/plugins
 for id in "${ids[@]}"; do
-    wasm=target/plugins/$target/plugin/cocad_plugin_${id//-/_}_wasm.wasm
+    wasm=target/plugins/$target/plugin/cgeocad_plugin_${id//-/_}_wasm.wasm
     printf '%s: module %s bytes\n' "$id" "$(stat -c %s "$wasm")"
     "$tool" pack "plugins/$id" "$wasm" dist/plugins
 done

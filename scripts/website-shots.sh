@@ -25,7 +25,7 @@ want() {
 }
 
 cargo build --quiet
-bin=$PWD/target/debug/cocad
+bin=$PWD/target/debug/cgeocad
 out=$PWD/extras/website/images
 disp=:39
 width=1600
@@ -34,17 +34,17 @@ height=1040
 work=$(mktemp -d)
 models=$work/models
 export XDG_CONFIG_HOME=$work/config XDG_DATA_HOME=$work/data
-mkdir -p "$models" "$XDG_CONFIG_HOME/cocad" "$out"
+mkdir -p "$models" "$XDG_CONFIG_HOME/cgeocad" "$out"
 cp examples/*.scad examples/*.yml "$models/"
-touch "$XDG_CONFIG_HOME/cocad/tour_seen"
+touch "$XDG_CONFIG_HOME/cgeocad/tour_seen"
 for m in desk-dock gear knob vase honeycomb-tray demo-box; do
     echo "$models/$m.scad"
-done > "$XDG_CONFIG_HOME/cocad/recent"
+done > "$XDG_CONFIG_HOME/cgeocad/recent"
 
 # config CARDS: the settings file, with the cards CARDS (comma list) closed.
 # The app reads it at the start.
 config() {
-    printf 'theme = dark\nclosed_cards = %s\n' "$1" > "$XDG_CONFIG_HOME/cocad/config"
+    printf 'theme = dark\nclosed_cards = %s\n' "$1" > "$XDG_CONFIG_HOME/cgeocad/config"
 }
 
 xephyr=
@@ -65,14 +65,14 @@ Xephyr "$disp" -screen "${width}x${height}" -ac -br -noreset 2>/dev/null &
 xephyr=$!
 sleep 1
 # Software Vulkan (lavapipe, package mesa-vulkan-drivers) on the private display.
-export DISPLAY=$disp COCAD_GPU_ADAPTER=${COCAD_GPU_ADAPTER:-llvmpipe}
+export DISPLAY=$disp CGEOCAD_GPU_ADAPTER=${CGEOCAD_GPU_ADAPTER:-llvmpipe}
 
 # start ARGS: starts the app and waits for the build.
 start() {
     "$bin" "$@" >/dev/null 2>&1 &
     app=$!
     sleep 3
-    xdotool search --name 'CoCAD' windowmove 0 0 windowsize "$width" "$height" windowfocus
+    xdotool search --name 'CgeoCAD' windowmove 0 0 windowsize "$width" "$height" windowfocus
     sleep 5
 }
 
@@ -104,7 +104,7 @@ park() {
 }
 
 # The desk dock in the Optimize tab: all print fixes, Auto orientation (the
-# default), the split that CoCAD proposes for the base plate, and a 250 x 220
+# default), the split that CgeoCAD proposes for the base plate, and a 250 x 220
 # bed. On a 220 x 220 bed the parts with the mouse ears need more room than
 # the bed. The app stores the values with the model.
 dock() {

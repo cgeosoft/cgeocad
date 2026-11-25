@@ -1,16 +1,16 @@
 //! The values of the units.
 //!
-//! - `cocad_unit(id, fields)` in the model says what can change.
+//! - `cgeocad_unit(id, fields)` in the model says what can change.
 //! - The values are in `units` of `<model>.yml`. They go to OpenSCAD as
-//!   `$cocad_values`. The `.scad` file keeps its defaults and never changes.
+//!   `$cgeocad_values`. The `.scad` file keeps its defaults and never changes.
 //! - A value for a unit that no longer exists stays in the file and gives a
 //!   note. A value of a wrong type or out of the limits is not used and
 //!   gives a note.
-//! - `settings` of the `.yml` go to OpenSCAD as `$cocad_settings`.
+//! - `settings` of the `.yml` go to OpenSCAD as `$cgeocad_settings`.
 
 use anyhow::{Result, bail};
-use cocad_model_tree::{FieldType, Finding, Level, Unit, Value, settings_define, values_define};
-use cocad_params::definition::Definition;
+use cgeocad_model_tree::{FieldType, Finding, Level, Unit, Value, settings_define, values_define};
+use cgeocad_params::definition::Definition;
 use serde_json::{Value as Json, json};
 use std::path::Path;
 
@@ -125,7 +125,7 @@ pub fn values(
 
 /// The `-D` arguments of the units and the settings of `def`. Empty when
 /// the `.yml` has no unit values and no settings, so that a model without
-/// them runs with the same arguments as in CoCAD 0.8.
+/// them runs with the same arguments as in CgeoCAD 0.8.
 pub fn defines(def: &Definition, units: Option<&[Unit]>) -> (Vec<String>, Vec<Finding>) {
     let (vals, notes) = values(def, units);
     let mut out = Vec::new();
@@ -194,8 +194,8 @@ pub fn set_unit(
     {
         bail!("{key}: {e}");
     }
-    let mut def = cocad_store::definition::load(def_file)?;
+    let mut def = cgeocad_store::definition::load(def_file)?;
     def.set_unit_value(id, key, value);
-    cocad_store::definition::write_units(def_file, &def)?;
+    cgeocad_store::definition::write_units(def_file, &def)?;
     Ok(def)
 }

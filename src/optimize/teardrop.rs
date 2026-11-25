@@ -4,9 +4,9 @@
 //! at its top. This module finds these holes in a part in print frame and
 //! cuts a 45 degree point up at the top of each one.
 //!
-//! How CoCAD finds a round surface: OpenSCAD makes it as a prism of flat
+//! How CgeoCAD finds a round surface: OpenSCAD makes it as a prism of flat
 //! faces. The edges between these faces (the corner lines) are parallel to
-//! the axis. CoCAD collects the corner lines near the bed plane, sorts them
+//! the axis. CgeoCAD collects the corner lines near the bed plane, sorts them
 //! by direction, joins the faces that they connect, and fits a circle to
 //! the corner lines of each group, in the plane perpendicular to the axis.
 //! When the faces point to the center, the surface is a hole. When they

@@ -1,5 +1,5 @@
-# yaml-language-server: $schema=https://cocad.cgeosoft.com/schema/model-1.json
-cocad: 1
+# yaml-language-server: $schema=https://cad.cgeosoft.com/schema/model-1.json
+cgeocad: 1
 title: Lid box
 description: >-
   A small box with a lid and a knob. The part parameter selects one part, and
@@ -7,7 +7,7 @@ description: >-
   Section in the Model tab.
 author: cgeosoft
 license: MIT
-url: https://github.com/cgeosoft/cocad/blob/main/examples/lid-box.scad
+url: https://github.com/cgeosoft/cgeocad/blob/main/examples/lid-box.scad
 
 parts:
   - id: box

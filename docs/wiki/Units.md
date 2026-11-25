@@ -1,6 +1,6 @@
 # Units
 
-A unit is a part of a model that you can click and change, for example the shelf of a wall shelf or one bay of a rack. The model says which values of the unit can change. CoCAD shows them in the **Unit** card.
+A unit is a part of a model that you can click and change, for example the shelf of a wall shelf or one bay of a rack. The model says which values of the unit can change. CgeoCAD shows them in the **Unit** card.
 
 ## Change a unit
 
@@ -11,15 +11,15 @@ A unit is a part of a model that you can click and change, for example the shelf
 
 A moment after the change, the model builds again.
 
-## Where CoCAD keeps the values
+## Where CgeoCAD keeps the values
 
-CoCAD writes the values into the [model definition](Model-definition#units), the file `<model>.yml` next to the model. The `.scad` file of the model does not change. It keeps its own values as the defaults.
+CgeoCAD writes the values into the [model definition](Model-definition#units), the file `<model>.yml` next to the model. The `.scad` file of the model does not change. It keeps its own values as the defaults.
 
 **Defaults** in the **Unit** card removes the values of the unit from the `.yml` file. The model then uses its defaults again.
 
 ## Notes about the values
 
-The **Checks** card of the [Parts list](Parts-list#checks) shows a note when CoCAD does not use a value:
+The **Checks** card of the [Parts list](Parts-list#checks) shows a note when CgeoCAD does not use a value:
 
 - The `.yml` file has a value for a unit that the model does not have any more. The value stays in the file.
 - A value has the wrong type, for example a text for a number.

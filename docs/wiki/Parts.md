@@ -1,8 +1,8 @@
 # Parts
 
-Many models have more than one part, for example a box, a lid and a knob. CoCAD finds the separate parts of a model. Then you can give each part a color, move the parts away from each other, and cut the model open to see the inside.
+Many models have more than one part, for example a box, a lid and a knob. CgeoCAD finds the separate parts of a model. Then you can give each part a color, move the parts away from each other, and cut the model open to see the inside.
 
-![A box with a lid and a knob, with part colors and explode](https://raw.githubusercontent.com/cgeosoft/cocad/main/assets/tour/5-parts.jpg)
+![A box with a lid and a knob, with part colors and explode](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/assets/tour/5-parts.jpg)
 
 These functions change only what you see. They do not change the files that you [export](Export). To put the parts on the bed of your printer, use the [Optimize](Optimize) tab.
 
@@ -10,7 +10,7 @@ These functions change only what you see. They do not change the files that you 
 
 The **Parts** card is in the **Model** tab and in the **Render** tab. It shows the number of parts. When the model has [reference parts](#reference-parts), it also shows their number, for example "5 parts, 3 not printed".
 
-While CoCAD looks for the parts, the card shows "Finding the parts…" or "Building the parts…". The parts have the names "Part 1", "Part 2" and so on, unless the model gives them names. A model with a `part` list, for example `part = "all"; // [all:All, lid:Lid]`, gives each part the name from the list. See [Write models for CoCAD](Write-models-for-CoCAD#names-for-the-parts).
+While CgeoCAD looks for the parts, the card shows "Finding the parts…" or "Building the parts…". The parts have the names "Part 1", "Part 2" and so on, unless the model gives them names. A model with a `part` list, for example `part = "all"; // [all:All, lid:Lid]`, gives each part the name from the list. See [Write models for CgeoCAD](Write-models-for-CgeoCAD#names-for-the-parts).
 
 ## Part colors
 
@@ -18,7 +18,7 @@ While CoCAD looks for the parts, the card shows "Finding the parts…" or "Build
 - A model can give its parts their colors in its [model definition](Model-definition#parts). The 3D view shows these parts in their colors, also with **Part colors** off. The other parts are orange. With **Part colors** on, they each get a different color.
 - Click **Colors…** to see the list of all parts with their volumes. Click a color to change it. **Reset** gives the part its default color again.
 - A color change turns on **Part colors**.
-- The colors stay when the model builds again. When you open a different model, CoCAD clears them.
+- The colors stay when the model builds again. When you open a different model, CgeoCAD clears them.
 
 The [photo](Render) also uses the part colors when **Part colors** is on. In the **Render** tab, **Each part** in the **Material** card is the same switch, with the list of part colors in the card.
 
@@ -85,7 +85,7 @@ Details:
 
 ## Reference parts
 
-A model can show objects that you do not print, for example a screw, a magnet or the phone on a phone stand. The author of the model marks them with `%`. See [Write models for CoCAD](Write-models-for-CoCAD#parts-that-are-not-printed).
+A model can show objects that you do not print, for example a screw, a magnet or the phone on a phone stand. The author of the model marks them with `%`. See [Write models for CgeoCAD](Write-models-for-CgeoCAD#parts-that-are-not-printed).
 
 - The **Model** tab shows them in transparent gray.
 - The **Parts** card counts them apart from the other parts, for example "5 parts, 3 not printed". When you select one, the card shows "(not printed)".
@@ -107,4 +107,4 @@ When you change the tab, all of these stay.
 
 ---
 
-**For technical readers.** CoCAD finds the parts from the part list of the [model definition](Model-definition), from the module calls of the model, or from the solids of the mesh. A part that is not closed can show no cut face or a wrong cut face. See [How CoCAD finds the parts](How-CoCAD-finds-the-parts).
+**For technical readers.** CgeoCAD finds the parts from the part list of the [model definition](Model-definition), from the module calls of the model, or from the solids of the mesh. A part that is not closed can show no cut face or a wrong cut face. See [How CgeoCAD finds the parts](How-CgeoCAD-finds-the-parts).

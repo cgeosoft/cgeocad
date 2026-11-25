@@ -4,7 +4,7 @@
 
 use super::App;
 use super::plugin_tabs::Request;
-use cocad_plugin_host::unit_changes;
+use cgeocad_plugin_host::unit_changes;
 use serde_json::{Value as Json, json};
 
 const PRICES: &str = "price-list";
@@ -62,7 +62,7 @@ impl App {
                     "name": m.name,
                     "version": m.version,
                     "description": m.description,
-                    "library": m.scad.as_ref().map(|_| format!("<cocad/{}.scad>", m.id)),
+                    "library": m.scad.as_ref().map(|_| format!("<cgeocad/{}.scad>", m.id)),
                     "included": p.included,
                     "loaded": p.loaded,
                     "fault": p.fault.as_ref().map(|f| f.message()),
@@ -85,7 +85,7 @@ impl App {
             .host
             .run_action(plugin, action, input)
             .map_err(|e| match e {
-                cocad_plugin_host::CallError::NotIncluded(_) => format!(
+                cgeocad_plugin_host::CallError::NotIncluded(_) => format!(
                     "The model does not include the plugin {plugin}. The user can include it in the window."
                 ),
                 other => other.to_string(),

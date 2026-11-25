@@ -5,7 +5,7 @@
 //! `none` needs no loader: the host answers its calls with [`NoCode`].
 
 use crate::registry::Package;
-use cocad_plugin_api::{Analysis, Fact, Failure, Host, Plugin, Runtime};
+use cgeocad_plugin_api::{Analysis, Fact, Failure, Host, Plugin, Runtime};
 use serde_json::{Value, json};
 
 /// The code of one loaded plugin. It can move to a worker thread.
@@ -35,14 +35,16 @@ impl BuiltinLoader {
         BuiltinLoader {
             makers: vec![
                 ("slotted-angle".into(), || {
-                    Box::new(cocad_plugin_slotted_angle::SlottedAngle)
+                    Box::new(cgeocad_plugin_slotted_angle::SlottedAngle)
                 }),
-                ("cabinet".into(), || Box::new(cocad_plugin_cabinet::Cabinet)),
+                ("cabinet".into(), || {
+                    Box::new(cgeocad_plugin_cabinet::Cabinet)
+                }),
                 ("sheet-cut".into(), || {
-                    Box::new(cocad_plugin_sheet_cut::SheetCut)
+                    Box::new(cgeocad_plugin_sheet_cut::SheetCut)
                 }),
                 ("price-list".into(), || {
-                    Box::new(cocad_plugin_price_list::PriceList)
+                    Box::new(cgeocad_plugin_price_list::PriceList)
                 }),
             ],
         }
@@ -97,7 +99,7 @@ impl Loader for BuiltinLoader {
 /// `describe` gives the settings of the manifest. `analyze` gives nothing. The other calls give a failure.
 #[derive(Clone, Debug)]
 pub struct NoCode {
-    settings: Vec<cocad_plugin_api::Setting>,
+    settings: Vec<cgeocad_plugin_api::Setting>,
 }
 
 impl NoCode {

@@ -1,4 +1,4 @@
-//! The 3D view of the app on the `wgpu` renderer (`cocad-sys-gpu`). The
+//! The 3D view of the app on the `wgpu` renderer (`cgeocad-sys-gpu`). The
 //! view draws into its own texture, and egui shows the texture. The
 //! thumbnails use the same code without a window.
 //!
@@ -12,7 +12,7 @@
 //! 0.8. The cut faces come from the stencil of the own target.
 
 use crate::assembly::Assembly;
-use cocad_sys_gpu as sg;
+use cgeocad_sys_gpu as sg;
 use glam::{Mat4, Vec3, Vec4};
 use std::collections::HashMap;
 use std::sync::Arc;

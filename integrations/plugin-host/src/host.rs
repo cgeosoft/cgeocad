@@ -16,8 +16,8 @@ use crate::types::{
     ActionInfo, CallError, Changes, ModelInput, PluginInfo, SettingChange, TemplateFile,
     unit_changes,
 };
-use cocad_drawing::Page;
-use cocad_plugin_api::{
+use cgeocad_drawing::Page;
+use cgeocad_plugin_api::{
     Analysis, Describe, Event, Fact, Failure, Host, Panel, Plugin, Runtime, Setting,
 };
 use serde_json::{Map, Value, json};
@@ -127,7 +127,7 @@ impl PluginHost {
         &self.registry
     }
 
-    /// Adds a package, for example from `cocad plugin dev <folder>`. Its code loads again on the next need.
+    /// Adds a package, for example from `cgeocad plugin dev <folder>`. Its code loads again on the next need.
     pub fn add_package(&mut self, package: Package) {
         self.slots.remove(package.id());
         self.cache.clear(package.id());
@@ -370,8 +370,8 @@ impl PluginHost {
         Ok(resolve(&name, &list, &self.layers(id)))
     }
 
-    /// The entries of `$cocad_settings` of all included plugins.
-    pub fn scad_settings(&mut self) -> Vec<(String, String, cocad_model_tree::Value)> {
+    /// The entries of `$cgeocad_settings` of all included plugins.
+    pub fn scad_settings(&mut self) -> Vec<(String, String, cgeocad_model_tree::Value)> {
         let mut out = Vec::new();
         for id in self.active() {
             if let (Ok(list), Ok(r)) = (self.setting_list(&id), self.settings(&id)) {
@@ -381,7 +381,7 @@ impl PluginHost {
         out
     }
 
-    /// The `-D` argument `$cocad_settings=[...]` of all included plugins.
+    /// The `-D` argument `$cgeocad_settings=[...]` of all included plugins.
     pub fn scad_settings_define(&mut self) -> String {
         scad_define(&self.scad_settings())
     }

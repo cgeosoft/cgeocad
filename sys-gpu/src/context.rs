@@ -8,7 +8,7 @@ use std::task::{Context, Poll, Wake, Waker};
 
 /// The environment variable that selects an adapter by a part of its name,
 /// for example `llvmpipe` or `nvidia`. The test helper and the app read it.
-pub const ADAPTER_ENV: &str = "COCAD_GPU_ADAPTER";
+pub const ADAPTER_ENV: &str = "CGEOCAD_GPU_ADAPTER";
 
 /// The backends that the renderer uses. No OpenGL.
 pub const BACKENDS: wgpu::Backends = wgpu::Backends::VULKAN
@@ -90,7 +90,7 @@ impl Gpu {
     }
 
     /// A device without a window. The adapter is the one that
-    /// `COCAD_GPU_ADAPTER` names, else the one that `wgpu` selects.
+    /// `CGEOCAD_GPU_ADAPTER` names, else the one that `wgpu` selects.
     pub fn headless() -> Result<Gpu, GpuError> {
         let want = std::env::var(ADAPTER_ENV).ok().filter(|s| !s.is_empty());
         Gpu::with_adapter(want.as_deref())
@@ -121,7 +121,7 @@ impl Gpu {
         };
         let info = adapter.get_info();
         let desc = wgpu::DeviceDescriptor {
-            label: Some("cocad-sys-gpu"),
+            label: Some("cgeocad-sys-gpu"),
             required_features: wgpu::Features::empty(),
             required_limits: adapter.limits(),
             experimental_features: wgpu::ExperimentalFeatures::disabled(),

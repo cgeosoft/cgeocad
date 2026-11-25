@@ -3,10 +3,10 @@
 use crate::project::{ProjectSession, write_atomic};
 use crate::project_build::SceneItem;
 use anyhow::{Context, Result, bail};
-use cocad_openscad::Config;
-use cocad_scene::Source;
-use cocad_scene::glb::{GlbMaterial, Instance, Mesh as GlbMesh, write_glb};
-use cocad_scene::package::{LibraryFile, PackageList, package_files};
+use cgeocad_openscad::Config;
+use cgeocad_scene::Source;
+use cgeocad_scene::glb::{GlbMaterial, Instance, Mesh as GlbMesh, write_glb};
+use cgeocad_scene::package::{LibraryFile, PackageList, package_files};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -24,7 +24,7 @@ pub struct GlbReport {
     pub errors: Vec<(String, String)>,
 }
 
-fn glb_mesh(m: &cocad_geom::mesh::Mesh) -> GlbMesh {
+fn glb_mesh(m: &cgeocad_geom::mesh::Mesh) -> GlbMesh {
     GlbMesh {
         positions: m.vertices.iter().map(|v| v.to_array()).collect(),
         normals: None,
@@ -49,7 +49,7 @@ impl ProjectSession {
     pub fn glb(&mut self, cfg: &Config, cancel: &Arc<AtomicBool>) -> Result<GlbReport> {
         let view = self.scene(cfg, cancel);
         let mut meshes: Vec<GlbMesh> = Vec::new();
-        let mut keys: Vec<*const cocad_geom::mesh::Mesh> = Vec::new();
+        let mut keys: Vec<*const cgeocad_geom::mesh::Mesh> = Vec::new();
         let mut materials: Vec<GlbMaterial> = Vec::new();
         let mut instances = Vec::new();
         for SceneItem {
@@ -118,7 +118,7 @@ impl ProjectSession {
     /// The SCAD library files that the models use: the core library and
     /// the libraries of the included plugins.
     fn package_libraries(&self) -> Vec<LibraryFile> {
-        let mut dirs: Vec<PathBuf> = cocad_openscad::library::core_dir().into_iter().collect();
+        let mut dirs: Vec<PathBuf> = cgeocad_openscad::library::core_dir().into_iter().collect();
         dirs.extend(self.library_dirs());
         let mut out = Vec::new();
         for d in dirs {
@@ -164,7 +164,7 @@ impl ProjectSession {
                     continue;
                 }
                 if !list.entries.iter().any(|e| e.target == rel) {
-                    list.entries.push(cocad_scene::package::PackEntry {
+                    list.entries.push(cgeocad_scene::package::PackEntry {
                         source: p.display().to_string(),
                         target: rel,
                         optional: false,

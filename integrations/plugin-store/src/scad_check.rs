@@ -5,8 +5,8 @@
 //! refuses:
 //!
 //! - an absolute path (`/x`, `C:x`, `\\x`) or a path with `..`, in all `.scad` files of the package;
-//! - in the library (`scad/`): an `include` or `use` of a file that is not the core (`cocad/core.scad`,
-//!   `cocad/core/...`), not the own library (`cocad/<id>.scad`, `cocad/<id>/...`) and not a file of the package
+//! - in the library (`scad/`): an `include` or `use` of a file that is not the core (`cgeocad/core.scad`,
+//!   `cgeocad/core/...`), not the own library (`cgeocad/<id>.scad`, `cgeocad/<id>/...`) and not a file of the package
 //!   relative to the file;
 //! - in the library: an `import` or `surface` of a file that is not in the package, relative to the file, or with
 //!   a path that is not a plain text (a variable).
@@ -225,8 +225,8 @@ fn dir_of(path: &str) -> &str {
 
 /// Checks all `.scad` files of a package (paths with `/`, as in the zip). `id` is the plugin id.
 pub fn check_scad(files: &BTreeMap<String, Vec<u8>>, id: &str) -> Vec<ScadFinding> {
-    let own_file = format!("cocad/{id}.scad");
-    let own_dir = format!("cocad/{id}/");
+    let own_file = format!("cgeocad/{id}.scad");
+    let own_dir = format!("cgeocad/{id}/");
     let mut out = Vec::new();
     for (file, bytes) in files {
         if !file.ends_with(".scad") {
@@ -259,7 +259,7 @@ pub fn check_scad(files: &BTreeMap<String, Vec<u8>>, id: &str) -> Vec<ScadFindin
             let exists = files.contains_key(&relative);
             let ok = match r.kind {
                 "include" | "use" => {
-                    let core = path == "cocad/core.scad" || path.starts_with("cocad/core/");
+                    let core = path == "cgeocad/core.scad" || path.starts_with("cgeocad/core/");
                     let own = (path == &own_file || path.starts_with(&own_dir))
                         && files.contains_key(&format!("scad/{path}"));
                     core || own || exists

@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-/// One fact: what CoCAD reads from one mark of the model tree.
+/// One fact: what CgeoCAD reads from one mark of the model tree.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Fact {

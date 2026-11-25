@@ -1,4 +1,4 @@
-//! The price book file (`prices.yml`, `cocad_prices: 1`): types, reader
+//! The price book file (`prices.yml`, `cgeocad_prices: 1`): types, reader
 //! and full writer.
 
 use serde::Serialize;
@@ -308,15 +308,15 @@ fn item(key: &str, v: &Value, w: &mut Vec<String>) -> Result<Item, String> {
 }
 
 /// Reads a price book. Gives the book and the warnings (unknown keys, bad
-/// dates), or an error text. A book without `cocad_prices` or with a
+/// dates), or an error text. A book without `cgeocad_prices` or with a
 /// newer version is an error.
 pub fn parse_book(text_in: &str) -> Result<(PriceBook, Vec<String>), String> {
     let root: Value = serde_yaml_ng::from_str(text_in)
         .map_err(|e| format!("the price book is not valid YAML: {e}"))?;
     let obj = root.as_object().ok_or("the price book must be a mapping")?;
-    let version = match obj.get("cocad_prices") {
-        Some(v) => v.as_u64().ok_or("cocad_prices must be a whole number")?,
-        None => return Err("this is not a price book: cocad_prices is missing".into()),
+    let version = match obj.get("cgeocad_prices") {
+        Some(v) => v.as_u64().ok_or("cgeocad_prices must be a whole number")?,
+        None => return Err("this is not a price book: cgeocad_prices is missing".into()),
     };
     if version == 0 || version > VERSION {
         return Err(format!(
@@ -326,7 +326,7 @@ pub fn parse_book(text_in: &str) -> Result<(PriceBook, Vec<String>), String> {
     let mut w = Vec::new();
     unknown(
         obj,
-        &["cocad_prices", "currency", "tax", "shops", "items"],
+        &["cgeocad_prices", "currency", "tax", "shops", "items"],
         "price book",
         &mut w,
     );
@@ -505,7 +505,7 @@ pub(crate) fn shops_yaml(shops: &[Shop]) -> String {
 /// The full file of a book.
 pub fn book_to_yaml(b: &PriceBook) -> String {
     let mut out = format!(
-        "cocad_prices: {VERSION}\ncurrency: {}\n",
+        "cgeocad_prices: {VERSION}\ncurrency: {}\n",
         scalar(&b.currency)
     );
     if let Some(t) = &b.tax {

@@ -23,7 +23,7 @@ pub struct Setting {
     pub key: String,
     /// The name for the user.
     pub label: String,
-    /// The same text as in `cocad_unit`: `"min:step:max"`, `"a,b,c"` (a choice), `"bool"` or `"text"`.
+    /// The same text as in `cgeocad_unit`: `"min:step:max"`, `"a,b,c"` (a choice), `"bool"` or `"text"`.
     #[serde(rename = "type")]
     pub kind: String,
     /// The unit of a number, for example `mm`.

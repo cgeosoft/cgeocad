@@ -5,7 +5,7 @@
 use crate::analysis::{Report, mm, run};
 use crate::drawing;
 use crate::settings::{Settings, facts_of};
-use cocad_plugin_api::{Event, EventKind, Failure, Level, Panel, Widget};
+use cgeocad_plugin_api::{Event, EventKind, Failure, Level, Panel, Widget};
 use serde_json::{Value, json};
 
 /// The id of the Beams tab.

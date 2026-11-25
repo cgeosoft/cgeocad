@@ -1,4 +1,4 @@
-//! Facts for plugins: the facts of `cocad_model_tree` in the form of the contract, and which facts each
+//! Facts for plugins: the facts of `cgeocad_model_tree` in the form of the contract, and which facts each
 //! plugin gets.
 //!
 //! Routing rules:
@@ -10,8 +10,8 @@
 //!    For example the cabinet plugin gets the unit, the fields and the hardware of its drawers.
 //! 3. A plugin that owns no kind (`price-list`) gets no facts. It gets the merged rows in its settings.
 
-use cocad_model_tree::{Bounds, Model};
-use cocad_plugin_api::{Describe, Fact, Manifest};
+use cgeocad_model_tree::{Bounds, Model};
+use cgeocad_plugin_api::{Describe, Fact, Manifest};
 use serde_json::{Map, Number, Value};
 use std::collections::{HashMap, HashSet};
 
@@ -36,7 +36,7 @@ pub fn mark_value(v: &str) -> Value {
 
 /// The facts of a model tree in the form of the contract.
 ///
-/// `sizes` is the result of [`cocad_model_tree::fact_sizes`] when the shapes are built: the `size` of a fact is
+/// `sizes` is the result of [`cgeocad_model_tree::fact_sizes`] when the shapes are built: the `size` of a fact is
 /// the size of its bounds. Without it, or for a fact without bounds, the size is empty. `object` is the id of
 /// the project object of all facts. It is empty for a single model.
 pub fn facts_from_model(
@@ -165,11 +165,11 @@ fn data_text(v: &Value) -> String {
     }
 }
 
-/// The facts as marks of `cocad_parts_list`, for the rows of the core ([`cocad_parts_list::rows_from_marks`]).
-pub fn marks_of(facts: &[Fact]) -> Vec<cocad_parts_list::Mark> {
+/// The facts as marks of `cgeocad_parts_list`, for the rows of the core ([`cgeocad_parts_list::rows_from_marks`]).
+pub fn marks_of(facts: &[Fact]) -> Vec<cgeocad_parts_list::Mark> {
     facts
         .iter()
-        .map(|f| cocad_parts_list::Mark {
+        .map(|f| cgeocad_parts_list::Mark {
             kind: f.kind.clone(),
             data: f
                 .data
@@ -184,6 +184,6 @@ pub fn marks_of(facts: &[Fact]) -> Vec<cocad_parts_list::Mark> {
 }
 
 /// The rows of the core kinds `part`, `sheet` and `hardware` of the facts, and notes for bad marks.
-pub fn core_rows(facts: &[Fact]) -> cocad_parts_list::MarkRows {
-    cocad_parts_list::rows_from_marks(&marks_of(facts))
+pub fn core_rows(facts: &[Fact]) -> cgeocad_parts_list::MarkRows {
+    cgeocad_parts_list::rows_from_marks(&marks_of(facts))
 }

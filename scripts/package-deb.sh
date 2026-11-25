@@ -4,7 +4,7 @@
 # Usage: scripts/package-deb.sh [--no-build]
 #   --no-build  package the existing target/release binary
 #
-# Install with: sudo apt install ./dist/cocad_<version>_<arch>.deb
+# Install with: sudo apt install ./dist/cgeocad_<version>_<arch>.deb
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -19,7 +19,7 @@ done
 
 [ "$build" = 1 ] && scripts/build.sh
 
-name=cocad
+name=cgeocad
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 # A development version such as 0.9.0-dev.1 becomes 0.9.0~dev1. dpkg sorts
 # it before the release 0.9.0.
@@ -52,7 +52,7 @@ Depends: libc6, libgcc-s1, libvulkan1, libx11-6, libxkbcommon0, libxcursor1, lib
 Recommends: mesa-vulkan-drivers, libwayland-client0, libxkbcommon-x11-0
 Section: graphics
 Priority: optional
-Homepage: https://github.com/cgeosoft/cocad
+Homepage: https://github.com/cgeosoft/cgeocad
 Description: OpenSCAD model viewer with Customizer parameters
  Opens .scad files, shows the Customizer parameters as sliders and
  lists, and renders the model with OpenSCAD. Exports STL, 3MF and STEP.

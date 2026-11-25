@@ -1,12 +1,12 @@
 //! Runs the OpenSCAD CLI to turn a .scad file and parameters into a mesh.
 //!
-//! CoCAD needs an OpenSCAD build with the Manifold backend: today a
+//! CgeoCAD needs an OpenSCAD build with the Manifold backend: today a
 //! development snapshot (nightly). `check` tells when the binary has no
 //! Manifold, and `install_steps` tells how to get one.
 
 use anyhow::{Result, bail};
-use cocad_geom::mesh::{Mesh, read_stl};
-use cocad_store::config::Config;
+use cgeocad_geom::mesh::{Mesh, read_stl};
+use cgeocad_store::config::Config;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -160,7 +160,7 @@ pub fn install_steps() -> Vec<(&'static str, Option<&'static str>)> {
                 None,
             ),
             (
-                "Install it. CoCAD looks in C:\\Program Files\\OpenSCAD (Nightly) and \
+                "Install it. CgeoCAD looks in C:\\Program Files\\OpenSCAD (Nightly) and \
                  C:\\Program Files\\OpenSCAD.",
                 None,
             ),
@@ -213,14 +213,14 @@ pub fn problem(binary: &str, probe: &Probe) -> Option<String> {
 }
 
 /// An error when the OpenSCAD binary of `cfg` has no Manifold backend. The
-/// command line and `cocad mcp` stop with it.
+/// command line and `cgeocad mcp` stop with it.
 pub fn check(cfg: &Config) -> Result<()> {
     let binary = cfg.binary();
     let Some(problem) = problem(&binary, &probe(&binary)) else {
         return Ok(());
     };
     let mut text = format!(
-        "{problem}\nCoCAD needs an OpenSCAD development snapshot with the Manifold backend.\n"
+        "{problem}\nCgeoCAD needs an OpenSCAD development snapshot with the Manifold backend.\n"
     );
     for (i, (step, line)) in install_steps().iter().enumerate() {
         let step = step.replace("Click Check again.", "Run the command again.");
@@ -236,7 +236,7 @@ pub fn check(cfg: &Config) -> Result<()> {
 }
 
 /// A command that does not open a console window on Windows. It has the
-/// library path of CoCAD in `OPENSCADPATH` (see `library`).
+/// library path of CgeoCAD in `OPENSCADPATH` (see `library`).
 pub(crate) fn command(binary: &str) -> Command {
     let mut cmd = Command::new(binary);
     cmd.env("OPENSCADPATH", crate::library::openscad_path());
@@ -305,7 +305,7 @@ pub fn probe(binary: &str) -> Probe {
 fn temp_stl() -> PathBuf {
     static N: AtomicU64 = AtomicU64::new(0);
     std::env::temp_dir().join(format!(
-        "cocad-{}-{}.stl",
+        "cgeocad-{}-{}.stl",
         std::process::id(),
         N.fetch_add(1, Ordering::Relaxed)
     ))

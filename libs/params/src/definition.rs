@@ -4,8 +4,8 @@
 //! sets.
 //!
 //! ```yaml
-//! # yaml-language-server: $schema=https://cocad.cgeosoft.com/schema/model-1.json
-//! cocad: 1
+//! # yaml-language-server: $schema=https://cad.cgeosoft.com/schema/model-1.json
+//! cgeocad: 1
 //! title: Lid box
 //! description: A box with a lid.
 //! author: cgeosoft
@@ -25,21 +25,21 @@
 //!       offset: [0, 5]
 //! ```
 //!
-//! - `cocad` is the version of the format. CoCAD reads versions up to
+//! - `cgeocad` is the version of the format. CgeoCAD reads versions up to
 //!   `VERSION`. The JSON Schema is `extras/website/public/schema/model-1.json`,
 //!   published at `SCHEMA_URL`.
 //! - `parts` names the values of the part parameter (`part` by default, or
 //!   `part_parameter`) other than `all`. See `part_param.rs`. With
 //!   `multicolor: true`, the parts are the colors of one object.
 //! - A model without a `.yml` file can have a `.json` file in the format of
-//!   the OpenSCAD Customizer. CoCAD reads its text and its sets. The first
+//!   the OpenSCAD Customizer. CgeoCAD reads its text and its sets. The first
 //!   save of a set writes the `.yml` file. The `.json` file stays.
 //! - A save of a set writes only the `sets` block again. The other blocks
 //!   and their comments stay as they are. A change of a unit value writes
 //!   only the `units` block again in the same way.
 //! - `plugins` (plugin id: exact version), `units` (unit id: key: value)
 //!   and `settings` (plugin id: key: value) are optional. `units` gives the
-//!   values of the units of the model (`cocad_unit` in the core SCAD
+//!   values of the units of the model (`cgeocad_unit` in the core SCAD
 //!   library). The `.scad` file keeps its defaults.
 
 use crate::params::{Param, Value};
@@ -47,14 +47,14 @@ use anyhow::{Result, bail};
 use serde_json::{Map, Value as Json};
 use std::path::{Path, PathBuf};
 
-/// The format version that this CoCAD writes and the newest that it reads.
+/// The format version that this CgeoCAD writes and the newest that it reads.
 pub const VERSION: u64 = 1;
 /// The published JSON Schema of version 1.
-pub const SCHEMA_URL: &str = "https://cocad.cgeosoft.com/schema/model-1.json";
+pub const SCHEMA_URL: &str = "https://cad.cgeosoft.com/schema/model-1.json";
 /// The default name of the parameter that selects a part.
 pub const PART_PARAMETER: &str = "part";
 
-/// Metadata keys at the root, in the order that CoCAD writes them.
+/// Metadata keys at the root, in the order that CgeoCAD writes them.
 const META_KEYS: [&str; 6] = [
     "title",
     "description",
@@ -92,7 +92,7 @@ impl Meta {
 pub struct PartDef {
     /// The value of the part parameter.
     pub id: String,
-    /// The name that CoCAD shows. `None`: the id.
+    /// The name that CgeoCAD shows. `None`: the id.
     pub name: Option<String>,
     /// A `#RRGGBB` value or a color name: the color of the part in the 3D
     /// view, and the filament color of a multicolor print.
@@ -138,7 +138,7 @@ pub struct Definition {
     pub units: Vec<KeyValues>,
     /// The plugin settings of this model, by plugin id.
     pub settings: Vec<KeyValues>,
-    /// Problems that did not stop the read. CoCAD skips the bad entries.
+    /// Problems that did not stop the read. CgeoCAD skips the bad entries.
     pub warnings: Vec<String>,
     /// The `.json` file in the OpenSCAD format that the definition comes
     /// from, when the model has no `.yml` file.
@@ -269,7 +269,7 @@ pub fn parse(text: &str, json: bool) -> Result<Definition> {
         Json::Null => Map::new(),
         _ => bail!("the file is not a mapping of keys and values"),
     };
-    if !root.contains_key("cocad")
+    if !root.contains_key("cgeocad")
         && (root.contains_key("parameterSets") || root.contains_key("fileFormatVersion"))
     {
         let mut def = from_openscad(&root);
@@ -282,22 +282,22 @@ pub fn parse(text: &str, json: bool) -> Result<Definition> {
 fn from_root(root: &Map<String, Json>) -> Result<Definition> {
     let mut def = Definition::default();
     let w = &mut def.warnings;
-    match root.get("cocad") {
+    match root.get("cgeocad") {
         None => w.push(format!(
-            "no `cocad` version. CoCAD reads it as version {VERSION}"
+            "no `cgeocad` version. CgeoCAD reads it as version {VERSION}"
         )),
         Some(v) => match v.as_u64() {
             Some(n) if n > VERSION => bail!(
-                "the definition has version {n}. This CoCAD reads version {VERSION}. \
-                 Update CoCAD"
+                "the definition has version {n}. This CgeoCAD reads version {VERSION}. \
+                 Update CgeoCAD"
             ),
             Some(n) if n >= 1 => {}
-            _ => bail!("`cocad` must be a version number, for example {VERSION}"),
+            _ => bail!("`cgeocad` must be a version number, for example {VERSION}"),
         },
     }
     for (key, value) in root {
         match key.as_str() {
-            "cocad" | "parts" | "sets" | "plugins" | "units" | "settings" => {}
+            "cgeocad" | "parts" | "sets" | "plugins" | "units" | "settings" => {}
             k if META_KEYS.contains(&k) => {}
             "part_parameter" => match value.as_str().map(str::trim) {
                 Some(s) if !s.is_empty() => def.part_parameter = Some(s.to_string()),
@@ -759,7 +759,7 @@ fn plugins_yaml(list: &[(String, String)]) -> String {
 
 /// The full file.
 pub fn to_yaml(def: &Definition) -> String {
-    let mut out = format!("# yaml-language-server: $schema={SCHEMA_URL}\ncocad: {VERSION}\n");
+    let mut out = format!("# yaml-language-server: $schema={SCHEMA_URL}\ncgeocad: {VERSION}\n");
     for k in META_KEYS {
         if let Some(v) = def.meta.get(k) {
             out += &format!("{k}: {}\n", text_value(v, 0, WIDTH));

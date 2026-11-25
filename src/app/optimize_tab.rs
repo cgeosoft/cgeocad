@@ -729,7 +729,7 @@ impl App {
     /// inputs to run the pipeline in the export thread.
     pub(super) fn plate_source(&self) -> Result<PlateSource, String> {
         let inputs = self.opt_inputs().ok_or(if self.parts_job.is_some() {
-            "CoCAD is still finding the parts. Try again in a moment."
+            "CgeoCAD is still finding the parts. Try again in a moment."
         } else {
             "The model has no current mesh. Build it first."
         })?;
@@ -1233,7 +1233,7 @@ impl App {
         };
         ui::card(ui, |ui| {
             let info = "Custom orientation off: the part keeps the rotation of the model.\n\n\
-                        Auto: CoCAD puts the part on its best face.\n\n\
+                        Auto: CgeoCAD puts the part on its best face.\n\n\
                         Select face: click a face of the part in the 3D view. That face goes on \
                         the bed.";
             if !self.card_head_info(ui, "Orientation", &note, info) {

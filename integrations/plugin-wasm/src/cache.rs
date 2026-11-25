@@ -1,6 +1,6 @@
 //! The compiled form of a module: the file format, the cache key and the disk cache.
 //!
-//! A compiled file is: the 8 bytes `COCADCW1`, the SHA-256 of the WASM module (32 bytes), the SHA-256 of the
+//! A compiled file is: the 8 bytes `CGEOCADCW1`, the SHA-256 of the WASM module (32 bytes), the SHA-256 of the
 //! machine code (32 bytes), then the machine code that `wasmtime` made. The loader checks the hash of the machine
 //! code before it gives the bytes to `wasmtime`. A changed byte thus gives a refusal (and a new compile when the
 //! `compile` feature is on), never a load of changed code.
@@ -8,10 +8,10 @@
 //! The hash finds faults of the disk and partial writes. It does not stop a program that can write to the cache
 //! folder: such a program can also change the app itself.
 
-use cocad_plugin_sdk::hash::{hex, sha256};
+use cgeocad_plugin_sdk::hash::{hex, sha256};
 use std::path::{Path, PathBuf};
 
-const MAGIC: &[u8; 8] = b"COCADCW1";
+const MAGIC: &[u8; 8] = b"CGEOCDW1";
 const HEAD: usize = 8 + 32 + 32;
 
 /// The `wasmtime` version that this crate uses. It is a part of the cache key. `wasmtime` also checks its own

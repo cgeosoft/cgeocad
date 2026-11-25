@@ -11,28 +11,28 @@
 //! An install never includes a plugin in a model.
 
 use anyhow::{Context, Result, bail};
-use cocad_params::definition::Definition;
-use cocad_plugin_host::{Package, Registry, register_package_source};
-use cocad_plugin_store::Store;
-use cocad_scene::{Version, VersionReq};
+use cgeocad_params::definition::Definition;
+use cgeocad_plugin_host::{Package, Registry, register_package_source};
+use cgeocad_plugin_store::Store;
+use cgeocad_scene::{Version, VersionReq};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-/// The folder of the data of the user: `%APPDATA%\cocad\data` on Windows, `~/Library/Application Support/cocad`
-/// on macOS, else `$XDG_DATA_HOME/cocad` or `~/.local/share/cocad`.
+/// The folder of the data of the user: `%APPDATA%\cgeocad\data` on Windows, `~/Library/Application Support/cgeocad`
+/// on macOS, else `$XDG_DATA_HOME/cgeocad` or `~/.local/share/cgeocad`.
 pub fn data_dir() -> Option<PathBuf> {
     let base = if cfg!(windows) {
         PathBuf::from(std::env::var_os("APPDATA")?)
-            .join("cocad")
+            .join("cgeocad")
             .join("data")
     } else if cfg!(target_os = "macos") {
-        PathBuf::from(std::env::var_os("HOME")?).join("Library/Application Support/cocad")
+        PathBuf::from(std::env::var_os("HOME")?).join("Library/Application Support/cgeocad")
     } else {
         std::env::var_os("XDG_DATA_HOME")
             .filter(|v| !v.is_empty())
             .map(PathBuf::from)
             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))?
-            .join("cocad")
+            .join("cgeocad")
     };
     Some(base)
 }
@@ -81,14 +81,14 @@ pub enum Origin {
     Installed { sha256: String, dir: PathBuf },
 }
 
-/// One version of a plugin that CoCAD has.
+/// One version of a plugin that CgeoCAD has.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Available {
     pub version: Version,
     pub origin: Origin,
 }
 
-/// The versions of a plugin that CoCAD has, builtin and installed, the oldest first. An installed version that
+/// The versions of a plugin that CgeoCAD has, builtin and installed, the oldest first. An installed version that
 /// is equal to the builtin version is not listed two times: the builtin one wins.
 pub fn available(id: &str) -> Vec<Available> {
     let mut out: Vec<Available> = Vec::new();
@@ -115,21 +115,21 @@ pub fn available(id: &str) -> Vec<Available> {
     out
 }
 
-/// The newest version that CoCAD has in a range.
+/// The newest version that CgeoCAD has in a range.
 pub fn newest_in(id: &str, range: &VersionReq) -> Option<Available> {
     available(id)
         .into_iter()
         .rfind(|a| range.matches(&a.version))
 }
 
-/// The host package of a version that CoCAD has.
+/// The host package of a version that CgeoCAD has.
 pub fn package_of(id: &str, version: &str) -> Option<Package> {
     Registry::builtin_package(id)
         .filter(|p| p.manifest.version == version)
         .or_else(|| installed_package(id, version))
 }
 
-/// The version that `plugin update` gives a model: the newest version that CoCAD has (`back` false), or the
+/// The version that `plugin update` gives a model: the newest version that CgeoCAD has (`back` false), or the
 /// version before the present one (`back` true).
 pub fn next_version(id: &str, present: &str, back: bool) -> Option<Version> {
     let present: Version = present.parse().ok()?;
@@ -144,10 +144,10 @@ pub fn next_version(id: &str, present: &str, back: bool) -> Option<Version> {
 /// Writes the version of a plugin to `plugins:` of the `.yml` of a model. The model must include the plugin
 /// already: this changes a version, it does not include a plugin. Gives the old version.
 pub fn set_model_version(scad: &Path, id: &str, version: &Version) -> Result<String> {
-    let yml = cocad_params::definition::path_for(scad);
+    let yml = cgeocad_params::definition::path_for(scad);
     let text =
         std::fs::read_to_string(&yml).with_context(|| format!("cannot read {}", yml.display()))?;
-    let def: Definition = cocad_params::definition::parse(&text, false)?;
+    let def: Definition = cgeocad_params::definition::parse(&text, false)?;
     let Some(old) = def
         .plugins
         .iter()
@@ -157,7 +157,7 @@ pub fn set_model_version(scad: &Path, id: &str, version: &Version) -> Result<Str
         bail!("{} does not include the plugin {id}", yml.display());
     };
     if package_of(id, &version.to_string()).is_none() {
-        bail!("CoCAD has no version {version} of {id}");
+        bail!("CgeoCAD has no version {version} of {id}");
     }
     let mut new = def.clone();
     for p in new.plugins.iter_mut() {
@@ -165,6 +165,6 @@ pub fn set_model_version(scad: &Path, id: &str, version: &Version) -> Result<Str
             p.1 = version.to_string();
         }
     }
-    cocad_store::definition::write_plugins(&yml, &new)?;
+    cgeocad_store::definition::write_plugins(&yml, &new)?;
     Ok(old)
 }

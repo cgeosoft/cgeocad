@@ -1,5 +1,5 @@
 //! Model thumbnails: a `SIZE` x `SIZE` PNG of the iso view of each model in
-//! `<config>/thumbs/`. CoCAD writes it when a model opens (after the first
+//! `<config>/thumbs/`. CgeoCAD writes it when a model opens (after the first
 //! build) and when the model closes. The start page shows it.
 
 use anyhow::{Context, Result};

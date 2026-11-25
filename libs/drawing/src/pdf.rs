@@ -40,7 +40,7 @@ pub fn write_pdf(pages: &[Page], font: Option<&PdfFont>) -> Vec<u8> {
         2,
         &format!("<< /Type /Pages /Kids [{}] /Count {n} >>", kids.join(" ")),
     );
-    w.obj(3, "<< /Producer (cocad-drawing) >>");
+    w.obj(3, "<< /Producer (cgeocad-drawing) >>");
     for (i, (page, content)) in pages.iter().zip(&contents).enumerate() {
         let res = if has_text {
             format!("<< /Font << /F1 {font_id} 0 R >> >>")

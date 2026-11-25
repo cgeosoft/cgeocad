@@ -14,7 +14,7 @@
 //! without its own mesh is skipped and counted in `Read3mf::skipped`.
 
 use anyhow::{Context, Result, bail};
-use cocad_geom::mesh::Mesh;
+use cgeocad_geom::mesh::Mesh;
 use glam::{Mat4, Vec3, Vec4};
 use std::collections::HashMap;
 use std::io::{Cursor, Read};

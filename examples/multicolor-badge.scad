@@ -2,7 +2,7 @@
 // Tests SVG import and parts that touch. Each part is a separate solid that
 // fills a pocket in the plate.
 // multicolor-badge.yml lists the parts with their names and filament colors.
-// CoCAD renders each value of `part` on its own. The list order sets the
+// CgeoCAD renders each value of `part` on its own. The list order sets the
 // filament number.
 
 /* [Plate] */

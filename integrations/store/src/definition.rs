@@ -1,8 +1,8 @@
 //! The file access of the model definition: read `<model>.yml`, and write
-//! its sets. The format is in `cocad_params::definition`.
+//! its sets. The format is in `cgeocad_params::definition`.
 
 use anyhow::{Context, Result};
-use cocad_params::definition::{
+use cgeocad_params::definition::{
     Definition, is_yaml, parse, plugins_text, sets_text, settings_text, units_text,
 };
 use std::path::{Path, PathBuf};

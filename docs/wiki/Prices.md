@@ -2,7 +2,7 @@
 
 The plugin **Price list** gives the prices of the parts to buy, the totals and a shopping list. You set the prices. An AI assistant can find prices for you and propose them. See [Plugins](Plugins) for how a model includes a plugin.
 
-CoCAD sends no price data and no parts list to a shop. CoCAD has no shop client. An AI assistant that you connect with MCP gets the parts list when it asks for it. See [Privacy](Privacy).
+CgeoCAD sends no price data and no parts list to a shop. CgeoCAD has no shop client. An AI assistant that you connect with MCP gets the parts list when it asks for it. See [Privacy](Privacy).
 
 ## Let an AI assistant find the prices
 
@@ -31,13 +31,13 @@ A proposal never replaces a price that you typed or locked. A proposal with a di
 
 - Click an item to see its offers and proposals. **Lock the chosen offer** keeps the price when an assistant proposes another one. **Paste price** reads a price that you copied, for example "29,49 €".
 - **Export CSV**, **Export Markdown** and **Shopping list** (PDF or Markdown, by shop).
-- **Undo** writes back the price book as it was before the last change. CoCAD keeps only this one step.
+- **Undo** writes back the price book as it was before the last change. CgeoCAD keeps only this one step.
 
 ## The price books
 
 The prices are in two files:
 
-- The user book: `prices.yml` in the settings folder of CoCAD. It holds the prices for all your models.
+- The user book: `prices.yml` in the settings folder of CgeoCAD. It holds the prices for all your models.
 - The project book: `prices.yml` next to the model. When it exists, its prices win, and the changes go to it.
 
 You can edit both files in a text editor.
@@ -45,8 +45,8 @@ You can edit both files in a text editor.
 ## Command line
 
 ```bash
-cocad parts-list rack.scad --mode net    # amount times unit price
-cocad parts-list rack.scad --mode buy    # whole packs
+cgeocad parts-list rack.scad --mode net    # amount times unit price
+cgeocad parts-list rack.scad --mode buy    # whole packs
 ```
 
 Each row shows its state and its price. The last line gives the total and the number of rows without a price. See [Command line](Command-line).

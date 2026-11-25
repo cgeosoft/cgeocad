@@ -10,7 +10,7 @@
 //!    [`HostSlot::enter`] sets it and gives a guard. The guard clears it when the call ends, also on a panic.
 #![allow(unsafe_code)]
 
-use cocad_plugin_api::Host;
+use cgeocad_plugin_api::Host;
 use std::ptr::NonNull;
 use wasmtime::{Engine, Module};
 

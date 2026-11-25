@@ -1,6 +1,6 @@
 //! The library path of each OpenSCAD run of a model.
 //!
-//! The core SCAD library `cocad/core.scad` is in the binary. `core_dir`
+//! The core SCAD library `cgeocad/core.scad` is in the binary. `core_dir`
 //! writes it one time into a folder of the cache folder, named by the hash
 //! of its text. Each OpenSCAD run gets `OPENSCADPATH` with, in this order:
 //!
@@ -9,23 +9,23 @@
 //!    folders of the plugins,
 //! 3. the value of `OPENSCADPATH` that the user has.
 //!
-//! A model that calls the core modules itself needs `use <cocad/core.scad>`.
+//! A model that calls the core modules itself needs `use <cgeocad/core.scad>`.
 
-use cocad_model_tree::shape_hash;
+use cgeocad_model_tree::shape_hash;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
 /// The text of the core SCAD library.
-pub const CORE_SCAD: &str = include_str!("../../../scad/cocad/core.scad");
+pub const CORE_SCAD: &str = include_str!("../../../scad/cgeocad/core.scad");
 
 /// The `use` line that a model needs for the core modules.
-pub const CORE_USE: &str = "use <cocad/core.scad>";
+pub const CORE_USE: &str = "use <cgeocad/core.scad>";
 
 static CORE_DIR: OnceLock<Option<PathBuf>> = OnceLock::new();
 static EXTRA_DIRS: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
 
-/// The folder that holds `cocad/core.scad`: `<cache>/cocad/lib/core-<hash>`.
+/// The folder that holds `cgeocad/core.scad`: `<cache>/cgeocad/lib/core-<hash>`.
 /// The file is written on the first call, when it is not there. When the
 /// cache folder cannot be written, the temp folder is used. `None` when no
 /// folder can be written.
@@ -34,8 +34,8 @@ pub fn core_dir() -> Option<PathBuf> {
         .get_or_init(|| {
             let name = format!("core-{}", &shape_hash(CORE_SCAD)[..16]);
             let bases = [
-                cocad_store::cache_dir().map(|c| c.join("lib")),
-                Some(std::env::temp_dir().join("cocad-lib")),
+                cgeocad_store::cache_dir().map(|c| c.join("lib")),
+                Some(std::env::temp_dir().join("cgeocad-lib")),
             ];
             bases
                 .into_iter()
@@ -47,7 +47,7 @@ pub fn core_dir() -> Option<PathBuf> {
 }
 
 fn write_core(dir: &Path) -> std::io::Result<()> {
-    let file = dir.join("cocad").join("core.scad");
+    let file = dir.join("cgeocad").join("core.scad");
     if std::fs::read_to_string(&file).is_ok_and(|t| t == CORE_SCAD) {
         return Ok(());
     }
@@ -71,7 +71,7 @@ pub fn extra_dirs() -> Vec<PathBuf> {
     EXTRA_DIRS.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
-/// The library folders of CoCAD, in order: the core, then the extra
+/// The library folders of CgeoCAD, in order: the core, then the extra
 /// folders. The folders of the user are not in it.
 pub fn library_dirs() -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = core_dir().into_iter().collect();
@@ -99,8 +99,8 @@ pub fn openscad_path() -> OsString {
     })
 }
 
-/// The `-D` arguments of each model file (`$cocad_values`,
-/// `$cocad_settings`), by absolute path.
+/// The `-D` arguments of each model file (`$cgeocad_values`,
+/// `$cgeocad_settings`), by absolute path.
 static MODEL_DEFINES: Mutex<Vec<(PathBuf, Vec<String>)>> = Mutex::new(Vec::new());
 
 /// Sets the `-D` arguments that each OpenSCAD run of the model `file` gets
@@ -128,13 +128,13 @@ pub fn model_defines(file: &Path) -> Vec<String> {
 }
 
 /// True when `log` (the output of OpenSCAD) tells about an unknown module
-/// or function with a name that starts with `cocad_`. The model then needs
+/// or function with a name that starts with `cgeocad_`. The model then needs
 /// the `use` line of the core (`CORE_USE`).
 pub fn needs_core_use(log: &str) -> bool {
     log.lines().any(|l| {
         let l = l.trim_start();
         l.starts_with("WARNING:")
-            && (l.contains("unknown module 'cocad_") || l.contains("unknown function 'cocad_"))
+            && (l.contains("unknown module 'cgeocad_") || l.contains("unknown function 'cgeocad_"))
     })
 }
 

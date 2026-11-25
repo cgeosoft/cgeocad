@@ -6,7 +6,7 @@
 //!   calls), the settings layers and the store of the model, and puts
 //!   the SCAD folders of the included plugins on the library path.
 //! - `with_settings` gives a copy of the definition whose `settings` have
-//!   the values of the host. Then `$cocad_settings` of each OpenSCAD run
+//!   the values of the host. Then `$cgeocad_settings` of each OpenSCAD run
 //!   has the defaults and the user values of the plugins too.
 //! - `input` makes the facts and the core rows of a built model for
 //!   `PluginHost::update`.
@@ -15,11 +15,11 @@
 
 use crate::prices::ModelStore;
 use anyhow::{Context, Result};
-use cocad_geom::mesh::Mesh;
-use cocad_geom::ops::transformed;
-use cocad_model_tree::{Bounds, Finding, Model};
-use cocad_params::definition::{Definition, KeyValues};
-use cocad_plugin_host::{
+use cgeocad_geom::mesh::Mesh;
+use cgeocad_geom::ops::transformed;
+use cgeocad_model_tree::{Bounds, Finding, Model};
+use cgeocad_params::definition::{Definition, KeyValues};
+use cgeocad_plugin_host::{
     Callbacks, IncludeState, Included, Layers, ModelInput, PluginHost, core_findings, core_rows,
     facts_from_model, include_plugin, include_states, write_libraries,
 };
@@ -42,9 +42,9 @@ pub fn new_host(shapes: &ShapeMeshes) -> PluginHost {
         shape_mesh: Some(Box::new(move |hash: &str| {
             let map = s.lock().unwrap_or_else(|e| e.into_inner());
             let m = map.get(hash).ok_or_else(|| {
-                cocad_plugin_host::api::Failure::new("no-mesh", "The shape is not built.")
+                cgeocad_plugin_host::api::Failure::new("no-mesh", "The shape is not built.")
             })?;
-            Ok(cocad_plugin_host::api::Mesh {
+            Ok(cgeocad_plugin_host::api::Mesh {
                 positions: m.vertices.iter().flat_map(|v| v.to_array()).collect(),
                 triangles: m.triangles.iter().flatten().copied().collect(),
             })
@@ -62,14 +62,14 @@ pub fn included(def: &Definition) -> Included {
 /// The folder for the SCAD libraries of the plugins: `<cache>/lib`, else a
 /// folder in the temp folder.
 fn library_base() -> PathBuf {
-    cocad_store::cache_dir()
+    cgeocad_store::cache_dir()
         .map(|c| c.join("lib"))
-        .unwrap_or_else(|| std::env::temp_dir().join("cocad-lib"))
+        .unwrap_or_else(|| std::env::temp_dir().join("cgeocad-lib"))
 }
 
 /// Writes the SCAD folders of the included plugins and puts them on the
 /// library path of each later OpenSCAD run. A model without plugins gets no
-/// extra folder, as in CoCAD 0.8. Gives the folders.
+/// extra folder, as in CgeoCAD 0.8. Gives the folders.
 pub fn apply_libraries(host: &PluginHost) -> Vec<PathBuf> {
     let active = host.active();
     let packages: Vec<_> = active
@@ -81,7 +81,7 @@ pub fn apply_libraries(host: &PluginHost) -> Vec<PathBuf> {
     } else {
         write_libraries(&library_base(), &packages).unwrap_or_default()
     };
-    cocad_openscad::library::set_extra_dirs(dirs.clone());
+    cgeocad_openscad::library::set_extra_dirs(dirs.clone());
     dirs
 }
 
@@ -96,7 +96,7 @@ pub fn user_settings() -> Map<String, Value> {
 }
 
 fn user_settings_path() -> Option<PathBuf> {
-    Some(cocad_store::config_dir()?.join("plugins.json"))
+    Some(cgeocad_store::config_dir()?.join("plugins.json"))
 }
 
 /// Writes one user setting of a plugin into `<config>/plugins.json`.
@@ -164,9 +164,9 @@ pub fn with_settings(host: &mut PluginHost, def: &Definition) -> Definition {
     let mut out = def.clone();
     for (plugin, key, value) in host.scad_settings() {
         let v = match value {
-            cocad_model_tree::Value::Number(n) => serde_json::json!(n),
-            cocad_model_tree::Value::Bool(b) => Value::Bool(b),
-            cocad_model_tree::Value::Text(t) => Value::String(t),
+            cgeocad_model_tree::Value::Number(n) => serde_json::json!(n),
+            cgeocad_model_tree::Value::Bool(b) => Value::Bool(b),
+            cgeocad_model_tree::Value::Text(t) => Value::String(t),
         };
         let at = match out.settings.iter().position(|s| s.id == plugin) {
             Some(i) => i,
@@ -256,10 +256,10 @@ pub fn include(
     id: &str,
 ) -> Result<Definition> {
     let map = include_plugin(&included(def), id, host.registry())
-        .with_context(|| format!("CoCAD has no plugin {id}"))?;
+        .with_context(|| format!("CgeoCAD has no plugin {id}"))?;
     let mut new = def.clone();
     new.plugins = map.into_iter().collect();
-    cocad_store::definition::write_plugins(def_file, &new)?;
+    cgeocad_store::definition::write_plugins(def_file, &new)?;
     Ok(new)
 }
 
@@ -288,7 +288,7 @@ pub fn set_setting(
         Some(e) => e.1 = value,
         None => s.values.push((key.to_string(), value)),
     }
-    cocad_store::definition::write_settings(def_file, &new)?;
+    cgeocad_store::definition::write_settings(def_file, &new)?;
     Ok(new)
 }
 

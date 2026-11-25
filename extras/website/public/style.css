@@ -1,4 +1,4 @@
-/* CoCAD website. The layout follows the Portfolio website (cgeosoft).
+/* CgeoCAD website. The layout follows the Portfolio website (cgeosoft).
  * The tokens follow src/ui.rs, so the site looks like the app. */
 
 @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("assets/fonts/plus-jakarta-sans-latin.woff2") format("woff2"); }

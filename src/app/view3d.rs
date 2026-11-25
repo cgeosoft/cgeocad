@@ -443,7 +443,7 @@ impl App {
         } else if a.kind == crate::assembly::Kind::Labeled {
             "The parts of the part list. Each solid is one part."
         } else if a.kind == crate::assembly::Kind::Marked {
-            "Each part that the model names with the CoCAD library is one part."
+            "Each part that the model names with the CgeoCAD library is one part."
         } else if a.parts.iter().any(|p| p.source > 0 && !p.reference) {
             // The module split gives one source for each module.
             "Each solid of each module is one part."

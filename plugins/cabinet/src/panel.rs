@@ -19,7 +19,7 @@
 
 use crate::analysis::{Settings, analyze, mm};
 use crate::marks::{self, Fill, Marks, Unit, num, open_list, open_text, text};
-use cocad_plugin_api::{Event, EventKind, Fact, Failure, Level, Panel, Widget};
+use cgeocad_plugin_api::{Event, EventKind, Fact, Failure, Level, Panel, Widget};
 use serde_json::{Value, json};
 
 /// The id of the Cabinet card.

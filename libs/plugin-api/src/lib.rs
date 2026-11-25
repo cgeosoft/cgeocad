@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
-//! The contract between CoCAD and a plugin, as Rust types.
+//! The contract between CgeoCAD and a plugin, as Rust types.
 //!
-//! The types mirror `wit/cocad-plugin.wit`. A builtin plugin uses them now. The same source can become a WASM
+//! The types mirror `wit/cgeocad-plugin.wit`. A builtin plugin uses them now. The same source can become a WASM
 //! component later. The values that the WIT file sends as `json` text are `serde_json::Value` here.
 //!
 //! This crate does no I/O.
@@ -27,7 +27,7 @@ pub use widget::{Panel, Tab, Widget};
 pub const CONTRACT_VERSION: &str = "0.1";
 
 /// The text of the WIT file of the contract.
-pub const WIT: &str = include_str!("../wit/cocad-plugin.wit");
+pub const WIT: &str = include_str!("../wit/cgeocad-plugin.wit");
 
 /// Tells if a host with the contract version `host` can load a plugin made for the contract version `plugin`.
 ///

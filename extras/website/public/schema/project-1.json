@@ -1,18 +1,18 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cocad.cgeosoft.com/schema/project-1.json",
-  "title": "CoCAD project, version 1",
-  "description": "A .cocad file. It holds the objects of a project, their places and values, the scenes and the saved views. Paths are relative to the project file.",
+  "$id": "https://cad.cgeosoft.com/schema/project-1.json",
+  "title": "CgeoCAD project, version 1",
+  "description": "A .cgeocad file. It holds the objects of a project, their places and values, the scenes and the saved views. Paths are relative to the project file.",
   "type": "object",
-  "required": ["cocad_project"],
+  "required": ["cgeocad_project"],
   "additionalProperties": false,
   "patternProperties": {
     "^x-": {
-      "description": "A key for other tools. CoCAD keeps it but does not read it."
+      "description": "A key for other tools. CgeoCAD keeps it but does not read it."
     }
   },
   "properties": {
-    "cocad_project": {
+    "cgeocad_project": {
       "description": "The version of this format.",
       "const": 1
     },
@@ -26,7 +26,7 @@
       "default": "mm"
     },
     "plugins": {
-      "description": "The plugins of the project and their version ranges. The models use these versions. The lock file <name>.cocad.lock holds the exact versions.",
+      "description": "The plugins of the project and their version ranges. The models use these versions. The lock file <name>.cgeocad.lock holds the exact versions.",
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/id" },
       "additionalProperties": {
@@ -136,7 +136,7 @@
           "$ref": "#/$defs/id"
         },
         "name": {
-          "description": "The name that CoCAD shows. Default: the id.",
+          "description": "The name that CgeoCAD shows. Default: the id.",
           "type": "string"
         },
         "type": {
@@ -194,7 +194,7 @@
           "$ref": "#/$defs/id"
         },
         "name": {
-          "description": "The name that CoCAD shows. Default: the id.",
+          "description": "The name that CgeoCAD shows. Default: the id.",
           "type": "string"
         },
         "show": {

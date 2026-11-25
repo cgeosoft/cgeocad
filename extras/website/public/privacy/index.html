@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Notice - CoCAD</title>
-  <meta name="description" content="What the CoCAD desktop app and website send, who receives it, how long it stays, and how to change your choice. Both app options are off until you turn them on.">
-  <link rel="canonical" href="https://cocad.cgeosoft.com/privacy/">
+  <title>Privacy Notice - CgeoCAD</title>
+  <meta name="description" content="What the CgeoCAD desktop app and website send, who receives it, how long it stays, and how to change your choice. Both app options are off until you turn them on.">
+  <link rel="canonical" href="https://cad.cgeosoft.com/privacy/">
   <link rel="icon" type="image/svg+xml" href="/assets/app-icon.svg">
   <meta name="theme-color" content="#0f1114">
   <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -15,9 +15,9 @@
 <body data-no-consent-prompt>
   <header class="site-header">
     <div class="container nav-container">
-      <a href="/" class="brand-link" aria-label="CoCAD home">
+      <a href="/" class="brand-link" aria-label="CgeoCAD home">
         <img src="/assets/app-icon.svg" alt="" class="brand-icon" width="28" height="28">
-        <span class="brand-name">CoCAD</span>
+        <span class="brand-name">CgeoCAD</span>
       </a>
       <div class="nav-actions legal-nav"><a href="/" class="btn">Back to the site</a></div>
     </div>
@@ -45,18 +45,18 @@
 
     <section id="app">
       <h2>The desktop app</h2>
-      <p>CoCAD has no account. The app asks you about the two options at the first start, and again if this Notice changes what the app sends. Until you answer, it sends nothing. To change your choice, open File &gt; Settings. A change applies at once.</p>
+      <p>CgeoCAD has no account. The app asks you about the two options at the first start, and again if this Notice changes what the app sends. Until you answer, it sends nothing. To change your choice, open File &gt; Settings. A change applies at once.</p>
       <div class="card legal-table"><table>
         <thead><tr><th>Option</th><th>Why</th><th>What the app sends</th><th>Example</th></tr></thead>
         <tbody>
           <tr><td>Usage analytics</td><td>To see which features people use, so that we can improve them</td><td>Feature events: app started, model opened with the number of parameters, model exported with the format, view changed, photo saved with the sample count. Each event also has a random install ID, the app version, the operating system, the processor type and the notice version</td><td class="mono">app_started, view: model, first_run: false, version 0.3.1, linux, x86_64, ID 3f9a...</td></tr>
-          <tr><td>Error reports</td><td>To find and repair failures</td><td>When the app fails: the error type, a fixed code for the failure point, the location in our own source code, the app version, the release channel, the operating system, the processor type and the notice version</td><td class="mono">panic, window:panic, cocad::app::App::open, src/app.rs line 42, version 0.3.1, linux, x86_64</td></tr>
+          <tr><td>Error reports</td><td>To find and repair failures</td><td>When the app fails: the error type, a fixed code for the failure point, the location in our own source code, the app version, the release channel, the operating system, the processor type and the notice version</td><td class="mono">panic, window:panic, cgeocad::app::App::open, src/app.rs line 42, version 0.3.1, linux, x86_64</td></tr>
         </tbody>
       </table></div>
       <p>The legal basis for each option is your consent (GDPR Art. 6(1)(a)). You can withdraw it at any time in File &gt; Settings.</p>
       <p>An error report holds no install ID and no error message. Each report has a new random ID, so a report does not link to your analytics or to another report.</p>
       <p>The app does not send model contents, file names, parameter values or OpenSCAD output. PostHog sees your IP address during the connection and does not store it. The app tells PostHog not to look up your location.</p>
-      <p>Only the app window sends data. The <code>params</code>, <code>export</code>, <code>slice</code> and <code>photo</code> commands send nothing, and the <code>cocad mcp</code> process sends nothing.</p>
+      <p>Only the app window sends data. The <code>params</code>, <code>export</code>, <code>slice</code> and <code>photo</code> commands send nothing, and the <code>cgeocad mcp</code> process sends nothing.</p>
       <p>If you connect an MCP client and you turned on usage analytics, the window sends only these events for the actions of that client:</p>
       <ul>
         <li>app started, when the client starts the app window</li>
@@ -78,7 +78,7 @@
         </tbody>
       </table></div>
       <p>If you connect an AI client, that client sends what it reads to its own model provider. The policy of that provider applies.</p>
-      <p>CoCAD runs the OpenSCAD program that you choose, on your computer. In our test on Linux, an OpenSCAD export made no network connection. OpenSCAD is a separate program, so its own terms apply.</p>
+      <p>CgeoCAD runs the OpenSCAD program that you choose, on your computer. In our test on Linux, an OpenSCAD export made no network connection. OpenSCAD is a separate program, so its own terms apply.</p>
     </section>
 
     <section id="services">
@@ -109,8 +109,8 @@
         <table>
           <thead><tr><th>Name</th><th>Purpose</th><th>Kept for</th></tr></thead>
           <tbody>
-            <tr><td class="mono">cocad_consent_v2</td><td>Your analytics choice, its time and the notice version</td><td>12 months, then the site asks again</td></tr>
-            <tr><td class="mono">cocad_release_v1</td><td>Latest version data, so the site asks GitHub less often</td><td>Replaced after 10 minutes</td></tr>
+            <tr><td class="mono">cgeocad_consent_v2</td><td>Your analytics choice, its time and the notice version</td><td>12 months, then the site asks again</td></tr>
+            <tr><td class="mono">cgeocad_release_v1</td><td>Latest version data, so the site asks GitHub less often</td><td>Replaced after 10 minutes</td></tr>
             <tr><td class="mono">ph_*, __ph_*</td><td>Random PostHog ID and its opt-in state. Only after you accept</td><td>Until you decline or clear the storage</td></tr>
           </tbody>
         </table>
@@ -156,7 +156,7 @@
       <p>&copy; 2026 <a href="https://cgeosoft.com">cgeosoft</a> &middot; MIT</p>
       <nav aria-label="Footer">
         <a href="/">home</a>
-        <a href="https://github.com/cgeosoft/cocad" target="_blank" rel="noopener noreferrer">source</a>
+        <a href="https://github.com/cgeosoft/cgeocad" target="_blank" rel="noopener noreferrer">source</a>
       </nav>
     </div>
   </footer>

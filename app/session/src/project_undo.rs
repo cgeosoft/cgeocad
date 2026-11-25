@@ -2,8 +2,8 @@
 //! keeps the inverse changes that `Op::apply` gives.
 
 use anyhow::Result;
-use cocad_scene::Project;
-use cocad_scene::ops::Op;
+use cgeocad_scene::Project;
+use cgeocad_scene::ops::Op;
 
 /// The number of steps that the undo stack keeps.
 pub const UNDO_LIMIT: usize = 200;

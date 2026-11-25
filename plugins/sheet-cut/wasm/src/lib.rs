@@ -1,6 +1,6 @@
-//! The `sheet-cut` plugin as a WebAssembly module (guest ABI of `cocad-plugin-sdk`).
+//! The `sheet-cut` plugin as a WebAssembly module (guest ABI of `cgeocad-plugin-sdk`).
 //!
 //! Build: `scripts/build-plugins.sh`. On other targets than `wasm32` this crate is empty.
 #![deny(unsafe_code)]
 
-cocad_plugin_sdk::export_plugin!(cocad_plugin_sheet_cut::SheetCut);
+cgeocad_plugin_sdk::export_plugin!(cgeocad_plugin_sheet_cut::SheetCut);

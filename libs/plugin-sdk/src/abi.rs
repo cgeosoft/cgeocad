@@ -1,10 +1,10 @@
 //! The guest ABI, version [`ABI_VERSION`]: the names, numbers and byte shapes that the host and a WASM plugin
 //! agree on. The crate docs describe the ABI in full.
 //!
-//! This module is the same on all targets. The host (`cocad-plugin-wasm`) uses it to make requests and to read
+//! This module is the same on all targets. The host (`cgeocad-plugin-wasm`) uses it to make requests and to read
 //! replies. The guest uses it through [`crate::dispatch`].
 
-use cocad_plugin_api::{Fact, Failure};
+use cgeocad_plugin_api::{Fact, Failure};
 use serde::Serialize;
 use serde_json::Value;
 
@@ -12,21 +12,21 @@ use serde_json::Value;
 pub const ABI_VERSION: u32 = 1;
 
 /// The module name of all host imports.
-pub const IMPORT_MODULE: &str = "cocad";
+pub const IMPORT_MODULE: &str = "cgeocad";
 
 /// Export: the linear memory of the module.
 pub const EXPORT_MEMORY: &str = "memory";
-/// Export: `cocad_abi() -> i32`. Gives [`ABI_VERSION`].
-pub const EXPORT_ABI: &str = "cocad_abi";
-/// Export: `cocad_alloc(len: i32) -> i32`. Gives a buffer of `len` bytes, or 0 when there is no memory.
-pub const EXPORT_ALLOC: &str = "cocad_alloc";
-/// Export: `cocad_free(ptr: i32, len: i32)`. Releases a buffer of `cocad_alloc` or of a reply.
-pub const EXPORT_FREE: &str = "cocad_free";
-/// Export: `cocad_call(op: i32, ptr: i32, len: i32) -> i64`. Runs one function of the contract.
+/// Export: `cgeocad_abi() -> i32`. Gives [`ABI_VERSION`].
+pub const EXPORT_ABI: &str = "cgeocad_abi";
+/// Export: `cgeocad_alloc(len: i32) -> i32`. Gives a buffer of `len` bytes, or 0 when there is no memory.
+pub const EXPORT_ALLOC: &str = "cgeocad_alloc";
+/// Export: `cgeocad_free(ptr: i32, len: i32)`. Releases a buffer of `cgeocad_alloc` or of a reply.
+pub const EXPORT_FREE: &str = "cgeocad_free";
+/// Export: `cgeocad_call(op: i32, ptr: i32, len: i32) -> i64`. Runs one function of the contract.
 ///
-/// The input buffer must come from `cocad_alloc`. The guest owns it after the call and releases it. The result is
-/// a packed pointer and length (see [`pack`]) of the reply. The host releases the reply with `cocad_free`.
-pub const EXPORT_CALL: &str = "cocad_call";
+/// The input buffer must come from `cgeocad_alloc`. The guest owns it after the call and releases it. The result is
+/// a packed pointer and length (see [`pack`]) of the reply. The host releases the reply with `cgeocad_free`.
+pub const EXPORT_CALL: &str = "cgeocad_call";
 
 /// Import `log(ptr: i32, len: i32)`: UTF-8 text.
 pub const IMPORT_LOG: &str = "log";
@@ -40,7 +40,7 @@ pub const IMPORT_STORE_SET: &str = "store_set";
 /// Import `shape_mesh(ptr: i32, len: i32) -> i64`: the shape hash. Gives a packed reply buffer with a [`Mesh`]
 /// (see [`TAG_OK`]).
 ///
-/// [`Mesh`]: cocad_plugin_api::Mesh
+/// [`Mesh`]: cgeocad_plugin_api::Mesh
 pub const IMPORT_SHAPE_MESH: &str = "shape_mesh";
 /// Import `build_scad(ptr: i32, len: i32) -> i64`: the JSON text `{ "source": "...", "meshes": [...] }`. Gives a
 /// packed reply buffer with a mesh.
@@ -54,7 +54,7 @@ pub const TAG_OK: u8 = 0;
 /// The first byte of a reply: the call failed. The JSON text of a [`Failure`] follows.
 pub const TAG_ERR: u8 = 1;
 
-/// The numbers of the functions of the `plugin` interface, for `cocad_call`.
+/// The numbers of the functions of the `plugin` interface, for `cgeocad_call`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u32)]
 pub enum Op {

@@ -1,4 +1,4 @@
-//! How the plugin reads its marks. All mark kinds and data keys of `<cocad/cabinet.scad>` and of the core marks
+//! How the plugin reads its marks. All mark kinds and data keys of `<cgeocad/cabinet.scad>` and of the core marks
 //! that it reads are here, in one place.
 //!
 //! | Kind | Data keys |
@@ -18,7 +18,7 @@
 //! the nearest carcass before it. A fill belongs to the unit of the last `unit` or `field` mark before it (the
 //! core writes them before the children of the unit) when the unit has the fields `count`, `pull` and `front`.
 
-use cocad_plugin_api::Fact;
+use cgeocad_plugin_api::Fact;
 use serde_json::Value;
 
 /// The kind of a carcass.
@@ -358,7 +358,7 @@ pub fn counted(key: &str) -> bool {
     })
 }
 
-/// How far a pull stands out of the front, in mm (`cocad_cabinet_pull_depth`).
+/// How far a pull stands out of the front, in mm (`cgeocad_cabinet_pull_depth`).
 pub fn pull_depth(kind: &str) -> f64 {
     match kind {
         "bar" => 30.0,

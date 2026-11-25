@@ -1,13 +1,13 @@
-# yaml-language-server: $schema=https://cocad.cgeosoft.com/schema/model-1.json
-cocad: 1
+# yaml-language-server: $schema=https://cad.cgeosoft.com/schema/model-1.json
+cgeocad: 1
 title: Marked parts
 description: >-
   A wall shelf with printed brackets, a board, screws, a bolt and a box with a
-  tray. Marks of the CoCAD core library name each part, the unit "shelf" and
+  tray. Marks of the CgeoCAD core library name each part, the unit "shelf" and
   the checks. The marks do not change the geometry.
 author: cgeosoft
 license: MIT
-url: https://github.com/cgeosoft/cocad/blob/main/examples/marked-parts.scad
+url: https://github.com/cgeosoft/cgeocad/blob/main/examples/marked-parts.scad
 
 sets:
   Wall shelf:

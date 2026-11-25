@@ -1,6 +1,6 @@
 // Trolley: one bay on casters, with shelves and corner plates.
-use <cocad/core.scad>
-use <cocad/slotted-angle.scad>
+use <cgeocad/core.scad>
+use <cgeocad/slotted-angle.scad>
 
 /* [Size] */
 width = 6;           // [3:1:10]
@@ -15,5 +15,5 @@ base_height = 116;   // [116:1:200]
 count = min(levels, stiff == "brace" ? floor(height / 2) + 1 : height + 1);
 ks = [for (j = [0 : count - 1]) 4 * round(j * height / (count - 1))];
 
-cocad_slotted_angle_rack(1, depth, height, ks, stiff, width = width, id = "trolley",
+cgeocad_slotted_angle_rack(1, depth, height, ks, stiff, width = width, id = "trolley",
   base = "casters", base_h = base_height);

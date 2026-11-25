@@ -1,3 +1,5 @@
+*CgeoCAD was CoCAD before 0.9. This file is a record and keeps the old name.*
+
 # Optimize tab (design)
 
 Status: Implemented in 0.7.0. The rest of this page is the design record of 2026-11-13. The user documentation is in `docs/wiki/Optimize.md` and `docs/wiki/Prepare-a-model-for-printing.md`.

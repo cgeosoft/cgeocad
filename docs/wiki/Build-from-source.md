@@ -7,13 +7,13 @@
 - Rust (stable, 1.97 or later: the `wasm` loader uses `wasmtime` 51)
 - An OpenSCAD development snapshot with the Manifold backend. See [Install](Install#step-1-install-an-openscad-development-snapshot).
 - Debian and Ubuntu: the GTK 3 development files and a Vulkan driver
-- A graphics driver with Vulkan (Linux and Windows), Metal (macOS) or DirectX 12 (Windows). CoCAD does not use OpenGL
+- A graphics driver with Vulkan (Linux and Windows), Metal (macOS) or DirectX 12 (Windows). CgeoCAD does not use OpenGL
 
 ```bash
 sudo apt install libgtk-3-dev libxkbcommon-dev libvulkan1 mesa-vulkan-drivers
 ```
 
-`mesa-vulkan-drivers` has lavapipe, a software Vulkan driver. `cocad gpu-test` and the screenshot scripts can use it (`COCAD_GPU_ADAPTER=llvmpipe`).
+`mesa-vulkan-drivers` has lavapipe, a software Vulkan driver. `cgeocad gpu-test` and the screenshot scripts can use it (`CGEOCAD_GPU_ADAPTER=llvmpipe`).
 
 - Windows: the Visual Studio C++ build tools
 - macOS: the Xcode command line tools
@@ -22,7 +22,7 @@ sudo apt install libgtk-3-dev libxkbcommon-dev libvulkan1 mesa-vulkan-drivers
 
 | Feature | Default | What it does |
 |---|---|---|
-| `wasm` | on | The `wasm` loader of plugins (`wasmtime` with its compiler). Without it, CoCAD loads only builtin plugins and plugins without code |
+| `wasm` | on | The `wasm` loader of plugins (`wasmtime` with its compiler). Without it, CgeoCAD loads only builtin plugins and plugins without code |
 
 `cargo check --target aarch64-apple-darwin` from Linux needs `--no-default-features`, because `wasmtime` compiles a C file that needs the macOS SDK. This check then does not cover `integrations/plugin-wasm`. The macOS build in CI builds it on macOS.
 
@@ -38,7 +38,7 @@ On Linux, the scripts build and package:
 scripts/build.sh            # release build. It runs the test suite first when it is there
 scripts/build.sh --debug    # debug build
 scripts/smoke.sh            # smoke test of the built binary
-scripts/package-deb.sh      # writes dist/cocad_<version>_<arch>.deb
+scripts/package-deb.sh      # writes dist/cgeocad_<version>_<arch>.deb
 ```
 
 The `.deb` installs the binary, a desktop entry, an icon, the `.scad` MIME type and the examples. It does not depend on OpenSCAD, because Debian has no OpenSCAD package with Manifold. The notice at the start of the app tells the user how to install a development snapshot.
@@ -61,11 +61,11 @@ GitHub Actions (`.github/workflows/build.yml`) builds on a version tag, or when 
 
 ## Tests
 
-The code of CoCAD is open source under the MIT License. The test suite is private. It is the git submodule `suite/`, and a clone of the public repository has an empty folder there. The code builds and runs without it. Each release says how many tests passed. The owner tests pull requests.
+The code of CgeoCAD is open source under the MIT License. The test suite is private. It is the git submodule `suite/`, and a clone of the public repository has an empty folder there. The code builds and runs without it. Each release says how many tests passed. The owner tests pull requests.
 
 - `cargo test --workspace` runs no tests without the suite.
 - `scripts/suite.sh` runs the suite when you have access. Without access it prints "The test suite is private" and ends with exit code 2.
-- `scripts/smoke.sh` is public. It runs `--version`, and `params`, `export`, `slice` and `parts-list` of two examples, and `cocad gpu-test`. It does not compare values. `--no-openscad` runs only the commands that need no OpenSCAD.
+- `scripts/smoke.sh` is public. It runs `--version`, and `params`, `export`, `slice` and `parts-list` of two examples, and `cgeocad gpu-test`. It does not compare values. `--no-openscad` runs only the commands that need no OpenSCAD.
 
 ## Example models
 
@@ -90,7 +90,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | Path | Content |
 |---|---|
 | `src/main.rs` | CLI and window start |
-| `src/cli_gpu.rs` | `cocad gpu-test` |
+| `src/cli_gpu.rs` | `cgeocad gpu-test` |
 | `src/app.rs` | egui application: panels, camera, jobs |
 | `src/app/remote.rs` | MCP tools inside the window |
 | `src/app/select.rs` | Select a part in the 3D view, part menu, focus, color window of one part |
@@ -99,14 +99,14 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/app/thumb.rs` | Model thumbnails: drawn when a model opens and closes, start page cache of thumbnails, titles and descriptions |
 | `src/app/optimize_tab.rs` | The Optimize tab: cards, plate view, pipeline runs in the background, plate export, MCP Optimize state |
 | `src/app/marks_job.rs` | The build job of the window: a model with marks shows its parts from the tree, the union build of the whole model follows |
-| `src/app/marks_ui.rs` | The Unit card, the Parts list and the Checks cards, the offer of the `use` line of the CoCAD library |
+| `src/app/marks_ui.rs` | The Unit card, the Parts list and the Checks cards, the offer of the `use` line of the CgeoCAD library |
 | `src/marks.rs` | Models with marks: the parts of the 3D view from the facts, the parts of the print plate |
-| `src/cli_marks.rs` | `cocad parts-list` and `cocad checks` |
-| `src/cli_project.rs` | `cocad project new / add / check`, and `parts-list`, `checks` and `export` of a `.cocad` file |
+| `src/cli_marks.rs` | `cgeocad parts-list` and `cgeocad checks` |
+| `src/cli_project.rs` | `cgeocad project new / add / check`, and `parts-list`, `checks` and `export` of a `.cgeocad` file |
 | `src/app/fix_info.rs` | The info window of each print fix: text and the pictures in `assets/fixes/` |
 | `src/mcp.rs` | MCP server, tool list, window listener |
 | `src/app/view3d.rs` | 3D view options for the parts: part colors, explode, Parts and Explode cards, part colors window |
-| `src/app/state.rs` | State of each model: right panel settings and last parameter values. `cocad-store` writes them to `models.json` |
+| `src/app/state.rs` | State of each model: right panel settings and last parameter values. `cgeocad-store` writes them to `models.json` |
 | `src/app/section.rs` | Section cut: planes on X, Y and Z in model or bed coordinates, the Section menu of the 3D view, MCP section state |
 | `src/render.rs` | The 3D view on `sys-gpu`: one mesh and one instance for each part with its own color, offset and transparency, the section cut with cut faces, the grid and the overlay of tubes and lines. `render/screen.rs`: the `wgpu` setup of the window, the own texture of the 3D view, the renderer of the thumbnails |
 | `src/assembly.rs` | Parts of the 3D view: shells, named parts, part palette, moved mesh for the photo |
@@ -116,23 +116,23 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/update.rs` | Update check of the window: the check every hour, the dismissed version |
 | `src/part_param.rs` | Builds each value of a part list |
 | `src/export.rs` | Writes the exports to files |
-| `src/settings.rs` | Settings of the app: the settings of `cocad-store` and the default print area, in one file |
+| `src/settings.rs` | Settings of the app: the settings of `cgeocad-store` and the default print area, in one file |
 | `src/slicer.rs` | Preview slicer. Gives the toolpaths to the 3D view as an overlay |
 | `src/optimize/` | Print preparation: `pipeline.rs` (print parts, plate, cache), `plate.rs` (same parts, overlap, layout), `orient.rs`, `split.rs`, `fixes.rs` with `teardrop.rs`, `holes.rs`, `bridges.rs`, `brim.rs` and `ears.rs`, `check.rs`, `scad.rs` (OpenSCAD runs on part meshes), `headless.rs` (CLI print options and report) |
 | `src/printer.rs` | Printer presets and the print area editor |
 | `src/pathtrace.rs` | Path tracer for photo renders (BVH, plastic material, studio light, section cut). A job runs on the GPU or on all CPU cores |
 | `src/pathtrace/gpu.rs` | GPU path tracer: the compute shader of `sys-gpu` (`PathTracer`) on a thread for each job, bands of rows, CPU fallback when the GPU stops |
-| `sys-gpu/` | `cocad-sys-gpu`: the `wgpu` renderer (own texture, meshes and instances, lines as quads, section caps, overlay, shadow, picking) and the path tracer as a WGSL compute shader |
-| `libs/geom/` | `cocad-geom`: indexed mesh, STL reader, checks, moves of a mesh, sections |
-| `libs/params/` | `cocad-params`: Customizer parameter parser, part list, multicolor part list and colors, model definition `<model>.yml` (text, part names and colors, parameter sets, the OpenSCAD `.json` format of older models), apply a parameter set |
-| `libs/model-tree/` | `cocad-model-tree`: reads the marks of the CoCAD library in the CSG tree: facts, shapes, copies, the rest, units, findings. The doc blocks of a SCAD library |
-| `libs/parts-list/` | `cocad-parts-list`: the rows of the parts list, join, groups, totals, CSV, Markdown and JSON |
-| `libs/export/` | `cocad-export`: STL, 3MF, multicolor 3MF and STEP writers, the face colors of a multicolor model |
-| `integrations/openscad/` | `cocad-openscad`: finds and runs `openscad`, reads the STL, exports the CSG tree, builds `.csg` pieces and the parts of a multicolor model. The CoCAD library on the library path of each run (`library.rs`), the shape cache (`shapes.rs`) |
-| `app/session/` | `cocad-session`: the use cases without egui that the window, the CLI and the MCP server share: the build from the tree, the parts list, the checks, the units, the library, and projects (`project*.rs`: objects, builds, undo, save, plugins, results over all objects, GLB and package) |
-| `scad/cocad/core.scad` | The CoCAD library. The binary embeds it |
-| `integrations/store/` | `cocad-store`: the settings folder: settings file, `models.json`, recent models, thumbnails (`thumbs/`), last parameter sets. Reads and writes `<model>.yml` |
-| `integrations/http/` | `cocad-http`: HTTP client, release list of GitHub, optional analytics and error reports (PostHog, `telemetry.rs`, `telemetry/consent.rs`, `telemetry/report.rs`) |
+| `sys-gpu/` | `cgeocad-sys-gpu`: the `wgpu` renderer (own texture, meshes and instances, lines as quads, section caps, overlay, shadow, picking) and the path tracer as a WGSL compute shader |
+| `libs/geom/` | `cgeocad-geom`: indexed mesh, STL reader, checks, moves of a mesh, sections |
+| `libs/params/` | `cgeocad-params`: Customizer parameter parser, part list, multicolor part list and colors, model definition `<model>.yml` (text, part names and colors, parameter sets, the OpenSCAD `.json` format of older models), apply a parameter set |
+| `libs/model-tree/` | `cgeocad-model-tree`: reads the marks of the CgeoCAD library in the CSG tree: facts, shapes, copies, the rest, units, findings. The doc blocks of a SCAD library |
+| `libs/parts-list/` | `cgeocad-parts-list`: the rows of the parts list, join, groups, totals, CSV, Markdown and JSON |
+| `libs/export/` | `cgeocad-export`: STL, 3MF, multicolor 3MF and STEP writers, the face colors of a multicolor model |
+| `integrations/openscad/` | `cgeocad-openscad`: finds and runs `openscad`, reads the STL, exports the CSG tree, builds `.csg` pieces and the parts of a multicolor model. The CgeoCAD library on the library path of each run (`library.rs`), the shape cache (`shapes.rs`) |
+| `app/session/` | `cgeocad-session`: the use cases without egui that the window, the CLI and the MCP server share: the build from the tree, the parts list, the checks, the units, the library, and projects (`project*.rs`: objects, builds, undo, save, plugins, results over all objects, GLB and package) |
+| `scad/cgeocad/core.scad` | The CgeoCAD library. The binary embeds it |
+| `integrations/store/` | `cgeocad-store`: the settings folder: settings file, `models.json`, recent models, thumbnails (`thumbs/`), last parameter sets. Reads and writes `<model>.yml` |
+| `integrations/http/` | `cgeocad-http`: HTTP client, release list of GitHub, optional analytics and error reports (PostHog, `telemetry.rs`, `telemetry/consent.rs`, `telemetry/report.rs`) |
 | `suite/` | The private test suite (git submodule, its own Cargo workspace). Empty in a public clone |
 | `examples/` | Test models. The binary embeds the models that render. |
 | `scripts/` | Build and packaging scripts |

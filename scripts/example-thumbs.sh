@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Makes the built-in thumbnails of the examples in assets/examples/.
 # The start page shows them until the user opens the example. Then the
-# thumbnail that CoCAD makes in the settings folder replaces it.
+# thumbnail that CgeoCAD makes in the settings folder replaces it.
 # Runs the app on a private display with private settings and opens each
 # example through MCP. The window of the user is not touched.
 # Needs Xephyr, ImageMagick, OpenSCAD and mesa-vulkan-drivers.
@@ -11,19 +11,19 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 cargo build --quiet
-bin=$PWD/target/debug/cocad
+bin=$PWD/target/debug/cgeocad
 out=$PWD/assets/examples
-# COCAD_TEST_DISPLAY selects another private display.
-disp=${COCAD_TEST_DISPLAY:-:9}
+# CGEOCAD_TEST_DISPLAY selects another private display.
+disp=${CGEOCAD_TEST_DISPLAY:-:9}
 size=256
 
 work=$(mktemp -d)
 models=$work/models
 export XDG_CONFIG_HOME=$work/config XDG_DATA_HOME=$work/data
-thumbs=$XDG_CONFIG_HOME/cocad/thumbs
-mkdir -p "$models" "$XDG_CONFIG_HOME/cocad" "$thumbs" "$out"
+thumbs=$XDG_CONFIG_HOME/cgeocad/thumbs
+mkdir -p "$models" "$XDG_CONFIG_HOME/cgeocad" "$thumbs" "$out"
 cp -r examples/. "$models/"
-touch "$XDG_CONFIG_HOME/cocad/tour_seen"
+touch "$XDG_CONFIG_HOME/cgeocad/tour_seen"
 
 xephyr=
 app=
@@ -38,7 +38,7 @@ Xephyr "$disp" -screen 1120x700 -ac -br -noreset 2>/dev/null &
 xephyr=$!
 sleep 1
 # Software Vulkan (lavapipe, package mesa-vulkan-drivers) on the private display.
-export DISPLAY=$disp COCAD_GPU_ADAPTER=${COCAD_GPU_ADAPTER:-llvmpipe}
+export DISPLAY=$disp CGEOCAD_GPU_ADAPTER=${CGEOCAD_GPU_ADAPTER:-llvmpipe}
 
 "$bin" &
 app=$!

@@ -2,14 +2,14 @@
 //! own texture that egui shows, and a second renderer for the thumbnails.
 
 use super::{Renderer, View};
-use cocad_sys_gpu::Gpu;
+use cgeocad_sys_gpu::Gpu;
 use eframe::egui;
 use eframe::egui_wgpu;
 use std::sync::{Arc, Mutex};
 
 /// The environment variable that selects the adapter by a part of its
 /// name, for example `llvmpipe` (lavapipe) or `nvidia`.
-const ADAPTER_ENV: &str = "COCAD_GPU_ADAPTER";
+const ADAPTER_ENV: &str = "CGEOCAD_GPU_ADAPTER";
 
 /// The backends of the window and of the 3D view. No OpenGL.
 pub const BACKENDS: wgpu::Backends = wgpu::Backends::VULKAN
@@ -17,12 +17,12 @@ pub const BACKENDS: wgpu::Backends = wgpu::Backends::VULKAN
     .union(wgpu::Backends::DX12);
 
 /// The text when the computer has no Vulkan, Metal or DirectX 12.
-pub const NO_GPU: &str = "CoCAD needs a graphics driver with Vulkan (Linux and Windows), Metal \
-    (macOS) or DirectX 12 (Windows). CoCAD found none on this computer. Install the latest \
+pub const NO_GPU: &str = "CgeoCAD needs a graphics driver with Vulkan (Linux and Windows), Metal \
+    (macOS) or DirectX 12 (Windows). CgeoCAD found none on this computer. Install the latest \
     graphics driver. On Debian and Ubuntu, install the package mesa-vulkan-drivers.";
 
 /// The `wgpu` setup of eframe: the backends, the adapter of
-/// `COCAD_GPU_ADAPTER` when it is set, and the limits of the adapter (the
+/// `CGEOCAD_GPU_ADAPTER` when it is set, and the limits of the adapter (the
 /// path tracer needs large storage buffers).
 pub fn wgpu_options() -> egui_wgpu::WgpuConfiguration {
     let mut setup = egui_wgpu::WgpuSetupCreateNew::without_display_handle();
@@ -38,7 +38,7 @@ pub fn wgpu_options() -> egui_wgpu::WgpuConfiguration {
         }));
     }
     setup.device_descriptor = Arc::new(|adapter| wgpu::DeviceDescriptor {
-        label: Some("cocad"),
+        label: Some("cgeocad"),
         required_limits: adapter.limits(),
         ..Default::default()
     });
@@ -53,7 +53,7 @@ pub fn has_adapter() -> bool {
     let mut desc = wgpu::InstanceDescriptor::new_without_display_handle();
     desc.backends = BACKENDS;
     let inst = wgpu::Instance::new(desc);
-    !cocad_sys_gpu::block_on(inst.enumerate_adapters(BACKENDS)).is_empty()
+    !cgeocad_sys_gpu::block_on(inst.enumerate_adapters(BACKENDS)).is_empty()
 }
 
 /// The 3D view of the window and the renderer of the thumbnails, on the

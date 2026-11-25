@@ -1,4 +1,4 @@
-//! The settings of the app: the settings of `cocad_store::Config` and the
+//! The settings of the app: the settings of `cgeocad_store::Config` and the
 //! default print area. Both are in the one file `<config>/config`. The
 //! print area has the keys `bed_w`, `bed_d`, `bed_h` and `bed_preset`, after
 //! the other keys.
@@ -36,7 +36,7 @@ impl DerefMut for AppSettings {
 
 impl AppSettings {
     pub fn load() -> AppSettings {
-        AppSettings::parse(&cocad_store::config::config_text())
+        AppSettings::parse(&cgeocad_store::config::config_text())
     }
 
     /// The settings in the text of a config file. A print area value out of
@@ -70,7 +70,7 @@ impl AppSettings {
     }
 
     pub fn save(&self) -> Result<()> {
-        cocad_store::config::write_config(&self.text())
+        cgeocad_store::config::write_config(&self.text())
     }
 
     /// The text of the config file.

@@ -11,9 +11,9 @@ use crate::index::{IndexVersion, is_plugin_id};
 use crate::package::{Package, read_package};
 use crate::scad_check::check_scad;
 use crate::sign::{PublicKey, verify};
-use cocad_plugin_api::{CONTRACT_VERSION, Manifest, compatible};
-use cocad_plugin_sdk::hash::sha256_hex;
-use cocad_scene::Version;
+use cgeocad_plugin_api::{CONTRACT_VERSION, Manifest, compatible};
+use cgeocad_plugin_sdk::hash::sha256_hex;
+use cgeocad_scene::Version;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
@@ -147,7 +147,7 @@ pub fn check_contents(package: &Package) -> Result<(), StoreError> {
         return Err(StoreError::new(
             "contract",
             format!(
-                "The plugin needs the contract {}. This CoCAD has the contract {CONTRACT_VERSION}.",
+                "The plugin needs the contract {}. This CgeoCAD has the contract {CONTRACT_VERSION}.",
                 m.api
             ),
         ));
@@ -192,7 +192,7 @@ impl Store {
     }
 
     /// Installs a package without an index and a signature: for a plugin of a local folder that the user chose
-    /// (`cocad plugin install <file>` with `--unsigned`, and tests). The content checks still apply.
+    /// (`cgeocad plugin install <file>` with `--unsigned`, and tests). The content checks still apply.
     pub fn install_unsigned(&self, bytes: &[u8]) -> Result<Installed, StoreError> {
         let package = read_package(bytes)?;
         check_contents(&package)?;

@@ -1,5 +1,5 @@
 //! GPU path tracer for the Render tab and the MCP photos: the compute
-//! shader of `cocad-sys-gpu` (`PathTracer`). It traces the same scene,
+//! shader of `cgeocad-sys-gpu` (`PathTracer`). It traces the same scene,
 //! material and light as the CPU tracer, on the same BVH (`Geometry`).
 //!
 //! Each job has a worker thread that adds samples in bands of rows, about
@@ -8,7 +8,7 @@
 //! makes no progress or fails.
 
 use super::{Camera, Frame, Geometry, Look, Model, Studio, run_cpu, studio};
-use cocad_sys_gpu::{
+use cgeocad_sys_gpu::{
     Gpu, MAX_PLANES, PathTracer, TraceNode, TraceScene, TraceSky, TraceTri, TraceView,
 };
 use glam::Vec3;
@@ -94,12 +94,12 @@ pub struct Queue(Option<Arc<Gpu>>);
 
 impl Queue {
     /// The queue of this GPU, or why it does not render photos. The
-    /// `COCAD_RENDER` variable (`gpu` or `cpu`) forces one tracer. On a
+    /// `CGEOCAD_RENDER` variable (`gpu` or `cpu`) forces one tracer. On a
     /// software adapter, the CPU tracer is faster.
     pub fn new(gpu: Arc<Gpu>) -> Result<Queue, String> {
-        let force = std::env::var("COCAD_RENDER").unwrap_or_default();
+        let force = std::env::var("CGEOCAD_RENDER").unwrap_or_default();
         if force == "cpu" {
-            return Err("COCAD_RENDER=cpu".into());
+            return Err("CGEOCAD_RENDER=cpu".into());
         }
         if force != "gpu" && gpu.info.software {
             return Err(format!("software renderer ({})", gpu.info.name));

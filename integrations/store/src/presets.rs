@@ -1,13 +1,13 @@
 //! Parameter sets: the `sets` block of the model definition `<model>.yml`
 //! (see `definition.rs`). A model without a `.yml` file can have a `.json`
-//! file in the OpenSCAD Customizer format: CoCAD reads its sets, and the
+//! file in the OpenSCAD Customizer format: CgeoCAD reads its sets, and the
 //! first save writes the `.yml` file.
 
 use crate::definition;
 use anyhow::{Context, Result};
-use cocad_params::definition::{SetDef, json_of};
-use cocad_params::params::Param;
-use cocad_params::presets::{apply_set, choose};
+use cgeocad_params::definition::{SetDef, json_of};
+use cgeocad_params::params::Param;
+use cgeocad_params::presets::{apply_set, choose};
 use std::path::Path;
 
 /// The value for `scad` in the file `name` of the settings folder. Each line

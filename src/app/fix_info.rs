@@ -31,7 +31,7 @@ pub const FIXES: [Fix; 6] = [
         title: "Teardrop holes",
         what: "The top of each round hole with a horizontal axis gets a 45 degree point, as a teardrop. The bottom and the sides of the hole stay round.",
         why: "The top of a horizontal hole is a ceiling in the air. It sags, or it needs support. A slope of 45 degrees prints without support.",
-        when: "Use it for horizontal holes for cables, screws and pins, from 1 to 40 mm in diameter. A shaft in the hole touches only the bottom and the sides. When the wall above a hole is too thin for the point, CoCAD does not change the hole.",
+        when: "Use it for horizontal holes for cables, screws and pins, from 1 to 40 mm in diameter. A shaft in the hole touches only the bottom and the sides. When the wall above a hole is too thin for the point, CgeoCAD does not change the hole.",
         image: picture!("teardrops"),
     },
     Fix {

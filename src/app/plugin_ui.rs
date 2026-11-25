@@ -1,12 +1,12 @@
-//! Draws the closed widget tree of a plugin (`cocad_plugin_api::Widget`) with the look of `ui.rs`, and gives
+//! Draws the closed widget tree of a plugin (`cgeocad_plugin_api::Widget`) with the look of `ui.rs`, and gives
 //! the events of the frame. The plugin gets them through `plugin_tabs.rs`.
 //!
 //! Tables, lists, inner tabs and images are in `plugin_table.rs`. The drawing is in `plugin_drawing.rs`.
 
 use super::{plugin_drawing, plugin_table};
 use crate::ui;
-use cocad_plugin_api::widget::NumberStyle;
-use cocad_plugin_api::{Event, EventKind, Level, Widget};
+use cgeocad_plugin_api::widget::NumberStyle;
+use cgeocad_plugin_api::{Event, EventKind, Level, Widget};
 use eframe::egui::{self, Color32, Margin, RichText, Stroke, vec2};
 use serde_json::{Value, json};
 

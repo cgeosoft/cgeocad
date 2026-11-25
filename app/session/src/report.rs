@@ -1,25 +1,25 @@
 //! The parts list, the checks and the units of a model file, for the
-//! command line (`cocad parts-list`, `cocad checks`) and for the window.
+//! command line (`cgeocad parts-list`, `cgeocad checks`) and for the window.
 
 use crate::marked::{PartsList, checks, parts_list};
 use crate::tree::{Built, Tree, build_marked, needs_sizes, no_sizes, read_tree};
 use crate::units;
 use anyhow::Result;
-use cocad_model_tree::{Bounds, Finding, Model, Reading};
-use cocad_openscad::Config;
-use cocad_openscad::library::set_model_defines;
-use cocad_params::definition::Definition;
+use cgeocad_model_tree::{Bounds, Finding, Model, Reading};
+use cgeocad_openscad::Config;
+use cgeocad_openscad::library::set_model_defines;
+use cgeocad_params::definition::Definition;
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
 /// The tree of a model with the unit values of its definition, and the
-/// `-D` arguments of the values (`$cocad_values`, `$cocad_settings`).
+/// `-D` arguments of the values (`$cgeocad_values`, `$cgeocad_settings`).
 pub struct ValuedTree {
     pub tree: Tree,
     /// The `-D` arguments of the units and the settings, after the check
     /// against the units of the tree. `valued_tree` sets them for each
-    /// OpenSCAD run of the model (`cocad_openscad::library::set_model_defines`).
+    /// OpenSCAD run of the model (`cgeocad_openscad::library::set_model_defines`).
     pub defines: Vec<String>,
     /// Notes about the values that are not used.
     pub notes: Vec<Finding>,
@@ -68,7 +68,7 @@ pub fn valued_tree(
     })
 }
 
-/// What CoCAD knows about the marks of a model.
+/// What CgeoCAD knows about the marks of a model.
 pub struct Report {
     /// The model of the tree. Empty for a model without marks.
     pub model: Model,

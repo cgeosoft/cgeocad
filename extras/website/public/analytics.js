@@ -13,8 +13,8 @@
 
   const KEY = "YOUR_POSTHOG_PROJECT_API_KEY";
   const SCRIPT = "https://eu-assets.i.posthog.com/static/array.js";
-  const CONSENT_KEY = "cocad_consent_v2";
-  const OLD_KEY = "cocad_consent_v1";
+  const CONSENT_KEY = "cgeocad_consent_v2";
+  const OLD_KEY = "cgeocad_consent_v1";
   const CONSENT_MS = 365 * 24 * 60 * 60 * 1000;
   const NOTICE_VERSION = 2;
   const EVENTS = ["page_view", "download_clicked", "demo_prompt"];
@@ -91,7 +91,7 @@
           respect_dnt: true,
           before_send: allow,
         });
-        window.posthog.register({ site: "cocad", consent_version: NOTICE_VERSION, $geoip_disable: true });
+        window.posthog.register({ site: "cgeocad", consent_version: NOTICE_VERSION, $geoip_disable: true });
         resolve();
       };
       script.onerror = reject;

@@ -1,13 +1,13 @@
-//! The host imports of the module `cocad` (see the ABI in `cocad-plugin-sdk`).
+//! The host imports of the module `cgeocad` (see the ABI in `cgeocad-plugin-sdk`).
 //!
 //! Each import reads its input from the memory of the guest, calls the [`Host`] of the call that runs now and
-//! writes its result into a buffer that the export `cocad_alloc` of the guest gives.
+//! writes its result into a buffer that the export `cgeocad_alloc` of the guest gives.
 //!
-//! [`Host`]: cocad_plugin_api::Host
+//! [`Host`]: cgeocad_plugin_api::Host
 
 use crate::state::State;
-use cocad_plugin_api::{Failure, Mesh};
-use cocad_plugin_sdk::abi::{self, pack};
+use cgeocad_plugin_api::{Failure, Mesh};
+use cgeocad_plugin_sdk::abi::{self, pack};
 use serde::Deserialize;
 use wasmtime::{Caller, Engine, Extern, Linker, Memory};
 
@@ -95,7 +95,7 @@ fn fetch_allowed(state: &State, url: &str) -> Result<(), Failure> {
     }
 }
 
-/// A linker with the imports of the module `cocad` and nothing else: no WASI, no files, no clock.
+/// A linker with the imports of the module `cgeocad` and nothing else: no WASI, no files, no clock.
 pub(crate) fn linker(engine: &Engine) -> wasmtime::Result<Linker<State>> {
     let mut l = Linker::new(engine);
     let m = abi::IMPORT_MODULE;

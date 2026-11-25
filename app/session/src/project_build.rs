@@ -2,7 +2,7 @@
 //!
 //! - `scad`: the tree of the model with the values of the object, then the
 //!   different shapes (with the shape cache) and the rest. A model without
-//!   marks builds as one mesh, as in CoCAD 0.8.
+//!   marks builds as one mesh, as in CgeoCAD 0.8.
 //! - `mesh`: an STL or 3MF file.
 //! - `box`: a box with one corner at the origin of the object.
 //!
@@ -15,12 +15,12 @@ use crate::project::{Note, ProjectSession};
 use crate::project_scad::{build_scad, scad_inputs};
 use crate::report::Report;
 use anyhow::{Context, Result, bail};
-use cocad_geom::mesh::{Mesh, cube};
-use cocad_geom::ops::transformed;
-use cocad_model_tree::{Bounds, Model};
-use cocad_openscad::Config;
-use cocad_scene::Source;
-use cocad_scene::resolve::Visible;
+use cgeocad_geom::mesh::{Mesh, cube};
+use cgeocad_geom::ops::transformed;
+use cgeocad_model_tree::{Bounds, Model};
+use cgeocad_openscad::Config;
+use cgeocad_scene::Source;
+use cgeocad_scene::resolve::Visible;
 use glam::Mat4;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -190,8 +190,8 @@ pub fn read_mesh(path: &Path) -> Result<Mesh> {
         .map(|e| e.to_string_lossy().to_ascii_lowercase())
         .unwrap_or_default();
     let mesh = match ext.as_str() {
-        "stl" => cocad_geom::mesh::read_stl(&bytes)?,
-        "3mf" => cocad_export::read_3mf(&bytes)?.mesh,
+        "stl" => cgeocad_geom::mesh::read_stl(&bytes)?,
+        "3mf" => cgeocad_export::read_3mf(&bytes)?.mesh,
         _ => bail!(
             "{}: a mesh object needs an .stl or .3mf file",
             path.display()
@@ -283,7 +283,7 @@ impl ProjectSession {
                 if let Some(b) = self.cache.get(&key) {
                     return Ok(b);
                 }
-                cocad_openscad::library::set_extra_dirs(dirs);
+                cgeocad_openscad::library::set_extra_dirs(dirs);
                 let shape_cache = self.shape_cache();
                 let b = Arc::new(build_scad(
                     cfg,

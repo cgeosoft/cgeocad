@@ -1,6 +1,6 @@
 //! The permissions of a plugin in plain words, for the install window.
 
-use cocad_plugin_api::{Manifest, Runtime};
+use cgeocad_plugin_api::{Manifest, Runtime};
 
 /// The lines that the install window shows for a manifest, in English. The first line tells what the plugin is.
 pub fn permission_lines(m: &Manifest) -> Vec<String> {
@@ -11,18 +11,18 @@ pub fn permission_lines(m: &Manifest) -> Vec<String> {
             "Its code runs in a sandbox. It cannot read or write your files, and it has no network access of its own."
                 .to_string()
         }
-        Runtime::Builtin => "It is a part of CoCAD.".to_string(),
+        Runtime::Builtin => "It is a part of CgeoCAD.".to_string(),
         Runtime::Process => "It runs as a separate program on your computer.".to_string(),
     });
     if m.scad.is_some() {
-        out.push("Its OpenSCAD modules can read only the files of the plugin and the CoCAD core library.".into());
+        out.push("Its OpenSCAD modules can read only the files of the plugin and the CgeoCAD core library.".into());
     }
     if m.permissions.engine {
-        out.push("It can ask CoCAD to run OpenSCAD.".into());
+        out.push("It can ask CgeoCAD to run OpenSCAD.".into());
     }
     if !m.permissions.net.is_empty() {
         out.push(format!(
-            "It can ask CoCAD to download data from: {}.",
+            "It can ask CgeoCAD to download data from: {}.",
             m.permissions.net.join(", ")
         ));
     }

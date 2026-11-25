@@ -6,7 +6,7 @@ trimmedAt: 2026-11-05
 
 ## Project
 
-CoCAD (cgeosoft) is a Rust desktop app for OpenSCAD models. It edits Customizer parameters, exports STL, 3MF and STEP, and shows slice and photo previews. The `openscad` CLI makes the geometry. The UI is egui with an own `wgpu` renderer (`sys-gpu/`).
+CgeoCAD (cgeosoft) is a Rust desktop app for OpenSCAD models. It edits Customizer parameters, exports STL, 3MF and STEP, and shows slice and photo previews. The `openscad` CLI makes the geometry. The UI is egui with an own `wgpu` renderer (`sys-gpu/`).
 
 ## Modules
 
@@ -22,7 +22,7 @@ CoCAD (cgeosoft) is a Rust desktop app for OpenSCAD models. It edits Customizer 
 - `assets/examples/`: thumbnails of the examples. The binary embeds them. Run `scripts/example-thumbs.sh` when an example changes.
 - `extras/website/images/`: full-size screenshots and renders for the website.
 - `.github/workflows/build.yml`: builds Linux, Windows and macOS on a `v*` tag or a manual start. A tag also makes the release.
-- `extras/website/`: static site for cocad.cgeosoft.com.
+- `extras/website/`: static site for cad.cgeosoft.com.
 - `extras/website/public/schema/model-1.json`: the published JSON Schema of the model definition (`libs/params/src/definition.rs`).
 
 ## Docs and skills
@@ -36,8 +36,8 @@ CoCAD (cgeosoft) is a Rust desktop app for OpenSCAD models. It edits Customizer 
 
 ```bash
 scripts/suite.sh                  # all tests (needs the private suite), -p CRATE for one crate
-target/debug/cocad params|export|slice|photo model.scad   # without the GUI
-scripts/smoke.sh                  # public smoke test of a built binary, also `cocad gpu-test`
+target/debug/cgeocad params|export|slice|photo model.scad   # without the GUI
+scripts/smoke.sh                  # public smoke test of a built binary, also `cgeocad gpu-test`
 scripts/release-check.sh          # the local gate of a release: all checks, then the annotated tag
 cargo clippy --workspace --all-targets -- -D warnings
 cargo check --target x86_64-pc-windows-msvc

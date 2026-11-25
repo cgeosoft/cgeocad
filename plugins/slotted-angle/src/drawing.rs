@@ -1,4 +1,4 @@
-//! The beam cutting plan and the cut list as drawing pages, in the drawing page shape of `cocad-drawing`.
+//! The beam cutting plan and the cut list as drawing pages, in the drawing page shape of `cgeocad-drawing`.
 //!
 //! The conventions are those of the drawing crate: the items are in mm of the steel, the y axis points up, and a
 //! point `p` is at `p * scale` on the paper (the origin is 0). Text sizes are in paper mm. One bar for each group

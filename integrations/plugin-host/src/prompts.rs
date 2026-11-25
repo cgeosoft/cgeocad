@@ -17,8 +17,8 @@ pub struct PromptText {
 /// The text of a prompt of a builtin plugin.
 fn builtin_text(plugin: &str, name: &str) -> Option<&'static str> {
     match (plugin, name) {
-        ("price-list", cocad_plugin_price_list::FILL_PRICES_NAME) => {
-            Some(cocad_plugin_price_list::FILL_PRICES)
+        ("price-list", cgeocad_plugin_price_list::FILL_PRICES_NAME) => {
+            Some(cgeocad_plugin_price_list::FILL_PRICES)
         }
         _ => None,
     }

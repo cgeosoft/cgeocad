@@ -13,8 +13,8 @@ use crate::{Built, Copy, Fact, Field, Finding, Level, Model, Options, Reading, S
 const NO_GEOMETRY: &[&str] = &["warn", "note", "field"];
 
 /// True when a mark owns the geometry of its group. A `hardware` mark with
-/// `geometry=none` is a row without geometry (`cocad_hardware`). Other
-/// `hardware` marks (`cocad_bolt`, `cocad_nut`, ...) own their geometry.
+/// `geometry=none` is a row without geometry (`cgeocad_hardware`). Other
+/// `hardware` marks (`cgeocad_bolt`, `cgeocad_nut`, ...) own their geometry.
 fn owns_geometry(kind: &str, data: &[(String, String)]) -> bool {
     if NO_GEOMETRY.contains(&kind) {
         return false;
@@ -23,7 +23,7 @@ fn owns_geometry(kind: &str, data: &[(String, String)]) -> bool {
 }
 
 /// The mark node of `n`, when `n` is one: a `%` node that holds, through
-/// nodes with one child, a `text()` whose text starts with `cocad:`.
+/// nodes with one child, a `text()` whose text starts with `cgeocad:`.
 /// Returns the text of the mark.
 fn mark_text<'t>(tree: &Tree<'t>, n: u32) -> Option<&'t str> {
     let node = tree.node(n);
@@ -79,7 +79,7 @@ fn mark_flags<'t>(tree: &Tree<'t>) -> (Vec<u8>, Vec<(u32, &'t str)>) {
 }
 
 /// Removes the marks from the text of a `.csg` file. All other text stays
-/// as it is, so that the reference parts of CoCAD 0.8.0 read the same.
+/// as it is, so that the reference parts of CgeoCAD 0.8.0 read the same.
 pub fn strip_marks(text: &str) -> Result<String, ParseError> {
     if !text.contains(mark::PREFIX) {
         return Ok(text.to_string());

@@ -3,14 +3,14 @@
 //! A package is a manifest and its files (`scad/`, `data/`, `templates/`, `examples/`). The code of a package
 //! comes from a [`crate::Loader`].
 
-use cocad_plugin_api::{Manifest, ManifestError};
+use cgeocad_plugin_api::{Manifest, ManifestError};
 use std::borrow::Cow;
 use std::path::PathBuf;
 
 /// One file of a builtin package, embedded in the binary.
 #[derive(Clone, Copy, Debug)]
 pub struct EmbeddedFile {
-    /// The path in the package, with `/`, for example `scad/cocad/cabinet.scad`.
+    /// The path in the package, with `/`, for example `scad/cgeocad/cabinet.scad`.
     pub path: &'static str,
     /// The bytes.
     pub bytes: &'static [u8],
@@ -117,7 +117,7 @@ impl Package {
         &self.manifest.id
     }
 
-    /// The name of the SCAD library file that a model uses: `<cocad/NAME.scad>`. It is the plugin id.
+    /// The name of the SCAD library file that a model uses: `<cgeocad/NAME.scad>`. It is the plugin id.
     pub fn library_name(&self) -> Option<String> {
         let dir = self
             .manifest
@@ -126,11 +126,11 @@ impl Package {
             .dir
             .trim_end_matches('/')
             .to_string();
-        let file = format!("{dir}/cocad/{}.scad", self.manifest.id);
+        let file = format!("{dir}/cgeocad/{}.scad", self.manifest.id);
         self.files.read(&file).map(|_| self.manifest.id.clone())
     }
 
-    /// The files of the SCAD library: pairs of the path below `cocad/`'s parent and the bytes.
+    /// The files of the SCAD library: pairs of the path below `cgeocad/`'s parent and the bytes.
     pub fn library_files(&self) -> Vec<(String, Cow<'static, [u8]>)> {
         let Some(scad) = &self.manifest.scad else {
             return Vec::new();
@@ -161,7 +161,7 @@ macro_rules! embed {
 pub const SLOTTED_ANGLE_FILES: &[EmbeddedFile] = embed!(
     "slotted-angle",
     [
-        "scad/cocad/slotted-angle.scad",
+        "scad/cgeocad/slotted-angle.scad",
         "data/profiles.yml",
         "templates/storage-rack.scad",
         "templates/storage-wall.scad",
@@ -175,7 +175,7 @@ pub const SLOTTED_ANGLE_FILES: &[EmbeddedFile] = embed!(
 pub const CABINET_FILES: &[EmbeddedFile] = embed!(
     "cabinet",
     [
-        "scad/cocad/cabinet.scad",
+        "scad/cgeocad/cabinet.scad",
         "data/hinges.yml",
         "data/slides.yml",
         "templates/drawer-cabinet.scad",
@@ -273,7 +273,7 @@ impl Registry {
         self.packages.iter().find(|p| p.id() == id)
     }
 
-    /// The package whose SCAD library is `<cocad/NAME.scad>`.
+    /// The package whose SCAD library is `<cgeocad/NAME.scad>`.
     pub fn by_library(&self, name: &str) -> Option<&Package> {
         self.packages
             .iter()

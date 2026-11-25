@@ -1,5 +1,5 @@
 //! What the app adds to each host at the start: more loaders (the `wasm` loader) and package sources (the
-//! installed plugins of the store, a plugin folder of `cocad plugin dev`).
+//! installed plugins of the store, a plugin folder of `cgeocad plugin dev`).
 //!
 //! The app calls [`register_loader`] and [`register_package_source`] one time, before it makes a host.
 //! [`crate::PluginHost::builtin`] then gives each new host these loaders and sources. A loader must not load
@@ -11,7 +11,7 @@
 
 use crate::loader::{Loader, PluginBox};
 use crate::registry::Package;
-use cocad_plugin_api::{Failure, Runtime};
+use cgeocad_plugin_api::{Failure, Runtime};
 use std::sync::{Arc, RwLock};
 
 /// Gives the package of a plugin id and an exact version, or `None`.

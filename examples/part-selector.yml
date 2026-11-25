@@ -1,13 +1,13 @@
-# yaml-language-server: $schema=https://cocad.cgeosoft.com/schema/model-1.json
-cocad: 1
+# yaml-language-server: $schema=https://cad.cgeosoft.com/schema/model-1.json
+cgeocad: 1
 title: Part selector
 description: >-
   A box with a lid and four feet. The part parameter selects one part, also in
-  plain OpenSCAD. CoCAD builds each part on its own and takes the part names
+  plain OpenSCAD. CgeoCAD builds each part on its own and takes the part names
   and colors from part-selector.yml.
 author: cgeosoft
 license: MIT
-url: https://github.com/cgeosoft/cocad/blob/main/examples/part-selector.scad
+url: https://github.com/cgeosoft/cgeocad/blob/main/examples/part-selector.scad
 
 parts:
   - id: box

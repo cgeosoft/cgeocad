@@ -10,7 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 cargo build --quiet
-bin=$PWD/target/debug/cocad
+bin=$PWD/target/debug/cgeocad
 out=$PWD/assets/guide
 disp=:19
 width=1400
@@ -18,11 +18,11 @@ height=900
 
 work=$(mktemp -d)
 export XDG_CONFIG_HOME=$work/config XDG_DATA_HOME=$work/data
-mkdir -p "$XDG_CONFIG_HOME/cocad" "$work/models" "$out"
+mkdir -p "$XDG_CONFIG_HOME/cgeocad" "$work/models" "$out"
 # The model and its definition file: the title, the description and the sets.
 cp examples/desk-dock.scad examples/desk-dock.yml "$work/models/"
-touch "$XDG_CONFIG_HOME/cocad/tour_seen"
-echo 'theme = dark' > "$XDG_CONFIG_HOME/cocad/config"
+touch "$XDG_CONFIG_HOME/cgeocad/tour_seen"
+echo 'theme = dark' > "$XDG_CONFIG_HOME/cgeocad/config"
 
 xephyr=
 app=
@@ -42,7 +42,7 @@ Xephyr "$disp" -screen "${width}x${height}" -ac -br -noreset 2>/dev/null &
 xephyr=$!
 sleep 1
 # Software Vulkan (lavapipe, package mesa-vulkan-drivers) on the private display.
-export DISPLAY=$disp COCAD_GPU_ADAPTER=${COCAD_GPU_ADAPTER:-llvmpipe}
+export DISPLAY=$disp CGEOCAD_GPU_ADAPTER=${CGEOCAD_GPU_ADAPTER:-llvmpipe}
 
 # mcp TOOL JSON_ARGS: prints the reply
 mcp() {
@@ -62,7 +62,7 @@ shot() {
 "$bin" --optimize "$work/models/desk-dock.scad" >/dev/null 2>&1 &
 app=$!
 sleep 3
-xdotool search --name 'CoCAD' windowmove 0 0 windowsize "$width" "$height" windowfocus
+xdotool search --name 'CgeoCAD' windowmove 0 0 windowsize "$width" "$height" windowfocus
 # The build, the parts and the plate.
 sleep 8
 
@@ -81,7 +81,7 @@ for _ in 1 2 3 4 5; do xdotool key Right sleep 0.3; done
 xdotool mousemove 700 17
 shot app-9-fix-info 2
 xdotool key Escape
-# Accept the split that CoCAD proposes for the base plate.
+# Accept the split that CgeoCAD proposes for the base plate.
 split=$(printf '%s' "$before" | python3 -c '
 import json, sys
 r = json.load(sys.stdin)

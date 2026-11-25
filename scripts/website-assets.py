@@ -21,7 +21,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BIN = ROOT / "target/release/cocad"
+BIN = ROOT / "target/release/cgeocad"
 OUT = ROOT / "extras/website/public/assets"
 
 # Only these values are in the web demo. The first file of a model is its default.

@@ -2,14 +2,14 @@
 //! and the step back.
 //!
 //! The project file has a range for each plugin (`^0.1`), the lock file has the exact version and the SHA-256 of
-//! its package (`cocad-scene`). These functions do not write files: they give the new range and the new lock entry,
+//! its package (`cgeocad-scene`). These functions do not write files: they give the new range and the new lock entry,
 //! and the app writes the project and its lock file.
 
 use crate::index::Index;
 use crate::store::Installed;
-use cocad_plugin_api::CONTRACT_VERSION;
-use cocad_scene::lock::Locked;
-use cocad_scene::{Version, VersionReq};
+use cgeocad_plugin_api::CONTRACT_VERSION;
+use cgeocad_scene::lock::Locked;
+use cgeocad_scene::{Version, VersionReq};
 
 /// The version to load for one plugin.
 #[derive(Clone, Debug, PartialEq)]

@@ -10,10 +10,10 @@
 
 use super::App;
 use crate::ui;
-use cocad_model_tree::{FieldType, Level};
-use cocad_openscad::library::{CORE_USE, needs_core_use, with_core_use};
-use cocad_session::marked::unit_of;
-use cocad_session::units::{json_value, set_unit};
+use cgeocad_model_tree::{FieldType, Level};
+use cgeocad_openscad::library::{CORE_USE, needs_core_use, with_core_use};
+use cgeocad_session::marked::unit_of;
+use cgeocad_session::units::{json_value, set_unit};
 use eframe::egui::{self, RichText};
 use serde_json::Value as Json;
 use std::time::{Duration, Instant};
@@ -96,8 +96,8 @@ impl App {
     }
 
     /// The offer to add the `use` line of the core library, when the log of
-    /// OpenSCAD tells about an unknown `cocad_` module. It is the only change
-    /// of the code that CoCAD makes, and only on a click.
+    /// OpenSCAD tells about an unknown `cgeocad_` module. It is the only change
+    /// of the code that CgeoCAD makes, and only on a click.
     fn core_use_card(&mut self, ui: &mut egui::Ui) {
         if self.job.is_some() || !needs_core_use(&self.log) {
             return;
@@ -112,9 +112,9 @@ impl App {
         }
         let mut add = false;
         ui::card(ui, |ui| {
-            ui.label(RichText::new("CoCAD library").strong());
+            ui.label(RichText::new("CgeoCAD library").strong());
             ui.label(ui::dim(format!(
-                "The model calls cocad_ modules, but it has no line {CORE_USE}. \
+                "The model calls cgeocad_ modules, but it has no line {CORE_USE}. \
                  OpenSCAD then ignores them."
             )));
             ui.add_space(4.0);
@@ -186,7 +186,7 @@ impl App {
                 ui.label(ui::dim(format!("{} ({})", g.make.title(), g.rows.len())));
                 for r in &g.rows {
                     let i = list.rows.iter().position(|x| x.key == r.key);
-                    let qty = cocad_parts_list::num(r.qty);
+                    let qty = cgeocad_parts_list::num(r.qty);
                     let text = format!("{qty} × {}", r.label);
                     let on = i.is_some() && i == selected;
                     if list_row(ui, on, view, &text, &r.size).clicked() && view {
@@ -210,14 +210,14 @@ impl App {
         if checks.is_empty() {
             return;
         }
-        let warnings = cocad_session::marked::warnings(&checks);
+        let warnings = cgeocad_session::marked::warnings(&checks);
         let notes = checks.len() - warnings;
         let note = match (warnings, notes) {
             (0, n) => format!("{n} notes"),
             (w, 0) => format!("{w} warnings"),
             (w, n) => format!("{w} warnings, {n} notes"),
         };
-        let info = "Warnings and notes of the model and of CoCAD. A click on a check selects \
+        let info = "Warnings and notes of the model and of CgeoCAD. A click on a check selects \
                     the parts that it is about.";
         let mut click = None;
         ui::card(ui, |ui| {
@@ -277,7 +277,7 @@ impl App {
                 let shown = pending
                     .clone()
                     .or_else(|| saved.as_ref().and_then(|s| s.get(&f.key).cloned()))
-                    .and_then(|v| cocad_params::definition::value_text(&v))
+                    .and_then(|v| cgeocad_params::definition::value_text(&v))
                     .or_else(|| f.value.clone())
                     .unwrap_or_else(|| f.default.clone());
                 let kind = f.field_type();

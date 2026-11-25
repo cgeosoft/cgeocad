@@ -7,9 +7,9 @@ license = "MIT"
 description = "Wood carcasses, shelves, doors, drawers, trays and cases, for a wood cabinet or any opening."
 
 [scad]
-dir = "scad"                   # gives <cocad/cabinet.scad>
+dir = "scad"                   # gives <cgeocad/cabinet.scad>
 marks = ["cabinet/*"]
-prefix = "cocad_cabinet"
+prefix = "cgeocad_cabinet"
 
 [permissions]
 engine = false

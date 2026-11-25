@@ -1,22 +1,22 @@
 [package]
-name = "cocad-session"
+name = "cgeocad-session"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
 
 [dependencies]
-cocad-export = { path = "../../libs/export" }
-cocad-geom = { path = "../../libs/geom" }
-cocad-model-tree = { path = "../../libs/model-tree" }
-cocad-openscad = { path = "../../integrations/openscad" }
-cocad-params = { path = "../../libs/params" }
-cocad-parts-list = { path = "../../libs/parts-list" }
-cocad-plugin-host = { path = "../../integrations/plugin-host" }
-cocad-plugin-sdk = { path = "../../libs/plugin-sdk" }
-cocad-plugin-store = { path = "../../integrations/plugin-store" }
-cocad-scene = { path = "../../libs/scene" }
-cocad-store = { path = "../../integrations/store" }
+cgeocad-export = { path = "../../libs/export" }
+cgeocad-geom = { path = "../../libs/geom" }
+cgeocad-model-tree = { path = "../../libs/model-tree" }
+cgeocad-openscad = { path = "../../integrations/openscad" }
+cgeocad-params = { path = "../../libs/params" }
+cgeocad-parts-list = { path = "../../libs/parts-list" }
+cgeocad-plugin-host = { path = "../../integrations/plugin-host" }
+cgeocad-plugin-sdk = { path = "../../libs/plugin-sdk" }
+cgeocad-plugin-store = { path = "../../integrations/plugin-store" }
+cgeocad-scene = { path = "../../libs/scene" }
+cgeocad-store = { path = "../../integrations/store" }
 anyhow = "1"
 glam = "0.29"
 serde_json = { version = "1", features = ["preserve_order"] }

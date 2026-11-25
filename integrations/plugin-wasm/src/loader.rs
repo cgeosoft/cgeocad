@@ -5,10 +5,10 @@ use crate::cache::{self, DiskCache};
 use crate::imports;
 use crate::instance::WasmPlugin;
 use crate::state::State;
-use cocad_plugin_api::manifest::Permissions;
-use cocad_plugin_api::{CONTRACT_VERSION, Failure, Manifest, Plugin, Runtime, compatible};
-use cocad_plugin_sdk::abi;
-use cocad_plugin_sdk::hash::{hex, sha256};
+use cgeocad_plugin_api::manifest::Permissions;
+use cgeocad_plugin_api::{CONTRACT_VERSION, Failure, Manifest, Plugin, Runtime, compatible};
+use cgeocad_plugin_sdk::abi;
+use cgeocad_plugin_sdk::hash::{hex, sha256};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -88,7 +88,7 @@ impl Loader {
         let stop = Arc::new(AtomicBool::new(false));
         let (e, s) = (engine.clone(), stop.clone());
         std::thread::Builder::new()
-            .name("cocad-wasm-ticker".into())
+            .name("cgeocad-wasm-ticker".into())
             .spawn(move || {
                 while !s.load(Ordering::Relaxed) {
                     std::thread::sleep(TICK);
@@ -159,7 +159,7 @@ impl Loader {
     fn compile_new(&self, _wasm: &[u8], _sha: &[u8; 32], _key: &str) -> Result<Module, Failure> {
         Err(Failure::new(
             "no-compiler",
-            "This build of CoCAD has no WASM compiler. It loads only plugins compiled before.",
+            "This build of CgeoCAD has no WASM compiler. It loads only plugins compiled before.",
         ))
     }
 
@@ -242,7 +242,7 @@ const IMPORTS: [&str; 7] = [
     abi::IMPORT_FETCH,
 ];
 
-/// Checks that the module imports only functions of the module `cocad` and exports the functions of the ABI.
+/// Checks that the module imports only functions of the module `cgeocad` and exports the functions of the ABI.
 fn check_imports(module: &Module) -> Result<(), Failure> {
     for i in module.imports() {
         if i.module() != abi::IMPORT_MODULE || !IMPORTS.contains(&i.name()) {
@@ -306,7 +306,7 @@ impl Compiled {
             return Err(Failure::new(
                 "contract",
                 format!(
-                    "The plugin `{}` needs the contract {}. This CoCAD has the contract {CONTRACT_VERSION}.",
+                    "The plugin `{}` needs the contract {}. This CgeoCAD has the contract {CONTRACT_VERSION}.",
                     manifest.id, manifest.api
                 ),
             ));

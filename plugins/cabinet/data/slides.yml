@@ -1,4 +1,4 @@
-# Drawer slides of the cabinet plugin. The library <cocad/cabinet.scad> has the same values in _cab_slides().
+# Drawer slides of the cabinet plugin. The library <cgeocad/cabinet.scad> has the same values in _cab_slides().
 # The user can add products with the same keys in the setting "slides" of the plugin.
 # side: gap on each side of the drawer (mm). The drawer is the inside width less 2 x side.
 # height: height of the slide profile. under: slide bottom under the drawer bottom.

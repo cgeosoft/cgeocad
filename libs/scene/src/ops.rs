@@ -5,7 +5,7 @@
 //! the inverses on an undo stack.
 //!
 //! ```
-//! use cocad_scene::{Object, Project, Source, ops::Op};
+//! use cgeocad_scene::{Object, Project, Source, ops::Op};
 //! let p = Project::default();
 //! let object = Box::new(Object::new("", Source::Box { size: [1.0; 3] }));
 //! let add = Op::AddObject { index: None, object };

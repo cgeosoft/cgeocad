@@ -1,12 +1,12 @@
 [package]
-name = "cocad-store"
+name = "cgeocad-store"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
 
 [dependencies]
-cocad-params = { path = "../../libs/params" }
+cgeocad-params = { path = "../../libs/params" }
 anyhow = "1"
 png = "0.17"
 serde_json = { version = "1", features = ["preserve_order"] }

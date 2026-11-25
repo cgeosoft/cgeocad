@@ -1,5 +1,5 @@
 [package]
-name = "cocad-plugin-sheet-cut-wasm"
+name = "cgeocad-plugin-sheet-cut-wasm"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
@@ -10,5 +10,5 @@ description = "The sheet-cut plugin as a WebAssembly module. scripts/build-plugi
 crate-type = ["cdylib"]
 
 [dependencies]
-cocad-plugin-sheet-cut = { path = ".." }
-cocad-plugin-sdk = { path = "../../../libs/plugin-sdk" }
+cgeocad-plugin-sheet-cut = { path = ".." }
+cgeocad-plugin-sdk = { path = "../../../libs/plugin-sdk" }

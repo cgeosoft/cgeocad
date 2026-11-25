@@ -1,4 +1,4 @@
-//! `cocad plugin-preview PLUGIN PANEL [FILE.scad] [--light]`: a hidden developer entry. It shows one panel of
+//! `cgeocad plugin-preview PLUGIN PANEL [FILE.scad] [--light]`: a hidden developer entry. It shows one panel of
 //! a builtin plugin in a small window, with the renderer of the app (`app/plugin_tabs.rs`).
 //!
 //! Without FILE the panel gets sample facts. With FILE it builds the tree with `openscad-nightly`, the core
@@ -8,8 +8,8 @@
 use crate::app::plugin_tabs::{PluginPanels, Request, plugin_tabs, settings_page};
 use crate::ui;
 use anyhow::{Context, Result, bail};
-use cocad_plugin_api::Fact;
-use cocad_plugin_host::{
+use cgeocad_plugin_api::Fact;
+use cgeocad_plugin_host::{
     Format, ModelInput, PluginHost, Registry, core_rows, facts_from_model, join_objects,
     write_libraries, write_pages,
 };
@@ -112,7 +112,7 @@ fn file_facts(file: &Path) -> Result<Vec<Fact>> {
     if !Path::new(OPENSCAD).exists() {
         bail!("{OPENSCAD} is missing");
     }
-    let base = std::env::temp_dir().join("cocad-plugin-preview");
+    let base = std::env::temp_dir().join("cgeocad-plugin-preview");
     let registry = Registry::builtin();
     let pkgs: Vec<_> = registry.packages().iter().collect();
     let mut dirs = vec![PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("scad")];
@@ -136,10 +136,10 @@ fn file_facts(file: &Path) -> Result<Vec<Fact>> {
         .parent()
         .map(|p| p.display().to_string())
         .unwrap_or_default();
-    let opts = cocad_model_tree::Options { base_dir };
-    match cocad_model_tree::read(&text, &opts).map_err(|e| anyhow::anyhow!("{e:?}"))? {
-        cocad_model_tree::Reading::Marked(m) => Ok(facts_from_model(&m, None, "")),
-        cocad_model_tree::Reading::NoMarks { .. } => bail!("the model has no marks"),
+    let opts = cgeocad_model_tree::Options { base_dir };
+    match cgeocad_model_tree::read(&text, &opts).map_err(|e| anyhow::anyhow!("{e:?}"))? {
+        cgeocad_model_tree::Reading::Marked(m) => Ok(facts_from_model(&m, None, "")),
+        cgeocad_model_tree::Reading::NoMarks { .. } => bail!("the model has no marks"),
     }
 }
 
@@ -148,7 +148,7 @@ pub fn run(args: &[String]) -> Result<()> {
     let light = args.iter().any(|a| a == "--light");
     let rest: Vec<&String> = args.iter().filter(|a| !a.starts_with("--")).collect();
     let (Some(plugin), Some(panel)) = (rest.first(), rest.get(1)) else {
-        bail!("usage: cocad plugin-preview PLUGIN PANEL [FILE.scad] [--light]");
+        bail!("usage: cgeocad plugin-preview PLUGIN PANEL [FILE.scad] [--light]");
     };
     let mut host = PluginHost::builtin();
     let Some(p) = host.registry().get(plugin) else {
@@ -195,7 +195,7 @@ pub fn run(args: &[String]) -> Result<()> {
         ..Default::default()
     };
     eframe::run_native(
-        "cocad-plugin-preview",
+        "cgeocad-plugin-preview",
         options,
         Box::new(move |cc| {
             ui::fonts(&cc.egui_ctx);

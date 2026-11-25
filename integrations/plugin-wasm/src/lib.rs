@@ -1,12 +1,12 @@
 #![deny(unsafe_code)]
 //! The `wasm` loader of plugins, on `wasmtime` 51.
 //!
-//! The loader runs a plugin module that `cocad-plugin-sdk` made (guest ABI version 1, a core module) in a
+//! The loader runs a plugin module that `cgeocad-plugin-sdk` made (guest ABI version 1, a core module) in a
 //! sandbox:
 //!
 //! - No WASI: the module gets only the host functions of the contract. No files, no clock, no network, no
 //!   process. `fetch` works only for `https` URLs of the hosts in the `net` permission, and `build_scad` only with
-//!   the `engine` permission. The [`cocad_plugin_api::Host`] of the app does the real work.
+//!   the `engine` permission. The [`cgeocad_plugin_api::Host`] of the app does the real work.
 //! - A memory limit for each instance (default 256 MB).
 //! - A time limit for each call (default 10 s), through epoch interruption with a ticker thread
 //!   ([`TICK`] = 10 ms). When `progress` of the host gives `false`, or the host sets the
@@ -30,7 +30,7 @@
 //! let workers = loader.compile(&wasm_bytes)?.with_manifest(&manifest)?.instances(8)?;
 //! ```
 //!
-//! [`HostLoader`] is the `cocad_plugin_host::Loader` of the runtime `wasm`. It makes the engine on the first
+//! [`HostLoader`] is the `cgeocad_plugin_host::Loader` of the runtime `wasm`. It makes the engine on the first
 //! load, not at the start.
 
 mod boundary;
@@ -42,7 +42,7 @@ mod loader;
 mod state;
 
 pub use cache::WASMTIME_VERSION;
-pub use cocad_plugin_api::Failure;
+pub use cgeocad_plugin_api::Failure;
 pub use host_loader::HostLoader;
 pub use instance::WasmPlugin;
 pub use loader::{Compiled, Loader, Options, TICK};

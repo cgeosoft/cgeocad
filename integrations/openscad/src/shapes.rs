@@ -1,7 +1,7 @@
 //! The builds of the shapes of a model tree, with a disk cache.
 //!
-//! Each shape is a `.csg` text (see `cocad_model_tree::Shape`). A shape
-//! builds one time. The mesh goes to `<cache>/cocad/shapes/<key>.stl`. The
+//! Each shape is a `.csg` text (see `cgeocad_model_tree::Shape`). A shape
+//! builds one time. The mesh goes to `<cache>/cgeocad/shapes/<key>.stl`. The
 //! key is the hash of the text, the OpenSCAD version and the arguments. A
 //! shape without 3D geometry gets an empty file. The folder holds 1 GB at
 //! most: the files that were used last stay.
@@ -12,9 +12,9 @@
 use crate::Engine;
 use crate::csg::{TempFiles, build_all};
 use anyhow::Result;
-use cocad_geom::mesh::{Mesh, read_stl};
-use cocad_model_tree::shape_hash;
-use cocad_store::config::Config;
+use cgeocad_geom::mesh::{Mesh, read_stl};
+use cgeocad_model_tree::shape_hash;
+use cgeocad_store::config::Config;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -23,9 +23,9 @@ use std::time::SystemTime;
 /// The size limit of the shape cache in bytes.
 pub const CACHE_LIMIT: u64 = 1 << 30;
 
-/// The folder of the shape cache: `<cache>/cocad/shapes`.
+/// The folder of the shape cache: `<cache>/cgeocad/shapes`.
 pub fn cache_folder() -> Option<PathBuf> {
-    Some(cocad_store::cache_dir()?.join("shapes"))
+    Some(cgeocad_store::cache_dir()?.join("shapes"))
 }
 
 /// The cache key of a text for this binary and these arguments.
@@ -115,7 +115,7 @@ fn write_cached(path: &Path, mesh: Option<&Mesh>) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
-    let data = mesh.map(cocad_export::stl_bytes).unwrap_or_default();
+    let data = mesh.map(cgeocad_export::stl_bytes).unwrap_or_default();
     let part = path.with_extension(format!("part{}", std::process::id()));
     std::fs::write(&part, data)?;
     std::fs::rename(&part, path)

@@ -1,13 +1,13 @@
 #![forbid(unsafe_code)]
-//! The data model of a CoCAD project. No GUI and no I/O: text and bytes
+//! The data model of a CgeoCAD project. No GUI and no I/O: text and bytes
 //! go in, text and bytes come out.
 //!
-//! - `read::parse` and `write::save` read and write the `.cocad` file.
+//! - `read::parse` and `write::save` read and write the `.cgeocad` file.
 //! - `ops::Op` changes a project and gives the inverse change, for undo.
 //! - `place` makes matrices from places, and has snap and bounds helpers.
 //! - `resolve` gives the visible objects of a scene with their final
 //!   values, and merges the layers of values and settings.
-//! - `lock` reads and writes `<name>.cocad.lock`. `version` has versions
+//! - `lock` reads and writes `<name>.cgeocad.lock`. `version` has versions
 //!   and ranges.
 //! - `compare` finds the differences between the parts of two scenes.
 //! - `glb` writes a binary glTF 2.0 file.

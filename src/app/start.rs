@@ -8,9 +8,9 @@ use std::path::{Path, PathBuf};
 
 /// The source of a new model: a valid model with Customizer parameters, so
 /// that the first build shows a shape and the left panel shows controls.
-pub const TEMPLATE: &str = r#"// New CoCAD model.
+pub const TEMPLATE: &str = r#"// New CgeoCAD model.
 // Change the values in the left panel, or edit this file in a text editor.
-// CoCAD builds the model again when the file changes on disk.
+// CgeoCAD builds the model again when the file changes on disk.
 
 /* [Size] */
 // Width (mm)
@@ -155,7 +155,7 @@ impl App {
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 0.0;
                 ui.with_layout(egui::Layout::left_to_right(egui::Align::Max), |ui| {
-                    ui.label(RichText::new("CoCAD").size(24.0).strong());
+                    ui.label(RichText::new("CgeoCAD").size(24.0).strong());
                     ui.add_space(2.0);
                     ui.label(ui::dim("by cgeosoft"));
                 });

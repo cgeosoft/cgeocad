@@ -1,7 +1,7 @@
 # Generic stock sheet sizes for the sheet plan. Sizes are in mm, as
 # length x width. The grain goes along the length, along the width, or
 # there is none. Change this data to the sizes of your shop.
-cocad_sheets: 1
+cgeocad_sheets: 1
 kerf: 3.2
 trim: 10
 min_offcut: [200, 100]

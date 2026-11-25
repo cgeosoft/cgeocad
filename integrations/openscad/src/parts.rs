@@ -1,10 +1,10 @@
 //! The builds of a multicolor model: each part on its own.
 
 use anyhow::{Context, Result, bail};
-use cocad_export::parts::Part;
-use cocad_params::multicolor::{color, list};
-use cocad_params::params::{self, Param, Value};
-use cocad_store::config::Config;
+use cgeocad_export::parts::Part;
+use cgeocad_params::multicolor::{color, list};
+use cgeocad_params::params::{self, Param, Value};
+use cgeocad_store::config::Config;
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;

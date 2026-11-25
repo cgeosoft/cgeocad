@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://cocad.cgeosoft.com/sitemap.xml
+Sitemap: https://cad.cgeosoft.com/sitemap.xml

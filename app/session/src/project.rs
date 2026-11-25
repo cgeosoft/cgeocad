@@ -1,4 +1,4 @@
-//! A project in the session: the `.cocad` file, its
+//! A project in the session: the `.cgeocad` file, its
 //! objects and scenes, undo and save. A single model is a project in memory
 //! with one object, so that both use one code path.
 //!
@@ -6,7 +6,7 @@
 //!
 //! - `project_build`: the build of each object with a cache, the scene for
 //!   a renderer and the flat world mesh.
-//! - `project_undo`: the undo and redo stack of `cocad_scene::ops::Op`.
+//! - `project_undo`: the undo and redo stack of `cgeocad_scene::ops::Op`.
 //! - `project_plugins`: the plugins of the project, their accept and the lock file.
 //! - `project_results`: the parts list, the checks, the facts, the beam
 //!   plan and the compare of two scenes over the project.
@@ -16,10 +16,10 @@ use crate::project_build::BuildCache;
 use crate::project_plugins::Plugins;
 use crate::project_undo::History;
 use anyhow::{Context, Result, bail};
-use cocad_model_tree::{Finding, Level};
-use cocad_scene::ops::Op;
-use cocad_scene::resolve::{SINGLE_SCENE, Visible, all_objects, scene_objects, single_model};
-use cocad_scene::{Project, Scene};
+use cgeocad_model_tree::{Finding, Level};
+use cgeocad_scene::ops::Op;
+use cgeocad_scene::resolve::{SINGLE_SCENE, Visible, all_objects, scene_objects, single_model};
+use cgeocad_scene::{Project, Scene};
 use std::path::{Path, PathBuf};
 
 /// A note of the session: a warning of the reader, a missing file, a build
@@ -63,7 +63,7 @@ impl Note {
 /// An open project, or a single model as a project in memory.
 pub struct ProjectSession {
     pub(crate) project: Project,
-    /// The `.cocad` file. `None` for a single model before "Save as
+    /// The `.cgeocad` file. `None` for a single model before "Save as
     /// project".
     pub(crate) file: Option<PathBuf>,
     /// The folder that the relative paths of the objects start from.
@@ -111,12 +111,12 @@ impl ProjectSession {
         }
     }
 
-    /// Opens a `.cocad` file. Warnings of the reader become notes. The lock
+    /// Opens a `.cgeocad` file. Warnings of the reader become notes. The lock
     /// file is read and checked when it exists.
     pub fn open(file: &Path) -> Result<ProjectSession> {
         let text = std::fs::read_to_string(file)
             .with_context(|| format!("cannot read {}", file.display()))?;
-        let loaded = cocad_scene::parse(&text).map_err(|e| match e.line {
+        let loaded = cgeocad_scene::parse(&text).map_err(|e| match e.line {
             Some(l) => anyhow::anyhow!("{}, line {l}: {}", file.display(), e.message),
             None => anyhow::anyhow!("{}: {}", file.display(), e.message),
         })?;
@@ -126,8 +126,8 @@ impl ProjectSession {
             let line = i.line.map(|l| format!("line {l}: ")).unwrap_or_default();
             let text = format!("{line}{}", i.message);
             s.notes.push(match i.level {
-                cocad_scene::Level::Warning => Note::warning(None, text),
-                cocad_scene::Level::Note => Note::info(None, text),
+                cgeocad_scene::Level::Warning => Note::warning(None, text),
+                cgeocad_scene::Level::Note => Note::info(None, text),
             });
         }
         s.read_lock();
@@ -165,7 +165,7 @@ impl ProjectSession {
         &self.project
     }
 
-    /// The `.cocad` file, `None` for a single model.
+    /// The `.cgeocad` file, `None` for a single model.
     pub fn file(&self) -> Option<&Path> {
         self.file.as_deref()
     }
@@ -293,7 +293,7 @@ impl ProjectSession {
         let Some(file) = self.file.clone() else {
             bail!("a single model is not a project file: use Save as project");
         };
-        let text = cocad_scene::save(self.saved_text.as_deref(), &self.project);
+        let text = cgeocad_scene::save(self.saved_text.as_deref(), &self.project);
         write_atomic(&file, text.as_bytes())?;
         self.saved_text = Some(text);
         self.saved = self.project.clone();
@@ -309,16 +309,16 @@ impl ProjectSession {
         let mut p = self.project.clone();
         for o in &mut p.objects {
             let new_file = match &o.source {
-                cocad_scene::Source::Scad { file } | cocad_scene::Source::Mesh { file } => {
+                cgeocad_scene::Source::Scad { file } | cgeocad_scene::Source::Mesh { file } => {
                     relative_to(&new_base, &self.path_of(file))
                 }
-                cocad_scene::Source::Box { .. } => continue,
+                cgeocad_scene::Source::Box { .. } => continue,
             };
             match &mut o.source {
-                cocad_scene::Source::Scad { file } | cocad_scene::Source::Mesh { file } => {
+                cgeocad_scene::Source::Scad { file } | cgeocad_scene::Source::Mesh { file } => {
                     *file = new_file
                 }
-                cocad_scene::Source::Box { .. } => {}
+                cgeocad_scene::Source::Box { .. } => {}
             }
         }
         if self.file.is_none() && p.title.is_none() {

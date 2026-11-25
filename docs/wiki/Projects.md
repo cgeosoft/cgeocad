@@ -12,17 +12,17 @@ A project puts many objects into one room. For example: a steel rack, a drawer c
 - **Materials.** A material gives an object its color and surface.
 - **Plugins.** The project lists the plugins that its models use.
 
-The project is one file that ends in `.cocad`, in the folder of its models. The [Project file](Project-file) page tells the format.
+The project is one file that ends in `.cgeocad`, in the folder of its models. The [Project file](Project-file) page tells the format.
 
 ## Try the example
 
 The folder `examples/projects/storage-room` of the source has an example project. Open a terminal in that folder:
 
 ```bash
-cocad project check storage-room.cocad
-cocad parts-list storage-room.cocad --include-plugins
-cocad checks storage-room.cocad --include-plugins
-cocad export storage-room.cocad -o room.glb --include-plugins
+cgeocad project check storage-room.cgeocad
+cgeocad parts-list storage-room.cgeocad --include-plugins
+cgeocad checks storage-room.cgeocad --include-plugins
+cgeocad export storage-room.cgeocad -o room.glb --include-plugins
 ```
 
 - `project check` tells if all files are there.
@@ -33,17 +33,17 @@ cocad export storage-room.cocad -o room.glb --include-plugins
 ## Make your own project
 
 ```bash
-cocad project new garage.cocad --title Garage
-cocad project add garage.cocad shelf.scad --at 0,0,0
-cocad project add garage.cocad box:400x300x250 --id crate --at 1500,50,0
+cgeocad project new garage.cgeocad --title Garage
+cgeocad project add garage.cgeocad shelf.scad --at 0,0,0
+cgeocad project add garage.cgeocad box:400x300x250 --id crate --at 1500,50,0
 ```
 
 Each `project add` adds one object and shows it in the first scene. The [Command line](Command-line#projects) page has all options.
 
 ## Plugins
 
-Plugins run code. A project can come from another person. Thus CoCAD does not include the plugins of a project by itself. Add `--include-plugins` to the command when you trust the file.
+Plugins run code. A project can come from another person. Thus CgeoCAD does not include the plugins of a project by itself. Add `--include-plugins` to the command when you trust the file.
 
 ## Share a project
 
-`cocad export garage.cocad -o garage.zip` writes the project folder as one zip file. The zip holds the project file, the models and the SCAD libraries that the models use.
+`cgeocad export garage.cgeocad -o garage.zip` writes the project folder as one zip file. The zip holds the project file, the models and the SCAD libraries that the models use.

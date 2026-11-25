@@ -32,8 +32,8 @@ pub mod scad;
 pub mod split;
 pub mod teardrop;
 
-pub use cocad_geom::ops::{bounds_or_zero, rest_on_bed, sub_mesh, transformed, tri_area};
-pub use cocad_geom::section::{loop_area, section};
+pub use cgeocad_geom::ops::{bounds_or_zero, rest_on_bed, sub_mesh, transformed, tri_area};
+pub use cgeocad_geom::section::{loop_area, section};
 
 /// The print area of the printer: width (x), depth (y) and height (z) in mm.
 #[derive(Clone, Copy, Debug, PartialEq)]

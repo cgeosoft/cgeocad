@@ -7,13 +7,13 @@ use serde_json::{Map, Value as Json};
 /// The format version that this crate writes and the newest that it reads.
 pub const VERSION: u64 = 1;
 /// The published JSON Schema of version 1.
-pub const SCHEMA_URL: &str = "https://cocad.cgeosoft.com/schema/project-1.json";
+pub const SCHEMA_URL: &str = "https://cad.cgeosoft.com/schema/project-1.json";
 /// The extension of a project file, without the dot.
-pub const EXTENSION: &str = "cocad";
+pub const EXTENSION: &str = "cgeocad";
 
 /// The root keys that the reader knows, in the order that the writer uses.
 pub const ROOT_KEYS: &[&str] = &[
-    "cocad_project",
+    "cgeocad_project",
     "title",
     "length_unit",
     "plugins",
@@ -280,7 +280,7 @@ pub struct View {
     pub extra: Map<String, Json>,
 }
 
-/// A project: the content of one `.cocad` file.
+/// A project: the content of one `.cgeocad` file.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Project {
     /// The title.

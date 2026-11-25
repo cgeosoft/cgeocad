@@ -1,10 +1,10 @@
-//! The text of a mark: `cocad:<version>:<kind>?key=value;key=value`.
+//! The text of a mark: `cgeocad:<version>:<kind>?key=value;key=value`.
 
 /// The mark version that this reader knows.
 pub const MARK_VERSION: &str = "1";
 
 /// The start of each mark text.
-pub(crate) const PREFIX: &str = "cocad:";
+pub(crate) const PREFIX: &str = "cgeocad:";
 
 /// What the text of a mark gives.
 #[derive(Debug, PartialEq, Eq)]
@@ -16,11 +16,11 @@ pub(crate) enum Mark {
     },
     /// A mark of an other version.
     OtherVersion(String),
-    /// A text that starts with `cocad:` but has no version.
+    /// A text that starts with `cgeocad:` but has no version.
     Bad,
 }
 
-/// Reads the text of a mark. The text must start with `cocad:`.
+/// Reads the text of a mark. The text must start with `cgeocad:`.
 pub(crate) fn read(text: &str) -> Mark {
     let Some(rest) = text.strip_prefix(PREFIX) else {
         return Mark::Bad;

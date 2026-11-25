@@ -6,13 +6,13 @@
 //! ```
 //!
 //! `all` shows the assembled model. Each other value shows only that part,
-//! in its place in use. CoCAD builds each value on its own with
+//! in its place in use. CgeoCAD builds each value on its own with
 //! `-D part="value"`.
 //!
 //! The part list comes from the `parts` of the model definition
-//! (`definition.rs`), with the part names and colors. Without it, CoCAD
+//! (`definition.rs`), with the part names and colors. Without it, CgeoCAD
 //! uses the dropdown list of the `.scad` file: the labels of a `part` list
-//! are the names (`mark_legacy`), and a `cocad_part` list is a multicolor
+//! are the names (`mark_legacy`), and a `cgeocad_part` list is a multicolor
 //! list.
 //!
 //! The parameter carries the list in `Param::parts`, so each copy of the
@@ -24,8 +24,8 @@ use crate::params::{Param, Value, Widget};
 /// The parameter of a part list in the `.scad` file without a definition.
 const PARAM: &str = "part";
 /// The parameter of a multicolor list in the `.scad` file without a
-/// definition. Models before CoCAD 0.8 use it.
-const LEGACY_COLORS: &str = "cocad_part";
+/// definition. Models before CgeoCAD 0.8 use it.
+const LEGACY_COLORS: &str = "cgeocad_part";
 /// The value that shows all parts.
 pub const ALL: &str = "all";
 
@@ -69,7 +69,7 @@ pub fn mark(params: &mut [Param], i: usize, list: PartList) {
 /// Finds the part list in the dropdown lists of the `.scad` file, for a
 /// model without parts in its definition:
 ///
-/// - A `cocad_part` list with string values: a multicolor list. The values
+/// - A `cgeocad_part` list with string values: a multicolor list. The values
 ///   are the names.
 /// - Else a `part` list with string values, `all` and two or more other
 ///   values. The labels are the names.

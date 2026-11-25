@@ -1,7 +1,7 @@
 //! The values that the calls of [`crate::PluginHost`] take and give.
 
 use crate::fault::Fault;
-use cocad_plugin_api::{Fact, Failure, Finding, Manifest};
+use cgeocad_plugin_api::{Fact, Failure, Finding, Manifest};
 use serde_json::Value;
 
 /// An error of a call into a plugin.
@@ -22,7 +22,7 @@ pub enum CallError {
 impl std::fmt::Display for CallError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            CallError::Unknown(id) => write!(f, "CoCAD has no plugin `{id}`."),
+            CallError::Unknown(id) => write!(f, "CgeoCAD has no plugin `{id}`."),
             CallError::NotIncluded(id) => {
                 write!(f, "The model does not include the plugin `{id}`.")
             }
@@ -41,7 +41,7 @@ pub struct ModelInput {
     /// The facts of all objects. See [`crate::facts_from_model`].
     pub facts: Vec<Fact>,
     /// The rows of the core parts list. See [`crate::core_rows`].
-    pub core_rows: Vec<cocad_parts_list::PartRow>,
+    pub core_rows: Vec<cgeocad_parts_list::PartRow>,
     /// The findings of the core. See [`crate::core_findings`].
     pub core_findings: Vec<Finding>,
     /// The date of today, `YYYY-MM-DD`. The plugins have no clock.

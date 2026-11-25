@@ -1,6 +1,6 @@
-// The contract between CoCAD and a plugin. Contract version 0.1.
-// The `json` values have the shapes of the Rust types of `cocad-plugin-api`.
-package cocad:plugin@0.1.0;
+// The contract between CgeoCAD and a plugin. Contract version 0.1.
+// The `json` values have the shapes of the Rust types of `cgeocad-plugin-api`.
+package cgeocad:plugin@0.1.0;
 
 interface types {
   type json = string;
@@ -49,4 +49,4 @@ interface plugin {
   document: func(id: string, input: json) -> result<json, failure>;   // drawing pages
 }
 
-world cocad-plugin { import host; export plugin; }
+world cgeocad-plugin { import host; export plugin; }

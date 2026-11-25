@@ -3,7 +3,7 @@
 //! (slides in pairs, hinges by door height, the fasteners of the marks) and the Cabinet card with the open
 //! drawers.
 //!
-//! The input is the facts of the marks of `<cocad/cabinet.scad>` and the core marks `hardware`, `part`, `unit`
+//! The input is the facts of the marks of `<cgeocad/cabinet.scad>` and the core marks `hardware`, `part`, `unit`
 //! and `field`. All mark kinds and keys are in [`marks`]. This crate does no I/O.
 
 pub mod analysis;

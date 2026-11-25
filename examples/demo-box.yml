@@ -1,12 +1,12 @@
-# yaml-language-server: $schema=https://cocad.cgeosoft.com/schema/model-1.json
-cocad: 1
+# yaml-language-server: $schema=https://cad.cgeosoft.com/schema/model-1.json
+cgeocad: 1
 title: Demo box
 description: >-
   A box with compartments, a lid lip and a front label. It uses each
   Customizer widget type.
 author: cgeosoft
 license: MIT
-url: https://github.com/cgeosoft/cocad/blob/main/examples/demo-box.scad
+url: https://github.com/cgeosoft/cgeocad/blob/main/examples/demo-box.scad
 
 sets:
   Two compartments:

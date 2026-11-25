@@ -2,7 +2,7 @@
 //! Reads the marks of a model tree and gives facts, copies and the rest.
 //!
 //! OpenSCAD writes the model tree as a `.csg` text. A mark is a background
-//! text `cocad:1:<kind>?key=value;key=value` in this tree (see `scad/cocad/core.scad`).
+//! text `cgeocad:1:<kind>?key=value;key=value` in this tree (see `scad/cgeocad/core.scad`).
 //! This crate reads the text and gives:
 //!
 //! - the facts: one for each mark, with its kind, data, place and shape,
@@ -43,7 +43,7 @@ pub struct Options {
 #[derive(Clone, Debug)]
 pub enum Reading {
     /// The tree has no mark of this version. The caller uses the path of
-    /// CoCAD 0.8.0. `findings` tells about marks of other versions.
+    /// CgeoCAD 0.8.0. `findings` tells about marks of other versions.
     NoMarks { findings: Vec<Finding> },
     /// The tree has marks.
     Marked(Model),
@@ -92,11 +92,11 @@ pub enum Built {
     /// a unit that holds parts.
     Rest,
     /// The mark owns no geometry: `warn`, `note`, `field`, and `hardware`
-    /// with `geometry=none` (a row of `cocad_hardware`).
+    /// with `geometry=none` (a row of `cgeocad_hardware`).
     Nothing,
 }
 
-/// What CoCAD reads from one mark.
+/// What CgeoCAD reads from one mark.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Fact {
     /// The index in `Model::facts`.

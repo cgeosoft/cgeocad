@@ -8,7 +8,7 @@ use crate::book::{Item, Offer, PriceBook};
 use crate::contract::{Books, Settings, load_books, no_day, rows_of, settings_of, today_of};
 use crate::propose::big_change;
 use crate::totals::{Totals, totals};
-use cocad_plugin_api::{Host, Level, Widget};
+use cgeocad_plugin_api::{Host, Level, Widget};
 use serde_json::Value;
 
 /// The id of the Prices tab.

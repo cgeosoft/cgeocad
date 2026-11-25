@@ -1,6 +1,6 @@
-//! Writes the exports to files. The formats are in `cocad_export`.
+//! Writes the exports to files. The formats are in `cgeocad_export`.
 
-pub use cocad_export::*;
+pub use cgeocad_export::*;
 
 use crate::mesh::Mesh;
 use crate::parts::Part;

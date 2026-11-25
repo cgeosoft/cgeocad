@@ -1,18 +1,18 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cocad.cgeosoft.com/schema/model-1.json",
-  "title": "CoCAD model definition, version 1",
+  "$id": "https://cad.cgeosoft.com/schema/model-1.json",
+  "title": "CgeoCAD model definition, version 1",
   "description": "The file <model>.yml next to <model>.scad. It holds the text about the model, the parts, the parameter sets and the values of the units. The .scad file holds only OpenSCAD code.",
   "type": "object",
-  "required": ["cocad"],
+  "required": ["cgeocad"],
   "additionalProperties": false,
   "patternProperties": {
     "^x-": {
-      "description": "A key for other tools. CoCAD does not read it."
+      "description": "A key for other tools. CgeoCAD does not read it."
     }
   },
   "properties": {
-    "cocad": {
+    "cgeocad": {
       "description": "The version of this format.",
       "const": 1
     },
@@ -48,7 +48,7 @@
       "default": "part"
     },
     "multicolor": {
-      "description": "true: the parts are the colors of one object. CoCAD keeps them together as one print part and exports a multicolor 3MF. false: each part is a separate print part.",
+      "description": "true: the parts are the colors of one object. CgeoCAD keeps them together as one print part and exports a multicolor 3MF. false: each part is a separate print part.",
       "type": "boolean",
       "default": false
     },
@@ -58,7 +58,7 @@
       "items": {
         "anyOf": [
           {
-            "description": "The value of the part parameter. CoCAD uses it as the name.",
+            "description": "The value of the part parameter. CgeoCAD uses it as the name.",
             "type": "string",
             "minLength": 1,
             "not": { "const": "all" }
@@ -78,7 +78,7 @@
       "additionalProperties": { "type": "string" }
     },
     "units": {
-      "description": "The values of the units of the model (cocad_unit in the core SCAD library). The key is the unit id. The .scad file keeps its defaults.",
+      "description": "The values of the units of the model (cgeocad_unit in the core SCAD library). The key is the unit id. The .scad file keeps its defaults.",
       "type": "object",
       "additionalProperties": { "$ref": "#/$defs/values" }
     },
@@ -112,7 +112,7 @@
           "not": { "const": "all" }
         },
         "name": {
-          "description": "The name that CoCAD shows. Default: the id.",
+          "description": "The name that CgeoCAD shows. Default: the id.",
           "type": "string"
         },
         "color": {

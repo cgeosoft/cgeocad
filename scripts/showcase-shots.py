@@ -6,7 +6,7 @@
 #        python3 -I scripts/showcase-shots.py <stl dir> <out dir>
 #
 # The STL files come from `cargo test showcase -- --ignored` with
-# COCAD_SHOWCASE_OUT=<stl dir>. Needs openscad-nightly and ImageMagick.
+# CGEOCAD_SHOWCASE_OUT=<stl dir>. Needs openscad-nightly and ImageMagick.
 import os, struct, subprocess, sys
 src, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)

@@ -1,12 +1,12 @@
 //! How the plugin reads its marks. All mark kinds and keys of the data are here, in one place.
 
-use cocad_plugin_api::Fact;
+use cgeocad_plugin_api::Fact;
 use serde_json::Value;
 
-/// The mark kind of one angle (`cocad_slotted_angle`).
+/// The mark kind of one angle (`cgeocad_slotted_angle`).
 pub const ANGLE: &str = "slotted-angle/angle";
 
-/// The mark kind of a box that must pass under or between the frames (`cocad_slotted_angle_clearance`).
+/// The mark kind of a box that must pass under or between the frames (`cgeocad_slotted_angle_clearance`).
 pub const CLEARANCE: &str = "slotted-angle/clearance";
 
 /// The key of the length of an angle in units. The library writes `units` and `length` (mm, cut to cut).
@@ -15,9 +15,9 @@ pub const UNITS_KEYS: [&str; 1] = ["units"];
 /// The key of the cut length of an angle in mm.
 pub const LENGTH_KEY: &str = "length";
 
-/// The profile values that the library reads with `cocad_setting("slotted-angle", key, default)`. They have
+/// The profile values that the library reads with `cgeocad_setting("slotted-angle", key, default)`. They have
 /// the names of the fields of [`crate::Profile`]. The host gives the chosen profile with these keys in
-/// `$cocad_settings`. An angle mark has no profile key: all angles of a model have the profile of the settings.
+/// `$cgeocad_settings`. An angle mark has no profile key: all angles of a model have the profile of the settings.
 pub const PROFILE_SETTINGS: [&str; 9] = [
     "flange",
     "thickness",

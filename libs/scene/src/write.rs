@@ -1,4 +1,4 @@
-//! The writer of a `.cocad` project file.
+//! The writer of a `.cgeocad` project file.
 //!
 //! `to_yaml` writes a full file. `save` writes a project over the text of
 //! the old file: it writes only the root blocks that changed. In the blocks
@@ -187,7 +187,7 @@ fn coll_entry(p: &Project, i: usize, block: &str, ind: &str) -> String {
 /// The root block `block` of `a` and of `b` are the same.
 fn block_same(a: &Project, b: &Project, block: &str) -> bool {
     match block {
-        "cocad_project" => true,
+        "cgeocad_project" => true,
         "title" => a.title == b.title,
         "length_unit" => a.length_unit == b.length_unit,
         "plugins" => a.plugins == b.plugins,
@@ -204,7 +204,7 @@ fn block_same(a: &Project, b: &Project, block: &str) -> bool {
 /// value for it.
 fn block_text(p: &Project, block: &str) -> Option<String> {
     match block {
-        "cocad_project" => Some(format!("cocad_project: {VERSION}\n")),
+        "cgeocad_project" => Some(format!("cgeocad_project: {VERSION}\n")),
         "title" => p.title.as_ref().map(|t| format!("title: {}\n", scalar(t))),
         "length_unit" => Some(format!("length_unit: {}\n", p.length_unit.as_str())),
         b if COLLECTIONS.contains(&b) => {

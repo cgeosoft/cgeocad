@@ -7,9 +7,9 @@ license = "MIT"
 description = "Frames and racks from slotted angle, with beam cut plans."
 
 [scad]
-dir = "scad"                   # gives <cocad/slotted-angle.scad>
+dir = "scad"                   # gives <cgeocad/slotted-angle.scad>
 marks = ["slotted-angle/*"]    # the mark kinds that it owns
-prefix = "cocad_slotted_angle"
+prefix = "cgeocad_slotted_angle"
 
 [data]
 profiles = "data/profiles.yml"

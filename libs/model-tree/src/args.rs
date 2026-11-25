@@ -1,4 +1,4 @@
-//! The OpenSCAD arguments `$cocad_values` and `$cocad_settings`.
+//! The OpenSCAD arguments `$cgeocad_values` and `$cgeocad_settings`.
 
 use crate::emit::quote;
 
@@ -44,14 +44,14 @@ fn define(name: &str, entries: &[(&str, &str, Value)]) -> String {
 }
 
 /// The argument for `-D` with the values of the units:
-/// `$cocad_values=[[id, key, value], ...]`. Text is quoted and escaped.
+/// `$cgeocad_values=[[id, key, value], ...]`. Text is quoted and escaped.
 /// Give it to OpenSCAD as one argument, without a shell.
 pub fn values_define(entries: &[(&str, &str, Value)]) -> String {
-    define("$cocad_values", entries)
+    define("$cgeocad_values", entries)
 }
 
 /// The argument for `-D` with the plugin settings:
-/// `$cocad_settings=[[plugin, key, value], ...]`.
+/// `$cgeocad_settings=[[plugin, key, value], ...]`.
 pub fn settings_define(entries: &[(&str, &str, Value)]) -> String {
-    define("$cocad_settings", entries)
+    define("$cgeocad_settings", entries)
 }

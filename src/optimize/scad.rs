@@ -1,4 +1,4 @@
-//! Runs OpenSCAD on a mesh. CoCAD writes the mesh to a temporary STL file,
+//! Runs OpenSCAD on a mesh. CgeoCAD writes the mesh to a temporary STL file,
 //! writes a small `.scad` file that imports it and changes it, and reads the
 //! result back. The Manifold backend makes this fast.
 //!
@@ -19,7 +19,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 fn temp_path(tag: &str) -> PathBuf {
     static N: AtomicU64 = AtomicU64::new(0);
     std::env::temp_dir().join(format!(
-        "cocad-opt-{}-{}-{tag}",
+        "cgeocad-opt-{}-{}-{tag}",
         std::process::id(),
         N.fetch_add(1, Ordering::Relaxed)
     ))
@@ -38,7 +38,7 @@ impl Drop for TempFiles {
 
 /// Runs OpenSCAD with the code that `body` makes. `body` gets one OpenSCAD
 /// statement for each mesh of `meshes`, in the same order, for example
-/// `import("/tmp/cocad-opt-1-0-a.stl", convexity = 10);`. Returns the result
+/// `import("/tmp/cgeocad-opt-1-0-a.stl", convexity = 10);`. Returns the result
 /// mesh.
 pub fn run(
     cfg: &Config,

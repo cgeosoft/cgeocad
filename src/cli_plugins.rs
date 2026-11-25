@@ -1,16 +1,16 @@
 //! The plugin commands:
 //!
-//! - `cocad plugin list|install|update|remove|dev`: the plugins of CoCAD
+//! - `cgeocad plugin list|install|update|remove|dev`: the plugins of CgeoCAD
 //!   and the store (`cli_plugin_store`).
-//! - `cocad run PLUGIN ACTION FILE [--input JSON] [--json]`: an action of a
+//! - `cgeocad run PLUGIN ACTION FILE [--input JSON] [--json]`: an action of a
 //!   plugin that the model includes.
-//! - `cocad documents FILE -o DIR`: all documents of the included plugins.
-//! - `cocad parts-list FILE --mode net|buy`: the parts list with prices
+//! - `cgeocad documents FILE -o DIR`: all documents of the included plugins.
+//! - `cgeocad parts-list FILE --mode net|buy`: the parts list with prices
 //!   (see `cli_marks`).
 
 use crate::{definition, openscad, params};
 use anyhow::{Context, Result, bail};
-use cocad_session::plugin_report::{PluginReport, plugin_report};
+use cgeocad_session::plugin_report::{PluginReport, plugin_report};
 use serde_json::{Value, json};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -30,7 +30,7 @@ pub fn model(args: &[String]) -> Result<PluginReport> {
     )
 }
 
-/// `cocad plugin list|install|update|remove|dev` (see `cli_plugin_store`).
+/// `cgeocad plugin list|install|update|remove|dev` (see `cli_plugin_store`).
 pub fn cmd_plugin(args: &[String]) -> Result<()> {
     use crate::cli_plugin_store as store;
     let rest = args.get(1..).unwrap_or_default();
@@ -43,7 +43,7 @@ pub fn cmd_plugin(args: &[String]) -> Result<()> {
         Some(other) => {
             bail!("unknown plugin command {other}. Use: list, install, update, remove, dev")
         }
-        None => bail!("usage: cocad plugin list|install|update|remove|dev"),
+        None => bail!("usage: cgeocad plugin list|install|update|remove|dev"),
     }
 }
 
@@ -60,7 +60,7 @@ fn take_value(args: &mut Vec<String>, name: &str) -> Result<Option<String>> {
     Ok(Some(v))
 }
 
-/// `cocad run PLUGIN ACTION FILE [--input JSON] [--json]`.
+/// `cgeocad run PLUGIN ACTION FILE [--input JSON] [--json]`.
 pub fn cmd_run(args: &[String]) -> Result<()> {
     let mut rest: Vec<String> = args.to_vec();
     let compact = rest.iter().any(|a| a == "--json");
@@ -70,7 +70,7 @@ pub fn cmd_run(args: &[String]) -> Result<()> {
         None => json!({}),
     };
     if rest.len() < 3 {
-        bail!("usage: cocad run PLUGIN ACTION FILE.scad [--input JSON] [--json]");
+        bail!("usage: cgeocad run PLUGIN ACTION FILE.scad [--input JSON] [--json]");
     }
     let plugin = rest.remove(0);
     let action = rest.remove(0);
@@ -87,7 +87,7 @@ pub fn cmd_run(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// `cocad documents FILE -o DIR`: each document of the included plugins in
+/// `cgeocad documents FILE -o DIR`: each document of the included plugins in
 /// each of its formats, as `DIR/<model>-<document>.<format>`.
 pub fn cmd_documents(args: &[String]) -> Result<()> {
     let mut rest: Vec<String> = args.to_vec();
@@ -170,7 +170,7 @@ pub fn priced_list(r: &mut PluginReport, mode: &str) -> Result<String> {
         inc.insert("price-list".into(), p.manifest.version.clone());
         r.host.set_included(inc);
     }
-    let err = |e: cocad_plugin_host::CallError| anyhow::anyhow!("{e}");
+    let err = |e: cgeocad_plugin_host::CallError| anyhow::anyhow!("{e}");
     let items = r
         .host
         .run_action("price-list", "get_price_items", &json!({ "filter": "all" }))
@@ -249,10 +249,11 @@ pub fn check_unit_values(file: &std::path::Path, params: &[crate::params::Param]
     if def.units.is_empty() || !crate::marks::may_have_marks(file) {
         return;
     }
-    let def = cocad_session::plugin_report::settings_of(&def);
+    let def = cgeocad_session::plugin_report::settings_of(&def);
     let cancel = Arc::new(AtomicBool::new(false));
     let cfg = openscad::Config::load();
-    match cocad_session::report::valued_tree(&cfg, file, &params::defines(params), &def, &cancel) {
+    match cgeocad_session::report::valued_tree(&cfg, file, &params::defines(params), &def, &cancel)
+    {
         Ok(v) => {
             for n in &v.notes {
                 eprintln!("note: {}", n.text);

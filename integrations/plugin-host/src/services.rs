@@ -4,8 +4,8 @@
 //! The host has no network and no OpenSCAD code. The app gives these as [`Callbacks`]. `build_scad` needs the
 //! permission `engine`, and `fetch` needs the host name of the URL in the permission `net`.
 
-use cocad_plugin_api::manifest::Permissions;
-use cocad_plugin_api::{Failure, Host, Mesh};
+use cgeocad_plugin_api::manifest::Permissions;
+use cgeocad_plugin_api::{Failure, Host, Mesh};
 use serde_json::{Map, Value};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -50,7 +50,7 @@ impl Store for MemoryStore {
 }
 
 /// A store in one JSON file, for one project or model. The caller selects the path, for example
-/// `<model>.cocad-store.json` or a file in the cache folder. Each change writes the file.
+/// `<model>.cgeocad-store.json` or a file in the cache folder. Each change writes the file.
 #[derive(Clone, Debug)]
 pub struct FileStore {
     path: PathBuf,

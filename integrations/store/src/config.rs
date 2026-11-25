@@ -8,7 +8,7 @@ use std::path::PathBuf;
 /// OpenSCAD, the theme and the choices of the window. The print area is
 /// not here: the app keeps it with its own keys in the same file.
 /// `$OPENSCAD` and `$OPENSCAD_ARGS` override the saved values (see
-/// `cocad_openscad`).
+/// `cgeocad_openscad`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Config {
     /// Binary path or name. Empty means `openscad` on the PATH.
@@ -25,7 +25,7 @@ pub struct Config {
     pub autosave_sets: bool,
     /// How a model with marks builds: `marked` (default) builds each marked
     /// part one time from the model tree, `off` builds all models as
-    /// CoCAD 0.8 does. Other values read as `marked`.
+    /// CgeoCAD 0.8 does. Other values read as `marked`.
     pub copies: Copies,
     /// The cards of the right panel that the user closed, by title. One
     /// choice for all models.
@@ -35,7 +35,7 @@ pub struct Config {
 /// The values of the config key `copies`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Copies {
-    /// All models build as in CoCAD 0.8.
+    /// All models build as in CgeoCAD 0.8.
     Off,
     /// A model with marks builds from its tree: each marked part one time.
     #[default]
@@ -74,9 +74,9 @@ impl Default for Config {
     }
 }
 
-/// Per-user settings folder: `%APPDATA%\cocad` on Windows,
-/// `~/Library/Application Support/cocad` on macOS, else
-/// `$XDG_CONFIG_HOME/cocad` or `~/.config/cocad`.
+/// Per-user settings folder: `%APPDATA%\cgeocad` on Windows,
+/// `~/Library/Application Support/cgeocad` on macOS, else
+/// `$XDG_CONFIG_HOME/cgeocad` or `~/.config/cgeocad`.
 pub fn config_dir() -> Option<PathBuf> {
     let base = if cfg!(windows) {
         PathBuf::from(std::env::var_os("APPDATA")?)
@@ -87,12 +87,12 @@ pub fn config_dir() -> Option<PathBuf> {
             .map(PathBuf::from)
             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))?
     };
-    Some(base.join("cocad"))
+    Some(base.join("cgeocad"))
 }
 
 /// Per-user cache folder: `%LOCALAPPDATA%` on Windows, `~/Library/Caches`
-/// on macOS, else `$XDG_CACHE_HOME` or `~/.cache`. CoCAD puts its files in
-/// the subfolder `cocad`. A file in it can go away at any time.
+/// on macOS, else `$XDG_CACHE_HOME` or `~/.cache`. CgeoCAD puts its files in
+/// the subfolder `cgeocad`. A file in it can go away at any time.
 pub fn cache_dir() -> Option<PathBuf> {
     let base = if cfg!(windows) {
         PathBuf::from(std::env::var_os("LOCALAPPDATA").or_else(|| std::env::var_os("APPDATA"))?)
@@ -104,7 +104,7 @@ pub fn cache_dir() -> Option<PathBuf> {
             .map(PathBuf::from)
             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))?
     };
-    Some(base.join("cocad"))
+    Some(base.join("cgeocad"))
 }
 
 fn config_path() -> Option<PathBuf> {

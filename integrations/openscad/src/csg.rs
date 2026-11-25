@@ -3,8 +3,8 @@
 
 use crate::Engine;
 use anyhow::{Context, Result, bail};
-use cocad_geom::mesh::Mesh;
-use cocad_store::config::Config;
+use cgeocad_geom::mesh::Mesh;
+use cgeocad_store::config::Config;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
@@ -15,7 +15,7 @@ use std::time::Duration;
 pub fn temp_path(tag: &str) -> PathBuf {
     static N: AtomicU64 = AtomicU64::new(0);
     std::env::temp_dir().join(format!(
-        "cocad-split-{}-{}-{tag}",
+        "cgeocad-split-{}-{}-{tag}",
         std::process::id(),
         N.fetch_add(1, Ordering::Relaxed)
     ))

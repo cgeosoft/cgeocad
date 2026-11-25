@@ -2,9 +2,9 @@
 
 The **Optimize** tab prepares the parts of a model for a 3D printer. It puts the parts on the bed of your printer, turns them, changes the shape where a printer has problems, and shows the print layers. **Export 3MF** at the bottom of the tab writes the result as a 3MF file. Its menu also writes STL files.
 
-![The Optimize tab with the desk dock](https://raw.githubusercontent.com/cgeosoft/cocad/main/assets/guide/app-3-fixes.jpg)
+![The Optimize tab with the desk dock](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/assets/guide/app-3-fixes.jpg)
 
-The model file does not change. CoCAD changes only the parts that it writes for the printer.
+The model file does not change. CgeoCAD changes only the parts that it writes for the printer.
 
 For a full example with pictures of each change, see [Prepare a model for printing](Prepare-a-model-for-printing).
 
@@ -12,14 +12,14 @@ For a full example with pictures of each change, see [Prepare a model for printi
 
 Click **Optimize** on the right, or press `O`. Press `O` again to go back to the **Model** tab. Point to the tab name to see its key.
 
-When you open the tab, CoCAD prepares the plate. The **Plate** card shows "Preparing the plate…" and the time. For the print fixes and the splits, CoCAD runs OpenSCAD in the background, so this can take some seconds. CoCAD keeps the results of these slow steps. When you change one value, CoCAD makes again only the parts that the change touches. The bar at the bottom of the tab shows the time of the last run, for example "prepared in 240 ms".
+When you open the tab, CgeoCAD prepares the plate. The **Plate** card shows "Preparing the plate…" and the time. For the print fixes and the splits, CgeoCAD runs OpenSCAD in the background, so this can take some seconds. CgeoCAD keeps the results of these slow steps. When you change one value, CgeoCAD makes again only the parts that the change touches. The bar at the bottom of the tab shows the time of the last run, for example "prepared in 240 ms".
 
 ## Print parts
 
-The rows of the **Plate** card are the print parts. CoCAD makes them from the [parts](Parts) of the model:
+The rows of the **Plate** card are the print parts. CgeoCAD makes them from the [parts](Parts) of the model:
 
 - Parts with the same shape are one row with a count, for example "Part 3 ×3". The plate gets one copy for each part in the model. To print more copies, set the number in your slicer.
-- Parts that overlap in volume cannot be separate printed pieces. CoCAD joins them into one print part with the name "Part 1 + Part 2". Parts that only touch, for example a lid on a box, stay separate.
+- Parts that overlap in volume cannot be separate printed pieces. CgeoCAD joins them into one print part with the name "Part 1 + Part 2". Parts that only touch, for example a lid on a box, stay separate.
 - The parts of a multicolor model are the colors of one object. They are one print part with the name of the model. See [Multicolor prints](Multicolor-prints).
 - Each piece of a [split](#split-a-part-that-is-too-large) part is a print part, for example "Part 1 1/2".
 - Reference parts (the parts with a `%` mark in the model) are never print parts. See [Parts](Parts#reference-parts).
@@ -45,7 +45,7 @@ The **Section** menu at the bottom right of the 3D view cuts the plate across th
 
 The tab has these cards, from top to bottom: **Plate**, **Orientation**, **Print fixes**, **Check**, **Layers**, **Printer** and **Print settings**. The bar at the bottom of the tab shows the print time, the filament weight, the copies, the layers and the time of the last run. **Export 3MF** is in this bar. See [Export](Export).
 
-Click the header of a card to close it or to open it. A closed card shows a short value in its header, for example the print time in the **Layers** card. CoCAD remembers which cards are closed. **Export 3MF** at the bottom of the tab is not in a card: it is always there.
+Click the header of a card to close it or to open it. A closed card shows a short value in its header, for example the print time in the **Layers** card. CgeoCAD remembers which cards are closed. **Export 3MF** at the bottom of the tab is not in a card: it is always there.
 
 ### Plate
 
@@ -66,33 +66,33 @@ Hold the mouse on the name to see the size of the part in print position and its
 
 When a fix found a place that it did not change, the hover text also shows the place and the reason.
 
-CoCAD does not set the number of copies. The plate holds each part of the model one time. To print more copies, set the number in your slicer.
+CgeoCAD does not set the number of copies. The plate holds each part of the model one time. To print more copies, set the number in your slicer.
 
 #### One plate
 
-CoCAD puts all print parts on one plate. CoCAD uses the print area for three things: the bed in the 3D view, the fit of each part, and the [splits](#split-a-part-that-is-too-large).
+CgeoCAD puts all print parts on one plate. CgeoCAD uses the print area for three things: the bed in the 3D view, the fit of each part, and the [splits](#split-a-part-that-is-too-large).
 
-CoCAD puts the parts in rows on the bed, the largest first, with a gap between them. It can turn a part by 90 degrees on the bed to fit it. This does not change how the part prints. The parts are in the center of the bed.
+CgeoCAD puts the parts in rows on the bed, the largest first, with a gap between them. It can turn a part by 90 degrees on the bed to fit it. This does not change how the part prints. The parts are in the center of the bed.
 
-When the parts need more room than the bed, CoCAD makes the rows longer, and some parts are outside the bed. The export writes all parts in one file. Your slicer arranges them on its plates.
+When the parts need more room than the bed, CgeoCAD makes the rows longer, and some parts are outside the bed. The export writes all parts in one file. Your slicer arranges them on its plates.
 
 #### Split a part that is too large
 
 A part that does not fit the print area has a red name and a split button. Click the split button. A **Split** section opens below the row with a proposal:
 
-- The joint: **Flat**, **Pins** or **Dovetail**. CoCAD proposes a dovetail for a flat part (thinner than 10 mm) and pins for other parts.
+- The joint: **Flat**, **Pins** or **Dovetail**. CgeoCAD proposes a dovetail for a flat part (thinner than 10 mm) and pins for other parts.
 - **Clearance**: the total gap of the joint, 0.20 mm by default. Each side gets one half.
 - **Cut 1 at x**: the position of each cut, in mm. Type a value or drag the number to move the cut.
 - The size of each piece, for example "1/2: 135.0 × 80.0 × 6.0 mm". A size in red does not fit the print area.
 
-Click **Split** to cut the part. **Reset** goes back to the proposal. When you select a different joint, CoCAD finds new cut positions for it.
+Click **Split** to cut the part. **Reset** goes back to the proposal. When you select a different joint, CgeoCAD finds new cut positions for it.
 
-After the split, each piece is a print part, for example "Part 1 1/2" and "Part 1 2/2". Each piece has a split button. The **Split of Part 1** section stays open below the pieces. To change the split, change the joint, the clearance or a cut, then click **Apply**. CoCAD cuts the whole part again with the new values. **Reset** goes back to the values of the split. **Remove split** makes the part whole again. Click a split button again to close the section.
+After the split, each piece is a print part, for example "Part 1 1/2" and "Part 1 2/2". Each piece has a split button. The **Split of Part 1** section stays open below the pieces. To change the split, change the joint, the clearance or a cut, then click **Apply**. CgeoCAD cuts the whole part again with the new values. **Reset** goes back to the values of the split. **Remove split** makes the part whole again. Click a split button again to close the section.
 
 | Joint | Shape | After the print |
 |---|---|---|
 | **Flat** | Two flat faces | Glue the pieces together. |
-| **Pins** | Holes in the two faces. CoCAD adds the pins to the plate as a print part, for example "Part 1 pin ×4". The pins have a diameter of 4 mm and go 5 mm into each piece. | Push the pins in and glue the pieces. |
+| **Pins** | Holes in the two faces. CgeoCAD adds the pins to the plate as a print part, for example "Part 1 pin ×4". The pins have a diameter of 4 mm and go 5 mm into each piece. | Push the pins in and glue the pieces. |
 | **Dovetail** | Tabs across the cut, in the plane of the part. A tab is 8 mm wide at the cut, 12 mm wide at its end and 5 mm long. The tabs are 30 mm apart. | Push the pieces together and glue them. |
 
 When a cut face has no room for pins or tabs, that cut is a flat cut. The **Plate** card tells you, for example "the cut at 130.0 mm has no room for pins. It is a flat cut."
@@ -103,21 +103,21 @@ When no cuts make the part fit, the section says so. Turn the part with a [custo
 
 Select a part first, in the **Plate** card or in the 3D view.
 
-- **Custom orientation**: on by default, with **Auto**. When you turn it off, the part keeps the rotation of the model. CoCAD then only moves its lowest point down to the bed.
+- **Custom orientation**: on by default, with **Auto**. When you turn it off, the part keeps the rotation of the model. CgeoCAD then only moves its lowest point down to the bed.
 - When it is on, two choices show:
-  - **Auto**: CoCAD puts the part on its best face. It compares the flat faces of the outer shape of the part. It prefers less overhang, more area on the bed and a lower part. When the rotation of the model is almost as good, the part keeps it.
+  - **Auto**: CgeoCAD puts the part on its best face. It compares the flat faces of the outer shape of the part. It prefers less overhang, more area on the bed and a lower part. When the rotation of the model is almost as good, the part keeps it.
   - **Select face**: click a face of the selected part in the 3D view. That face goes on the bed.
 - **Turn 90°** turns the part by 90 degrees on the bed.
 
-With **Auto** and **Select face**, CoCAD also turns the part on the bed, so that its long side is along the long side of the bed.
+With **Auto** and **Select face**, CgeoCAD also turns the part on the bed, so that its long side is along the long side of the bed.
 
-CoCAD stores the orientation for each model and each part name. It stores the direction in the model that points down, so the choice stays when the model builds again with different values.
+CgeoCAD stores the orientation for each model and each part name. It stores the direction in the model that points down, so the choice stays when the model builds again with different values.
 
 The model gives no orientation. Only you know which face must look good, and in which direction the part must be strong.
 
 ### Print fixes
 
-The print fixes change the shape of the print parts, so that they print better. All fixes are off by default. CoCAD stores the switches and the values for each model. The fixes apply to all print parts. When a fix is on, its row shows the number of places that it changed on the current plate.
+The print fixes change the shape of the print parts, so that they print better. All fixes are off by default. CgeoCAD stores the switches and the values for each model. The fixes apply to all print parts. When a fix is on, its row shows the number of places that it changed on the current plate.
 
 | Fix | What it does | Values |
 |---|---|---|
@@ -130,7 +130,7 @@ The print fixes change the shape of the print parts, so that they print better. 
 
 Each fix has an info button after its name. Click it to open a window about the fix: what it does, why it is necessary and when to use it, with a picture of the desk dock example before and after the fix. **Back** and **Next**, or the Left and Right keys, go to the other fixes. Esc closes the window.
 
-![The info window of Mouse ears](https://raw.githubusercontent.com/cgeosoft/cocad/main/assets/guide/app-9-fix-info.jpg)
+![The info window of Mouse ears](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/assets/guide/app-9-fix-info.jpg)
 
 With the bed chamfer on, the card shows "Set the elephant foot compensation of the slicer to 0." Without this, the bed edges get two corrections.
 
@@ -138,7 +138,7 @@ With the bed chamfer on, the card shows "Set the elephant foot compensation of t
 
 - A hole with six faces can be a pocket for a nut. Its faces only move out by the value.
 - A blind hole does not get deeper.
-- When the wall around a hole is too thin, CoCAD does not change the hole. The row shows it as skipped.
+- When the wall around a hole is too thin, CgeoCAD does not change the hole. The row shows it as skipped.
 - Pins and other round shapes that point out are not changed.
 - The pin holes of a split are not changed. The **Clearance** of the split sets their fit.
 
@@ -169,7 +169,7 @@ Each line shows the size and the height of the place. Click a problem to select 
 
 The **Layers** card is the slice preview of the current plate, with the fixes. Click **Layers** to see the layers in the 3D view.
 
-![The Layers view](https://raw.githubusercontent.com/cgeosoft/cocad/main/assets/guide/app-8-layers.jpg)
+![The Layers view](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/assets/guide/app-8-layers.jpg)
 
 - The estimate: the print time, the weight in grams, the filament length in meters and the number of layers. These are rough values for the current plate only.
 - The current layer, and its height (z) in mm.
@@ -200,7 +200,7 @@ The print area of your printer for this model: width, depth and height in mm. Se
 | Creality K1C | 220 × 220 × 250 |
 | Creality Ender-3 V3 | 220 × 220 × 250 |
 
-A model that you open for the first time gets the default print area of **File > Settings > Printer**. The default is 220 × 220 × 250 mm. CoCAD stores the print area with the other Optimize values of the model. See [Settings](Settings#printer).
+A model that you open for the first time gets the default print area of **File > Settings > Printer**. The default is 220 × 220 × 250 mm. CgeoCAD stores the print area with the other Optimize values of the model. See [Settings](Settings#printer).
 
 ### Print settings
 
@@ -229,4 +229,4 @@ The layer heights also set the steps of the bed chamfer, the height of the brim 
 
 ---
 
-**For technical readers.** CoCAD finds the places of the fixes in Rust, and does the cuts and the unions with OpenSCAD and the Manifold backend. `cocad export` and `cocad slice` use the same print preparation, with the Optimize values that the app stored for the model. The MCP tools `get_optimize` and `set_optimize` read and change these values. See [Command line](Command-line) and [MCP reference](MCP-reference).
+**For technical readers.** CgeoCAD finds the places of the fixes in Rust, and does the cuts and the unions with OpenSCAD and the Manifold backend. `cgeocad export` and `cgeocad slice` use the same print preparation, with the Optimize values that the app stored for the model. The MCP tools `get_optimize` and `set_optimize` read and change these values. See [Command line](Command-line) and [MCP reference](MCP-reference).

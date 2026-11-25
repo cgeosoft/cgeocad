@@ -1,6 +1,6 @@
 //! The analysis cache. `analyze` is pure: the same plugin version, facts and settings give the same result.
 
-use cocad_plugin_api::{Analysis, Fact};
+use cgeocad_plugin_api::{Analysis, Fact};
 use serde_json::Value;
 use std::collections::hash_map::DefaultHasher;
 use std::collections::{HashMap, VecDeque};

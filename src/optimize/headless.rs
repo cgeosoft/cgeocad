@@ -1,5 +1,5 @@
-//! The print preparation without the window, for `cocad export` and
-//! `cocad slice`.
+//! The print preparation without the window, for `cgeocad export` and
+//! `cgeocad slice`.
 //!
 //! 1. `inputs` builds the model and finds the parts as the app does: the
 //!    multicolor part list, else the part list, else the module split,
@@ -43,7 +43,7 @@ pub enum Found {
     Modules,
     /// The shells of the built mesh.
     Shells,
-    /// The marks of the CoCAD library: the parts with `make = "print"` and
+    /// The marks of the CgeoCAD library: the parts with `make = "print"` and
     /// the unmarked geometry.
     Marks,
 }
@@ -55,7 +55,7 @@ impl Found {
             Found::Selector => "the part parameter",
             Found::Modules => "the module split",
             Found::Shells => "the shells of the mesh",
-            Found::Marks => "the marks of the CoCAD library",
+            Found::Marks => "the marks of the CgeoCAD library",
         }
     }
 }
@@ -240,7 +240,7 @@ fn stored_state_in(dir: &Path, file: &Path, area: Area) -> Option<State> {
 
 // ----------------------------------------------------------------- options
 
-/// The print options of `cocad export` and `cocad slice`. Each option
+/// The print options of `cgeocad export` and `cgeocad slice`. Each option
 /// changes the stored state of the model. A missing option keeps it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Options {
@@ -339,7 +339,7 @@ impl Options {
         };
         match (name, inline) {
             ("--plate", _) => bail!(
-                "--plate is not an option now. CoCAD puts all parts on one plate, and the slicer \
+                "--plate is not an option now. CgeoCAD puts all parts on one plate, and the slicer \
                  arranges them on its plates."
             ),
             ("--part", v) => {

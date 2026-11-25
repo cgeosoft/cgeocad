@@ -18,8 +18,8 @@ pub(crate) mod plugin_ui;
 pub(crate) use plugin_settings::settings_page;
 
 use crate::ui;
-use cocad_plugin_api::{Event, EventKind, Level, Widget};
-use cocad_plugin_host::{PluginHost, SettingChange, UnitChange};
+use cgeocad_plugin_api::{Event, EventKind, Level, Widget};
+use cgeocad_plugin_host::{PluginHost, SettingChange, UnitChange};
 use eframe::egui;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -312,7 +312,7 @@ impl PluginPanels {
                 .map_or_else(|| window.clone(), |w| w.title.clone());
             let id = egui::ViewportId::from_hash_of(("plugin-window", &plugin, &window));
             let builder = egui::ViewportBuilder::default()
-                .with_title(format!("{title} - CoCAD"))
+                .with_title(format!("{title} - CgeoCAD"))
                 .with_inner_size([960.0, 640.0]);
             let mut close = false;
             ctx.show_viewport_immediate(id, builder, |ctx, class| {

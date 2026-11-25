@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cocad.cgeosoft.com/schema/plugin-index-1.json",
-  "title": "CoCAD plugin index, version 1",
-  "description": "The file plugins/index-1.json of the website. It lists the plugins of the store and their packages. CoCAD checks the SHA-256 and the signature of a package before it installs it.",
+  "$id": "https://cad.cgeosoft.com/schema/plugin-index-1.json",
+  "title": "CgeoCAD plugin index, version 1",
+  "description": "The file plugins/index-1.json of the website. It lists the plugins of the store and their packages. CgeoCAD checks the SHA-256 and the signature of a package before it installs it.",
   "type": "object",
-  "required": ["cocad_plugin_index", "plugins"],
+  "required": ["cgeocad_plugin_index", "plugins"],
   "additionalProperties": false,
   "properties": {
-    "cocad_plugin_index": {
+    "cgeocad_plugin_index": {
       "description": "The version of this format.",
       "const": 1
     },

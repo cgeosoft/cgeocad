@@ -1,6 +1,6 @@
 //! A writer of binary glTF 2.0 (GLB) files.
 //!
-//! The input is in mm with z up, as in CoCAD and OpenSCAD. The file is in
+//! The input is in mm with z up, as in CgeoCAD and OpenSCAD. The file is in
 //! meters with y up, as glTF needs: a point (x, y, z) in mm becomes
 //! (x, z, -y) / 1000 in meters. The node matrices change in the same way,
 //! so that each copy is at the same place.
@@ -279,7 +279,7 @@ pub fn write_glb(
     }
 
     let mut doc = json!({
-        "asset": { "version": "2.0", "generator": "CoCAD" },
+        "asset": { "version": "2.0", "generator": "CgeoCAD" },
         "scene": 0,
         "scenes": [ {} ],
     });

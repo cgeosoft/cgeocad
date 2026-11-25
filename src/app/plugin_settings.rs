@@ -1,8 +1,8 @@
 //! The settings page of a plugin: the settings of `describe` and the manifest as a widget tree.
 
 use super::plugin_ui;
-use cocad_plugin_api::{EventKind, Setting, Widget};
-use cocad_plugin_host::{PluginHost, SettingChange, SettingType};
+use cgeocad_plugin_api::{EventKind, Setting, Widget};
+use cgeocad_plugin_host::{PluginHost, SettingChange, SettingType};
 use eframe::egui;
 use serde_json::Value;
 

@@ -1,10 +1,10 @@
 //! Models with marks in the app.
 //!
 //! - `from_tree` writes and reads the tree of a model. A model with marks
-//!   builds each different shape one time (`cocad_session::tree`). Each
+//!   builds each different shape one time (`cgeocad_session::tree`). Each
 //!   marked fact with geometry is one part of the `Assembly`, the rest of
 //!   the tree gives the parts "Other N".
-//! - A model without marks takes the path of CoCAD 0.8.0. The text of its
+//! - A model without marks takes the path of CgeoCAD 0.8.0. The text of its
 //!   tree goes to the parts job, so that it is not written two times.
 //! - A model with a part list in its definition keeps its view. Its marks
 //!   feed only the Parts list panel.
@@ -16,13 +16,13 @@
 use crate::assembly::{Assembly, Kind, Shells, Source};
 use crate::params::Param;
 use anyhow::Result;
-use cocad_model_tree::{Fact, Reading};
-use cocad_openscad::Config;
-use cocad_params::definition::Definition;
-use cocad_parts_list::Make;
-use cocad_session::marked::{fact_and_inside, fact_name};
-use cocad_session::report::{Report, valued_tree};
-use cocad_session::tree::{Built, build_marked, cache_folder, needs_sizes, no_sizes};
+use cgeocad_model_tree::{Fact, Reading};
+use cgeocad_openscad::Config;
+use cgeocad_params::definition::Definition;
+use cgeocad_parts_list::Make;
+use cgeocad_session::marked::{fact_and_inside, fact_name};
+use cgeocad_session::report::{Report, valued_tree};
+use cgeocad_session::tree::{Built, build_marked, cache_folder, needs_sizes, no_sizes};
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -37,7 +37,7 @@ pub struct Marks {
     /// True when the parts of the 3D view come from the marks.
     pub view: bool,
     /// The meshes of the sheet parts by shape hash, for the panel drawings
-    /// of the plugins (`cocad_session::plugins::sheet_meshes`).
+    /// of the plugins (`cgeocad_session::plugins::sheet_meshes`).
     pub sheets: std::collections::HashMap<String, crate::mesh::Mesh>,
 }
 
@@ -192,7 +192,7 @@ pub fn print_assembly(a: &Assembly, marks: &Marks) -> Assembly {
 
 /// What the tree of a model gives.
 pub enum FromTree {
-    /// No marks: the path of CoCAD 0.8.0. `tree` is the text for the parts
+    /// No marks: the path of CgeoCAD 0.8.0. `tree` is the text for the parts
     /// job (`csg_split::find_parts_in`).
     Plain { tree: String },
     /// Marks, but the parts come from the part list of the definition, or
@@ -211,7 +211,7 @@ pub enum FromTree {
 }
 
 /// The result of `from_tree`. Each later run of the model gets the checked
-/// unit values (see `cocad_session::report::valued_tree`).
+/// unit values (see `cgeocad_session::report::valued_tree`).
 pub struct TreeResult {
     pub found: FromTree,
 }
@@ -297,7 +297,7 @@ pub fn from_tree(
                 report,
                 part_fact,
                 view: true,
-                sheets: cocad_session::plugins::sheet_meshes(&built.model, &built.pieces),
+                sheets: cgeocad_session::plugins::sheet_meshes(&built.model, &built.pieces),
             },
             elapsed: start.elapsed(),
         }
@@ -306,7 +306,7 @@ pub fn from_tree(
 }
 
 /// The `%` subtrees of a model with marks, built one time each with the
-/// shape cache. A reference that fails to build is left out, as in CoCAD
+/// shape cache. A reference that fails to build is left out, as in CgeoCAD
 /// 0.8.0.
 fn references(
     cfg: &Config,
@@ -321,7 +321,7 @@ fn references(
     let texts: Vec<&str> = list.iter().map(|(_, t)| t.as_str()).collect();
     let cache = cache_folder();
     let Ok((meshes, _)) =
-        cocad_openscad::shapes::build_shapes(cfg, &texts, cache.as_deref(), cancel)
+        cgeocad_openscad::shapes::build_shapes(cfg, &texts, cache.as_deref(), cancel)
     else {
         return Vec::new();
     };
@@ -340,7 +340,7 @@ pub fn print_parts(
     params: &[Param],
     cancel: &Arc<AtomicBool>,
 ) -> Option<Assembly> {
-    if cfg.copies == cocad_store::config::Copies::Off || !may_have_marks(file) {
+    if cfg.copies == cgeocad_store::config::Copies::Off || !may_have_marks(file) {
         return None;
     }
     let def = crate::definition::load(&crate::definition::path_for(file)).unwrap_or_default();
@@ -353,8 +353,8 @@ pub fn print_parts(
 }
 
 /// True when the tree of the model can have marks: the file uses a library
-/// (`use`) or includes another file. Other models take the path of CoCAD
+/// (`use`) or includes another file. Other models take the path of CgeoCAD
 /// 0.8.0 without a tree first.
 pub fn may_have_marks(file: &Path) -> bool {
-    std::fs::read_to_string(file).is_ok_and(|t| t.contains("cocad") || t.contains("include"))
+    std::fs::read_to_string(file).is_ok_and(|t| t.contains("cgeocad") || t.contains("include"))
 }

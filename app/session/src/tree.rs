@@ -1,7 +1,7 @@
 //! The build of a model from its tree.
 //!
 //! 1. OpenSCAD writes the tree (`read_tree`). No geometry yet.
-//! 2. `cocad_model_tree::read` finds the marks, the different shapes, the
+//! 2. `cgeocad_model_tree::read` finds the marks, the different shapes, the
 //!    copies and the rest.
 //! 3. `build_marked` builds each different shape one time, in parallel,
 //!    with the disk cache, and the rest as one mesh. An empty rest is not an
@@ -9,16 +9,16 @@
 //!    its triangles.
 //!
 //! A tree without marks gives `Reading::NoMarks`. The caller then takes the
-//! path of CoCAD 0.8.0. The export of the whole model is not built here: it
+//! path of CgeoCAD 0.8.0. The export of the whole model is not built here: it
 //! builds as one union, as before.
 
 use anyhow::{Context, Result};
-use cocad_geom::mesh::Mesh;
-use cocad_geom::ops::transformed;
-use cocad_model_tree::{Bounds, Model, Options, Reading, fact_sizes, read};
-use cocad_openscad::Config;
-pub use cocad_openscad::shapes::cache_folder;
-use cocad_openscad::shapes::{CacheUse, build_shapes};
+use cgeocad_geom::mesh::Mesh;
+use cgeocad_geom::ops::transformed;
+use cgeocad_model_tree::{Bounds, Model, Options, Reading, fact_sizes, read};
+use cgeocad_openscad::Config;
+pub use cgeocad_openscad::shapes::cache_folder;
+use cgeocad_openscad::shapes::{CacheUse, build_shapes};
 use glam::Mat4;
 use std::path::Path;
 use std::sync::Arc;
@@ -44,8 +44,8 @@ pub fn read_tree(
     cancel: &Arc<AtomicBool>,
 ) -> Result<Tree> {
     let start = Instant::now();
-    let text = cocad_openscad::csg::tree_text(cfg, file, defines, cancel)?;
-    let base_dir = cocad_openscad::absolute(file)
+    let text = cgeocad_openscad::csg::tree_text(cfg, file, defines, cancel)?;
+    let base_dir = cgeocad_openscad::absolute(file)
         .ok()
         .and_then(|f| f.parent().map(|d| d.to_string_lossy().into_owned()))
         .unwrap_or_default();

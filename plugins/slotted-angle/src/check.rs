@@ -7,7 +7,7 @@ use crate::geometry::{
 use crate::marks::Angle;
 use crate::plan::piece_holes;
 use crate::profile::{HoleKind, Profile};
-use cocad_plugin_api::{Finding, Level};
+use cgeocad_plugin_api::{Finding, Level};
 use serde::{Deserialize, Serialize};
 
 /// The diameter of a frame bolt in mm that the check uses when the settings give none: an M8 thread.

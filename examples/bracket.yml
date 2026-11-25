@@ -1,12 +1,12 @@
-# yaml-language-server: $schema=https://cocad.cgeosoft.com/schema/model-1.json
-cocad: 1
+# yaml-language-server: $schema=https://cad.cgeosoft.com/schema/model-1.json
+cgeocad: 1
 title: Bracket
 description: >-
   An L bracket with slots, holes and a gusset. Use it to test overhangs, holes
   and bridges.
 author: cgeosoft
 license: MIT
-url: https://github.com/cgeosoft/cocad/blob/main/examples/bracket.scad
+url: https://github.com/cgeosoft/cgeocad/blob/main/examples/bracket.scad
 
 sets:
   Shelf bracket:

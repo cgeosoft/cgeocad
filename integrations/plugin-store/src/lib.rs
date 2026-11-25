@@ -3,14 +3,14 @@
 //!
 //! - [`index`]: the index file `plugins/index-1.json` of the website.
 //! - [`sign`]: the ed25519 signature check (minisign format).
-//! - [`package`]: the package file `<id>-<version>.cocad-plugin` (a zip file).
+//! - [`package`]: the package file `<id>-<version>.cgeocad-plugin` (a zip file).
 //! - [`store`]: install with the hash and signature check, the version folders, remove.
 //! - [`versions`]: the version for a project from its range and lock file, the update badge, accept for one
 //!   project, one step back.
 //! - [`scad_check`]: a SCAD library from the store uses only its own folder and the core.
 //! - [`permissions`]: the permissions of a plugin in plain words, for the install window.
 //! - [`local`]: an index of a local folder and the fetch callback.
-//! - [`cli`] and [`dev`]: the functions behind `cocad plugin list / install / update / remove / dev`.
+//! - [`cli`] and [`dev`]: the functions behind `cgeocad plugin list / install / update / remove / dev`.
 //!
 //! The network is a callback ([`local::Fetch`]), so that tests need no network. The store reads and writes only
 //! its own folder. Nothing here runs plugin code, and nothing installs a plugin when a file opens.

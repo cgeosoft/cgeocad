@@ -1,19 +1,19 @@
 [package]
-name = "cocad-plugin-host"
+name = "cgeocad-plugin-host"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
 
 [dependencies]
-cocad-plugin-api = { path = "../../libs/plugin-api" }
-cocad-model-tree = { path = "../../libs/model-tree" }
-cocad-parts-list = { path = "../../libs/parts-list" }
-cocad-drawing = { path = "../../libs/drawing" }
+cgeocad-plugin-api = { path = "../../libs/plugin-api" }
+cgeocad-model-tree = { path = "../../libs/model-tree" }
+cgeocad-parts-list = { path = "../../libs/parts-list" }
+cgeocad-drawing = { path = "../../libs/drawing" }
 # The builtin plugins. Only this crate may depend on `plugins/` (layer lint).
-cocad-plugin-slotted-angle = { path = "../../plugins/slotted-angle" }
-cocad-plugin-cabinet = { path = "../../plugins/cabinet" }
-cocad-plugin-sheet-cut = { path = "../../plugins/sheet-cut" }
-cocad-plugin-price-list = { path = "../../plugins/price-list" }
+cgeocad-plugin-slotted-angle = { path = "../../plugins/slotted-angle" }
+cgeocad-plugin-cabinet = { path = "../../plugins/cabinet" }
+cgeocad-plugin-sheet-cut = { path = "../../plugins/sheet-cut" }
+cgeocad-plugin-price-list = { path = "../../plugins/price-list" }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 serde_yaml_ng = "0.10"

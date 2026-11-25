@@ -109,7 +109,7 @@ impl PackageList {
 
 /// The file list of the package of `project`. `project_dir` is the folder
 /// of the project file on the disk, and `project_file` its file name, for
-/// example `room.cocad`. `libraries` are the SCAD library files that the
+/// example `room.cgeocad`. `libraries` are the SCAD library files that the
 /// models use.
 pub fn package_files(
     project: &Project,

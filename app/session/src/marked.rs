@@ -1,8 +1,8 @@
 //! The parts list, the checks and the units of a model with marks, and their
 //! JSON shapes for the MCP server.
 
-use cocad_model_tree::{Bounds, Fact, Finding, Level, Model, Unit};
-use cocad_parts_list::{Group, JoinedRow, Mark, groups, join, rows_from_marks};
+use cgeocad_model_tree::{Bounds, Fact, Finding, Level, Model, Unit};
+use cgeocad_parts_list::{Group, JoinedRow, Mark, groups, join, rows_from_marks};
 use serde_json::{Value as Json, json};
 
 /// The rows of the parts list of a model.
@@ -27,7 +27,7 @@ impl PartsList {
 }
 
 /// The marks of the facts for the parts list. `sizes` has the bounds of
-/// each fact (see `cocad_model_tree::fact_sizes`), or `None`.
+/// each fact (see `cgeocad_model_tree::fact_sizes`), or `None`.
 pub fn marks(model: &Model, sizes: &[Option<Bounds>]) -> Vec<Mark> {
     (model.facts.iter())
         .map(|f| Mark {
@@ -147,7 +147,7 @@ pub fn fact_and_inside(model: &Model, fact: u32) -> Vec<u32> {
 /// `get_parts_list`: `{ "rows": [ { "key", "label", "size", "qty", "make",
 /// "facts" } ] }`.
 pub fn parts_list_json(list: &PartsList) -> Json {
-    cocad_parts_list::to_json(&list.rows, None)
+    cgeocad_parts_list::to_json(&list.rows, None)
 }
 
 /// `get_checks`: `{ "findings": [ { "level", "code", "text", "facts" } ] }`.

@@ -2,12 +2,12 @@
 
 *Advanced topic. This page is for plugin authors and developers.*
 
-**State:** the app has the `wasm` loader (`integrations/plugin-wasm`) and installs packages from a local folder (`integrations/plugin-store`, `cocad plugin install`). The install window of the store and a download from the internet come later.
+**State:** the app has the `wasm` loader (`integrations/plugin-wasm`) and installs packages from a local folder (`integrations/plugin-store`, `cgeocad plugin install`). The install window of the store and a download from the internet come later.
 
-A CoCAD plugin is a Rust crate that implements the `Plugin` trait of `cocad-plugin-api`. The same source compiles two ways:
+A CgeoCAD plugin is a Rust crate that implements the `Plugin` trait of `cgeocad-plugin-api`. The same source compiles two ways:
 
-- As a Rust crate. CoCAD links it into the app (the `builtin` loader). Use this for fast debug and normal tests.
-- As a WebAssembly module. CoCAD runs it in a sandbox (the `wasm` loader). The store gives plugins in this form.
+- As a Rust crate. CgeoCAD links it into the app (the `builtin` loader). Use this for fast debug and normal tests.
+- As a WebAssembly module. CgeoCAD runs it in a sandbox (the `wasm` loader). The store gives plugins in this form.
 
 A plugin can also bring a SCAD library, data files and templates. A plugin with only a SCAD library needs no code (`runtime = "none"`).
 
@@ -18,21 +18,21 @@ plugins/<id>/
   plugin.toml          the manifest
   Cargo.toml           the plugin crate (pure, no WASM code)
   src/                 the Plugin implementation
-  scad/cocad/<id>.scad the SCAD library: use <cocad/<id>.scad>
+  scad/cgeocad/<id>.scad the SCAD library: use <cgeocad/<id>.scad>
   data/                data files of the manifest
   templates/           .scad files for the start page
   examples/            example models
   wasm/                a small cdylib crate for the module
 ```
 
-The crate of the plugin depends only on `cocad-plugin-api` and on other crates of `libs/`. It does no I/O. All access to the outside goes through the `Host` that each call gets: log, progress, store, shape meshes, OpenSCAD builds and fetch.
+The crate of the plugin depends only on `cgeocad-plugin-api` and on other crates of `libs/`. It does no I/O. All access to the outside goes through the `Host` that each call gets: log, progress, store, shape meshes, OpenSCAD builds and fetch.
 
 ## The WASM wrapper crate
 
 The folder `plugins/<id>/wasm/` has a crate of type `cdylib` with one line of code:
 
 ```rust
-cocad_plugin_sdk::export_plugin!(cocad_plugin_slotted_angle::SlottedAngle);
+cgeocad_plugin_sdk::export_plugin!(cgeocad_plugin_slotted_angle::SlottedAngle);
 ```
 
 The type must implement `Plugin` and `Default`. On other targets than `wasm32` the macro makes nothing, so `cargo test --workspace` builds the crate on the host.
@@ -45,7 +45,7 @@ scripts/build-plugins.sh                    # all plugins
 scripts/build-plugins.sh slotted-angle      # one plugin
 ```
 
-The script builds each wrapper crate for `wasm32-unknown-unknown` with the profile `plugin` (release, `opt-level = 3`, full LTO, strip) and `simd128` in `target/plugins/`. Then it writes the store package `dist/plugins/<id>-<version>.cocad-plugin`.
+The script builds each wrapper crate for `wasm32-unknown-unknown` with the profile `plugin` (release, `opt-level = 3`, full LTO, strip) and `simd128` in `target/plugins/`. Then it writes the store package `dist/plugins/<id>-<version>.cgeocad-plugin`.
 
 The package is a zip file:
 
@@ -63,31 +63,31 @@ Other paths are refused. The same files give the same bytes, so a package has a 
 
 ```bash
 scripts/make-plugin-index.sh                         # unsigned
-COCAD_PLUGIN_KEY=path/to/key scripts/make-plugin-index.sh
+CGEOCAD_PLUGIN_KEY=path/to/key scripts/make-plugin-index.sh
 ```
 
-The script writes `dist/plugins/index-1.json`. Each version has the contract version, the URL, the SHA-256, the size, the licence and the minisign signature. The JSON Schema is `https://cocad.cgeosoft.com/schema/plugin-index-1.json`. With `COCAD_PLUGIN_KEY`, the script signs each package with `minisign -S` first. The signing key is not in the repository.
+The script writes `dist/plugins/index-1.json`. Each version has the contract version, the URL, the SHA-256, the size, the licence and the minisign signature. The JSON Schema is `https://cad.cgeosoft.com/schema/plugin-index-1.json`. With `CGEOCAD_PLUGIN_KEY`, the script signs each package with `minisign -S` first. The signing key is not in the repository.
 
-CoCAD installs a package only when the SHA-256 and the signature agree with the index and the store key. A changed byte stops the install.
+CgeoCAD installs a package only when the SHA-256 and the signature agree with the index and the store key. A changed byte stops the install.
 
 ## Rules for a SCAD library from the store
 
 A library uses only its own folder and the core library:
 
-- `include` and `use` of `cocad/core.scad`, `cocad/core/...`, `cocad/<id>.scad`, `cocad/<id>/...` or a file of the package relative to the file.
+- `include` and `use` of `cgeocad/core.scad`, `cgeocad/core/...`, `cgeocad/<id>.scad`, `cgeocad/<id>/...` or a file of the package relative to the file.
 - `import` and `surface` of a file of the package relative to the file, with a plain text path.
 - No absolute paths, no `..`, no files of other plugins.
 
 Templates and examples are models of the user. They can use other plugins, but also without absolute paths and `..`.
 
-## Develop with `cocad plugin dev`
+## Develop with `cgeocad plugin dev`
 
 ```bash
-cocad plugin dev plugins/slotted-angle                          # the files and the SCAD warnings
-cocad plugin dev plugins/slotted-angle rack.scad --wasm FILE    # and the analysis of a model
+cgeocad plugin dev plugins/slotted-angle                          # the files and the SCAD warnings
+cgeocad plugin dev plugins/slotted-angle rack.scad --wasm FILE    # and the analysis of a model
 ```
 
-`cocad plugin dev FOLDER` reads a plugin folder with the layout of a package. The first call counts the files. Each later call tells the files that changed since the call before, and the findings of the SCAD check as warnings. A dev plugin has no signature check, because you chose the folder.
+`cgeocad plugin dev FOLDER` reads a plugin folder with the layout of a package. The first call counts the files. Each later call tells the files that changed since the call before, and the findings of the SCAD check as warnings. A dev plugin has no signature check, because you chose the folder.
 
 With a model file, the command runs the analysis of the plugin on the model one time and writes the rows and findings as JSON. The code is the module of `--wasm FILE` (for example the output of `scripts/build-plugins.sh`) or `FOLDER/plugin.wasm`. Without a module, the builtin code of the plugin id runs with the SCAD library and data of the folder. The model does not need to include the plugin: the command includes it for this run only and writes nothing to its `.yml`.
 
@@ -100,14 +100,14 @@ The module is a plain core module, not a WebAssembly component. Version 1 of the
 | Export | Type | What it does |
 |---|---|---|
 | `memory` | memory | The linear memory |
-| `cocad_abi` | `() -> i32` | Gives 1 |
-| `cocad_alloc` | `(len) -> ptr` | Gives a buffer. 0: no memory |
-| `cocad_free` | `(ptr, len)` | Releases a buffer |
-| `cocad_call` | `(op, ptr, len) -> i64` | Runs one function of the contract |
+| `cgeocad_abi` | `() -> i32` | Gives 1 |
+| `cgeocad_alloc` | `(len) -> ptr` | Gives a buffer. 0: no memory |
+| `cgeocad_free` | `(ptr, len)` | Releases a buffer |
+| `cgeocad_call` | `(op, ptr, len) -> i64` | Runs one function of the contract |
 
-The ops are 1 `describe`, 2 `analyze`, 3 `panel`, 4 `event`, 5 `act` and 6 `document`. The input is JSON: `{}`, `{ "facts", "settings" }`, `{ "id", "state" }`, `{ "id", "event", "state" }` or `{ "id", "input" }`. The result of `cocad_call` is the pointer (high 32 bits) and the length (low 32 bits) of the reply. The reply starts with a tag byte: 0 and the JSON value, or 1 and the JSON of a failure `{ "code", "text" }`.
+The ops are 1 `describe`, 2 `analyze`, 3 `panel`, 4 `event`, 5 `act` and 6 `document`. The input is JSON: `{}`, `{ "facts", "settings" }`, `{ "id", "state" }`, `{ "id", "event", "state" }` or `{ "id", "input" }`. The result of `cgeocad_call` is the pointer (high 32 bits) and the length (low 32 bits) of the reply. The reply starts with a tag byte: 0 and the JSON value, or 1 and the JSON of a failure `{ "code", "text" }`.
 
-The imports of the module `cocad` are the host functions of the contract: `log`, `progress`, `store_get`, `store_set`, `shape_mesh`, `build_scad` and `fetch`. The JSON shapes are those of the serde types of `cocad-plugin-api`. Thus the WIT file `libs/plugin-api/wit/cocad-plugin.wit` stays the description of the contract.
+The imports of the module `cgeocad` are the host functions of the contract: `log`, `progress`, `store_get`, `store_set`, `shape_mesh`, `build_scad` and `fetch`. The JSON shapes are those of the serde types of `cgeocad-plugin-api`. Thus the WIT file `libs/plugin-api/wit/cgeocad-plugin.wit` stays the description of the contract.
 
 The SDK makes all of this. A plugin author writes only the `Plugin` implementation.
 
@@ -128,4 +128,4 @@ A trap, a timeout or too much memory stops only that instance of the plugin. The
 
 ## Tests
 
-The test suite of CoCAD is private. It builds the modules of the plugins of this repository and compares them with the builtin plugins: the JSON of all functions must be equal. Test your own plugin as a normal Rust crate, with `cargo test` on the host. `cocad plugin dev FOLDER FILE.scad --wasm FILE` runs the analysis of your module on a model.
+The test suite of CgeoCAD is private. It builds the modules of the plugins of this repository and compares them with the builtin plugins: the JSON of all functions must be equal. Test your own plugin as a normal Rust crate, with `cargo test` on the host. `cgeocad plugin dev FOLDER FILE.scad --wasm FILE` runs the analysis of your module on a model.

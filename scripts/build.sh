@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds CoCAD.
+# Builds CgeoCAD.
 #
 # Usage: scripts/build.sh [--debug] [--no-test]
 #   --debug    debug build (default: release)
@@ -39,5 +39,5 @@ else
     cargo build --locked
 fi
 
-bin="target/$profile/cocad"
+bin="target/$profile/cgeocad"
 echo "Built $bin ($(du -h "$bin" | cut -f1))"

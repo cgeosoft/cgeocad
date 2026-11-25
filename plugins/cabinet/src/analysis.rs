@@ -1,7 +1,7 @@
 //! The analysis of the cabinet marks: clearance, travel, hardware rows and findings.
 
 use crate::marks::{self, Fill, HINGE_KEY, Marks, counted, hinges_for, pull_depth};
-use cocad_plugin_api::{Analysis, Fact, Finding, Level, Make, PartRow};
+use cgeocad_plugin_api::{Analysis, Fact, Finding, Level, Make, PartRow};
 use serde_json::Value;
 
 /// The free length that a slide needs behind it in the carcass, in mm (`extra` of the slide data).

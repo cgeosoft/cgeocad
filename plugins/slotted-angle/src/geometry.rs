@@ -3,7 +3,7 @@
 //! In its own frame, an angle has its corner line along +x from the cut. Flange 0 lies in the x-y plane
 //! (`0..L` x `0..flange` x `0..thickness`), with its holes through z. Flange 1 lies in the x-z plane
 //! (`0..L` x `0..thickness` x `0..flange`), with its holes through y. Hole `k` is at `k * step` from the cut, at
-//! `hole_line` from the corner line. This is the frame of `cocad_slotted_angle(units)`.
+//! `hole_line` from the corner line. This is the frame of `cgeocad_slotted_angle(units)`.
 
 use crate::marks::Angle;
 use crate::plan::piece_holes;

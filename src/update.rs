@@ -2,20 +2,20 @@
 //!
 //! The app does not download or install a release. The user gets a link to the
 //! download section of the website. Only the window checks: the CLI and the
-//! `cocad mcp` process do not. A debug build does not check, unless it has a
+//! `cgeocad mcp` process do not. A debug build does not check, unless it has a
 //! test address.
 
-pub use cocad_http::update::{Release, Version};
+pub use cgeocad_http::update::{Release, Version};
 
-use cocad_http::update::{RELEASES_URL, fetch, parse_releases, to_show};
+use cgeocad_http::update::{RELEASES_URL, fetch, parse_releases, to_show};
 use eframe::egui;
 use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
 /// Only for tests against a local server.
-const TEST_URL: Option<&str> = option_env!("COCAD_RELEASES_URL");
-pub const DOWNLOAD_URL: &str = "https://cocad.cgeosoft.com/#downloads";
+const TEST_URL: Option<&str> = option_env!("CGEOCAD_RELEASES_URL");
+pub const DOWNLOAD_URL: &str = "https://cad.cgeosoft.com/#downloads";
 /// A window that stays open checks again after this time.
 const INTERVAL: Duration = Duration::from_secs(60 * 60);
 
@@ -91,7 +91,7 @@ impl Checker {
         self.job = Some(rx);
         let ctx = ctx.clone();
         std::thread::spawn(move || {
-            let list = fetch(url, concat!("cocad/", env!("CARGO_PKG_VERSION")))
+            let list = fetch(url, concat!("cgeocad/", env!("CARGO_PKG_VERSION")))
                 .ok()
                 .map(|json| parse_releases(&json));
             let _ = tx.send(list);

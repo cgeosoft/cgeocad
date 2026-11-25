@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 [ -f suite/Cargo.toml ] || { echo "The showcase tests are in the private test suite." >&2; exit 2; }
-COCAD_SHOWCASE_OUT="$work/stl" cargo test --quiet --features suite showcase -- --ignored --test-threads=1
+CGEOCAD_SHOWCASE_OUT="$work/stl" cargo test --quiet --features suite showcase -- --ignored --test-threads=1
 python3 -I scripts/showcase-shots.py "$work/stl" "$work/out"
 mkdir -p assets/guide
 for f in "$work"/out/*.png; do

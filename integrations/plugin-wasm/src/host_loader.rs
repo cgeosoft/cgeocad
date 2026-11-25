@@ -1,14 +1,14 @@
 //! The `wasm` loader of the plugin host: it reads `plugin.wasm` of a package and makes a [`crate::WasmPlugin`].
 
 use crate::loader::{Loader, Options};
-use cocad_plugin_api::{Failure, Runtime};
-use cocad_plugin_host::{Package, PluginBox};
+use cgeocad_plugin_api::{Failure, Runtime};
+use cgeocad_plugin_host::{Package, PluginBox};
 use std::sync::OnceLock;
 
-/// The [`cocad_plugin_host::Loader`] of the runtime `wasm`.
+/// The [`cgeocad_plugin_host::Loader`] of the runtime `wasm`.
 ///
 /// It makes the engine and the ticker thread on the first `load`, so a session that uses no WASM plugin pays
-/// nothing. All hosts of the app can share one `HostLoader` (see `cocad_plugin_host::register_loader`): then they
+/// nothing. All hosts of the app can share one `HostLoader` (see `cgeocad_plugin_host::register_loader`): then they
 /// share the engine and the compiled modules.
 pub struct HostLoader {
     options: Options,
@@ -37,7 +37,7 @@ impl HostLoader {
     }
 }
 
-impl cocad_plugin_host::Loader for HostLoader {
+impl cgeocad_plugin_host::Loader for HostLoader {
     fn runtime(&self) -> Runtime {
         Runtime::Wasm
     }

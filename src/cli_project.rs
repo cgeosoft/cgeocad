@@ -1,6 +1,6 @@
 //! The project commands of the command line:
-//! `cocad project new / add / check`, and `parts-list`, `checks` and
-//! `export` for a `.cocad` file. They call `cocad_session::project`.
+//! `cgeocad project new / add / check`, and `parts-list`, `checks` and
+//! `export` for a `.cgeocad` file. They call `cgeocad_session::project`.
 //!
 //! The plugins of a project are included only with
 //! `--include-plugins`. Without it, a model that uses a plugin library does
@@ -8,30 +8,30 @@
 
 use crate::{openscad, params};
 use anyhow::{Context, Result, bail};
-use cocad_model_tree::Level;
-use cocad_scene::ops::Op;
-use cocad_scene::{Object, Place, Source};
-use cocad_session::marked::level_name;
-use cocad_session::project::ProjectSession;
+use cgeocad_model_tree::Level;
+use cgeocad_scene::ops::Op;
+use cgeocad_scene::{Object, Place, Source};
+use cgeocad_session::marked::level_name;
+use cgeocad_session::project::ProjectSession;
 use serde_json::{Value as Json, json};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
 pub const USAGE: &str = "Project commands:
-  cocad project new FILE.cocad [--title T]
+  cgeocad project new FILE.cgeocad [--title T]
                               Write a new empty project with one scene
-  cocad project add FILE.cocad SOURCE [--id ID] [--name N] [--at x,y,z] [--turn x,y,z]
+  cgeocad project add FILE.cgeocad SOURCE [--id ID] [--name N] [--at x,y,z] [--turn x,y,z]
                     [--set NAME] [--material M] [-D name=value]...
                               Add an object and show it in the first scene.
                               SOURCE is a .scad, .stl or .3mf file, or box:WxDxH
-  cocad project check FILE.cocad
+  cgeocad project check FILE.cgeocad
                               Read the project, find its files, check the lock file.
                               The exit code is 1 when a problem is found
-  cocad parts-list FILE.cocad [--scene ID] [--csv] [--include-plugins]
-  cocad checks FILE.cocad [--scene ID] [--include-plugins]
+  cgeocad parts-list FILE.cgeocad [--scene ID] [--csv] [--include-plugins]
+  cgeocad checks FILE.cgeocad [--scene ID] [--include-plugins]
                               The exit code is 1 when a check is a warning
-  cocad export FILE.cocad -o OUT.glb|OUT.zip [--scene ID] [--include-plugins]
+  cgeocad export FILE.cgeocad -o OUT.glb|OUT.zip [--scene ID] [--include-plugins]
                               OUT.glb: the visible scene with materials (GLB).
                               OUT.zip: the project folder as one package
 
@@ -41,7 +41,7 @@ pub const USAGE: &str = "Project commands:
 ";
 
 fn is_project(a: &str) -> bool {
-    a.to_ascii_lowercase().ends_with(".cocad")
+    a.to_ascii_lowercase().ends_with(".cgeocad")
 }
 
 /// True when the arguments are a project command.
@@ -110,7 +110,7 @@ fn common(args: &[String]) -> Result<Common> {
         }
     }
     if c.file.as_os_str().is_empty() {
-        bail!("missing FILE.cocad\n\n{USAGE}");
+        bail!("missing FILE.cgeocad\n\n{USAGE}");
     }
     Ok(c)
 }
@@ -149,9 +149,9 @@ fn cmd_new(args: &[String]) -> Result<()> {
             s => file = Some(PathBuf::from(s)),
         }
     }
-    let file = file.context("missing FILE.cocad")?;
+    let file = file.context("missing FILE.cgeocad")?;
     if !is_project(&file.to_string_lossy()) {
-        bail!("the project file must end in .cocad");
+        bail!("the project file must end in .cgeocad");
     }
     if file.exists() {
         bail!("{} exists already", file.display());
@@ -218,7 +218,7 @@ fn cmd_add(args: &[String]) -> Result<()> {
         }
     }
     let [file, source] = positional.as_slice() else {
-        bail!("usage: cocad project add FILE.cocad SOURCE [options]\n\n{USAGE}");
+        bail!("usage: cgeocad project add FILE.cgeocad SOURCE [options]\n\n{USAGE}");
     };
     let mut s = ProjectSession::open(Path::new(file))?;
     let (src, scad) = if let Some(size) = source.strip_prefix("box:") {
@@ -276,7 +276,7 @@ fn cmd_add(args: &[String]) -> Result<()> {
 
 fn cmd_check(args: &[String]) -> Result<()> {
     let c = common(args)?;
-    let r = cocad_session::project_check::check_project(&c.file);
+    let r = cgeocad_session::project_check::check_project(&c.file);
     for l in &r.lines {
         println!("{l}");
     }
@@ -296,9 +296,9 @@ fn cmd_parts_list(args: &[String]) -> Result<()> {
         eprintln!("note: {n}");
     }
     if c.csv {
-        print!("{}", cocad_parts_list::to_csv(&list.rows));
+        print!("{}", cgeocad_parts_list::to_csv(&list.rows));
     } else {
-        print!("{}", cocad_parts_list::to_markdown(&list.rows, None, ""));
+        print!("{}", cgeocad_parts_list::to_markdown(&list.rows, None, ""));
     }
     Ok(())
 }
@@ -313,7 +313,7 @@ fn cmd_checks(args: &[String]) -> Result<()> {
     checks.extend(
         compare
             .iter()
-            .map(|n| cocad_session::project_results::ProjectCheck {
+            .map(|n| cgeocad_session::project_results::ProjectCheck {
                 object: n.object.clone(),
                 source: "project".into(),
                 finding: n.finding(),

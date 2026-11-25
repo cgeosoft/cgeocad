@@ -1,7 +1,7 @@
 //! The builds of the part parameter: each value of the list on its own.
-//! The parameter and its list are in `cocad_params::part_param`.
+//! The parameter and its list are in `cgeocad_params::part_param`.
 
-pub use cocad_params::part_param::*;
+pub use cgeocad_params::part_param::*;
 
 use crate::openscad::{self, Config};
 use crate::params::{self, Param, Value};
@@ -38,7 +38,7 @@ struct Run {
 
 /// Builds each value of the list on its own, in parallel. A value whose
 /// solids touch, for example four segments of one board, gives one solid.
-/// So CoCAD also applies the module split to the CSG tree of each value.
+/// So CgeoCAD also applies the module split to the CSG tree of each value.
 /// When the pieces give more solids than the build of the value, the
 /// pieces are the parts, else the build is. Each part has the label as its
 /// name and the color of its value. A value without 3D geometry gives no

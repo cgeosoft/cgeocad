@@ -9,10 +9,10 @@
 //! - Include ([`include_states`]): which plugins a model uses and includes. Pure functions.
 //! - Library path ([`write_libraries`]): the SCAD files of the included plugins in a folder for
 //!   `OPENSCADPATH`.
-//! - [`Services`]: the [`cocad_plugin_api::Host`] functions, with a [`Store`] and the [`Callbacks`] of the app.
+//! - [`Services`]: the [`cgeocad_plugin_api::Host`] functions, with a [`Store`] and the [`Callbacks`] of the app.
 //! - Facts ([`facts_from_model`], [`route`]), the [`AnalysisCache`], the merge of rows, findings and overlays
 //!   ([`merge`]).
-//! - Settings ([`resolve`]) in the order of priority (see `cocad_scene::resolve`), and the `$cocad_settings` entries.
+//! - Settings ([`resolve`]) in the order of priority (see `cgeocad_scene::resolve`), and the `$cgeocad_settings` entries.
 //! - [`PluginHost`]: actions, panels, documents ([`write_pages`]) and templates.
 //! - Setup ([`register_loader`], [`register_package_source`]): the `wasm` loader and the installed packages
 //!   that the app adds to each host.
@@ -65,4 +65,4 @@ pub use types::{
 };
 
 /// The plugin API that the host speaks.
-pub use cocad_plugin_api as api;
+pub use cgeocad_plugin_api as api;

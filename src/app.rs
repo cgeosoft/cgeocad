@@ -134,7 +134,7 @@ const VIEWS: [(&str, f32, f32); 4] = [
     ("Right", 0.0, 0.0),
 ];
 
-const REPO: &str = "https://github.com/cgeosoft/cocad";
+const REPO: &str = "https://github.com/cgeosoft/cgeocad";
 
 const SHORTCUTS: [(&str, &str); 17] = [
     ("Ctrl+N", "New model"),
@@ -436,7 +436,7 @@ pub struct App {
     cfg_edit: Option<AppSettings>,
     settings_page: SettingsPage,
     /// The OpenSCAD binary and its probe, while it has no Manifold
-    /// backend. The window then shows a notice and CoCAD does not build.
+    /// backend. The window then shows a notice and CgeoCAD does not build.
     no_manifold: Option<(String, openscad::Probe)>,
     /// The 3D view, the thumbnails and the GPU path tracer on the device
     /// of the window.
@@ -900,7 +900,7 @@ impl App {
         let Some(file) = self.file.clone() else {
             return;
         };
-        // CoCAD needs Manifold. The notice tells how to get it.
+        // CgeoCAD needs Manifold. The notice tells how to get it.
         if self.no_manifold.is_some() {
             return;
         }
@@ -1612,8 +1612,8 @@ impl App {
                 ui.heading("Your privacy");
                 ui.add_space(6.0);
                 ui.label(
-                    "CoCAD can send two kinds of data. Both are optional. Each one stays \
-                     off until you select it. CoCAD never sends your models, file names or \
+                    "CgeoCAD can send two kinds of data. Both are optional. Each one stays \
+                     off until you select it. CgeoCAD never sends your models, file names or \
                      parameter values.",
                 );
                 if prompt.source == Source::UpdatePrompt {
@@ -1656,7 +1656,7 @@ impl App {
     }
 
     /// The notice when the OpenSCAD binary has no Manifold backend: what
-    /// CoCAD found and how to get a development snapshot. CoCAD does not
+    /// CgeoCAD found and how to get a development snapshot. CgeoCAD does not
     /// build while it shows. It waits while the Settings window is open.
     fn openscad_notice(&mut self, ctx: &egui::Context) {
         let Some((binary, probe)) = self.no_manifold.clone() else {
@@ -1675,12 +1675,12 @@ impl App {
             .frame(frame)
             .show(ctx, |ui| {
                 ui.set_width(520.0);
-                ui.heading("CoCAD needs OpenSCAD with Manifold");
+                ui.heading("CgeoCAD needs OpenSCAD with Manifold");
                 ui.add_space(6.0);
                 ui.label(
-                    "CoCAD builds the models with the Manifold backend of OpenSCAD. The \
+                    "CgeoCAD builds the models with the Manifold backend of OpenSCAD. The \
                      development snapshots (nightly builds) of OpenSCAD have it. The release \
-                     2021.01 does not. CoCAD does not build a model until it finds a snapshot.",
+                     2021.01 does not. CgeoCAD does not build a model until it finds a snapshot.",
                 );
                 ui.add_space(8.0);
                 let found = if probe.version == "not found" {
@@ -1776,7 +1776,7 @@ impl App {
                     ui.horizontal(|ui| {
                         ui.vertical(|ui| {
                             ui.spacing_mut().item_spacing.y = 2.0;
-                            let title = format!("CoCAD {latest} is available");
+                            let title = format!("CgeoCAD {latest} is available");
                             ui.add(egui::Label::new(title).selectable(false));
                             let hint = ui::dim("Click to see the changes").size(12.5);
                             ui.add(egui::Label::new(hint).selectable(false));
@@ -1862,7 +1862,7 @@ impl App {
 
     fn about_window(&mut self, ctx: &egui::Context) {
         let mut open = self.show_about;
-        egui::Window::new("About CoCAD")
+        egui::Window::new("About CgeoCAD")
             .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
             .open(&mut open)
             .collapsible(false)
@@ -2040,7 +2040,7 @@ impl App {
         let can_export = self.can_export();
         let plate_ok = can_export && parts_ready && copies != Some(0);
         let why = if !parts_ready {
-            "CoCAD is still finding the parts"
+            "CgeoCAD is still finding the parts"
         } else if copies == Some(0) {
             "No part is on the plate"
         } else {
@@ -3948,7 +3948,7 @@ fn sets_settings(ui: &mut egui::Ui, edit: &mut AppSettings) {
     );
     ui.add_space(8.0);
     ui.label(ui::dim(
-        "When you open a model, CoCAD loads the set that you used last, else the first set. \
+        "When you open a model, CgeoCAD loads the set that you used last, else the first set. \
          The sets are in <model>.yml next to the model.",
     ));
 }
@@ -3995,7 +3995,7 @@ fn update_settings(ui: &mut egui::Ui, edit: &mut AppSettings) {
         ui,
         "Check for new versions",
         "Asks GitHub for the list of releases when the window opens and each hour after that. \
-         GitHub sees your IP address and the app version. CoCAD does not install anything.",
+         GitHub sees your IP address and the app version. CgeoCAD does not install anything.",
         &mut edit.update_check,
     );
 }
@@ -4061,7 +4061,7 @@ fn openscad_settings(ui: &mut egui::Ui, edit: &mut AppSettings, probe: &Option<o
     if probe.as_ref().is_some_and(|p| !p.manifold) {
         ui.label(
             RichText::new(
-                "This binary has no Manifold backend. CoCAD needs an OpenSCAD development \
+                "This binary has no Manifold backend. CgeoCAD needs an OpenSCAD development \
                  snapshot.",
             )
             .size(12.5)
@@ -4073,13 +4073,13 @@ fn openscad_settings(ui: &mut egui::Ui, edit: &mut AppSettings, probe: &Option<o
         );
     } else {
         ui.label(ui::dim(
-            "CoCAD builds with the Manifold backend. It adds --backend=manifold.",
+            "CgeoCAD builds with the Manifold backend. It adds --backend=manifold.",
         ));
     }
     if openscad::cgal_arg(&edit.args) {
         ui.label(
             RichText::new(
-                "--backend=cgal turns off Manifold. Builds are much slower, and CoCAD needs \
+                "--backend=cgal turns off Manifold. Builds are much slower, and CgeoCAD needs \
                  Manifold.",
             )
             .size(12.5)
@@ -4100,9 +4100,9 @@ const ERRORS_NOTE: &str = "Send a crash report when the app fails. A report hold
     and no error message.";
 const VENDOR_NOTE: &str = "PostHog receives this data for us. It sees your IP address and does \
     not store it.";
-const UPDATE_NOTE: &str = "The Privacy Notice changed, so CoCAD asks you again. CoCAD now asks \
+const UPDATE_NOTE: &str = "The Privacy Notice changed, so CgeoCAD asks you again. CgeoCAD now asks \
     GitHub for new versions. GitHub sees your IP address and the app version. You can turn this \
-    off in File > Settings > Updates. Version 0.3.2 also changed the error report. CoCAD sends no \
+    off in File > Settings > Updates. Version 0.3.2 also changed the error report. CgeoCAD sends no \
     analytics and no error reports until you save your choice.";
 
 /// The ID that a deletion request needs, with Copy and Reset.
@@ -4110,7 +4110,7 @@ fn install_id_row(ui: &mut egui::Ui, p: &mut PrivacyEdit) {
     ui.label("Install ID");
     let Some(id) = p.id.clone() else {
         ui.label(ui::dim(
-            "None yet. CoCAD makes one when it sends the first event.",
+            "None yet. CgeoCAD makes one when it sends the first event.",
         ));
         return;
     };
@@ -4196,10 +4196,10 @@ impl eframe::App for App {
         self.shortcuts(ctx);
         let title = match &self.file {
             Some(f) => format!(
-                "CoCAD · {}",
+                "CgeoCAD · {}",
                 f.file_name().unwrap_or_default().to_string_lossy()
             ),
-            None => "CoCAD".into(),
+            None => "CgeoCAD".into(),
         };
         if title != self.title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));

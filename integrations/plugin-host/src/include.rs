@@ -1,6 +1,6 @@
 //! Which plugins a model uses, and which of them it includes.
 //!
-//! A model uses a plugin when its source has `use <cocad/NAME.scad>` or `include <cocad/NAME.scad>`. It
+//! A model uses a plugin when its source has `use <cgeocad/NAME.scad>` or `include <cgeocad/NAME.scad>`. It
 //! includes a plugin when its `.yml` lists it under `plugins:` with a version. Opening a file never includes
 //! a plugin by itself: these functions only tell the state. The app shows the notice, and on a click it writes
 //! the version into the `.yml` with [`include_plugin`].
@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 /// The plugins of a model `.yml`: id and exact version.
 pub type Included = BTreeMap<String, String>;
 
-/// The names `NAME` of `use <cocad/NAME.scad>` and `include <cocad/NAME.scad>` in an OpenSCAD source, in the
+/// The names `NAME` of `use <cgeocad/NAME.scad>` and `include <cgeocad/NAME.scad>` in an OpenSCAD source, in the
 /// order of the text, each one time. `core` is not in the list: it is not a plugin. Comments do not count.
 pub fn used_libraries(source: &str) -> Vec<String> {
     let text = strip_comments(source);
@@ -32,7 +32,7 @@ pub fn used_libraries(source: &str) -> Vec<String> {
             let Some(end) = a.find('>') else { continue };
             let path = a[..end].trim().replace('\\', "/");
             let Some(name) = path
-                .strip_prefix("cocad/")
+                .strip_prefix("cgeocad/")
                 .and_then(|p| p.strip_suffix(".scad"))
             else {
                 continue;
@@ -43,7 +43,10 @@ pub fn used_libraries(source: &str) -> Vec<String> {
         }
     }
     // The order of the text.
-    let pos = |n: &String| text.find(&format!("cocad/{n}.scad")).unwrap_or(usize::MAX);
+    let pos = |n: &String| {
+        text.find(&format!("cgeocad/{n}.scad"))
+            .unwrap_or(usize::MAX)
+    };
     out.sort_by_key(pos);
     out.dedup();
     out

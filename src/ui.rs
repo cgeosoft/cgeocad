@@ -653,7 +653,7 @@ pub fn split_button(
 /// Borderless icon-ish button for toolbars.
 /// A color with alpha, premultiplied in linear space as in egui 0.31.
 /// `Color32::from_rgba_unmultiplied` of egui 0.37 multiplies the gamma
-/// values, which gives a fainter tint than CoCAD 0.8 had.
+/// values, which gives a fainter tint than CgeoCAD 0.8 had.
 fn tint(r: u8, g: u8, b: u8, a: u8) -> Color32 {
     use egui::ecolor::{gamma_u8_from_linear_f32, linear_f32_from_gamma_u8};
     let k = a as f32 / 255.0;
@@ -688,7 +688,7 @@ pub fn glass_group<R>(
         })
 }
 
-/// The CoCAD mark, as in packaging/cocad.svg without the tile: a cube with a
+/// The CgeoCAD mark, as in packaging/cgeocad.svg without the tile: a cube with a
 /// teardrop hole, tip up, in the left face. The teardrop is the hole shape
 /// that prints without support (Optimize tab).
 pub fn paint_app_mark(p: &egui::Painter, rect: egui::Rect) {

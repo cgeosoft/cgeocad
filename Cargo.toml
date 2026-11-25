@@ -1,11 +1,11 @@
 [package]
-name = "cocad"
+name = "cgeocad"
 version = "0.9.0-dev.1"
 edition = "2024"
 description = "OpenSCAD model viewer with Customizer parameters, STL/3MF/STEP export, slice preview and photo renders"
 authors = ["Christos Georgiou <christos@cgeosoft.com>"]
 license = "MIT"
-repository = "https://github.com/cgeosoft/cocad"
+repository = "https://github.com/cgeosoft/cgeocad"
 readme = "README.md"
 keywords = ["openscad", "3d-printing", "cad", "viewer", "slicer"]
 categories = ["graphics", "visualization"]
@@ -49,26 +49,26 @@ suite = []
 # The `wasm` loader of plugins (wasmtime with its compiler). On by default. The macOS check from Linux needs
 # `--no-default-features`, because wasmtime builds a C file that needs the macOS SDK.
 default = ["wasm"]
-wasm = ["dep:cocad-plugin-wasm"]
+wasm = ["dep:cgeocad-plugin-wasm"]
 
 [dependencies]
-cocad-export = { path = "libs/export" }
-cocad-geom = { path = "libs/geom" }
-cocad-http = { path = "integrations/http" }
-cocad-model-tree = { path = "libs/model-tree" }
-cocad-openscad = { path = "integrations/openscad" }
-cocad-params = { path = "libs/params" }
-cocad-plugin-api = { path = "libs/plugin-api" }
-cocad-plugin-host = { path = "integrations/plugin-host" }
-cocad-plugin-sdk = { path = "libs/plugin-sdk" }
-cocad-plugin-store = { path = "integrations/plugin-store" }
-cocad-plugin-wasm = { path = "integrations/plugin-wasm", optional = true }
-cocad-drawing = { path = "libs/drawing" }
-cocad-parts-list = { path = "libs/parts-list" }
-cocad-scene = { path = "libs/scene" }
-cocad-session = { path = "app/session" }
-cocad-store = { path = "integrations/store" }
-cocad-sys-gpu = { path = "sys-gpu" }
+cgeocad-export = { path = "libs/export" }
+cgeocad-geom = { path = "libs/geom" }
+cgeocad-http = { path = "integrations/http" }
+cgeocad-model-tree = { path = "libs/model-tree" }
+cgeocad-openscad = { path = "integrations/openscad" }
+cgeocad-params = { path = "libs/params" }
+cgeocad-plugin-api = { path = "libs/plugin-api" }
+cgeocad-plugin-host = { path = "integrations/plugin-host" }
+cgeocad-plugin-sdk = { path = "libs/plugin-sdk" }
+cgeocad-plugin-store = { path = "integrations/plugin-store" }
+cgeocad-plugin-wasm = { path = "integrations/plugin-wasm", optional = true }
+cgeocad-drawing = { path = "libs/drawing" }
+cgeocad-parts-list = { path = "libs/parts-list" }
+cgeocad-scene = { path = "libs/scene" }
+cgeocad-session = { path = "app/session" }
+cgeocad-store = { path = "integrations/store" }
+cgeocad-sys-gpu = { path = "sys-gpu" }
 anyhow = "1"
 bytemuck = { version = "1.25.2", features = ["derive"] }
 eframe = { version = "0.37", default-features = false, features = ["wgpu_no_default_features", "default_fonts", "clipboard", "links", "x11", "wayland", "persistence"] }
