@@ -100,6 +100,11 @@ impl App {
         let Some(file) = self.file.clone() else {
             return;
         };
+        // The file has the line: the unknown module is of a library that is
+        // not on the path, for example of a plugin that is not included.
+        if std::fs::read_to_string(&file).is_ok_and(|s| with_core_use(&s).is_none()) {
+            return;
+        }
         let mut add = false;
         ui::card(ui, |ui| {
             ui.label(RichText::new("CoCAD library").strong());
