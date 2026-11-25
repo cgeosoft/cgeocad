@@ -53,7 +53,7 @@ Usage analytics and error reports are optional. Each stays off until you accept 
 
 ## Build
 
-Requirements: Rust (stable, 1.85 or later) and an OpenSCAD development snapshot.
+Requirements: Rust (stable, 1.97 or later) and an OpenSCAD development snapshot.
 
 ```bash
 cargo run --release -- examples/demo-box.scad

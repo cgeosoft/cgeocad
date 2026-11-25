@@ -2,7 +2,7 @@
 
 *Advanced topic. This page is for plugin authors and developers.*
 
-**State:** the SDK (`libs/plugin-sdk`), the `wasm` loader (`integrations/plugin-wasm`) and the store logic (`integrations/plugin-store`) are in the repository with tests. The app does not use them yet. The window, the store window and the commands `cocad plugin ...` come later in phase 5.
+**State:** the app has the `wasm` loader (`integrations/plugin-wasm`) and installs packages from a local folder (`integrations/plugin-store`, `cocad plugin install`). The install window of the store and a download from the internet come later.
 
 A CoCAD plugin is a Rust crate that implements the `Plugin` trait of `cocad-plugin-api`. The same source compiles two ways:
 
@@ -45,7 +45,7 @@ scripts/build-plugins.sh                    # all plugins
 scripts/build-plugins.sh slotted-angle      # one plugin
 ```
 
-The script builds each wrapper crate for `wasm32-unknown-unknown` with the profile `plugin` (release, `opt-level = "s"`, full LTO, strip) in `target/plugins/`. Then it writes the store package `dist/plugins/<id>-<version>.cocad-plugin`.
+The script builds each wrapper crate for `wasm32-unknown-unknown` with the profile `plugin` (release, `opt-level = 3`, full LTO, strip) and `simd128` in `target/plugins/`. Then it writes the store package `dist/plugins/<id>-<version>.cocad-plugin`.
 
 The package is a zip file:
 
@@ -82,7 +82,16 @@ Templates and examples are models of the user. They can use other plugins, but a
 
 ## Develop with `cocad plugin dev`
 
-`cocad plugin dev <folder>` (planned) loads a plugin from a folder with the layout of a package and loads it again after each change. Put the module at `<folder>/plugin.wasm`, or give the file of `scripts/build-plugins.sh`. A dev plugin has no signature check, because you chose the folder. The SCAD check shows its findings as warnings.
+```bash
+cocad plugin dev plugins/slotted-angle                          # the files and the SCAD warnings
+cocad plugin dev plugins/slotted-angle rack.scad --wasm FILE    # and the analysis of a model
+```
+
+`cocad plugin dev FOLDER` reads a plugin folder with the layout of a package. The first call counts the files. Each later call tells the files that changed since the call before, and the findings of the SCAD check as warnings. A dev plugin has no signature check, because you chose the folder.
+
+With a model file, the command runs the analysis of the plugin on the model one time and writes the rows and findings as JSON. The code is the module of `--wasm FILE` (for example the output of `scripts/build-plugins.sh`) or `FOLDER/plugin.wasm`. Without a module, the builtin code of the plugin id runs with the SCAD library and data of the folder. The model does not need to include the plugin: the command includes it for this run only and writes nothing to its `.yml`.
+
+A reload in the window after each change comes later.
 
 ## The guest ABI
 

@@ -25,7 +25,11 @@ The names before 0.7, `--slice` and `--photo`, also work.
 | `cocad photo FILE.scad -o OUT.png` | Make a path traced photo from the iso view. It uses all CPU cores, not the GPU. |
 | `cocad parts-list FILE.scad` | Write the [parts list](Parts-list) of a model with the [CoCAD library](Library): the amounts in the groups buy, cut, print and own, as Markdown. With `--csv`, as a CSV table. With `--mode net` or `--mode buy`, the rows with their [prices](Prices) and the total. A row without a price does not count as 0: the last line gives their number. |
 | `cocad checks FILE.scad` | Write the checks of the model, one on each line. The exit code is 1 when a check is a warning. |
-| `cocad plugin list` | List the [plugins](Plugins) of CoCAD |
+| `cocad plugin list [FILE.scad]` | List the builtin and the installed [plugins](Plugins) with their versions. With a file: the version of each plugin that the model uses. |
+| `cocad plugin install PACKAGE\|ID --index FOLDER\|FILE [--key FILE]` | Install a plugin package from a local index or folder ([installed plugins](Plugins#installed-plugins)). It checks the SHA-256, the signature, the contract version and the SCAD library. `ID@^0.2` gives a range. Without `--key`, the key is `plugin-key.pub` in the settings folder. It changes no model. |
+| `cocad plugin update [ID] FILE.scad [--back]` | Use the newest version that CoCAD has for this model only, or go one version back. Without `ID`: all plugins of the model. |
+| `cocad plugin remove ID [VERSION]` | Remove an installed version, or all installed versions. |
+| `cocad plugin dev FOLDER [FILE.scad] [--wasm FILE]` | Load a plugin from a folder. It tells the changed files since the last call and the warnings of the SCAD check. With a model: run the analysis of the plugin on it once and write the JSON. See [Plugin development](Plugin-development). |
 | `cocad run PLUGIN ACTION FILE.scad` | Build the model and run an action of a plugin that the model includes, for example `cut_plan` of `slotted-angle`. Writes the JSON answer. `--json` writes it on one line. `--input JSON` gives more input to the action. |
 | `cocad documents FILE.scad -o DIR` | Write all documents of the plugins that the model includes to `DIR`: the beam cut list, the sheet plan, the panel drawings (PDF and DXF) and the shopping list. |
 | `cocad mcp` | Serve MCP on stdin and stdout. See [MCP reference](MCP-reference). |
