@@ -4,13 +4,12 @@
 
 use super::{App, Camera, VIEWS};
 use crate::assembly::Assembly;
-use crate::render::{PartStyle, Renderer, View};
+use crate::render::{Background, PartStyle, Renderer, View};
 use crate::thumbs;
 use eframe::egui;
-use eframe::glow;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
 /// The part of the square, from the center to the edge, that the model fills.
@@ -66,14 +65,17 @@ impl Job {
             grid: false,
             layer: None,
             section: Default::default(),
+            background: Background::Transparent,
+            shadow: false,
+            line_scale: 1.0,
         })
     }
 
     /// Draws the thumbnail. Returns the RGBA pixels of `thumbs::SIZE`.
-    fn draw(&self, gl: &glow::Context, r: &mut Renderer) -> Option<Vec<u8>> {
+    fn draw(&self, r: &mut Renderer) -> Option<Vec<u8>> {
         let view = self.view()?;
         let big = thumbs::SIZE * thumbs::SUPERSAMPLE;
-        let px = r.snapshot(gl, &self.assembly, &view, big as i32)?;
+        let px = r.snapshot(&self.assembly, &view, big);
         Some(thumbs::shrink(&px, big, thumbs::SUPERSAMPLE))
     }
 }
@@ -122,36 +124,35 @@ impl App {
         if self.thumb_jobs.is_empty() {
             return;
         }
-        let Some(r) = self.renderer.clone() else {
+        let Some(s) = &self.renderer else {
             self.thumb_jobs.clear();
             return;
         };
+        // A thread draws and writes them, with the renderer of the
+        // thumbnails on the device of the window.
         let jobs = std::mem::take(&mut self.thumb_jobs);
-        let cb = egui::PaintCallback {
-            rect: ctx.content_rect(),
-            callback: Arc::new(eframe::egui_glow::CallbackFn::new(move |_info, painter| {
-                let mut r = r.lock().unwrap();
-                for job in &jobs {
-                    if let Some(px) = job.draw(painter.gl(), &mut r) {
-                        let scad = job.scad.clone();
-                        std::thread::spawn(move || save(&scad, &px));
-                    }
-                }
-            })),
-        };
-        ctx.layer_painter(egui::LayerId::background()).add(cb);
+        let (gpu, r) = (s.gpu.clone(), s.thumbs.clone());
+        std::thread::spawn(move || draw_all(&gpu, &r, jobs));
         ctx.request_repaint();
     }
 
     /// Draws and writes the queued thumbnails now. For the exit, when no
     /// frame follows.
-    pub(super) fn draw_thumbs(&mut self, gl: &glow::Context) {
-        let Some(r) = &self.renderer else { return };
-        let mut r = r.lock().unwrap();
-        for job in self.thumb_jobs.drain(..) {
-            if let Some(px) = job.draw(gl, &mut r) {
-                save(&job.scad, &px);
-            }
+    pub(super) fn draw_thumbs(&mut self) {
+        let Some(s) = &self.renderer else { return };
+        let jobs = std::mem::take(&mut self.thumb_jobs);
+        draw_all(&s.gpu, &s.thumbs, jobs);
+    }
+}
+
+/// Draws and writes the thumbnails with the renderer in `r`. The first
+/// call makes the renderer.
+fn draw_all(gpu: &Arc<crate::render::Gpu>, r: &Mutex<Option<Renderer>>, jobs: Vec<Job>) {
+    let mut r = r.lock().unwrap_or_else(|e| e.into_inner());
+    let r = r.get_or_insert_with(|| Renderer::new(gpu.clone()));
+    for job in &jobs {
+        if let Some(px) = job.draw(r) {
+            save(&job.scad, &px);
         }
     }
 }

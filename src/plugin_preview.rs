@@ -191,6 +191,7 @@ pub fn run(args: &[String]) -> Result<()> {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1280.0, 820.0])
             .with_title(format!("Plugin preview: {plugin} {panel}")),
+        wgpu_options: crate::render::wgpu_options(),
         ..Default::default()
     };
     eframe::run_native(

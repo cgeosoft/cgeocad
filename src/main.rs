@@ -1,6 +1,10 @@
 // Release builds on Windows open no console window; the CLI commands attach
 // to the console that started them.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+// No unsafe code. The only exception is the console of Windows
+// (`attach_console`).
+#![cfg_attr(not(windows), forbid(unsafe_code))]
+#![cfg_attr(windows, deny(unsafe_code))]
 
 mod app;
 mod assembly;
@@ -192,18 +196,35 @@ fn gui(file: Option<PathBuf>, mode: &str) -> Result<()> {
             .with_title("CoCAD"),
         // Window position and size, panel widths: ~/.local/share/cocad.
         persist_window: true,
-        depth_buffer: 24,
-        // The cut faces of the section (render.rs).
-        stencil_buffer: 8,
         multisampling: 4,
+        // The 3D view has its own depth, stencil and samples (render.rs).
+        renderer: eframe::Renderer::Wgpu,
+        wgpu_options: render::wgpu_options(),
         ..Default::default()
     };
+    // A computer without Vulkan, Metal or DirectX 12 (O47).
+    if !render::has_adapter() {
+        no_gpu();
+        bail!("no graphics adapter with Vulkan, Metal or DirectX 12");
+    }
     eframe::run_native(
         "CoCAD",
         options,
         Box::new(move |cc| Ok(Box::new(app::App::new(cc, file, &mode)))),
     )
     .map_err(|e| anyhow::anyhow!("{e}"))
+}
+
+/// Tells the user that the computer has no graphics driver that CoCAD can
+/// use: on the terminal and in a message window.
+fn no_gpu() {
+    eprintln!("{}", render::NO_GPU);
+    rfd::MessageDialog::new()
+        .set_level(rfd::MessageLevel::Error)
+        .set_title("CoCAD")
+        .set_description(render::NO_GPU)
+        .set_buttons(rfd::MessageButtons::Ok)
+        .show();
 }
 
 /// The app icon (packaging/cocad.svg at 256 px) for the title bar and the task bar.
@@ -626,7 +647,22 @@ fn cmd_photo(args: &[String]) -> Result<()> {
     };
     let cam = pathtrace::iso_camera(&mesh, p.size.0 as f32 / p.size.1 as f32);
     let t = std::time::Instant::now();
-    let job = pathtrace::Job::start(mesh, cam, look, p.size.0, p.size.1, p.samples);
+    // The CPU renders, as in 0.8. COCAD_RENDER=gpu uses a GPU without a
+    // window (COCAD_GPU_ADAPTER selects it).
+    let queue = (std::env::var("COCAD_RENDER").as_deref() == Ok("gpu"))
+        .then(render::Gpu::headless)
+        .and_then(|g| g.map_err(|e| eprintln!("gpu render: off, {e}")).ok())
+        .and_then(|g| pathtrace::gpu::Queue::new(std::sync::Arc::new(g)).ok());
+    let job = pathtrace::Job::start_with(
+        queue.as_ref(),
+        mesh,
+        cam,
+        look,
+        p.size.0,
+        p.size.1,
+        p.samples,
+    );
+    eprintln!("render on the {:?}", job.backend());
     loop {
         std::thread::sleep(std::time::Duration::from_millis(100));
         let f = job.frame.lock().unwrap();
@@ -645,6 +681,7 @@ fn cmd_photo(args: &[String]) -> Result<()> {
 }
 
 #[cfg(windows)]
+#[allow(unsafe_code)]
 fn attach_console() {
     unsafe extern "system" {
         fn AttachConsole(process_id: u32) -> i32;

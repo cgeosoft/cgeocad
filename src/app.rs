@@ -10,7 +10,7 @@ use crate::params::{self, Param, Value, Widget};
 use crate::pathtrace;
 use crate::presets;
 use crate::recent;
-use crate::render::{Renderer, View};
+use crate::render::{self, View};
 use crate::settings::AppSettings;
 use crate::slicer::{self, Settings, Sliced};
 use crate::telemetry::{self, Event, Screen, Source};
@@ -21,7 +21,7 @@ use glam::{Mat4, Vec3};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime};
 
 mod fix_info;
@@ -164,7 +164,7 @@ struct PhotoKey {
 enum Gpu {
     /// Not made yet: the first photo makes it.
     Untried,
-    Ready(pathtrace::gpu::Tracer),
+    Ready(pathtrace::gpu::Queue),
     /// The context cannot run it, or it failed. Photos render on the CPU.
     Off,
 }
@@ -384,6 +384,8 @@ pub struct App {
     cam: Camera,
     wireframe: bool,
     grid: bool,
+    /// The sun shadow in the 3D view (O46).
+    shadow: bool,
     /// The parallel projection (Iso) of the 3D view. The Render tab uses
     /// perspective, as the photo does.
     ortho: bool,
@@ -427,9 +429,9 @@ pub struct App {
     /// The OpenSCAD binary and its probe, while it has no Manifold
     /// backend. The window then shows a notice and CoCAD does not build.
     no_manifold: Option<(String, openscad::Probe)>,
-    renderer: Option<Arc<Mutex<Renderer>>>,
-    /// The OpenGL context, for the GPU path tracer.
-    gl: Option<Arc<eframe::glow::Context>>,
+    /// The 3D view, the thumbnails and the GPU path tracer on the device
+    /// of the window.
+    renderer: Option<render::Screen>,
     gpu: Gpu,
     toast: Option<(String, Instant)>,
     /// A running export: the written files, or the error.
@@ -508,13 +510,7 @@ impl PrivacyEdit {
 impl App {
     pub fn new(cc: &eframe::CreationContext<'_>, file: Option<PathBuf>, mode: &str) -> App {
         ui::fonts(&cc.egui_ctx);
-        let renderer = cc.gl.as_ref().and_then(|gl| match Renderer::new(gl) {
-            Ok(r) => Some(Arc::new(Mutex::new(r))),
-            Err(e) => {
-                eprintln!("renderer: {e}");
-                None
-            }
-        });
+        let renderer = render::Screen::new(cc);
         let cfg = AppSettings::load();
         let (cfg_bed, cfg_preset) = (cfg.bed, cfg.bed_preset.clone());
         let start_mode = Mode::from_name(mode).unwrap_or(Mode::Model);
@@ -565,6 +561,7 @@ impl App {
             },
             wireframe: false,
             grid: true,
+            shadow: false,
             ortho: false,
             show_log: false,
             photo: PhotoSettings {
@@ -612,7 +609,6 @@ impl App {
             settings_page: SettingsPage::Appearance,
             no_manifold: None,
             renderer,
-            gl: cc.gl.clone(),
             gpu: Gpu::Untried,
             toast: None,
             export_rx: None,
@@ -2770,8 +2766,9 @@ impl App {
     /// `None` when the GPU cannot render: photos then render on the CPU.
     fn gpu_queue(&mut self) -> Option<pathtrace::gpu::Queue> {
         if matches!(self.gpu, Gpu::Untried) {
-            self.gpu = match self.gl.as_deref().map(pathtrace::gpu::Tracer::new) {
-                Some(Ok(t)) => Gpu::Ready(t),
+            let gpu = self.renderer.as_ref().map(|r| r.gpu.clone());
+            self.gpu = match gpu.map(pathtrace::gpu::Queue::new) {
+                Some(Ok(q)) => Gpu::Ready(q),
                 Some(Err(e)) => {
                     eprintln!("gpu render: off, {e}");
                     Gpu::Off
@@ -2780,7 +2777,7 @@ impl App {
             };
         }
         match &self.gpu {
-            Gpu::Ready(t) => Some(t.queue()),
+            Gpu::Ready(q) => Some(q.clone()),
             _ => None,
         }
     }
@@ -2796,26 +2793,6 @@ impl App {
     ) -> pathtrace::Job {
         let queue = self.gpu_queue();
         pathtrace::Job::start_with(queue.as_ref(), model, cam, look, size.0, size.1, samples)
-    }
-
-    /// Renders the GPU photo jobs for one frame.
-    fn step_gpu(&mut self, ctx: &egui::Context) {
-        let (Gpu::Ready(t), Some(gl)) = (&mut self.gpu, &self.gl) else {
-            return;
-        };
-        match t.step(gl) {
-            Ok(busy) => {
-                if busy {
-                    ctx.request_repaint();
-                }
-            }
-            Err(e) => {
-                eprintln!("gpu render: off, {e}");
-                t.shutdown(gl);
-                self.gpu = Gpu::Off;
-                ctx.request_repaint();
-            }
-        }
     }
 
     /// Runs the photo render for the current view and draws it over the viewport.
@@ -3414,6 +3391,13 @@ impl App {
                         if ui.add(ui::ghost("Grid", self.grid)).clicked() {
                             self.grid = !self.grid;
                         }
+                        if ui
+                            .add(ui::ghost("Shadow", self.shadow))
+                            .on_hover_text("The shadow of a sun light on the parts and the floor")
+                            .clicked()
+                        {
+                            self.shadow = !self.shadow;
+                        }
                     });
                 });
             })
@@ -3425,17 +3409,6 @@ impl App {
         let rect = ui.available_rect_before_wrap();
         let resp = ui.allocate_rect(rect, egui::Sense::click_and_drag());
         self.cam.ortho = self.ortho && self.mode != Mode::Render;
-
-        // Background gradient.
-        let mut bg = egui::Mesh::default();
-        let [top, bottom] = ui::c().view;
-        bg.colored_vertex(rect.left_top(), top);
-        bg.colored_vertex(rect.right_top(), top);
-        bg.colored_vertex(rect.right_bottom(), bottom);
-        bg.colored_vertex(rect.left_bottom(), bottom);
-        bg.add_triangle(0, 1, 2);
-        bg.add_triangle(0, 2, 3);
-        ui.painter().add(egui::Shape::mesh(bg));
 
         // Camera input.
         if resp.dragged_by(egui::PointerButton::Primary) && !ui.input(|i| i.modifiers.shift) {
@@ -3472,7 +3445,9 @@ impl App {
         let sliced = (self.sliced.clone()).filter(|_| self.sliced_for == self.plate_key());
         let layer_max = sliced.as_ref().map(|s| s.layers.len()).unwrap_or(0);
         let slicing = optimize && self.opt.view == optimize_tab::PlateView::Layers && layer_max > 0;
-        if let Some(r) = &self.renderer {
+        if self.renderer.is_some() {
+            let [top, bottom] = ui::c().view;
+            let rgb = |c: Color32| [c.r(), c.g(), c.b()].map(|v| v as f32 / 255.0);
             let view = View {
                 mvp: self.cam.matrix(rect.width() / rect.height().max(1.0)),
                 eye: self.cam.eye(),
@@ -3487,6 +3462,9 @@ impl App {
                 grid: self.grid,
                 layer: slicing.then_some(self.layer),
                 section: self.section_view(),
+                background: render::Background::Gradient(rgb(top), rgb(bottom)),
+                shadow: self.shadow,
+                line_scale: ui.ctx().pixels_per_point(),
             };
             let (assembly, assembly_rev) = if optimize {
                 self.plate_mesh()
@@ -3497,32 +3475,25 @@ impl App {
             let bounds = self.view_bounds();
             let bed = optimize.then_some(self.opt.state.area);
             let dark = ui::is_dark();
-            let r = r.clone();
-            let cb = egui::PaintCallback {
-                rect,
-                callback: Arc::new(eframe::egui_glow::CallbackFn::new(move |_info, painter| {
-                    let gl = painter.gl();
-                    let mut r = r.lock().unwrap();
-                    r.set_mesh(gl, assembly.as_deref(), assembly_rev);
-                    r.set_overlay(gl, slice_rev, || sliced.as_deref().map(slicer::overlay));
-                    if let Some(a) = bed {
-                        r.set_bed(gl, a.w, a.d, dark);
-                    } else {
-                        let b = bounds.unwrap_or(Bounds {
-                            min: Vec3::splat(-50.0),
-                            max: Vec3::splat(50.0),
-                        });
-                        r.set_grid(gl, b.min, b.max, dark);
-                    }
-                    r.paint(gl, &view);
-                })),
-            };
-            ui.painter().add(cb);
+            let Some(s) = &mut self.renderer else { return };
+            let r = &mut s.view;
+            r.set_mesh(assembly.as_deref(), assembly_rev);
+            r.set_overlay(slice_rev, || sliced.as_deref().map(slicer::overlay));
+            if let Some(a) = bed {
+                r.set_bed(a.w, a.d, dark);
+            } else {
+                let b = bounds.unwrap_or(Bounds {
+                    min: Vec3::splat(-50.0),
+                    max: Vec3::splat(50.0),
+                });
+                r.set_grid(b.min, b.max, dark);
+            }
+            s.show(ui.painter(), rect, &view);
         } else {
             ui.painter().text(
                 rect.center(),
                 egui::Align2::CENTER_CENTER,
-                "OpenGL renderer not available",
+                "GPU renderer not available",
                 egui::FontId::proportional(16.0),
                 ui::c().danger,
             );
@@ -4391,11 +4362,9 @@ impl eframe::App for App {
             .show(root, |ui| self.viewport(ui));
         self.menu_popup(ctx);
         self.update_notice(ctx);
-        // Last, so that the jobs of this frame start now.
-        self.step_gpu(ctx);
     }
 
-    fn on_exit(&mut self, gl: Option<&eframe::glow::Context>) {
+    fn on_exit(&mut self) {
         self.flush_autosave();
         self.save_state();
         if let Some(j) = &self.job {
@@ -4404,16 +4373,8 @@ impl eframe::App for App {
         if let Some(j) = &self.parts_job {
             j.cancel.store(true, Ordering::Relaxed);
         }
-        if let Some(gl) = gl {
-            self.queue_thumb();
-            self.draw_thumbs(gl);
-        }
-        if let (Some(gl), Some(r)) = (gl, &self.renderer) {
-            r.lock().unwrap().destroy(gl);
-        }
-        if let (Some(gl), Gpu::Ready(t)) = (gl, &mut self.gpu) {
-            t.shutdown(gl);
-        }
+        self.queue_thumb();
+        self.draw_thumbs();
     }
 }
 

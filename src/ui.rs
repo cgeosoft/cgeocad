@@ -145,6 +145,9 @@ pub fn visuals(dark: bool) -> egui::Visuals {
     } else {
         egui::Visuals::light()
     };
+    // The text of 0.8: no hinting and whole pixel glyph positions.
+    v.text_options.font_hinting = false;
+    v.text_options.subpixel_binning = false;
     v.panel_fill = p.panel;
     v.window_fill = p.card;
     v.window_stroke = Stroke::new(1.0_f32, p.line);
