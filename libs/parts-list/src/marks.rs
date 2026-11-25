@@ -161,10 +161,18 @@ pub fn row_from_mark(m: &Mark) -> Result<Option<PartRow>, String> {
                 amount: qty,
                 unit: "pcs".into(),
             }];
+            // A size of numbers gets the size text of the list; other text
+            // stays as it is, for example "M8 x 16".
+            let size = m
+                .get("size")
+                .map(str::trim)
+                .filter(|t| !t.is_empty())
+                .map(|t| parse_numbers(t).map_or_else(|| t.to_string(), |v| size_text(&v)))
+                .unwrap_or_default();
             Ok(Some(base(
                 format!("hardware/{key}"),
                 name.to_string(),
-                String::new(),
+                size,
                 Make::Buy,
                 qty,
                 uses,

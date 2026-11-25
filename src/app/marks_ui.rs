@@ -47,10 +47,14 @@ fn list_row(ui: &mut egui::Ui, on: bool, click: bool, text: &str, size: &str) ->
     }
     let left = rect.left_center() + egui::vec2(6.0, 0.0);
     let right = rect.right_center() - egui::vec2(6.0, 0.0);
-    let font = egui::FontId::proportional(13.5);
-    p.text(left, egui::Align2::LEFT_CENTER, text, font, ui::c().text);
     let font = egui::FontId::proportional(12.5);
-    p.text(right, egui::Align2::RIGHT_CENTER, size, font, ui::c().dim);
+    let size = p.text(right, egui::Align2::RIGHT_CENTER, size, font, ui::c().dim);
+    // A long label ends with "…" before the size.
+    let font = egui::FontId::proportional(13.5);
+    let mut job = egui::text::LayoutJob::simple_singleline(text.into(), font, ui::c().text);
+    job.wrap = egui::text::TextWrapping::truncate_at_width((size.left() - left.x - 8.0).max(24.0));
+    let g = p.layout_job(job);
+    p.galley(left - egui::vec2(0.0, g.size().y / 2.0), g, ui::c().text);
     if click {
         resp.on_hover_cursor(egui::CursorIcon::PointingHand)
     } else {

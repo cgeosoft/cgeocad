@@ -353,7 +353,10 @@ fn parse_batch(args: &[String]) -> Result<Batch> {
             for w in def.warnings.iter().chain(&def.apply_parts(&mut params)) {
                 eprintln!("warning: {shown}: {w}");
             }
-            // The unit values and settings of the definition go to each run.
+            // The unit values and settings of the definition go to each run,
+            // and the SCAD folders of its plugins to the library path.
+            cocad_session::plugin_report::apply_model_libraries(&def);
+            let def = cocad_session::plugin_report::settings_of(&def);
             cocad_session::report::register_values(&file, &def);
         }
         Err(e) => eprintln!("warning: {e:#}"),

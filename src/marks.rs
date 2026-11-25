@@ -91,9 +91,10 @@ pub fn has_part_list(params: &[Param]) -> bool {
 }
 
 /// The parts of a model built from its tree: one part for each copy, with
-/// the name of its fact, and the shells of the rest as "Other N". Equal
+/// the name of its fact, the shells of the rest as "Other N", and the `%`
+/// subtrees of the model as reference parts (`refs`: name and mesh). Equal
 /// names get a number. Gives the assembly and the fact of each part.
-pub fn assembly(built: &Built) -> (Assembly, Vec<Option<u32>>) {
+pub fn assembly(built: &Built, refs: &[(String, crate::mesh::Mesh)]) -> (Assembly, Vec<Option<u32>>) {
     let facts = &built.model.facts;
     let base: Vec<String> = (built.pieces.iter())
         .map(|p| {
@@ -135,6 +136,15 @@ pub fn assembly(built: &Built) -> (Assembly, Vec<Option<u32>>) {
         shells: Shells::Numbered,
         reference: false,
     });
+    for (name, mesh) in refs {
+        sources.push(Source {
+            name: name.clone(),
+            color: None,
+            mesh,
+            shells: Shells::Whole,
+            reference: true,
+        });
+    }
     let mut a = Assembly::build(&sources);
     a.kind = Kind::Marked;
     let others = a.parts.iter().filter(|p| p.source == rest).count();
@@ -253,7 +263,8 @@ pub fn from_tree(
             });
         }
     };
-    let (assembly, part_fact) = assembly(&built);
+    let refs = references(cfg, file, &text, cancel);
+    let (assembly, part_fact) = assembly(&built, &refs);
     let report = Report::of_built(&built, defines.clone(), &v.notes);
     let found = if assembly.parts.is_empty() {
         // Nothing to show from the tree: the union build shows the model.
@@ -280,6 +291,32 @@ pub fn from_tree(
         }
     };
     Ok(TreeResult { found })
+}
+
+/// The `%` subtrees of a model with marks, built one time each with the
+/// shape cache. A reference that fails to build is left out, as in CoCAD
+/// 0.8.0.
+fn references(
+    cfg: &Config,
+    file: &Path,
+    tree: &str,
+    cancel: &Arc<AtomicBool>,
+) -> Vec<(String, crate::mesh::Mesh)> {
+    let list = crate::csg_split::marked_references(tree, file);
+    if list.is_empty() {
+        return Vec::new();
+    }
+    let texts: Vec<&str> = list.iter().map(|(_, t)| t.as_str()).collect();
+    let cache = cache_folder();
+    let Ok((meshes, _)) =
+        cocad_openscad::shapes::build_shapes(cfg, &texts, cache.as_deref(), cancel)
+    else {
+        return Vec::new();
+    };
+    (list.into_iter().zip(meshes))
+        .filter_map(|((name, _), m)| Some((name, m?)))
+        .filter(|(_, m)| !m.triangles.is_empty())
+        .collect()
 }
 
 /// The parts of the print plate of a model with marks, for the command
