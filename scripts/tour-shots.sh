@@ -132,6 +132,17 @@ mcp set_view '{"part_colors":true,"explode":24,"explode_axis":"z","section":{"y"
 shot 5-parts 3
 quit
 
+# A model with marks: a click on the shelf board selects it, shows the Unit
+# card and marks its row in the Parts list.
+start "$models/marked-parts.scad"
+sleep 2
+mcp set_view '{"part_colors":true,"view":"iso","fit":true}'
+sleep 1
+xdotool mousemove 600 330 sleep 0.3 click 1
+xdotool mousemove 600 680
+shot 11-marks 2
+quit
+
 # Optimize tab: the desk dock on the plate, with the print fixes on, the
 # clips flat on the bed (Auto) and the base plate split in two pieces.
 start --optimize "$models/desk-dock.scad"
