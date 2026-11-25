@@ -622,12 +622,16 @@ dependencies = [
 name = "check-session"
 version = "0.0.0"
 dependencies = [
+ "cocad-export",
+ "cocad-geom",
  "cocad-model-tree",
  "cocad-openscad",
  "cocad-params",
+ "cocad-scene",
  "cocad-session",
  "cocad-store",
  "serde_json",
+ "zip",
 ]
 
 [[package]]
@@ -707,6 +711,7 @@ dependencies = [
  "cocad-parts-list",
  "cocad-plugin-api",
  "cocad-plugin-host",
+ "cocad-scene",
  "cocad-session",
  "cocad-store",
  "eframe",
@@ -934,14 +939,19 @@ name = "cocad-session"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "cocad-export",
  "cocad-geom",
  "cocad-model-tree",
  "cocad-openscad",
  "cocad-params",
  "cocad-parts-list",
+ "cocad-plugin-host",
+ "cocad-plugin-sdk",
+ "cocad-scene",
  "cocad-store",
  "glam",
  "serde_json",
+ "zip",
 ]
 
 [[package]]

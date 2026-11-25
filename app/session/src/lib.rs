@@ -11,11 +11,22 @@
 //! - `library`: the modules of the core SCAD library from their doc blocks.
 //! - `report`: the parts list and the checks of a model file, for the
 //!   command line and the MCP server.
+//! - `project` and the `project_*` files: a project of many objects (a
+//!   single model is a project with one object), its builds, undo, save,
+//!   results over all objects and its exports.
 //!
 //! Tests of this unit are in `suite/checks/session/tests/`.
 
 pub mod library;
 pub mod marked;
+pub mod project;
+pub mod project_build;
+pub mod project_check;
+pub mod project_export;
+pub mod project_plugins;
+pub mod project_results;
+pub mod project_scad;
+pub mod project_undo;
 pub mod report;
 pub mod tree;
 pub mod units;

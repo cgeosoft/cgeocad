@@ -120,6 +120,52 @@ A 3MF plate has one object for each print part and one build item for each copy.
 
 `photo` shows the model as built, not the print plate.
 
+## Projects
+
+A project is a `.cocad` file with many objects. See [Projects](Projects) and [Project file](Project-file). The window cannot open a project yet: `cocad FILE.cocad` shows a message.
+
+```bash
+cocad project new room.cocad --title "Storage room"
+cocad project add room.cocad models/rack.scad --at 0,0,0 -D bays=2
+cocad project add room.cocad box:400x300x250 --id crate --at 1500,50,0
+cocad project check room.cocad
+cocad parts-list room.cocad --include-plugins
+cocad checks room.cocad --scene room --include-plugins
+cocad export room.cocad -o room.glb --include-plugins
+cocad export room.cocad -o room.zip
+```
+
+| Command | Action |
+|---|---|
+| `project new FILE.cocad [--title T]` | Writes a new empty project with one scene `main`. The file must not exist. |
+| `project add FILE.cocad SOURCE` | Adds an object and shows it in the first scene. `SOURCE` is a `.scad`, `.stl` or `.3mf` file, or `box:WxDxH` in mm. The path in the project file is relative to the project file. |
+| `project check FILE.cocad` | Reads the project, finds the files of the objects and checks the plugins and the lock file. It builds nothing. The exit code is 1 when a file does not read, a file of an object is missing, a plugin is not available or the lock file does not fit. |
+| `parts-list FILE.cocad` | The parts list of the visible objects of the scene: equal rows of all objects are joined. Markdown, or CSV with `--csv`. |
+| `checks FILE.cocad` | The checks of all visible objects, the findings of the plugins, and a warning when two scenes show one object with different parts. The exit code is 1 when a check is a warning. |
+| `export FILE.cocad -o OUT.glb` | The visible scene as a GLB file with the materials. Each different part is in the file one time, each copy is a node. |
+| `export FILE.cocad -o OUT.zip` | The package: the project folder as one zip with the SCAD libraries that the models use. |
+
+Options of `project add`:
+
+| Option | Action |
+|---|---|
+| `--id ID` | The object id. Default: from the name or the file name. |
+| `--name N` | The name that CoCAD shows. |
+| `--at x,y,z` | The place in mm. |
+| `--turn x,y,z` | The turn in degrees about x, then y, then z. |
+| `--set NAME` | A parameter set of the model definition. |
+| `--material M` | A material of the project. |
+| `-D name=value` | A parameter value of a `.scad` object. CoCAD checks it against the parameter. |
+
+Options of `parts-list`, `checks` and `export` for a project:
+
+| Option | Action |
+|---|---|
+| `--scene ID` | The scene. Default: the first scene. |
+| `--include-plugins` | Includes the plugins that the project lists. Without it, a model that uses a plugin library does not build. |
+
+A project file can come from another person, and plugins run code. Thus CoCAD includes the plugins of a project only with `--include-plugins`. The lock file does not include them: it can come in a package from another person too. Use the option only for files that you trust.
+
 ## Environment
 
 | Variable | Action |
