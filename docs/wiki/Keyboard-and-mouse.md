@@ -58,5 +58,5 @@ The keys do nothing while a text field has the focus. Point to a tab name to see
 |---|---|
 | **File** | Open…, Examples, Recent models, Clear list, Settings, Quit |
 | **Model** | Build now, Auto build, Export STL (binary), Export 3MF, Export STEP (AP214, faceted). For a model with named parts, also the multicolor 3MF exports. |
-| **View** | Model, Optimize, Render, Fit, Iso, Top, Front, Right, Wireframe, Grid, Explode, OpenSCAD console |
+| **View** | Model, Optimize, Render, Fit, Iso, Top, Front, Right, Wireframe, Grid, Shadow, Explode, OpenSCAD console |
 | **Help** | Welcome tour, GitHub page, About and shortcuts |

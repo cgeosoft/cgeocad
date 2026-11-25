@@ -47,8 +47,13 @@ fn list_row(ui: &mut egui::Ui, on: bool, click: bool, text: &str, size: &str) ->
     }
     let left = rect.left_center() + egui::vec2(6.0, 0.0);
     let right = rect.right_center() - egui::vec2(6.0, 0.0);
+    // The size takes at most half the row, so that the label keeps room.
     let font = egui::FontId::proportional(12.5);
-    let size = p.text(right, egui::Align2::RIGHT_CENTER, size, font, ui::c().dim);
+    let mut job = egui::text::LayoutJob::simple_singleline(size.into(), font, ui::c().dim);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(rect.width() * 0.5 - 12.0);
+    let g = p.layout_job(job);
+    let size = egui::Rect::from_min_size(right - egui::vec2(g.size().x, g.size().y / 2.0), g.size());
+    p.galley(size.min, g, ui::c().dim);
     // A long label ends with "…" before the size.
     let font = egui::FontId::proportional(13.5);
     let mut job = egui::text::LayoutJob::simple_singleline(text.into(), font, ui::c().text);

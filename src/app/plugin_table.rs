@@ -63,7 +63,7 @@ pub(crate) fn table(ui: &mut egui::Ui, w: &Widget, f: &mut Frame) {
     if need < avail {
         widths[0] += avail - need;
     } else {
-        let cut = (need - avail).min((widths[0] - (avail * 0.4).max(60.0)).max(0.0));
+        let cut = (need - avail).min((widths[0] - (avail * 0.25).max(60.0)).max(0.0));
         widths[0] -= cut;
         need -= cut;
     }

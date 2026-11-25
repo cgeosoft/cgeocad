@@ -47,6 +47,7 @@ Short meanings of the words that these pages use.
 | **Sample** | One pass of the photo render over the image. More samples give a cleaner image. |
 | **`.scad` file** | A model file of OpenSCAD. It is a text file. |
 | **Section** | A cut through the model that shows the inside. |
+| **Shadow** | View > Shadow: the shadow of one sun light on the parts and on the floor of the 3D view. It is off at the start. |
 | **Skin** | The solid layers at the top and the bottom of a printed part. |
 | **Slice** | To cut a model into layers for a 3D printer. |
 | **Slicer** | A program that slices a model and writes the file for the printer. PrusaSlicer and OrcaSlicer are slicers. |
