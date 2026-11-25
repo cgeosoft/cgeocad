@@ -163,10 +163,14 @@ module cocad_screw(d, l) {
 //   key   text, the same key gives the same row.
 //   name  text, the name in the parts list.
 //   qty   number of pieces.
+//   size  optional: a text such as "M8 x 16", or numbers such as [500, 45].
+//         The parts list shows it next to the name.
 // Example:
 //   cocad_hardware("slide-screws", "Screws for one pair of slides", qty = 12);
-module cocad_hardware(key, name, qty = 1) {
-  cocad_mark("hardware", [["key", key], ["name", name], ["qty", qty], ["make", "buy"], ["geometry", "none"]]);
+module cocad_hardware(key, name, qty = 1, size = undef) {
+  cocad_mark("hardware", concat(
+    [["key", key], ["name", name], ["qty", qty], ["make", "buy"], ["geometry", "none"]],
+    is_undef(size) ? [] : [["size", size]]));
 }
 
 // ---------------------------------------------------------------------------

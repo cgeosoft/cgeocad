@@ -27,9 +27,9 @@ macro_rules! shot {
 }
 
 /// The step that also shows how to connect an MCP client.
-const CONNECT: usize = 9;
+const CONNECT: usize = 11;
 
-const STEPS: [Step; 11] = [
+const STEPS: [Step; 13] = [
     Step {
         title: "Welcome to CoCAD",
         intro: "View and change OpenSCAD models. OpenSCAD does the geometry in the background.",
@@ -97,6 +97,27 @@ const STEPS: [Step; 11] = [
             "Only the Print parts go to the plate of the Optimize tab. Open File > Examples > Marked parts to try it.",
         ],
         image: shot!("11-marks"),
+    },
+    Step {
+        title: "Plugins: the Beams tab",
+        intro: "A plugin adds furniture modules, tabs and windows. The start page has templates, for example New: Storage rack.",
+        points: &[
+            "A model that uses a plugin shows a notice. Include writes the plugin to the .yml file. Opening a file never includes a plugin.",
+            "The Beams tab of the slotted angle plugin shows the raw beams to buy, the waste and the pieces.",
+            "Click a piece row to select its angles in the 3D view. Cutting plan opens a window with the cuts. Save PDF prints it at 1:1.",
+            "Click an angle of a bay to change its levels in the Unit card. The model builds again.",
+        ],
+        image: shot!("12-beams"),
+    },
+    Step {
+        title: "Prices",
+        intro: "The Prices tab of the price list plugin gives the prices of the parts to buy and the totals.",
+        points: &[
+            "Each item has a state: set, proposed, old or missing. A missing price does not count as 0.",
+            "An AI agent can find prices with MCP and propose them. You accept them here. A typed or locked price stays.",
+            "The prices are in prices.yml files on your computer. CoCAD sends no prices or parts lists to a shop.",
+        ],
+        image: shot!("13-prices"),
     },
     Step {
         title: "Optimize for the printer",

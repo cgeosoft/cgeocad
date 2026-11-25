@@ -48,6 +48,10 @@ The page also shows the state of the server: **Running** or **Off**.
 
 For this check, GitHub sees your IP address and the app version. Turn off **Check for new versions** to stop the check.
 
+## Plugins
+
+The settings of each [plugin](Plugins) for all your models, for example the length of a raw beam or the saw kerf. A change is saved at once, without **Save**. A model can have its own values in its `.yml` file: they win.
+
 ## Privacy
 
 Two switches: **Usage analytics** and **Error reports**. Both are optional. A change applies at once. The page also shows your install ID, with **Copy** and **Reset**. See [Privacy](Privacy).

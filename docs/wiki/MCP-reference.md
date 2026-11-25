@@ -61,6 +61,16 @@ The client starts `cocad mcp`. This process has no window. It sends each tool ca
 | `get_checks` | Get the checks of the model: `{ "findings": [ { "level", "code", "text", "facts" } ] }` |
 | `get_units` | Get the [units](Units) of the model: `{ "units": [ { "id", "fact", "fields": [ { "key", "type", "default", "value" } ] } ] }` |
 | `set_unit` | Set one value of a unit: `{ "unit", "key", "value" }`. The value goes to the `.yml` file and the model builds again. `null` removes the value |
+| `list_plugins` | List the [plugins](Plugins): id, name, version, library, if the model includes it, tabs and documents |
+| `list_actions` | List the actions of the plugins that the model includes: `{ "actions": [ { "plugin", "id", "title", "read_only" } ] }` |
+| `run_action` | Run an action of an included plugin: `{ "plugin", "action", "input" }`. Gives its JSON answer. For example `cut_plan` of `slotted-angle` |
+| `get_price_items` | Get the items to [price](Prices): key, description, size, needed amount, unit, currency, state and the preferred shops. `filter`: `missing` (default), `old` or `all` |
+| `propose_prices` | Propose prices for many items in one call: `{ "offers": [ { "item", "price", "currency", "pack_amount", "unit", "shop", "date", "product", "link" } ] }`. `link` is optional |
+| `set_preferred_shops` | Set the shops of the user: `{ "shops": [ { "name", "town" } ] }` |
+
+## Prompts
+
+The server has the prompts capability. The prompt `fill_prices` (title "Fill prices") gives an assistant the rules to fill the missing prices: real products only, no guess, one offer for each item with its link, and a list of the items that it did not find.
 
 ## Behavior
 
@@ -137,6 +147,14 @@ For example, this call turns on the bed chamfer, puts the part "Clip" on its bes
 - `value` in `get_units` is the value that the model used in the last build, as text.
 - `set_unit` checks the value against the type and the limits of the field. A bad value gives an error, and the file does not change. The `.scad` file never changes. With `"wait": true` (the default), the call returns the units after the build.
 - The tools wait for a running build, as `get_state` does.
+
+### Plugins and prices
+
+- The tools of the plugins work on the plugins that the model includes. The MCP cannot include or install a plugin. A call for a plugin that the model does not include gives an error that tells this.
+- With plugins, `get_parts_list` gives the rows of the plugins: for example the raw beams to buy in place of the single angles. `get_checks` gives the findings of the plugins too.
+- `list_library` lists the modules of the core library and of the plugins that the model of the window includes.
+- `propose_prices` writes proposals. The user accepts them in the window. A proposal never replaces a price that the user typed or locked. An offer with a different unit or currency is refused with the reason.
+- The price tools need the price list plugin in the model.
 
 An AI assistant can design a model this way: read `list_library`, write the `.scad` file with its own file tools, call `build`, then read `get_parts_list`, `get_checks` and `view_model`.
 

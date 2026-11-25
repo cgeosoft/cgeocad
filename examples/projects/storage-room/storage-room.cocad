@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://cocad.cgeosoft.com/schema/project-1.json
+# Example project: a storage room with a steel rack, a wood cabinet, a crate
+# and a knob from an STL file.
+cocad_project: 1
+title: Storage room
+length_unit: mm
+
+plugins:
+  slotted-angle: "^0.1"
+  cabinet: "^0.1"
+
+materials:
+  steel: { color: "#5f636a", roughness: 0.6, metal: 0.15 }
+  wood: { color: "#c8a165", roughness: 0.8, metal: 0 }
+  cardboard: { color: "#b08850", roughness: 0.9, metal: 0 }
+
+objects:
+  # The rack along the back wall.
+  - id: rack
+    name: Steel rack
+    type: scad
+    file: rack.scad
+    material: steel
+    place: { at: [0, 0, 0], turn: [0, 0, 0] }
+  - id: cabinet
+    name: Drawer cabinet
+    type: scad
+    file: cabinet.scad
+    material: wood
+    values: { drawers: 4 }
+    place: { at: [800, 0, 0], turn: [0, 0, 0] }
+  - id: crate
+    name: Crate
+    type: box
+    size: [400, 300, 250]
+    material: cardboard
+    place: { at: [1500, 50, 0], turn: [0, 0, 15] }
+  - id: knob
+    name: Knob
+    type: mesh
+    file: knob.stl
+    place: { at: [1000, 200, 500] }
+
+scenes:
+  - id: room
+    show: [rack, cabinet, crate, knob]
+  # The same rack with two bays: its parts differ from the room scene.
+  - id: wide
+    show: [rack]
+    values: { rack: { bays: 2 } }
+
+views:
+  - { name: Front, yaw: -1.571, pitch: 0, fit: true }

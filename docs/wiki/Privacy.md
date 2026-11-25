@@ -41,6 +41,10 @@ If you connect an [AI assistant](AI-assistant) and usage analytics are on, the w
 
 The other actions of the assistant, such as an export or a photo, send no event. If error reports are on, the window reports a failure during an assistant action in the same way as other failures.
 
+## Prices and parts lists
+
+CoCAD sends no price data and no parts list to a shop or to a server. It has no shop client. The [price books](Prices) are files on your computer. An AI assistant that you connect with MCP gets the parts list and the price items when it asks for them. The assistant and its provider then handle this data.
+
 ## Delete your data
 
 **File > Settings > Privacy** shows your install ID, with **Copy** and **Reset**. A request to delete your analytics data needs this ID.

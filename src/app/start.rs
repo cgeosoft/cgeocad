@@ -198,6 +198,7 @@ impl App {
             }
         });
         ui.add_space(12.0);
+        self.plugin_start_card(ui);
         let running = self.server.is_some();
         ui::card(ui, |ui| {
             let (color, state) = if running {

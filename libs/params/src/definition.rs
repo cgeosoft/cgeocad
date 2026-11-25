@@ -852,6 +852,26 @@ pub fn units_text(old: Option<&str>, def: &Definition) -> Result<String> {
     )
 }
 
+/// The text of the definition file with the plugins of `def`, as
+/// `sets_text` does it for the sets. All other lines stay.
+pub fn plugins_text(old: Option<&str>, def: &Definition) -> Result<String> {
+    block_text(old, def, "plugins", &plugins_yaml(&def.plugins), |a, b| {
+        a.plugins == b.plugins
+    })
+}
+
+/// The text of the definition file with the plugin settings of `def`, as
+/// `sets_text` does it for the sets. All other lines stay.
+pub fn settings_text(old: Option<&str>, def: &Definition) -> Result<String> {
+    block_text(
+        old,
+        def,
+        "settings",
+        &key_values_yaml("settings", &def.settings),
+        |a, b| a.settings == b.settings,
+    )
+}
+
 /// The text of the file with the root block `name` replaced by `block`.
 /// `same` tells when two definitions have the same block.
 fn block_text(
@@ -883,6 +903,8 @@ fn block_text(
             let mut full = parse(old, false)?;
             match name {
                 "units" => full.units = def.units.clone(),
+                "plugins" => full.plugins = def.plugins.clone(),
+                "settings" => full.settings = def.settings.clone(),
                 _ => full.sets = def.sets.clone(),
             }
             match spliced {

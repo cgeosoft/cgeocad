@@ -52,6 +52,7 @@ cocad-plugin-api = { path = "libs/plugin-api" }
 cocad-plugin-host = { path = "integrations/plugin-host" }
 cocad-drawing = { path = "libs/drawing" }
 cocad-parts-list = { path = "libs/parts-list" }
+cocad-scene = { path = "libs/scene" }
 cocad-session = { path = "app/session" }
 cocad-store = { path = "integrations/store" }
 cocad-sys-gpu = { path = "sys-gpu" }

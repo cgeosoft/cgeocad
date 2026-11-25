@@ -111,6 +111,22 @@ impl PluginPanels {
         self.views.values_mut().for_each(|v| v.stale = true);
     }
 
+    /// Sets one key of the state of a panel, for example the unit of the
+    /// Cabinet card. A new value asks the plugin again.
+    pub fn set_state(&mut self, plugin: &str, panel: &str, key: &str, value: Value) {
+        let v = self
+            .views
+            .entry((plugin.to_string(), panel.to_string()))
+            .or_default();
+        if !v.state.is_object() {
+            v.state = json!({});
+        }
+        if v.state.get(key) != Some(&value) {
+            v.state[key] = value;
+            v.stale = true;
+        }
+    }
+
     /// Opens an own window of a plugin.
     pub fn open_window(&mut self, plugin: &str, window: &str) {
         let k = (plugin.to_string(), window.to_string());

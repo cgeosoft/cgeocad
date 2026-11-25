@@ -14,12 +14,24 @@
 - [Units](Units)
 - [Render](Render)
 
+**Furniture**
+
+- [Plugins](Plugins)
+- [Slotted angle](Slotted-angle)
+- [Cabinet](Cabinet)
+- [Sheet cutting](Sheet-cutting)
+- [Prices](Prices)
+
 **Print**
 
 - [Optimize](Optimize)
 - [Prepare a model for printing](Prepare-a-model-for-printing)
 - [Export](Export)
 - [Multicolor prints](Multicolor-prints)
+
+**Projects**
+
+- [Projects](Projects)
 
 **More**
 
@@ -37,6 +49,7 @@
 - [Write models for CoCAD](Write-models-for-CoCAD)
 - [Library](Library)
 - [Model definition](Model-definition)
+- [Project file](Project-file)
 - [How CoCAD finds the parts](How-CoCAD-finds-the-parts)
 - [OpenSCAD engine and files](OpenSCAD-engine-and-files)
 - [Build from source](Build-from-source)

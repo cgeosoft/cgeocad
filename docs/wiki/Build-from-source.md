@@ -93,6 +93,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/app/marks_ui.rs` | The Unit card, the Parts list and the Checks cards, the offer of the `use` line of the CoCAD library |
 | `src/marks.rs` | Models with marks: the parts of the 3D view from the facts, the parts of the print plate |
 | `src/cli_marks.rs` | `cocad parts-list` and `cocad checks` |
+| `src/cli_project.rs` | `cocad project new / add / check`, and `parts-list`, `checks` and `export` of a `.cocad` file |
 | `src/app/fix_info.rs` | The info window of each print fix: text and the pictures in `assets/fixes/` |
 | `src/mcp.rs` | MCP server, tool list, window listener |
 | `src/app/view3d.rs` | 3D view options for the parts: part colors, explode, Parts and Explode cards, part colors window |
@@ -119,7 +120,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `libs/parts-list/` | `cocad-parts-list`: the rows of the parts list, join, groups, totals, CSV, Markdown and JSON |
 | `libs/export/` | `cocad-export`: STL, 3MF, multicolor 3MF and STEP writers, the face colors of a multicolor model |
 | `integrations/openscad/` | `cocad-openscad`: finds and runs `openscad`, reads the STL, exports the CSG tree, builds `.csg` pieces and the parts of a multicolor model. The CoCAD library on the library path of each run (`library.rs`), the shape cache (`shapes.rs`) |
-| `app/session/` | `cocad-session`: the use cases without egui that the window, the CLI and the MCP server share: the build from the tree, the parts list, the checks, the units, the library |
+| `app/session/` | `cocad-session`: the use cases without egui that the window, the CLI and the MCP server share: the build from the tree, the parts list, the checks, the units, the library, and projects (`project*.rs`: objects, builds, undo, save, plugins, results over all objects, GLB and package) |
 | `scad/cocad/core.scad` | The CoCAD library. The binary embeds it |
 | `integrations/store/` | `cocad-store`: the settings folder: settings file, `models.json`, recent models, thumbnails (`thumbs/`), last parameter sets. Reads and writes `<model>.yml` |
 | `integrations/http/` | `cocad-http`: HTTP client, release list of GitHub, optional analytics and error reports (PostHog, `telemetry.rs`, `telemetry/consent.rs`, `telemetry/report.rs`) |

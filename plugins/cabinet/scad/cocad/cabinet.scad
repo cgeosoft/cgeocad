@@ -87,6 +87,9 @@ function _cab_ctx(own) = let (
   [["has", has], ["size", ls], ["wsize", ws], ["front", f], ["mount", has ? cocad_opening_get("mount", "none") : "none"],
    ["lines", lines], ["thick", has ? cocad_opening_get("thick", 0) : 0], ["keep", keep]];
 
+// The opening without its keep boxes, for a fill whose spacers share the bolts of the panel plugs.
+function _cab_shared(c, shared) = shared ? [for (e = c) e[0] == "keep" ? ["keep", []] : e] : c;
+
 // Places the children (made in the frame of the fill) into the opening of the parent.
 module _cab_place(c) {
   f = _cab_k(c, "front"); ws = _cab_k(c, "wsize");
@@ -266,7 +269,7 @@ function _cab_spacer_bolt(sl) = let (w = 0.2 * 8, l = [for (x = [10, 12, 16, 20,
 // One spacer on the left post (side 0): the post flange is at x = -1.5 to 0, the carcass side starts at x = sl.
 // An M8 bolt with a washer goes from the outside through the post hole into a nut in a pocket of the spacer.
 module _cab_spacer(sl, p, tc) {
-  w = 0.2 * 8; hb = cocad_bolt_head(8); l = _cab_spacer_bolt(sl); x0 = -1.5 - w; xn = x0 + l - hb[2];
+  w = 0.2 * 8; hb = cocad_bolt_head(8); l = is_undef($_cab_sbolt) ? _cab_spacer_bolt(sl) : $_cab_sbolt; x0 = -1.5 - w; xn = x0 + l - hb[2];
   translate([0, p[0] - 12, p[1] - 20]) cocad_part("Spacer block", "print", size = [sl, 24, 40]) difference() {
     cube([sl, 24, 40]);
     translate([-0.01, 12, 20]) rotate([0, 90, 0]) cylinder(d = 8.5, h = sl + 0.02, $fn = 24);
@@ -474,12 +477,16 @@ module _cab_unit(id, count, pull, front, maxc) {
 //   size (own size without an opening), joint ("screws", "confirmat", "dowels"), wall (box panels), front_t,
 //   carcass_t, spacer (spacer length in a steel opening), clear (gap between drawers), pull_len, travel (mm, undef:
 //   from the slide data), flush (false: the front stands back by the depth of the pull, so the pull stays in the
-//   opening; true: the front is at the front of the opening and the pull stands out of it).
+//   opening; true: the front is at the front of the opening and the pull stands out of it), shared (false: the fill
+//   keeps out of the keep boxes of the opening; true: it does not, so that a spacer can use the post hole of a panel
+//   plug, with one longer bolt through the panel, the plug, the post and the spacer), spacer_bolt (length of the
+//   M8 bolt of a spacer, mm; undef: the longest that ends 0.5 mm in the spacer).
 // Example: cocad_cabinet(600, 500, 700) cocad_cabinet_drawers(4, slide = "ball", front = "edge");
 module cocad_cabinet_drawers(count = 2, slide = "roller", front = "bar", pull = "", id = "", size = [500, 550, 400],
     joint = "screws", wall = 12, front_t = 18, carcass_t = 12, spacer = 16, clear = 3, pull_len = 128, travel = undef,
-    flush = false) {
-  c = _cab_ctx(size);
+    flush = false, shared = false, spacer_bolt = undef) {
+  c = _cab_shared(_cab_ctx(size), shared);
+  $_cab_sbolt = spacer_bolt;
   n = id == "" ? count : cocad_value(id, "count", count);
   fr = id == "" ? front : cocad_value(id, "front", front);
   pu = id == "" ? pull : cocad_value(id, "pull", pull);
@@ -496,12 +503,13 @@ module cocad_cabinet_drawers(count = 2, slide = "roller", front = "bar", pull = 
 // row of spools; the spools show as background) or "none".
 // Values: count, content, grid (pitch, mm), tile (largest tile in cells), spool ([diameter, width]), slide, front
 //   ("bar", "edge", "none"; "recessed" gives "edge"), pull, id, size, joint, plate (thickness), carcass_t, spacer,
-//   clear, pull_len, travel, flush (as for cocad_cabinet_drawers).
+//   clear, pull_len, travel, flush, shared, spacer_bolt (as for cocad_cabinet_drawers).
 // Example: cocad_cabinet(600, 600, 500) cocad_cabinet_trays(3, "grid");
 module cocad_cabinet_trays(count = 2, content = "grid", grid = 42, tile = 5, spool = [200, 68], slide = "roller",
     front = "bar", pull = "", id = "", size = [500, 550, 400], joint = "screws", plate = 12, carcass_t = 12,
-    spacer = 16, clear = 3, pull_len = 128, travel = undef, flush = false) {
-  c = _cab_ctx(size);
+    spacer = 16, clear = 3, pull_len = 128, travel = undef, flush = false, shared = false, spacer_bolt = undef) {
+  c = _cab_shared(_cab_ctx(size), shared);
+  $_cab_sbolt = spacer_bolt;
   n = id == "" ? count : cocad_value(id, "count", count);
   fr = id == "" ? front : cocad_value(id, "front", front);
   pu = id == "" ? pull : cocad_value(id, "pull", pull);
@@ -518,11 +526,13 @@ module cocad_cabinet_trays(count = 2, content = "grid", grid = 42, tile = 5, spo
 // the cases. In a steel opening the rack has its own sides on spacers; in a wood opening the rails screw to the
 // floor and the top of the opening. The cases are the user's own parts (make = "own"). A note gives their size.
 // Values: count, rail (rail width, mm), rail_h (rail height), clear (over the case), min_t (thinnest case),
-//   pull (the cases that are out, 1 is the left one), id, size, joint, panel_t, spacer.
+//   pull (the cases that are out, 1 is the left one), id, size, joint, panel_t, spacer, shared, spacer_bolt (as for
+//   cocad_cabinet_drawers).
 // Example: cocad_cabinet(800, 500, 400) cocad_cabinet_cases(5);
 module cocad_cabinet_cases(count = 4, rail = 12, rail_h = 12, clear = 3, min_t = 40, pull = "", id = "",
-    size = [600, 500, 350], joint = "screws", panel_t = 12, spacer = 16) {
-  c = _cab_ctx(size);
+    size = [600, 500, 350], joint = "screws", panel_t = 12, spacer = 16, shared = false, spacer_bolt = undef) {
+  c = _cab_shared(_cab_ctx(size), shared);
+  $_cab_sbolt = spacer_bolt;
   n = id == "" ? count : cocad_value(id, "count", count);
   pu = _cab_ints(id == "" ? pull : cocad_value(id, "pull", pull));
   _cab_unit(id, count, is_list(pull) ? str(pull) : pull, "none", 12) {

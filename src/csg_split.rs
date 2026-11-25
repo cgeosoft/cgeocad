@@ -695,6 +695,39 @@ fn reference_texts(e: &Exported) -> Vec<String> {
     vec![all]
 }
 
+/// The names and texts of the reference parts of a tree with marks: the
+/// `%` subtrees that are not marks of the CoCAD library, as in
+/// `reference_texts`. `file` is the model, for its folder and its fonts.
+pub fn marked_references(text: &str, file: &Path) -> Vec<(String, String)> {
+    let Ok(tree) = parse(text.to_string()) else {
+        return Vec::new();
+    };
+    let Ok(file) = openscad::absolute(file) else {
+        return Vec::new();
+    };
+    let dir = file.parent().unwrap_or(Path::new("")).to_path_buf();
+    let source = std::fs::read_to_string(&file).unwrap_or_default();
+    let uses = font_uses(&source, &dir);
+    let refs: Vec<Piece> = (backgrounds(&tree).into_iter())
+        .filter(|r| !tree.text[r.node.span.clone()].contains("\"cocad:"))
+        .collect();
+    let texts: Vec<String> = if refs.len() <= MAX_REFERENCES {
+        (refs.iter())
+            .map(|r| reference_text(&tree, r, &dir, &uses))
+            .collect()
+    } else {
+        let mut all = reference_text(&tree, &refs[0], &dir, &uses);
+        for r in &refs[1..] {
+            reference_body(&tree, r, &dir, &mut all);
+        }
+        vec![all]
+    };
+    let n = texts.len();
+    (texts.into_iter().enumerate())
+        .map(|(i, t)| (reference_name(i, n), t))
+        .collect()
+}
+
 /// The name of reference part `i` of `n`.
 fn reference_name(i: usize, n: usize) -> String {
     if n == 1 {

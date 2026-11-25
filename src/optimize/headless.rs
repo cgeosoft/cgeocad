@@ -43,6 +43,9 @@ pub enum Found {
     Modules,
     /// The shells of the built mesh.
     Shells,
+    /// The marks of the CoCAD library: the parts with `make = "print"` and
+    /// the unmarked geometry.
+    Marks,
 }
 
 impl Found {
@@ -52,6 +55,7 @@ impl Found {
             Found::Selector => "the part parameter",
             Found::Modules => "the module split",
             Found::Shells => "the shells of the mesh",
+            Found::Marks => "the marks of the CoCAD library",
         }
     }
 }
@@ -154,7 +158,7 @@ pub fn inputs(
     };
     let mesh = Arc::new(main.mesh);
     let (assembly, found) = match (&split, marked) {
-        (_, Some(a)) => (a, Found::Modules),
+        (_, Some(a)) => (a, Found::Marks),
         (split, None) => match split {
         Some(s) => {
             let a = Assembly::from_split(&mesh, s);
@@ -611,10 +615,12 @@ pub fn report(built: &Built, p: &Prepared) -> String {
     let o = &p.outcome;
     let st = &p.state;
     let mut s = String::new();
-    let refs = match built.references.len() {
-        0 => String::new(),
-        1 => ", 1 reference part (not printed)".to_string(),
-        n => format!(", {n} reference parts (not printed)"),
+    let refs = match (built.references.len(), built.found) {
+        (0, _) => String::new(),
+        (1, Found::Marks) => ", 1 part not printed (buy, cut, own or reference)".to_string(),
+        (n, Found::Marks) => format!(", {n} parts not printed (buy, cut, own or reference)"),
+        (1, _) => ", 1 reference part (not printed)".to_string(),
+        (n, _) => format!(", {n} reference parts (not printed)"),
     };
     let _ = writeln!(
         s,
