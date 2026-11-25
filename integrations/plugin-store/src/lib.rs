@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-//! The plugin store (PLAN.md section 7, "Life of a plugin" and "Versions and releases", section 14 "Safety").
+//! The plugin store.
 //!
 //! - [`index`]: the index file `plugins/index-1.json` of the website.
 //! - [`sign`]: the ed25519 signature check (minisign format).
@@ -13,9 +13,7 @@
 //! - [`cli`] and [`dev`]: the functions behind `cocad plugin list / install / update / remove / dev`.
 //!
 //! The network is a callback ([`local::Fetch`]), so that tests need no network. The store reads and writes only
-//! its own folder. Nothing here runs plugin code, and nothing installs a plugin when a file opens (P14).
-//!
-//! Tests are in `suite/checks/plugin-store`.
+//! its own folder. Nothing here runs plugin code, and nothing installs a plugin when a file opens.
 
 pub mod cli;
 pub mod dev;

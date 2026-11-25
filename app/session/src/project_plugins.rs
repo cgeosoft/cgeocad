@@ -1,8 +1,8 @@
-//! The plugins of a project (PLAN.md, section 6 and P14).
+//! The plugins of a project.
 //!
 //! - The project lists its plugins with version ranges (`plugins:`). A
 //!   single model lists them with exact versions in its `.yml`.
-//! - P14: opening a file never runs a plugin that the user did not accept.
+//! - Opening a file never runs a plugin that the user did not accept.
 //!   A project file can come from another person, so its plugins are
 //!   included only after `accept_plugins`: the window asks, the command line
 //!   needs `--include-plugins`. The lock file does not accept plugins: it
@@ -26,7 +26,7 @@ use std::path::{Path, PathBuf};
 /// The plugin state of a session.
 #[derive(Default)]
 pub(crate) struct Plugins {
-    /// The user accepted the plugins of the project (P14).
+    /// The user accepted the plugins of the project.
     accepted: bool,
     /// For a single model: the plugins of its `.yml`.
     model: Option<Included>,
@@ -101,7 +101,7 @@ fn library_base() -> PathBuf {
 }
 
 impl ProjectSession {
-    /// The user accepts the plugins of the project (P14). The window calls
+    /// The user accepts the plugins of the project. The window calls
     /// it after the user says yes. The command line calls it for
     /// `--include-plugins`.
     pub fn accept_plugins(&mut self) {

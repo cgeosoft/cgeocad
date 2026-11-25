@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-//! One neutral drawing model and three writers: SVG, PDF and DXF (P18).
+//! One neutral drawing model and three writers: SVG, PDF and DXF.
 //!
 //! A drawing is a list of pages. A page has a paper size in mm, a scale,
 //! layers and items. Items are `rect`, `circle`, `line`, `path` (with bulges
@@ -14,7 +14,7 @@
 //!
 //! # JSON
 //!
-//! The JSON shape is the "Drawing page" of Appendix D of `PLAN.md`:
+//! The JSON shape of a drawing page:
 //!
 //! ```json
 //! { "size": [297, 210], "unit": "mm", "scale": 0.1, "layers": ["outline", "holes", "text"],

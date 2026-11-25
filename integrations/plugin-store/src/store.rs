@@ -1,6 +1,6 @@
-//! The installed plugins in `<data>/plugins/<id>/<version>/` (PLAN.md section 7, "Life of a plugin", step 2).
+//! The installed plugins in `<data>/plugins/<id>/<version>/`.
 //!
-//! An install happens only on a click of the user, never when a file opens (P14). An install does not run plugin
+//! An install happens only on a click of the user, never when a file opens. An install does not run plugin
 //! code: it checks and unpacks files. More than one version of a plugin can exist side by side.
 //!
 //! Each version folder has the unpacked files of the package and the file `.install.json` with the SHA-256 and the

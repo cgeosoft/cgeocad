@@ -4,7 +4,7 @@
 //! The types mirror `wit/cocad-plugin.wit`. A builtin plugin uses them now. The same source can become a WASM
 //! component later. The values that the WIT file sends as `json` text are `serde_json::Value` here.
 //!
-//! This crate does no I/O. Tests are in `suite/checks/plugin-api`.
+//! This crate does no I/O.
 
 pub mod describe;
 pub mod event;

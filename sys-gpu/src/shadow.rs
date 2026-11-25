@@ -1,4 +1,4 @@
-//! The shadow map of one sun light (O46).
+//! The shadow map of one sun light.
 
 use crate::context::Gpu;
 use crate::pipelines::SHADOW_FORMAT;

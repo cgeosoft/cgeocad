@@ -1,5 +1,5 @@
-// The contract between CoCAD and a plugin. Contract version 0.1 (PLAN.md section 7).
-// The shapes of the `json` values are in PLAN.md Appendix D.
+// The contract between CoCAD and a plugin. Contract version 0.1.
+// The `json` values have the shapes of the Rust types of `cocad-plugin-api`.
 package cocad:plugin@0.1.0;
 
 interface types {

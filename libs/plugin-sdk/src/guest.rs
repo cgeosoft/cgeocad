@@ -1,6 +1,6 @@
 //! The WASM side of the ABI: the host imports, the buffers and the [`Host`] that calls the imports.
 //!
-//! This is the only module of the crate with `unsafe` code (PLAN.md section 4, rule 3: the loader boundary). The
+//! This is the only module of the crate with `unsafe` code. The
 //! `unsafe` code does only these things:
 //!
 //! - It declares and calls the imports of the module `cocad`.

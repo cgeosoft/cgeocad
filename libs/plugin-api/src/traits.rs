@@ -25,7 +25,7 @@ pub trait Host {
 
 /// The code of a plugin. This is the `plugin` interface of the WIT file.
 ///
-/// The shapes of the JSON values are in PLAN.md Appendix D. `analyze` must be pure: the same facts and settings
+/// The JSON values have the shapes of the types of this crate. `analyze` must be pure: the same facts and settings
 /// give the same result.
 pub trait Plugin {
     /// Gives the settings and the mark kinds of the plugin, in the shape of [`crate::Describe`].

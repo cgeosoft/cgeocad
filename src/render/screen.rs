@@ -11,12 +11,12 @@ use std::sync::{Arc, Mutex};
 /// name, for example `llvmpipe` (lavapipe) or `nvidia`.
 const ADAPTER_ENV: &str = "COCAD_GPU_ADAPTER";
 
-/// The backends of the window and of the 3D view. No OpenGL (O47).
+/// The backends of the window and of the 3D view. No OpenGL.
 pub const BACKENDS: wgpu::Backends = wgpu::Backends::VULKAN
     .union(wgpu::Backends::METAL)
     .union(wgpu::Backends::DX12);
 
-/// The text when the computer has no Vulkan, Metal or DirectX 12 (O47).
+/// The text when the computer has no Vulkan, Metal or DirectX 12.
 pub const NO_GPU: &str = "CoCAD needs a graphics driver with Vulkan (Linux and Windows), Metal \
     (macOS) or DirectX 12 (Windows). CoCAD found none on this computer. Install the latest \
     graphics driver. On Debian and Ubuntu, install the package mesa-vulkan-drivers.";

@@ -1,4 +1,4 @@
-//! A project in the session (PLAN.md, section 6): the `.cocad` file, its
+//! A project in the session: the `.cocad` file, its
 //! objects and scenes, undo and save. A single model is a project in memory
 //! with one object, so that both use one code path.
 //!
@@ -7,7 +7,7 @@
 //! - `project_build`: the build of each object with a cache, the scene for
 //!   a renderer and the flat world mesh.
 //! - `project_undo`: the undo and redo stack of `cocad_scene::ops::Op`.
-//! - `project_plugins`: the plugins of the project, P14 and the lock file.
+//! - `project_plugins`: the plugins of the project, their accept and the lock file.
 //! - `project_results`: the parts list, the checks, the facts, the beam
 //!   plan and the compare of two scenes over the project.
 //! - `project_export`: the GLB file and the package zip.

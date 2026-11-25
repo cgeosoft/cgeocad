@@ -1,4 +1,4 @@
-// Storage room: a rack along two walls of a room (goal G7). The room corner
+// Storage room: a rack along two walls of a room. The room corner
 // is at [0, 0]. Wall A goes along x, wall B along y. Each rack fills its wall
 // with as many bays as fit. The back panels are on the walls. The walls are
 // reference parts: they are not built.

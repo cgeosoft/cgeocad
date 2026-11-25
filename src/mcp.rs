@@ -303,7 +303,7 @@ pub(crate) fn tools() -> Json {
     Json::Array(list)
 }
 
-/// The tools of the marks of the CoCAD library (PLAN.md, section 13).
+/// The tools of the marks of the CoCAD library.
 fn marks_tools(wait: Json) -> Vec<Json> {
     vec![
         tool(

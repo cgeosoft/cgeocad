@@ -1,7 +1,7 @@
 //! Results over the whole project: the facts of all visible objects for
 //! the plugins, the parts list (rows joined, each row keeps its objects),
-//! the checks, one beam plan for the project or for one object (O32), and
-//! the compare of the parts of two scenes of one object (O35).
+//! the checks, one beam plan for the project or for one object, and
+//! the compare of the parts of two scenes of one object.
 
 use crate::project::{Note, ProjectSession};
 use anyhow::{Context, Result, bail};
@@ -302,7 +302,7 @@ impl ProjectSession {
             .collect())
     }
 
-    /// Compares the parts of one object in two scenes (O35). The warning
+    /// Compares the parts of one object in two scenes. The warning
     /// text when the parts differ, else `None`.
     pub fn compare_scenes(
         &mut self,

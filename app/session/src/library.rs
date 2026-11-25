@@ -1,5 +1,5 @@
 //! The modules of the SCAD libraries on the library path, from their doc
-//! blocks (PLAN.md, section 13, MCP `list_library`).
+//! blocks.
 
 use cocad_model_tree::{ModuleDoc, library_docs};
 use cocad_openscad::library::{CORE_SCAD, CORE_USE, extra_dirs};

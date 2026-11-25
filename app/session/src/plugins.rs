@@ -1,9 +1,9 @@
-//! The plugins of a model (PLAN.md, section 7, "Life of a plugin"): the
+//! The plugins of a model: the
 //! include, the library path, the settings layers, the store and the facts.
 //! The window, the command line and the MCP bridge call these functions.
 //!
 //! - `open` gives the host the `plugins:` of the `.yml` (only these get
-//!   calls, P14), the settings layers and the store of the model, and puts
+//!   calls), the settings layers and the store of the model, and puts
 //!   the SCAD folders of the included plugins on the library path.
 //! - `with_settings` gives a copy of the definition whose `settings` have
 //!   the values of the host. Then `$cocad_settings` of each OpenSCAD run

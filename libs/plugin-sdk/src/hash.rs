@@ -1,7 +1,7 @@
 //! SHA-256 (FIPS 180-4) for the hashes of plugin modules and packages.
 //!
 //! The loader and the store use it: the key of the compiled-module cache, the hash in the plugin index and the
-//! hash in the lock file. Tests with the FIPS test vectors are in `suite/checks/plugin-sdk`.
+//! hash in the lock file.
 
 const K: [u32; 64] = [
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,

@@ -1,4 +1,4 @@
-//! The include notice of the plugins that a model uses (O45, P14), and
+//! The include notice of the plugins that a model uses, and
 //! the offers of the plugins without a SCAD library. Opening a file never
 //! includes a plugin: only a click of the user does.
 

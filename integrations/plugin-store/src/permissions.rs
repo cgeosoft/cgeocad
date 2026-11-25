@@ -1,5 +1,4 @@
-//! The permissions of a plugin in plain words, for the install window (PLAN.md section 14: "The install window
-//! shows the permissions in plain words").
+//! The permissions of a plugin in plain words, for the install window.
 
 use cocad_plugin_api::{Manifest, Runtime};
 

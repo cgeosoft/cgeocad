@@ -1,4 +1,4 @@
-//! The plugin loaders and package sources of the app (PLAN.md section 7, "Loaders"). `main` calls `register`
+//! The plugin loaders and package sources of the app. `main` calls `register`
 //! one time, before the window, the command line or the MCP bridge makes a plugin host.
 //!
 //! - The installed plugins of the store (`cocad_session::plugin_store`).

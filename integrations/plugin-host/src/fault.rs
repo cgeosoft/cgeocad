@@ -1,4 +1,4 @@
-//! Faults: a panic in plugin code stops the plugin, not the app (PLAN.md section 7, "Fault").
+//! Faults: a panic in plugin code stops the plugin, not the app.
 //!
 //! Each call into plugin code runs in [`guard`]. A panic becomes a [`Fault`] with the text of the panic. The
 //! host then drops the code of the plugin. Its tab shows the text and a Restart button

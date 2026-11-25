@@ -1,4 +1,4 @@
-// CoCAD slotted angle library. See PLAN.md section 9.
+// CoCAD slotted angle library: angles, frames, rails and the beam plan marks.
 //
 // Frames and racks from slotted steel angle. All sizes come from the holes:
 // a piece of n units is cut through the middle of two along slots and has
@@ -212,10 +212,10 @@ function _sa_keep(sides, W, D, zs) = let (g = _sa_g())
 // The opening between the posts and the rails of a box W x D from z0 to z1, with the frame data for sheet modules.
 // outs: outer faces of the top depth rail flat flanges under the frame top, for a worktop.
 // keep: boxes in frame coords that a fill must leave free, for example bolt ends of joints.
-// The opening is the box between the inner faces of the post flanges, see docs/plan/opening-lines.md:
+// The opening is the box between the inner faces of the post flanges (`cocad_opening` in core.scad):
 // x from t to W - t, y from t to D - t. The holes of a line are on the side flange (x side) at hole_line - t
 // from the front or back face of the opening.
-// The box behind (O70): in x between the nuts of the frame bolts B in the corners (hole line, half the share and
+// The box behind: in x between the nuts of the frame bolts B in the corners (hole line, half the share and
 // half the width across flats of the nut from the side planes), in y inside the upright flanges of the width
 // rails (2 t from the front and back planes), in z over the nuts on the flat flanges of the bottom face
 // (seat + nut) and under those of the top face (bz1), but never lower than the opening.

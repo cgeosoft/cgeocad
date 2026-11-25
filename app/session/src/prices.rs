@@ -1,5 +1,4 @@
-//! The store of the plugins for one model, with the two price books
-//! (PLAN.md, section 12, "Price book").
+//! The store of the plugins for one model, with the two price books.
 //!
 //! - The keys `prices/user` and `prices/project` of the plugin
 //!   `price-list` are the texts of two files: `prices.yml` in the config

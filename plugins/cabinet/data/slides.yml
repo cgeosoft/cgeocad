@@ -9,7 +9,7 @@
 slides:
   - type: roller
     name: Drawer slide, roller, part extension
-    side: 12.5          # PLAN.md section 10, hardware data
+    side: 12.5          # hardware data of the maker
     height: 35          # usual value for this kind of slide, from the reference design
     under: 3            # from the reference design
     lengths: [250, 300, 350, 400, 450, 500, 550, 600]
@@ -19,8 +19,8 @@ slides:
     extra: 3            # cabinet depth at least length + 3
   - type: ball
     name: Drawer slide, ball bearing, full extension
-    side: 12.7          # PLAN.md section 10, hardware data
-    height: 45          # PLAN.md section 10, hardware data
+    side: 12.7          # hardware data of the maker
+    height: 45          # hardware data of the maker
     under: 0            # the slide is on the side of the drawer
     lengths: [250, 300, 350, 400, 450, 500, 550, 600]
     loss: []

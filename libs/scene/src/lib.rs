@@ -12,8 +12,6 @@
 //! - `compare` finds the differences between the parts of two scenes.
 //! - `glb` writes a binary glTF 2.0 file.
 //! - `package` gives the file list of **Export > Package**.
-//!
-//! Tests are in `suite/checks/scene/tests/`.
 
 mod layout;
 mod yaml;

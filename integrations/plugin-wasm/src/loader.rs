@@ -26,7 +26,7 @@ pub struct Options {
     /// The longest time of one call. Default 10 s.
     pub time: Duration,
     /// Fuel for each call, if the host wants a limit that does not depend on the speed of the computer. A call
-    /// with no fuel left stops with the code `timeout`. Fuel makes the code slower (PLAN.md S4). Default none.
+    /// with no fuel left stops with the code `timeout`. Fuel makes the code slower. Default none.
     pub fuel: Option<u64>,
     /// The folder of the compiled-module cache. Default none: no cache.
     pub cache_dir: Option<PathBuf>,

@@ -1,4 +1,4 @@
-//! Plugin settings (PLAN.md section 5, "Units and values").
+//! Plugin settings.
 //!
 //! The order is: project object, project, model `.yml`, user settings, default of the plugin. The first layer
 //! with a good value wins. A value of a wrong type or out of the limits is not used and gives a note. Keys that

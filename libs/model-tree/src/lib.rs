@@ -2,8 +2,8 @@
 //! Reads the marks of a model tree and gives facts, copies and the rest.
 //!
 //! OpenSCAD writes the model tree as a `.csg` text. A mark is a background
-//! text `cocad:1:<kind>?key=value;key=value` in this tree (see section 5
-//! of `PLAN.md`). This crate reads the text and gives:
+//! text `cocad:1:<kind>?key=value;key=value` in this tree (see `scad/cocad/core.scad`).
+//! This crate reads the text and gives:
 //!
 //! - the facts: one for each mark, with its kind, data, place and shape,
 //! - the different shapes, each with the `.csg` text that builds it one time,
@@ -12,7 +12,6 @@
 //! - the units with their fields, and the findings.
 //!
 //! The crate does no I/O. The caller runs OpenSCAD and gives the text.
-//! Tests of this unit are in `suite/checks/model-tree/tests/`.
 
 mod args;
 mod docs;

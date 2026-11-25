@@ -1,8 +1,8 @@
-//! The project commands of the command line (PLAN.md, section 13):
+//! The project commands of the command line:
 //! `cocad project new / add / check`, and `parts-list`, `checks` and
 //! `export` for a `.cocad` file. They call `cocad_session::project`.
 //!
-//! P14: the plugins of a project are included only with
+//! The plugins of a project are included only with
 //! `--include-plugins`. Without it, a model that uses a plugin library does
 //! not build, and the commands tell why.
 

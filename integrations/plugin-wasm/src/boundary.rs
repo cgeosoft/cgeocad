@@ -1,4 +1,4 @@
-//! The `unsafe` code of the loader (PLAN.md section 4, rule 3: the plugin loader, when the runtime needs it).
+//! The `unsafe` code of the loader.
 //!
 //! Two things need it:
 //!

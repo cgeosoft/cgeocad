@@ -1,5 +1,5 @@
 #![deny(unsafe_code)]
-//! The `wasm` loader of plugins (PLAN.md section 7, "Loaders"), on `wasmtime` 51.
+//! The `wasm` loader of plugins, on `wasmtime` 51.
 //!
 //! The loader runs a plugin module that `cocad-plugin-sdk` made (guest ABI version 1, a core module) in a
 //! sandbox:
@@ -19,7 +19,7 @@
 //! `wasmtime` version, the system and the engine settings. Each cache file has the SHA-256 of its machine code.
 //!
 //! The cargo feature `compile` (on by default) includes the compiler (cranelift). Without it, the loader loads
-//! only modules from the cache or from [`Loader::precompile`] (PLAN.md Q6: 1.6 MB in place of 19.2 MB).
+//! only modules from the cache or from [`Loader::precompile`].
 //!
 //! # Use
 //!
@@ -32,8 +32,6 @@
 //!
 //! [`HostLoader`] is the `cocad_plugin_host::Loader` of the runtime `wasm`. It makes the engine on the first
 //! load, not at the start.
-//!
-//! Tests are in `suite/checks/plugin-wasm`.
 
 mod boundary;
 mod cache;

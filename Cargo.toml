@@ -82,7 +82,7 @@ zip = { version = "9", default-features = false, features = ["deflate"] }
 zune-core = "0.5"
 zune-jpeg = "0.5"
 # The backends of the window and of the 3D view: Vulkan, Metal and DirectX 12.
-# The OpenGL backend is not compiled in (O47).
+# The OpenGL backend is not compiled in.
 wgpu = { version = "30.0.2", default-features = false, features = ["std", "wgsl", "vulkan", "metal", "dx12"] }
 
 [profile.release]

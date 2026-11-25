@@ -1,4 +1,4 @@
-//! The store check of a SCAD library (PLAN.md section 14, "Safety").
+//! The store check of a SCAD library.
 //!
 //! OpenSCAD can read files with `include`, `use`, `import` and `surface`. A library from the store must use only
 //! its own folder and the core library. The check reads each `.scad` file of a package (comments are skipped) and

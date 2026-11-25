@@ -16,8 +16,8 @@
 //!   MCP actions and the shopping list document. The JSON input and the
 //!   store keys of the books are in [`contract`].
 //!
-//! The user sets the prices. Auto fill only proposes (decision P11). The
-//! crate has no shop client and no network (P12), no files, no clock and
+//! The user sets the prices. Auto fill only proposes. The
+//! crate has no shop client and no network, no files, no clock and
 //! no threads. The date of today is a parameter.
 
 #![forbid(unsafe_code)]

@@ -1,6 +1,5 @@
 //! The cards of a model with marks in the Model tab: the Unit card, the
-//! Parts list and the Checks (PLAN.md, section 5 "Checks", section 12
-//! "Parts list").
+//! Parts list and the Checks.
 //!
 //! - A click on a row of the Parts list selects its parts in the 3D view. A
 //!   click on a part in the view marks its row.

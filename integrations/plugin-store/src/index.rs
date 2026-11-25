@@ -1,4 +1,4 @@
-//! The plugin index `plugins/index-1.json` (PLAN.md section 7, "Life of a plugin", step 1).
+//! The plugin index `plugins/index-1.json`.
 //!
 //! The index is a static file on the website. Its JSON Schema is
 //! `extras/website/public/schema/plugin-index-1.json`. Example:

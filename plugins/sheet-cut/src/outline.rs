@@ -1,5 +1,4 @@
-//! The outline of a sheet part: the section of its mesh at half thickness
-//! (decision P19).
+//! The outline of a sheet part: the section of its mesh at half thickness.
 
 use serde::Serialize;
 use std::collections::BTreeMap;

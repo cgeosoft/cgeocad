@@ -43,7 +43,7 @@ pub struct Line {
     pub color: [u8; 3],
 }
 
-/// An item of the overlay (PLAN.md, Appendix D "Overlay").
+/// An item of the overlay.
 #[derive(Clone, Debug)]
 pub enum OverlayItem {
     /// A line through `points`, `width` pixels wide.

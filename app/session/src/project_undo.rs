@@ -1,5 +1,4 @@
-//! Undo and redo of project changes (PLAN.md, section 13: undo for places,
-//! values, units and project changes). Each `Op` is one step. The stack
+//! Undo and redo of project changes. Each `Op` is one step. The stack
 //! keeps the inverse changes that `Op::apply` gives.
 
 use anyhow::Result;

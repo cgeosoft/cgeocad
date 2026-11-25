@@ -1,4 +1,4 @@
-//! Compares the parts of two scenes of one object (O35). One `.scad` file
+//! Compares the parts of two scenes of one object. One `.scad` file
 //! with a mode value can show two forms, for example a bench and a bed. The
 //! two forms must use the same material, so CoCAD warns when their parts
 //! are different.

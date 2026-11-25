@@ -1,5 +1,5 @@
 //! The choice of a version for a model or a project, the update badge, the accept of an update for one project
-//! (O17) and the step back (PLAN.md section 7, "Life of a plugin", steps 3 to 6).
+//! and the step back.
 //!
 //! The project file has a range for each plugin (`^0.1`), the lock file has the exact version and the SHA-256 of
 //! its package (`cocad-scene`). These functions do not write files: they give the new range and the new lock entry,
@@ -102,7 +102,7 @@ fn lock_entry(i: &Installed) -> Locked {
     }
 }
 
-/// Accepts an installed version for this project only (O17). The range keeps a range of the project that holds
+/// Accepts an installed version for this project only. The range keeps a range of the project that holds
 /// the version already, else it becomes `^a.b` of the version.
 pub fn accept(new: &Installed, range: Option<&VersionReq>, lock: Option<&Locked>) -> Accepted {
     let range = match range {

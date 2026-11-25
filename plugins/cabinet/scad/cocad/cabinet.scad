@@ -1,4 +1,4 @@
-// <cocad/cabinet.scad>: wood furniture and fills for any opening. Plugin `cabinet` 0.1.0, PLAN.md section 10.
+// <cocad/cabinet.scad>: wood furniture and fills for any opening. Plugin `cabinet` 0.1.0.
 // A carcass gives an opening (cocad_opening). A fill (drawers, trays, cases, shelf, divider, back, door) reads the
 // opening of its parent and works in a steel opening (mount "hole"), a wood opening (mount "wood") or alone.
 // All panels are cocad_sheet parts. All bought parts are hardware rows or bought parts. Printed parts have
@@ -9,7 +9,7 @@
 // Steel opening: the fill takes the side faces of the opening (x = 0 and x = width) as the faces of the post
 // flanges. The hole line of a post is the distance of its holes from the front face (y side 0) or from the back
 // face (y side 1). The hole k is at z0 + k * step. This is the definition of the key "lines" of the core library
-// (docs/plan/opening-lines.md). The spacers start at the post flange and keep out of the keep boxes of the opening.
+// (`cocad_opening` in core.scad). The spacers start at the post flange and keep out of the keep boxes of the opening.
 use <cocad/core.scad>
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -94,7 +94,7 @@ function _cab_ctx(own) = let (
 function _cab_shared(c, shared, behind = true) = [for (e = c) e[0] == "keep" && shared ? ["keep", []]
   : e[0] == "behind" && !behind ? ["behind", undef] : e];
 
-// Gaps of a carcass in the box behind (O70): behind the upright rail flanges (y) and over the nuts on the flat rail
+// Gaps of a carcass in the box behind: behind the upright rail flanges (y) and over the nuts on the flat rail
 // flanges (z). The front of the fill is flush with the front plane of the steel: as far in front of the opening
 // (y = 0) as the box behind starts behind it. A tray plate starts _cab_plate_front() behind the front plane.
 function _cab_gap_y() = 0.5;
@@ -314,7 +314,7 @@ function _cab_hole_zs(q, lo, hi, free) = let (z0 = q[4], s = q[3], k0 = ceil((lo
   len(r) ? r : a;
 
 // Layout of the frame of a fill: free box, inner faces xi and xr of the carcass or the opening, inner bottom and top.
-// In a steel opening with a box behind (O70), the carcass takes y and z from the box behind (less the gaps) and x
+// In a steel opening with a box behind, the carcass takes y and z from the box behind (less the gaps) and x
 // from the opening: the spacers start at the post flanges, the side faces of the opening, and reach at least to
 // the box behind.
 function _cab_frame(c, tc, sp, room = [0, 0]) = let (

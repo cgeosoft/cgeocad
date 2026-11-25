@@ -1,4 +1,4 @@
-// CoCAD core library. See PLAN.md section 5.
+// CoCAD core library: marks of parts, sheets, hardware, units, openings and checks.
 //
 // A mark is a small background (%) text in the model tree. OpenSCAD keeps it
 // in the CSG tree and leaves it out of the geometry. CoCAD reads the marks and
@@ -51,7 +51,7 @@ function cocad_mark_text(kind, data = []) = str("cocad:1:", kind, "?", _cocad_da
 // ---------------------------------------------------------------------------
 // Parts
 
-// cocad_part: names the children as one part of your own (O26). The parts
+// cocad_part: names the children as one part of your own. The parts
 // list counts equal parts with the same name and size.
 // Values:
 //   name  text, the name in the parts list.
@@ -200,7 +200,7 @@ function cocad_value(id, key, default) = is_undef($cocad_values) ? default
 function cocad_setting(plugin, key, default) = is_undef($cocad_settings) ? default
   : let (m = [for (v = $cocad_settings) if (v[0] == plugin && v[1] == key) v[2]]) len(m) ? m[0] : default;
 
-// cocad_unit: a thing that the user can click and change (O33). It writes one
+// cocad_unit: a thing that the user can click and change. It writes one
 // "unit" mark and one "field" mark for each field, then the children. A unit
 // with id "" is no unit: only the children. Ids must be unique in a model. A
 // module that makes units inside a unit uses str(id, "_", n).
@@ -222,7 +222,7 @@ module cocad_unit(id, fields = []) {
 }
 
 // ---------------------------------------------------------------------------
-// Opening (O39). A module with room inside it sets the opening for its
+// Opening. A module with room inside it sets the opening for its
 // children. A module that fills the room reads it with cocad_opening_get().
 
 // cocad_opening_version: the version of the opening standard of this library.
@@ -246,7 +246,7 @@ function cocad_opening_version() = 1;
 //          the face y = 0 (y side 0) or y = depth (y side 1) of the opening.
 //          Hole k is at the height z0 + k * step in the opening (z0 can be
 //          negative). kinds: the hole kinds by k modulo 4, for example
-//          ["along", "round", "along", "across"]. See docs/plan/opening-lines.md.
+//          ["along", "round", "along", "across"].
 //   thick  for "wood": the panel thickness in mm.
 //   front  the open side: "x-", "x+", "y-" or "y+".
 //   keep   list of boxes [[min], [max]] in the opening that a fill must leave free,
@@ -255,7 +255,7 @@ function cocad_opening_version() = 1;
 //   behind optional, undef or a box [[min], [max]] in the coordinates of the
 //          opening: the larger room behind the flanges of a steel frame. A steel
 //          frame gives it, a wood cabinet does not. A fill uses it when it is
-//          there. See docs/plan/opening-lines.md.
+//          there.
 // Example:
 //   cocad_opening([500, 400, 300], "wood", thick = 18) my_drawers();
 module cocad_opening(size, mount = "none", lines = [], thick = 0, front = "y-", keep = [], behind = undef) {
@@ -276,7 +276,7 @@ function cocad_opening_get(key, default = undef) = is_undef($cocad_opening) ? de
   : _cocad_find($cocad_opening, key, default);
 
 // ---------------------------------------------------------------------------
-// Checks (O36). They belong to the nearest marked part or unit above them.
+// Checks. They belong to the nearest marked part or unit above them.
 
 // cocad_warn: a design warning, for example a shelf that does not fit.
 // Values:

@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-//! The use cases of CoCAD without a window (PLAN.md, section 4, rule 2).
+//! The use cases of CoCAD without a window.
 //! The window, the command line and the MCP server call these functions.
 //!
 //! - `tree`: the build of a model from its tree. OpenSCAD writes the tree,
@@ -21,8 +21,6 @@
 //! - `plugin_store`: the installed plugins of the store, their versions and
 //!   the version of a model.
 //! - `prices`: the store of the plugins, with the two price books.
-//!
-//! Tests of this unit are in `suite/checks/session/tests/`.
 
 pub mod library;
 pub mod marked;

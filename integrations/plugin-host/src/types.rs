@@ -9,7 +9,7 @@ use serde_json::Value;
 pub enum CallError {
     /// The host has no package with this id.
     Unknown(String),
-    /// The model does not include the plugin (P14).
+    /// The model does not include the plugin.
     NotIncluded(String),
     /// The manifest has no panel, action or document with this id.
     NotInManifest(String),

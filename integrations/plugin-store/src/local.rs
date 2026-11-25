@@ -1,6 +1,6 @@
 //! A local index and plugins from a folder, and the fetch callback.
 //!
-//! The Phase 5 check runs G1 "with an index and plugins from a local folder". [`index_from_folder`] makes the index
+//! [`index_from_folder`] makes the index
 //! of the packages in a folder (the script `scripts/make-plugin-index.sh` uses it). [`FolderFetch`] reads the
 //! relative URLs of such an index from the folder, so that no network is needed.
 

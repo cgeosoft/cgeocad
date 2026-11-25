@@ -1,5 +1,4 @@
-//! The functions behind `cocad plugin list`, `install`, `update` and `remove` (PLAN.md section 13, "Command
-//! line"). The interface parses the arguments and prints the result. `cocad plugin dev` is in [`crate::dev`].
+//! The functions behind `cocad plugin list`, `install`, `update` and `remove`. The interface parses the arguments and prints the result. `cocad plugin dev` is in [`crate::dev`].
 
 use crate::error::StoreError;
 use crate::index::{Index, resolve_url};
@@ -73,7 +72,7 @@ pub struct Source<'a> {
 }
 
 /// Installs the newest version of a plugin in the range (all versions when `want` is `None`) that this host can
-/// load. Only on a request of the user (P14).
+/// load. Only on a request of the user.
 pub fn install(
     store: &Store,
     source: &mut Source,

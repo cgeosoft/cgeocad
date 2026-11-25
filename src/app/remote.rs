@@ -311,7 +311,7 @@ impl App {
         }
     }
 
-    /// `get_parts_list`, `get_checks` and `get_units` (PLAN.md, Appendix D).
+    /// `get_parts_list`, `get_checks` and `get_units`.
     /// A model without marks gives empty lists.
     fn marks_json(&self, tool: &str) -> Result<Json, String> {
         use cocad_session::marked::{checks_json, parts_list_json, units_json};

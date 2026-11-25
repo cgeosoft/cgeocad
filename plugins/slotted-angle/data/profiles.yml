@@ -2,7 +2,7 @@
 # cocad_setting("slotted-angle", key, default). Its defaults are "angle-36".
 # A user can add profiles. A value that is not in "measured" shows as a note.
 profiles:
-  angle-36:             # from the profile drawing of the owner (O52)
+  angle-36:             # from the profile drawing of the owner
     flange: 36          # mm
     thickness: 1.5
     hole_line: 22       # from the outside corner, both flanges

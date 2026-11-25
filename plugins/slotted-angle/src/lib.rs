@@ -3,7 +3,6 @@
 //! check, the Beams tab, the cutting plan window and the beam cut list.
 //!
 //! The input is the facts of the kind `slotted-angle/angle`. This crate does no I/O.
-//! Tests are in `suite/checks/slotted-angle`.
 
 pub mod analysis;
 pub mod check;

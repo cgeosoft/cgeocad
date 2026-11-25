@@ -1,5 +1,5 @@
 //! The 3D view of the app on the `wgpu` renderer (`cocad-sys-gpu`). The
-//! view draws into its own texture, and egui shows the texture (P15). The
+//! view draws into its own texture, and egui shows the texture. The
 //! thumbnails use the same code without a window.
 //!
 //! The mesh is an `Assembly`: each part is one mesh of the renderer and one

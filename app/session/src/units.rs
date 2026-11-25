@@ -1,4 +1,4 @@
-//! The values of the units (PLAN.md, section 5, "Units and values").
+//! The values of the units.
 //!
 //! - `cocad_unit(id, fields)` in the model says what can change.
 //! - The values are in `units` of `<model>.yml`. They go to OpenSCAD as

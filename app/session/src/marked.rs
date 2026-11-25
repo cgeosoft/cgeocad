@@ -1,6 +1,5 @@
-//! The parts list, the checks and the units of a model with marks
-//! (PLAN.md, section 5 "Checks", section 12 "Parts list"), and their JSON
-//! shapes for the MCP server (Appendix D).
+//! The parts list, the checks and the units of a model with marks, and their
+//! JSON shapes for the MCP server.
 
 use cocad_model_tree::{Bounds, Fact, Finding, Level, Model, Unit};
 use cocad_parts_list::{Group, JoinedRow, Mark, groups, join, rows_from_marks};

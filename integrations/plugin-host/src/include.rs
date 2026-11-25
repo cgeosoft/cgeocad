@@ -1,4 +1,4 @@
-//! Which plugins a model uses, and which of them it includes (O45, P14).
+//! Which plugins a model uses, and which of them it includes.
 //!
 //! A model uses a plugin when its source has `use <cocad/NAME.scad>` or `include <cocad/NAME.scad>`. It
 //! includes a plugin when its `.yml` lists it under `plugins:` with a version. Opening a file never includes

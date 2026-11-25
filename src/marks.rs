@@ -1,4 +1,4 @@
-//! Models with marks in the app (PLAN.md, section 5 "Build").
+//! Models with marks in the app.
 //!
 //! - `from_tree` writes and reads the tree of a model. A model with marks
 //!   builds each different shape one time (`cocad_session::tree`). Each
@@ -9,7 +9,7 @@
 //! - A model with a part list in its definition keeps its view. Its marks
 //!   feed only the Parts list panel.
 //! - The export of the whole model, the volume and the slice use the union
-//!   build of the model, as before (P16).
+//!   build of the model, as before.
 //! - Only parts with `make = "print"` and unmarked geometry go to the print
 //!   plate (`print_assembly`).
 

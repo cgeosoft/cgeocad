@@ -1,4 +1,4 @@
-//! The build of the objects of a project (PLAN.md, section 6):
+//! The build of the objects of a project:
 //!
 //! - `scad`: the tree of the model with the values of the object, then the
 //!   different shapes (with the shape cache) and the rest. A model without

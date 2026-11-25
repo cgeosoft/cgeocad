@@ -1,4 +1,4 @@
-//! The plugin commands (PLAN.md, section 13):
+//! The plugin commands:
 //!
 //! - `cocad plugin list|install|update|remove|dev`: the plugins of CoCAD
 //!   and the store (`cli_plugin_store`).

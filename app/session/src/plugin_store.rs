@@ -1,14 +1,14 @@
-//! The installed plugins of the store in the session (PLAN.md section 7, "Life of a plugin").
+//! The installed plugins of the store in the session.
 //!
 //! - The installed versions live in `<data>/plugins/<id>/<version>/` ([`store_dir`]).
 //! - [`register`] lets each plugin host find an installed version that a model or project names. A newer
-//!   installed version never replaces the version that a model names (O17).
+//!   installed version never replaces the version that a model names.
 //! - [`available`] gives the builtin and the installed versions of a plugin, for the version choice of a
 //!   project (ranges and lock file).
 //! - [`set_model_version`] writes a version to `plugins:` of a model `.yml`: the user accepts an update for this
 //!   model only, or goes back one step.
 //!
-//! An install never includes a plugin in a model (P14).
+//! An install never includes a plugin in a model.
 
 use anyhow::{Context, Result, bail};
 use cocad_params::definition::Definition;
@@ -140,7 +140,7 @@ pub fn next_version(id: &str, present: &str, back: bool) -> Option<Version> {
 }
 
 /// Writes the version of a plugin to `plugins:` of the `.yml` of a model. The model must include the plugin
-/// already: this changes a version, it does not include a plugin (P14). Gives the old version.
+/// already: this changes a version, it does not include a plugin. Gives the old version.
 pub fn set_model_version(scad: &Path, id: &str, version: &Version) -> Result<String> {
     let yml = cocad_params::definition::path_for(scad);
     let text = std::fs::read_to_string(&yml)

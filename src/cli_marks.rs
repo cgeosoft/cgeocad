@@ -1,5 +1,5 @@
 //! The commands `cocad parts-list FILE [--csv] [--mode net|buy]` and
-//! `cocad checks FILE` (PLAN.md, section 13). Both read the marks of the
+//! `cocad checks FILE`. Both read the marks of the
 //! CoCAD library in the tree of the model. With plugins, the rows and the
 //! checks of the plugins come in (`cocad_session::plugin_report`).
 

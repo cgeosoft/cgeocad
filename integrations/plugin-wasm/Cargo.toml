@@ -6,7 +6,7 @@ license = "MIT"
 publish = false
 
 [features]
-# The compiler (cranelift). Without it, the loader accepts only modules that `Loader::precompile` made (PLAN.md Q6).
+# The compiler (cranelift). Without it, the loader accepts only modules that `Loader::precompile` made.
 default = ["compile"]
 compile = ["wasmtime/cranelift"]
 

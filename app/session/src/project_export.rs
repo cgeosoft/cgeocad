@@ -1,5 +1,4 @@
-//! Exports of a project: the GLB file of the visible scene (PLAN.md,
-//! section 12 "Documents") and **Export > Package** (section 6).
+//! Exports of a project: the GLB file of the visible scene and **Export > Package**.
 
 use crate::project::{ProjectSession, write_atomic};
 use crate::project_build::SceneItem;

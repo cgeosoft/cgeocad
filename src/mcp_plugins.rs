@@ -1,5 +1,4 @@
-//! The MCP tools and prompts of the plugins (PLAN.md, section 12 "MCP for
-//! prices" and section 13 "MCP"). The window runs the tools
+//! The MCP tools and prompts of the plugins. The window runs the tools
 //! (`app/plugin_mcp.rs`). The MCP cannot include or install a plugin: only
 //! the user can do this in the window.
 

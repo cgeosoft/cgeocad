@@ -1,12 +1,12 @@
-//! The store commands of `cocad plugin` (PLAN.md section 13):
+//! The store commands of `cocad plugin`:
 //!
 //! - `list [FILE.scad]`: the builtin and installed plugins, and the versions that a model uses.
 //! - `install PACKAGE|ID --index FILE|DIR [--key FILE]`: from a local index or folder only.
-//! - `update ID|--all FILE.scad [--back]`: the newest version that CoCAD has, for this model only (O17).
+//! - `update ID|--all FILE.scad [--back]`: the newest version that CoCAD has, for this model only.
 //! - `remove ID [VERSION]`.
 //! - `dev FOLDER [FILE.scad] [--wasm FILE]`: a plugin from a folder.
 //!
-//! An install never includes a plugin in a model (P14): `update` changes only the version of a plugin that the
+//! An install never includes a plugin in a model: `update` changes only the version of a plugin that the
 //! `.yml` of the model includes already.
 
 use anyhow::{Context, Result, bail};

@@ -4,8 +4,7 @@
 //! drawers.
 //!
 //! The input is the facts of the marks of `<cocad/cabinet.scad>` and the core marks `hardware`, `part`, `unit`
-//! and `field`. All mark kinds and keys are in [`marks`]. This crate does no I/O. Tests are in
-//! `suite/checks/cabinet`.
+//! and `field`. All mark kinds and keys are in [`marks`]. This crate does no I/O.
 
 pub mod analysis;
 pub mod marks;

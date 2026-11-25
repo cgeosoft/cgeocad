@@ -1,4 +1,4 @@
-//! The plugins in the window (PLAN.md, section 7 and 13): the include
+//! The plugins in the window: the include
 //! notice, the facts after each build, the tabs and cards of the included
 //! plugins, and the requests of their panels.
 //!

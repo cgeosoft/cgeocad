@@ -1,4 +1,4 @@
-//! The library path of OpenSCAD for the included plugins (PLAN.md section 7, "Library path").
+//! The library path of OpenSCAD for the included plugins.
 //!
 //! Each included plugin gets its own folder `<base>/plugins/<id>/<version>/` with `cocad/<id>.scad` (and the
 //! other files of its `scad/` folder). Each folder is one entry of `OPENSCADPATH`. The core library folder and

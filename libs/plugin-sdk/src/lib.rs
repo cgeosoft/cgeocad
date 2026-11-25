@@ -1,5 +1,5 @@
 #![deny(unsafe_code)]
-//! The SDK for plugin authors: one plugin crate compiles two ways from the same source (PLAN.md P3).
+//! The SDK for plugin authors: one plugin crate compiles two ways from the same source.
 //!
 //! - As a Rust crate. The app links it and the `builtin` loader calls its [`Plugin`] directly.
 //! - As a WebAssembly module. The `wasm` loader (`cocad-plugin-wasm`) runs it in a sandbox.
@@ -67,7 +67,7 @@
 //!
 //! # Components
 //!
-//! PLAN.md P1 prefers a WebAssembly component of the WIT world. This SDK uses a core module, because the
+//! The WIT file describes a WebAssembly component. This SDK uses a core module, because the
 //! component path needs `wit-bindgen` in each plugin and `wit-component` or `cargo-component` to make the
 //! component. These tools are not part of the build of the repository. The core module also keeps the
 //! `component-model` feature out of `wasmtime`.
@@ -76,8 +76,6 @@
 //! generated bindings), a build step that makes the component (`wasm32-wasip2` or `wit-component`), the
 //! `component-model` feature of `wasmtime` and a `bindgen!` host in the loader. The plugin crates do not change,
 //! because they implement only [`Plugin`]. The loader can accept both kinds and look at the first bytes.
-//!
-//! Tests are in `suite/checks/plugin-sdk`.
 
 pub mod abi;
 pub mod dispatch;

@@ -1,4 +1,4 @@
-//! The build of a model from its tree (PLAN.md, section 5, "Build").
+//! The build of a model from its tree.
 //!
 //! 1. OpenSCAD writes the tree (`read_tree`). No geometry yet.
 //! 2. `cocad_model_tree::read` finds the marks, the different shapes, the

@@ -1,23 +1,21 @@
 #![forbid(unsafe_code)]
-//! The plugin host (PLAN.md section 7, phase 3 tasks 1, 2 and 7).
+//! The plugin host.
 //!
 //! - [`Registry`]: the packages. The four builtin plugins are compiled in, with their `scad/`, `data/`,
 //!   `templates/` and `examples/` files ([`BUILTINS`]).
 //! - [`Loader`]: makes the code of a package. [`BuiltinLoader`] is here; the `wasm` and `process` loaders come
 //!   from `integrations/plugin-wasm`. Code loads on first need. A panic in plugin code gives a [`Fault`], and
 //!   [`PluginHost::restart`] loads it again.
-//! - Include ([`include_states`]): which plugins a model uses and includes (O45, P14). Pure functions.
+//! - Include ([`include_states`]): which plugins a model uses and includes. Pure functions.
 //! - Library path ([`write_libraries`]): the SCAD files of the included plugins in a folder for
 //!   `OPENSCADPATH`.
 //! - [`Services`]: the [`cocad_plugin_api::Host`] functions, with a [`Store`] and the [`Callbacks`] of the app.
 //! - Facts ([`facts_from_model`], [`route`]), the [`AnalysisCache`], the merge of rows, findings and overlays
 //!   ([`merge`]).
-//! - Settings ([`resolve`]) in the order of section 5, and the `$cocad_settings` entries.
+//! - Settings ([`resolve`]) in the order of priority (see `cocad_scene::resolve`), and the `$cocad_settings` entries.
 //! - [`PluginHost`]: actions, panels, documents ([`write_pages`]) and templates.
 //! - Setup ([`register_loader`], [`register_package_source`]): the `wasm` loader and the installed packages
 //!   that the app adds to each host.
-//!
-//! Tests are in `suite/checks/plugin-host`.
 
 mod cache;
 mod documents;

@@ -393,7 +393,7 @@ pub struct App {
     cam: Camera,
     wireframe: bool,
     grid: bool,
-    /// The sun shadow in the 3D view (O46).
+    /// The sun shadow in the 3D view.
     shadow: bool,
     /// The parallel projection (Iso) of the 3D view. The Render tab uses
     /// perspective, as the photo does.

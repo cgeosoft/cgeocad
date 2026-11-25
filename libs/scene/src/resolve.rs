@@ -8,9 +8,9 @@
 //! 3. The values of the parameter set of the object (model `.yml`).
 //! 4. The defaults in the `.scad` code.
 //!
-//! Plugin settings, from the highest priority to the lowest (section 5 of
-//! the plan): the project object, the project, the model `.yml`, the user
-//! settings, the default of the plugin.
+//! Plugin settings, from the highest priority to the lowest: the project
+//! object, the project, the model `.yml`, the user settings, the default of
+//! the plugin.
 //!
 //! Unit values: the project object, then the model `.yml`, then the
 //! defaults in the code.

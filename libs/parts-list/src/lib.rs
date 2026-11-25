@@ -1,6 +1,5 @@
 #![forbid(unsafe_code)]
-//! The parts list of the core: rows, join, groups and totals (section 12 of
-//! `PLAN.md`, "Parts list" and "Totals").
+//! The parts list of the core: rows, join, groups and totals.
 //!
 //! Steps:
 //!

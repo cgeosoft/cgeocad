@@ -1,4 +1,4 @@
-//! The doc blocks of a SCAD library (PLAN.md, section 4, rule 5).
+//! The doc blocks of a SCAD library.
 //!
 //! A doc block is the comment block right above a `module` or `function`:
 //!

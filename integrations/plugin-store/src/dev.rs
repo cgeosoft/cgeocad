@@ -1,5 +1,4 @@
-//! `cocad plugin dev <folder>`: a plugin from a folder of its author, loaded again after each change (PLAN.md
-//! section 7, "Life of a plugin").
+//! `cocad plugin dev <folder>`: a plugin from a folder of its author, loaded again after each change.
 //!
 //! The folder has the layout of a package (`plugin.toml`, `scad/`, `data/`, ...). The module is `plugin.wasm` in
 //! the folder, or a file that the author gives (for example the output of `scripts/build-plugins.sh`). The app

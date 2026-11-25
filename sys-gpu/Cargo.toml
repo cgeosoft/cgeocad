@@ -9,5 +9,5 @@ description = "The wgpu renderer of the 3D view: meshes, instances, lines, secti
 [dependencies]
 bytemuck = { version = "1.25.2", features = ["derive"] }
 glam = "0.29"
-# Vulkan, Metal and DirectX 12 only. The OpenGL backend is not compiled in (O47).
+# Vulkan, Metal and DirectX 12 only. The OpenGL backend is not compiled in.
 wgpu = { version = "30.0.2", default-features = false, features = ["std", "wgsl", "vulkan", "metal", "dx12"] }

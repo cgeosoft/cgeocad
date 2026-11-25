@@ -254,7 +254,7 @@ fn gui(file: Option<PathBuf>, mode: &str) -> Result<()> {
         wgpu_options: render::wgpu_options(),
         ..Default::default()
     };
-    // A computer without Vulkan, Metal or DirectX 12 (O47).
+    // A computer without Vulkan, Metal or DirectX 12.
     if !render::has_adapter() {
         no_gpu();
         bail!("no graphics adapter with Vulkan, Metal or DirectX 12");

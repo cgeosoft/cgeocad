@@ -1,4 +1,4 @@
-//! The rules of section 5 of `PLAN.md`: which group a mark belongs to, the
+//! The rules of the marks: which group a mark belongs to, the
 //! place, parent, color and cut of a fact, and the copy rule.
 
 use std::collections::HashMap;
@@ -311,7 +311,7 @@ pub fn read(text: &str, options: &Options) -> Result<Reading, ParseError> {
             at = tree.node(at).parent;
         }
     }
-    // The copy rule (O29), by the outermost operation above each candidate.
+    // The copy rule, by the outermost operation above each candidate.
     let mut by_outer: HashMap<u32, Vec<u32>> = HashMap::new();
     let mut sources: Vec<(u32, u32)> = Vec::new(); // (node to build, fact)
     for (g, &o) in owner.iter().enumerate() {

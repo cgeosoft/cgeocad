@@ -10,7 +10,7 @@ use std::task::{Context, Poll, Wake, Waker};
 /// for example `llvmpipe` or `nvidia`. The test helper and the app read it.
 pub const ADAPTER_ENV: &str = "COCAD_GPU_ADAPTER";
 
-/// The backends that the renderer uses. No OpenGL (O47).
+/// The backends that the renderer uses. No OpenGL.
 pub const BACKENDS: wgpu::Backends = wgpu::Backends::VULKAN
     .union(wgpu::Backends::METAL)
     .union(wgpu::Backends::DX12);
