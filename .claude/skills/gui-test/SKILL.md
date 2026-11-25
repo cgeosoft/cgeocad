@@ -30,7 +30,7 @@ trimmedAt: 2026-11-05
    ```
 
 2. Start the display: `Xephyr :9 -screen 1600x1040 -ac &`.
-3. Start the app: `DISPLAY=:9 LIBGL_ALWAYS_SOFTWARE=1 target/debug/cocad model.scad &`.
+3. Start the app with software Vulkan (lavapipe, package `mesa-vulkan-drivers`): `DISPLAY=:9 COCAD_GPU_ADAPTER=llvmpipe target/debug/cocad model.scad &`. The GPU of the computer cannot show on the private display. On lavapipe, photos render on the CPU. `COCAD_RENDER=gpu` forces the GPU path tracer.
 4. Send clicks and keys with `DISPLAY=:9 xdotool`.
 5. For MCP, run `target/debug/cocad mcp` in the same shell. The `mcp()` function in `scripts/tour-shots.sh` shows the JSON-RPC calls.
 6. Stop the app and Xephyr when you finish.
@@ -41,3 +41,4 @@ trimmedAt: 2026-11-05
 2. Use a separate `XDG_CONFIG_HOME` and `XDG_DATA_HOME`. The user's settings, recent list and window state then stay as they are.
 3. Run `cocad mcp` with the same private `XDG_CONFIG_HOME` as the app. If not, the bridge finds the user's window.
 4. Create `cocad/tour_seen` in the private `XDG_CONFIG_HOME`. Without it, the welcome tour opens and covers the window.
+5. `scripts/reference-shots.sh OUT_DIR DISPLAY_NUMBER` takes the set of the 0.8 reference pictures. `scripts/compare-pictures.py REF_DIR OUT_DIR` compares two sets (`--crop 341,35,1080,871` compares the 3D view only).

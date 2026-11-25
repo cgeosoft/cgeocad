@@ -107,4 +107,4 @@ When you change the tab, all of these stay.
 
 ---
 
-**For technical readers.** CoCAD finds the parts from the part list of the [model definition](Model-definition), from the module calls of the model, or from the solids of the mesh. A part that is not closed can show no cut face or a wrong cut face. The cut faces need a stencil buffer in the OpenGL driver. See [How CoCAD finds the parts](How-CoCAD-finds-the-parts).
+**For technical readers.** CoCAD finds the parts from the part list of the [model definition](Model-definition), from the module calls of the model, or from the solids of the mesh. A part that is not closed can show no cut face or a wrong cut face. See [How CoCAD finds the parts](How-CoCAD-finds-the-parts).

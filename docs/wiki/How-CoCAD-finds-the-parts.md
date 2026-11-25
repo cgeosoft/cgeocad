@@ -101,5 +101,4 @@ For all other models, or when the module split finds no parts, CoCAD uses the so
 - In the **Model** and **Render** tabs, the cut is in the coordinates of the model. With the explode on, each part moves with its cut.
 - In the **Optimize** tab, the cut is in the coordinates of the bed. The print parts there are turned and placed, and same parts share one mesh, so a cut in model coordinates would not show the parts of the plate correctly. The plate positions are apart from the model positions. The cut applies to the layers and to the clicks on the plate too.
 - A transparent part shows no cut face. A part that is not closed can show no cut face or a wrong cut face.
-- The cut faces need a stencil buffer in the OpenGL driver. Without it, the inside of each part shows in a dark part color.
 - The grid, the fit function and the exports do not use the cut.

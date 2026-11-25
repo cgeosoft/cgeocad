@@ -25,7 +25,7 @@ jobs:
           curl -fsSL "$repo/Release.key" | gpg --dearmor | sudo tee /usr/share/keyrings/openscad-nightly.gpg > /dev/null
           echo "deb [signed-by=/usr/share/keyrings/openscad-nightly.gpg] $repo/ ./" | sudo tee /etc/apt/sources.list.d/openscad-nightly.list
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libxkbcommon-dev libgl-dev fakeroot openscad-nightly
+          sudo apt-get install -y libgtk-3-dev libxkbcommon-dev libvulkan1 mesa-vulkan-drivers fakeroot openscad-nightly
           openscad-nightly --version
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -34,6 +34,11 @@ jobs:
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Unit tests
+        # The GPU tests (suite/checks/sys-gpu) use software Vulkan
+        # (lavapipe of mesa-vulkan-drivers). A test without an adapter
+        # prints "skip" and passes.
+        env:
+          COCAD_GPU_ADAPTER: llvmpipe
         run: cargo test --workspace --locked
       - name: Test models (render, export, slice)
         run: scripts/test-models.sh --release

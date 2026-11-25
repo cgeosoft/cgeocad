@@ -64,7 +64,8 @@ fi
 Xephyr "$disp" -screen "${width}x${height}" -ac -br -noreset 2>/dev/null &
 xephyr=$!
 sleep 1
-export DISPLAY=$disp LIBGL_ALWAYS_SOFTWARE=1
+# Software Vulkan (lavapipe, package mesa-vulkan-drivers) on the private display.
+export DISPLAY=$disp COCAD_GPU_ADAPTER=${COCAD_GPU_ADAPTER:-llvmpipe}
 
 # start ARGS: starts the app and waits for the build.
 start() {

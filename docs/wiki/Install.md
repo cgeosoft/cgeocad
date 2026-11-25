@@ -44,9 +44,11 @@ Download the file for your system from the [releases page](https://github.com/cg
 | System | File | How to install |
 |---|---|---|
 | Debian, Ubuntu | `cocad_<version>_amd64.deb` | Run `sudo apt install ./cocad_<version>_amd64.deb` in a terminal. The package does not install OpenSCAD. |
-| Other Linux | `cocad-<version>-linux-x86_64.tar.gz` | Unpack the file and run `cocad`. The system must have GTK 3 and OpenGL. |
+| Other Linux | `cocad-<version>-linux-x86_64.tar.gz` | Unpack the file and run `cocad`. The system must have GTK 3 and a Vulkan driver (for example `mesa-vulkan-drivers`). |
 | Windows | `cocad-<version>-windows-x86_64.zip` | Unpack the file and run `cocad.exe`. |
 | macOS (Apple Silicon and Intel) | `cocad-<version>-macos-universal.zip` | Unpack the file and move **CoCAD** to Applications. |
+
+CoCAD needs a graphics driver with Vulkan (Linux and Windows), Metal (macOS) or DirectX 12 (Windows). Without one, CoCAD shows a message and stops. On Debian and Ubuntu, the package `mesa-vulkan-drivers` has the Vulkan drivers.
 
 **macOS:** the app is not signed. The first time, right-click the app and choose **Open**.
 
