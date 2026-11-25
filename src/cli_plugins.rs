@@ -248,3 +248,25 @@ pub fn priced_list(r: &mut PluginReport, mode: &str) -> Result<String> {
     }
     Ok(out)
 }
+
+/// Checks the unit values of the `.yml` against the units of the model, as
+/// the window does, for `export` and `slice`. A value that the model cannot
+/// use is left out of each later run, with a note on stderr. A model
+/// without unit values runs as before, without an extra OpenSCAD run.
+pub fn check_unit_values(file: &std::path::Path, params: &[crate::params::Param]) {
+    let def = definition::load(&definition::path_for(file)).unwrap_or_default();
+    if def.units.is_empty() || !crate::marks::may_have_marks(file) {
+        return;
+    }
+    let def = cocad_session::plugin_report::settings_of(&def);
+    let cancel = Arc::new(AtomicBool::new(false));
+    let cfg = openscad::Config::load();
+    match cocad_session::report::valued_tree(&cfg, file, &params::defines(params), &def, &cancel) {
+        Ok(v) => {
+            for n in &v.notes {
+                eprintln!("note: {}", n.text);
+            }
+        }
+        Err(e) => eprintln!("warning: the unit values are not checked: {e:#}"),
+    }
+}

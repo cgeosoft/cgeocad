@@ -513,6 +513,7 @@ fn cmd_params(args: &[String]) -> Result<()> {
 
 fn cmd_export(args: &[String]) -> Result<()> {
     let b = parse_batch(args)?;
+    cli_plugins::check_unit_values(&b.file, &b.params);
     let out = b.out.clone().context("missing -o OUT")?;
     let fmt = export::Format::from_path(&out).context("OUT must end in .stl, .3mf or .step")?;
     let title = b
@@ -611,6 +612,7 @@ fn print_stats(st: &slicer::Stats) {
 
 fn cmd_slice(args: &[String]) -> Result<()> {
     let b = parse_batch(args)?;
+    cli_plugins::check_unit_values(&b.file, &b.params);
     if b.print.as_built {
         if b.print.changes_print() || b.print.part.is_some() {
             eprintln!(
