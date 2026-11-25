@@ -6,6 +6,7 @@ mod app;
 mod assembly;
 mod cli_marks;
 mod cli_project;
+mod cli_plugin_store;
 mod cli_plugins;
 mod csg_split;
 mod examples;
@@ -17,6 +18,7 @@ mod optimize;
 mod part_param;
 mod pathtrace;
 mod plugin_preview;
+mod plugin_setup;
 mod printer;
 mod render;
 mod settings;
@@ -100,7 +102,18 @@ Usage:
                                                when a check is a warning
   cocad project --help                   Projects (.cocad): new, add, check, and
                                                parts-list, checks and export of a project
-  cocad plugin list                      List the plugins of CoCAD
+  cocad plugin list [FILE.scad]          List the builtin and installed plugins, and the
+                                               versions that the model uses
+  cocad plugin install PACKAGE|ID --index FILE|DIR [--key FILE]
+                                               Install a plugin from a local index or folder.
+                                               It checks the SHA-256 and the signature
+  cocad plugin update [ID] FILE.scad [--back]
+                                               Use the newest version that CoCAD has for this
+                                               model only, or go back one version
+  cocad plugin remove ID [VERSION]       Remove an installed plugin
+  cocad plugin dev FOLDER [FILE.scad] [--wasm FILE]
+                                               Load a plugin from a folder, tell the changed
+                                               files and run its analysis on the model
   cocad run PLUGIN ACTION FILE.scad [--input JSON] [--json]
                                                Run an action of a plugin that the model
                                                includes and write its JSON answer
@@ -140,6 +153,7 @@ CoCAD needs an OpenSCAD development snapshot with the Manifold backend, and adds
 
 fn main() -> Result<()> {
     telemetry::set_app_version(env!("CARGO_PKG_VERSION"));
+    plugin_setup::register();
     let args: Vec<String> = std::env::args().skip(1).collect();
     #[cfg(windows)]
     if args.first().is_some_and(|a| {

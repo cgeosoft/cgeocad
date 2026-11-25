@@ -21,7 +21,7 @@ A plugin can add:
 | Sheet cutting | A plan to cut the sheet parts from whole sheets, and drawings of each part | [Sheet cutting](Sheet-cutting) |
 | Price list | The prices of the parts to buy, the totals and a shopping list | [Prices](Prices) |
 
-These plugins are in the app. CoCAD has no plugin store yet.
+These plugins are in the app. You can also install other versions of plugins from a folder on your computer. See [Installed plugins](#installed-plugins).
 
 ## Include a plugin
 
@@ -63,11 +63,37 @@ The menu **Furniture** shows when the model includes a plugin with windows, docu
 - **File > Settings > Plugins** has the settings of each plugin for all your models. A change is saved at once.
 - A tab of a plugin can change a setting for this model only. CoCAD writes it to `settings:` in the `.yml` file. The value of the model wins over the value of the Settings window.
 
+## Installed plugins
+
+CoCAD can install a plugin package (a `.cocad-plugin` file) from a folder on your computer. The window has no install window yet: use the command line. CoCAD has no download from the internet yet.
+
+```bash
+cocad plugin install slotted-angle --index FOLDER --key store.pub
+```
+
+- `FOLDER` has the packages and the index `index-1.json`. `store.pub` is the public key of the store.
+- CoCAD checks the SHA-256 and the signature of the package, the contract version and the SCAD library. A changed byte stops the install.
+- The plugin goes to the plugin folder of CoCAD: `~/.local/share/cocad/plugins` on Linux, `~/Library/Application Support/cocad/plugins` on macOS, `%APPDATA%\cocad\data\plugins` on Windows. More than one version can be there.
+- An install changes no model. A model keeps the version in its `.yml` file, also when a newer version is installed.
+
+To use an installed version for one model:
+
+```bash
+cocad plugin update slotted-angle room.scad          # the newest version that CoCAD has
+cocad plugin update slotted-angle room.scad --back   # one version back
+```
+
+CoCAD writes the version to `plugins:` in the `.yml` file of this model only. Other models keep their version. A project lists a range of versions, for example `slotted-angle: "^0.2"`, and its lock file keeps the exact version. See [Project file](Project-file).
+
+`cocad plugin list room.scad` shows all versions and the version that the model uses. `cocad plugin remove slotted-angle 0.2.0` removes a version.
+
+A plugin of the store runs in a sandbox: it cannot read or write your files and it has no network access of its own. A call that takes more than 10 seconds stops.
+
 ## When a plugin stops
 
 If the code of a plugin stops with an error, its tab shows the error and a **Restart** button. The model still builds, because OpenSCAD makes the geometry.
 
 ## Command line and AI assistant
 
-- `cocad plugin list` lists the plugins. See [Command line](Command-line).
+- `cocad plugin list`, `install`, `update`, `remove` and `dev`. See [Command line](Command-line).
 - An AI assistant can list the plugins and run their actions. It cannot include a plugin. See [MCP reference](MCP-reference).

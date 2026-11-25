@@ -4,7 +4,7 @@
 
 ## Requirements
 
-- Rust (stable, 1.85 or later)
+- Rust (stable, 1.97 or later: the `wasm` loader uses `wasmtime` 51)
 - An OpenSCAD development snapshot with the Manifold backend. See [Install](Install#step-1-install-an-openscad-development-snapshot).
 - Debian and Ubuntu: the GTK 3 and OpenGL development files
 
@@ -14,6 +14,14 @@ sudo apt install libgtk-3-dev libxkbcommon-dev libgl-dev
 
 - Windows: the Visual Studio C++ build tools
 - macOS: the Xcode command line tools
+
+## Cargo features
+
+| Feature | Default | What it does |
+|---|---|---|
+| `wasm` | on | The `wasm` loader of plugins (`wasmtime` with its compiler). Without it, CoCAD loads only builtin plugins and plugins without code |
+
+`cargo check --target aarch64-apple-darwin` from Linux needs `--no-default-features`, because `wasmtime` compiles a C file that needs the macOS SDK. This check then does not cover `integrations/plugin-wasm`. The macOS build in CI builds it on macOS.
 
 ## Build and run
 

@@ -18,6 +18,8 @@
 //!   of the plugins of a model.
 //! - `plugin_report`: the parts list and the checks of a model with its
 //!   plugins.
+//! - `plugin_store`: the installed plugins of the store, their versions and
+//!   the version of a model.
 //! - `prices`: the store of the plugins, with the two price books.
 //!
 //! Tests of this unit are in `suite/checks/session/tests/`.
@@ -33,6 +35,7 @@ pub mod project_results;
 pub mod project_scad;
 pub mod project_undo;
 pub mod plugin_report;
+pub mod plugin_store;
 pub mod plugins;
 pub mod prices;
 pub mod report;

@@ -17,7 +17,8 @@
 
 use crate::project::{Note, ProjectSession, write_atomic};
 use anyhow::Result;
-use cocad_plugin_host::{Included, Layers, Package, PluginHost, Registry, write_libraries};
+use crate::plugin_store::{Available, Origin, available, newest_in, package_of};
+use cocad_plugin_host::{Included, Layers, Package, PluginHost, write_libraries};
 use cocad_scene::Version;
 use cocad_scene::lock::{Lock, Locked, lock_file_name};
 use std::path::{Path, PathBuf};
@@ -114,54 +115,66 @@ impl ProjectSession {
         self.plugins.accepted || self.plugins.model.is_some()
     }
 
-    /// The state of each plugin of the project, in file order.
+    /// The state of each plugin of the project, in file order. The versions
+    /// that CoCAD has are the builtin and the installed ones
+    /// (`plugin_store::available`).
     pub fn plugin_states(&self) -> Vec<PluginState> {
-        let registry = Registry::builtin();
         if let Some(model) = &self.plugins.model {
             return (model.iter())
-                .map(|(id, v)| match registry.get(id) {
-                    None => PluginState::Unknown { id: id.clone() },
-                    Some(p) if p.manifest.version == *v => PluginState::Included {
-                        id: id.clone(),
-                        version: v.clone(),
-                    },
-                    Some(p) => PluginState::OtherVersion {
-                        id: id.clone(),
-                        wanted: v.clone(),
-                        have: p.manifest.version.clone(),
-                    },
+                .map(|(id, v)| {
+                    let have = available(id);
+                    if have.iter().any(|a| a.version.to_string() == *v) {
+                        PluginState::Included {
+                            id: id.clone(),
+                            version: v.clone(),
+                        }
+                    } else if let Some(last) = have.last() {
+                        PluginState::OtherVersion {
+                            id: id.clone(),
+                            wanted: v.clone(),
+                            have: last.version.to_string(),
+                        }
+                    } else {
+                        PluginState::Unknown { id: id.clone() }
+                    }
                 })
                 .collect();
         }
         (self.project.plugins.iter())
             .map(|(id, range)| {
-                let Some(p) = registry.get(id) else {
+                let have = available(id);
+                let Some(last) = have.last() else {
                     return PluginState::Unknown { id: id.clone() };
                 };
-                let have = p.manifest.version.clone();
-                let fits = have
-                    .parse::<Version>()
-                    .is_ok_and(|v: Version| range.matches(&v));
-                if !fits {
-                    PluginState::OtherVersion {
+                let locked = (self.plugins.lock.as_ref())
+                    .and_then(|l| l.get(id))
+                    .map(|l| l.version)
+                    .filter(|v| range.matches(v) && have.iter().any(|a| a.version == *v));
+                let Some(chosen) = locked.or_else(|| newest_in(id, range).map(|a| a.version))
+                else {
+                    return PluginState::OtherVersion {
                         id: id.clone(),
                         wanted: range.to_string(),
-                        have,
-                    }
-                } else if self.plugins.accepted {
+                        have: last.version.to_string(),
+                    };
+                };
+                let version = chosen.to_string();
+                if self.plugins.accepted {
                     PluginState::Included {
                         id: id.clone(),
-                        version: have,
+                        version,
                     }
                 } else {
+                    let name = package_of(id, &version)
+                        .map(|p| p.manifest.name.clone())
+                        .unwrap_or_else(|| id.clone());
                     let notice = format!(
-                        "This project uses {} {}. Include it?",
-                        p.manifest.name,
-                        cocad_plugin_host::short_version(&have)
+                        "This project uses {name} {}. Include it?",
+                        cocad_plugin_host::short_version(&version)
                     );
                     PluginState::NotAccepted {
                         id: id.clone(),
-                        version: have,
+                        version,
                         notice,
                     }
                 }
@@ -214,14 +227,11 @@ impl ProjectSession {
         let mut out: Vec<String> = (lock.check(&self.project.plugins).iter())
             .map(|p| p.to_string())
             .collect();
-        let registry = Registry::builtin();
         for l in &lock.plugins {
-            if let Some(p) = registry.get(&l.id)
-                && p.manifest.version != l.version.to_string()
-            {
+            if !available(&l.id).iter().any(|a| a.version == l.version) {
                 out.push(format!(
-                    "the lock file has `{}` {}, but CoCAD has {}",
-                    l.id, l.version, p.manifest.version
+                    "the lock file has `{}` {}, but CoCAD does not have this version",
+                    l.id, l.version
                 ));
             }
         }
@@ -260,16 +270,26 @@ impl ProjectSession {
         if included.is_empty() {
             return Ok(());
         }
-        let registry = Registry::builtin();
         let mut lock = Lock::default();
         for (id, version) in &included {
-            let (Some(p), Ok(v)) = (registry.get(id), version.parse::<Version>()) else {
+            let Ok(v) = version.parse::<Version>() else {
                 continue;
+            };
+            let sha256 = match available(id).into_iter().find(|a| a.version == v) {
+                Some(Available {
+                    origin: Origin::Installed { sha256, .. },
+                    ..
+                }) => sha256,
+                Some(_) => match package_of(id, version) {
+                    Some(p) => package_sha256(&p),
+                    None => continue,
+                },
+                None => continue,
             };
             lock.plugins.push(Locked {
                 id: id.clone(),
                 version: v,
-                sha256: package_sha256(p),
+                sha256,
             });
         }
         write_atomic(&path, lock.to_text().as_bytes())?;
@@ -285,17 +305,18 @@ impl ProjectSession {
         if included.is_empty() {
             return Vec::new();
         }
-        let registry = Registry::builtin();
-        let pkgs: Vec<&Package> = (registry.packages().iter())
-            .filter(|p| included.get(p.id()) == Some(&p.manifest.version))
+        let pkgs: Vec<Package> = (included.iter())
+            .filter_map(|(id, v)| package_of(id, v))
             .collect();
-        write_libraries(&library_base(), &pkgs).unwrap_or_default()
+        let refs: Vec<&Package> = pkgs.iter().collect();
+        write_libraries(&library_base(), &refs).unwrap_or_default()
     }
 
     /// A plugin host with the included plugins and the plugin settings of
     /// the project. `object` gives the settings of one object too.
     pub fn plugin_host(&self, object: Option<&str>) -> PluginHost {
         let mut host = PluginHost::builtin();
+        host.add_package_source(std::sync::Arc::new(crate::plugin_store::installed_package));
         let included = self.included_plugins();
         let obj = object.and_then(|id| self.project.object(id));
         for id in included.keys() {

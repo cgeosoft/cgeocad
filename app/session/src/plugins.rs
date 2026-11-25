@@ -32,10 +32,11 @@ use std::sync::{Arc, Mutex};
 /// of their mark. The callback `shape_mesh` of the host reads them.
 pub type ShapeMeshes = Arc<Mutex<HashMap<String, Mesh>>>;
 
-/// A host with the builtin plugins and the callback `shape_mesh`, which
-/// gives the meshes of `shapes`.
+/// A host with the builtin plugins, the installed plugins of the store and
+/// the callback `shape_mesh`, which gives the meshes of `shapes`.
 pub fn new_host(shapes: &ShapeMeshes) -> PluginHost {
     let mut host = PluginHost::builtin();
+    host.add_package_source(Arc::new(crate::plugin_store::installed_package));
     let s = shapes.clone();
     host.set_callbacks(Callbacks {
         shape_mesh: Some(Box::new(move |hash: &str| {

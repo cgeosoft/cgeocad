@@ -249,6 +249,12 @@ impl Registry {
         r
     }
 
+    /// The builtin package of an id.
+    pub fn builtin_package(id: &str) -> Option<Package> {
+        let b = BUILTINS.iter().find(|b| b.id == id)?;
+        Package::new(b.manifest, Files::Embedded(b.files)).ok()
+    }
+
     /// Adds a package. A package with the same id replaces the old one, at its place.
     pub fn add(&mut self, package: Package) {
         match self.packages.iter_mut().find(|p| p.id() == package.id()) {

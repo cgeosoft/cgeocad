@@ -15,5 +15,5 @@ cocad-plugin-slotted-angle = { path = "../../plugins/slotted-angle" }
 cocad-plugin-cabinet = { path = "../../plugins/cabinet" }
 cocad-plugin-sheet-cut = { path = "../../plugins/sheet-cut" }
 cocad-plugin-price-list = { path = "../../plugins/price-list" }
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 serde_yaml_ng = "0.10"

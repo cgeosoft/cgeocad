@@ -1,6 +1,7 @@
 //! The plugin commands (PLAN.md, section 13):
 //!
-//! - `cocad plugin list`: the plugins of CoCAD.
+//! - `cocad plugin list|install|update|remove|dev`: the plugins of CoCAD
+//!   and the store (`cli_plugin_store`).
 //! - `cocad run PLUGIN ACTION FILE [--input JSON] [--json]`: an action of a
 //!   plugin that the model includes.
 //! - `cocad documents FILE -o DIR`: all documents of the included plugins.
@@ -9,7 +10,6 @@
 
 use crate::{definition, openscad, params};
 use anyhow::{Context, Result, bail};
-use cocad_plugin_host::PluginHost;
 use cocad_session::plugin_report::{PluginReport, plugin_report};
 use serde_json::{Value, json};
 use std::path::PathBuf;
@@ -30,29 +30,18 @@ pub fn model(args: &[String]) -> Result<PluginReport> {
     )
 }
 
-/// `cocad plugin list`.
+/// `cocad plugin list|install|update|remove|dev` (see `cli_plugin_store`).
 pub fn cmd_plugin(args: &[String]) -> Result<()> {
+    use crate::cli_plugin_store as store;
+    let rest = args.get(1..).unwrap_or_default();
     match args.first().map(String::as_str) {
-        Some("list") => {
-            let host = PluginHost::builtin();
-            for p in host.list_plugins() {
-                let m = &p.manifest;
-                let lib = m
-                    .scad
-                    .as_ref()
-                    .map(|_| format!("  <cocad/{}.scad>", m.id))
-                    .unwrap_or_default();
-                println!("{} {} ({}){lib}", m.id, m.version, m.name);
-                println!("    {}", m.description);
-            }
-            eprintln!(
-                "A model includes a plugin in plugins: of its .yml file. \
-                 The window asks before it includes one."
-            );
-            Ok(())
-        }
-        Some(other) => bail!("unknown plugin command {other}. Use: cocad plugin list"),
-        None => bail!("usage: cocad plugin list"),
+        Some("list") => store::list(rest),
+        Some("install") => store::install(rest),
+        Some("update") => store::update(rest),
+        Some("remove") => store::remove(rest),
+        Some("dev") => store::dev(rest),
+        Some(other) => bail!("unknown plugin command {other}. Use: list, install, update, remove, dev"),
+        None => bail!("usage: cocad plugin list|install|update|remove|dev"),
     }
 }
 

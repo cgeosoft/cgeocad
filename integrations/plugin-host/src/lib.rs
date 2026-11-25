@@ -14,6 +14,8 @@
 //!   ([`merge`]).
 //! - Settings ([`resolve`]) in the order of section 5, and the `$cocad_settings` entries.
 //! - [`PluginHost`]: actions, panels, documents ([`write_pages`]) and templates.
+//! - Setup ([`register_loader`], [`register_package_source`]): the `wasm` loader and the installed packages
+//!   that the app adds to each host.
 //!
 //! Tests are in `suite/checks/plugin-host`.
 
@@ -30,6 +32,7 @@ mod prompts;
 mod registry;
 mod services;
 mod settings;
+mod setup;
 mod types;
 
 pub use cache::{AnalysisCache, PER_PLUGIN, key_text};
@@ -54,6 +57,7 @@ pub use services::{
     BuildScadFn, Callbacks, FetchFn, FileStore, LOG_LINES, LogFn, MemoryStore, Progress, Services,
     ShapeMeshFn, Store, may_fetch, url_host,
 };
+pub use setup::{PackageSource, clear_setup, register_loader, register_package_source};
 pub use settings::{
     Layers, Resolved, SettingType, all_settings, changes, resolve, scad_define, scad_entries,
 };

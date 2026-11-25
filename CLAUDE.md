@@ -40,7 +40,7 @@ target/debug/cocad params|export|slice|photo model.scad   # without the GUI
 scripts/test-models.sh --release
 cargo clippy --workspace --all-targets -- -D warnings
 cargo check --target x86_64-pc-windows-msvc
-cargo check --target aarch64-apple-darwin
+cargo check --target aarch64-apple-darwin --no-default-features   # without the wasm loader: wasmtime needs the macOS SDK
 ```
 
 ## Rules

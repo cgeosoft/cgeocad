@@ -41,6 +41,12 @@ members = [
 ]
 resolver = "3"
 
+[features]
+# The `wasm` loader of plugins (wasmtime with its compiler). On by default. The macOS check from Linux needs
+# `--no-default-features`, because wasmtime builds a C file that needs the macOS SDK.
+default = ["wasm"]
+wasm = ["dep:cocad-plugin-wasm"]
+
 [dependencies]
 cocad-export = { path = "libs/export" }
 cocad-geom = { path = "libs/geom" }
@@ -50,6 +56,9 @@ cocad-openscad = { path = "integrations/openscad" }
 cocad-params = { path = "libs/params" }
 cocad-plugin-api = { path = "libs/plugin-api" }
 cocad-plugin-host = { path = "integrations/plugin-host" }
+cocad-plugin-sdk = { path = "libs/plugin-sdk" }
+cocad-plugin-store = { path = "integrations/plugin-store" }
+cocad-plugin-wasm = { path = "integrations/plugin-wasm", optional = true }
 cocad-drawing = { path = "libs/drawing" }
 cocad-parts-list = { path = "libs/parts-list" }
 cocad-scene = { path = "libs/scene" }
