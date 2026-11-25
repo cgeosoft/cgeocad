@@ -55,10 +55,10 @@ pub use services::{
     BuildScadFn, Callbacks, FetchFn, FileStore, LOG_LINES, LogFn, MemoryStore, Progress, Services,
     ShapeMeshFn, Store, may_fetch, url_host,
 };
-pub use setup::{PackageSource, clear_setup, register_loader, register_package_source};
 pub use settings::{
     Layers, Resolved, SettingType, all_settings, changes, resolve, scad_define, scad_entries,
 };
+pub use setup::{PackageSource, clear_setup, register_loader, register_package_source};
 pub use types::{
     ActionInfo, CallError, Changes, ModelInput, PluginInfo, SettingChange, TemplateFile,
     UnitChange, unit_changes,

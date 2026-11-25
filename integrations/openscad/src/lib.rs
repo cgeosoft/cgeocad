@@ -4,9 +4,9 @@
 
 pub mod csg;
 pub mod library;
-pub mod shapes;
 pub mod parts;
 mod run;
+pub mod shapes;
 
 pub use cocad_store::config::Config;
 pub use run::*;

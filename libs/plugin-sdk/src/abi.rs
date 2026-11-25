@@ -195,13 +195,9 @@ impl Call<'_> {
     pub fn encode(&self) -> Vec<u8> {
         let out = match *self {
             Call::Describe => Ok(b"{}".to_vec()),
-            Call::Analyze { facts, settings } => {
-                serde_json::to_vec(&AnalyzeIn { facts, settings })
-            }
+            Call::Analyze { facts, settings } => serde_json::to_vec(&AnalyzeIn { facts, settings }),
             Call::Panel { id, state } => serde_json::to_vec(&PanelIn { id, state }),
-            Call::Event { id, event, state } => {
-                serde_json::to_vec(&EventIn { id, event, state })
-            }
+            Call::Event { id, event, state } => serde_json::to_vec(&EventIn { id, event, state }),
             Call::Act { id, input } | Call::Document { id, input } => {
                 serde_json::to_vec(&ActIn { id, input })
             }

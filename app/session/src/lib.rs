@@ -24,6 +24,10 @@
 
 pub mod library;
 pub mod marked;
+pub mod plugin_report;
+pub mod plugin_store;
+pub mod plugins;
+pub mod prices;
 pub mod project;
 pub mod project_build;
 pub mod project_check;
@@ -32,10 +36,6 @@ pub mod project_plugins;
 pub mod project_results;
 pub mod project_scad;
 pub mod project_undo;
-pub mod plugin_report;
-pub mod plugin_store;
-pub mod plugins;
-pub mod prices;
 pub mod report;
 pub mod tree;
 pub mod units;

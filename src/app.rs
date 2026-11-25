@@ -19,9 +19,9 @@ use crate::update;
 use eframe::egui::{self, Color32, RichText, Vec2};
 use glam::{Mat4, Vec3};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
-use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime};
 
 mod fix_info;
@@ -29,10 +29,10 @@ mod marks_job;
 mod marks_ui;
 mod optimize_tab;
 mod plugin_mcp;
-mod plugin_notices;
 pub(crate) mod plugin_menu;
-pub(crate) mod plugin_tabs;
+mod plugin_notices;
 mod plugin_requests;
+pub(crate) mod plugin_tabs;
 pub(crate) use plugin_requests::write_document;
 mod plugins;
 mod remote;
@@ -3615,7 +3615,8 @@ impl App {
     }
 
     fn shortcuts(&mut self, ctx: &egui::Context) {
-        if let Some(p) = ctx.input(|i| i.raw.dropped_files.first().map(|f| f.path().to_path_buf())) {
+        if let Some(p) = ctx.input(|i| i.raw.dropped_files.first().map(|f| f.path().to_path_buf()))
+        {
             self.open(p);
         }
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Q)) {
@@ -4013,11 +4014,7 @@ fn privacy_settings(ui: &mut egui::Ui, p: &mut PrivacyEdit) {
 }
 
 /// The OpenSCAD page of the Settings window.
-fn openscad_settings(
-    ui: &mut egui::Ui,
-    edit: &mut AppSettings,
-    probe: &Option<openscad::Probe>,
-) {
+fn openscad_settings(ui: &mut egui::Ui, edit: &mut AppSettings, probe: &Option<openscad::Probe>) {
     match probe {
         None => card_header(
             ui,
@@ -4341,21 +4338,14 @@ impl eframe::App for App {
                 };
                 let shown = match self.mode {
                     _ if self.plugins.tab.is_some() => None,
-                    Mode::Model => self.info.is_some().then(|| {
-                        bar("model")
-                            .show(ui, |ui| self.model_bar(ui))
-                            .response
-                    }),
-                    Mode::Optimize => Some(
-                        bar("export")
-                            .show(ui, |ui| self.export_bar(ui))
-                            .response,
-                    ),
-                    Mode::Render => Some(
-                        bar("render")
-                            .show(ui, |ui| self.render_bar(ui))
-                            .response,
-                    ),
+                    Mode::Model => self
+                        .info
+                        .is_some()
+                        .then(|| bar("model").show(ui, |ui| self.model_bar(ui)).response),
+                    Mode::Optimize => {
+                        Some(bar("export").show(ui, |ui| self.export_bar(ui)).response)
+                    }
+                    Mode::Render => Some(bar("render").show(ui, |ui| self.render_bar(ui)).response),
                 };
                 if let Some(r) = &shown {
                     ui.painter().hline(r.rect.x_range(), r.rect.top(), line);

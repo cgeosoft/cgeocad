@@ -146,7 +146,11 @@ pub fn ceilings(mesh: &Mesh, z_min: f32) -> Vec<Ceiling> {
         let z = zs
             .iter()
             .copied()
-            .min_by(|a, b| (*a as f64 - mean).abs().total_cmp(&(*b as f64 - mean).abs()))
+            .min_by(|a, b| {
+                (*a as f64 - mean)
+                    .abs()
+                    .total_cmp(&(*b as f64 - mean).abs())
+            })
             .unwrap_or(0.0);
         let area = g.iter().map(|&t| tri_area(mesh, t as usize)).sum();
         out.push(Ceiling {
@@ -488,7 +492,8 @@ fn fix(
         match fits(&r, &below, c.inner_point(mesh), limits.min_wall) {
             Ok(()) => {
                 bound = cut_corners(&r, Vec2::splat(CLEAR));
-                plan.cuts.push(prism_down(bound.clone(), c.z + EPS, h + EPS));
+                plan.cuts
+                    .push(prism_down(bound.clone(), c.z + EPS, h + EPS));
                 ceiling = c.z + EPS;
                 changed = true;
             }

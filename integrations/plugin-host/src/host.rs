@@ -10,8 +10,8 @@ use crate::loader::{BuiltinLoader, Loader, NoCode, PluginBox};
 use crate::merge::{Merged, merge, row_to_api};
 use crate::registry::{Package, Registry};
 use crate::services::{Callbacks, MemoryStore, Progress, Services, Store};
-use crate::setup::{PackageSource, Shared, registered};
 use crate::settings::{Layers, Resolved, all_settings, resolve, scad_define, scad_entries};
+use crate::setup::{PackageSource, Shared, registered};
 use crate::types::{
     ActionInfo, CallError, Changes, ModelInput, PluginInfo, SettingChange, TemplateFile,
     unit_changes,

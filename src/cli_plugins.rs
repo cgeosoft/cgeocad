@@ -40,7 +40,9 @@ pub fn cmd_plugin(args: &[String]) -> Result<()> {
         Some("update") => store::update(rest),
         Some("remove") => store::remove(rest),
         Some("dev") => store::dev(rest),
-        Some(other) => bail!("unknown plugin command {other}. Use: list, install, update, remove, dev"),
+        Some(other) => {
+            bail!("unknown plugin command {other}. Use: list, install, update, remove, dev")
+        }
         None => bail!("usage: cocad plugin list|install|update|remove|dev"),
     }
 }

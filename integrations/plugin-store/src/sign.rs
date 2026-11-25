@@ -31,13 +31,13 @@ pub fn verify(key: &PublicKey, data: &[u8], signature: &str) -> Result<(), Store
     if signature.trim().is_empty() {
         return Err(StoreError::new("signature", "The package is not signed."));
     }
-    let sig = Signature::decode(signature).map_err(|e| {
-        StoreError::new("signature", format!("The signature is not correct: {e}"))
-    })?;
+    let sig = Signature::decode(signature)
+        .map_err(|e| StoreError::new("signature", format!("The signature is not correct: {e}")))?;
     key.0.verify(data, &sig, false).map_err(|e| match e {
-        Error::UnexpectedKeyId => {
-            StoreError::new("key", "The package is signed with another key than the store key.")
-        }
+        Error::UnexpectedKeyId => StoreError::new(
+            "key",
+            "The package is signed with another key than the store key.",
+        ),
         e => StoreError::new("signature", format!("The signature does not agree: {e}")),
     })
 }

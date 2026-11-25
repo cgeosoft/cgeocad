@@ -27,7 +27,8 @@ fn package_files(dir: &Path) -> Result<BTreeMap<String, Vec<u8>>, StoreError> {
     let mut out = BTreeMap::new();
     let mut stack = vec![PathBuf::new()];
     while let Some(rel) = stack.pop() {
-        let list = std::fs::read_dir(dir.join(&rel)).map_err(|e| StoreError::io("dev folder", e))?;
+        let list =
+            std::fs::read_dir(dir.join(&rel)).map_err(|e| StoreError::io("dev folder", e))?;
         for e in list.flatten() {
             let name = e.file_name().to_string_lossy().into_owned();
             let path = if rel.as_os_str().is_empty() {
@@ -58,7 +59,11 @@ pub fn pack_folder(dir: &Path, wasm: Option<&Path>) -> Result<(Package, Vec<u8>)
     if wasm.is_none() {
         files.remove("plugin.wasm");
     }
-    let runtime = if files.contains_key("plugin.wasm") { "wasm" } else { "none" };
+    let runtime = if files.contains_key("plugin.wasm") {
+        "wasm"
+    } else {
+        "none"
+    };
     let toml = String::from_utf8_lossy(&files["plugin.toml"]).into_owned();
     let mut done = false;
     let mut text: String = toml
@@ -119,7 +124,10 @@ impl DevPlugin {
 
     /// The module, if there is one.
     pub fn wasm(&self) -> Option<Vec<u8>> {
-        let path = self.wasm.clone().unwrap_or_else(|| self.dir.join("plugin.wasm"));
+        let path = self
+            .wasm
+            .clone()
+            .unwrap_or_else(|| self.dir.join("plugin.wasm"));
         std::fs::read(path).ok()
     }
 
@@ -143,7 +151,12 @@ impl DevPlugin {
             .iter()
             .filter(|(k, h)| self.snapshot.get(*k) != Some(h))
             .map(|(k, _)| k.clone())
-            .chain(self.snapshot.keys().filter(|k| !now.contains_key(*k)).cloned())
+            .chain(
+                self.snapshot
+                    .keys()
+                    .filter(|k| !now.contains_key(*k))
+                    .cloned(),
+            )
             .collect();
         out.sort();
         self.snapshot = now;

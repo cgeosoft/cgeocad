@@ -92,9 +92,7 @@ impl Live {
         store.epoch_deadline_callback(on_tick);
         store.set_epoch_deadline(1);
         if let Some(f) = o.fuel {
-            store
-                .set_fuel(f)
-                .map_err(|e| fail("engine", "fuel", e))?;
+            store.set_fuel(f).map_err(|e| fail("engine", "fuel", e))?;
         }
         let inst = c
             .pre
@@ -119,9 +117,15 @@ impl Live {
             ));
         }
         Ok(Live {
-            alloc: inst.get_typed_func(&mut store, abi::EXPORT_ALLOC).map_err(bad)?,
-            free: inst.get_typed_func(&mut store, abi::EXPORT_FREE).map_err(bad)?,
-            call: inst.get_typed_func(&mut store, abi::EXPORT_CALL).map_err(bad)?,
+            alloc: inst
+                .get_typed_func(&mut store, abi::EXPORT_ALLOC)
+                .map_err(bad)?,
+            free: inst
+                .get_typed_func(&mut store, abi::EXPORT_FREE)
+                .map_err(bad)?,
+            call: inst
+                .get_typed_func(&mut store, abi::EXPORT_CALL)
+                .map_err(bad)?,
             store,
             memory,
             fuel: o.fuel,
@@ -171,7 +175,9 @@ impl Live {
                 failure: fail("abi", "The reply is outside the memory", e),
                 fatal: true,
             })?;
-        self.free.call(&mut *s, (rp, rl)).map_err(|e| fatal(&s, e))?;
+        self.free
+            .call(&mut *s, (rp, rl))
+            .map_err(|e| fatal(&s, e))?;
         Ok(out)
     }
 }

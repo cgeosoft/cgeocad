@@ -51,7 +51,8 @@ fn list_row(ui: &mut egui::Ui, on: bool, click: bool, text: &str, size: &str) ->
     let mut job = egui::text::LayoutJob::simple_singleline(size.into(), font, ui::c().dim);
     job.wrap = egui::text::TextWrapping::truncate_at_width(rect.width() * 0.5 - 12.0);
     let g = p.layout_job(job);
-    let size = egui::Rect::from_min_size(right - egui::vec2(g.size().x, g.size().y / 2.0), g.size());
+    let size =
+        egui::Rect::from_min_size(right - egui::vec2(g.size().x, g.size().y / 2.0), g.size());
     p.galley(size.min, g, ui::c().dim);
     // A long label ends with "…" before the size.
     let font = egui::FontId::proportional(13.5);
@@ -158,7 +159,9 @@ impl App {
 
     fn parts_list_card(&mut self, ui: &mut egui::Ui) {
         let Some(m) = &self.marks else { return };
-        let Some(list) = self.shown_list() else { return };
+        let Some(list) = self.shown_list() else {
+            return;
+        };
         if list.rows.is_empty() {
             return;
         }

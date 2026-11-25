@@ -94,7 +94,10 @@ pub fn has_part_list(params: &[Param]) -> bool {
 /// the name of its fact, the shells of the rest as "Other N", and the `%`
 /// subtrees of the model as reference parts (`refs`: name and mesh). Equal
 /// names get a number. Gives the assembly and the fact of each part.
-pub fn assembly(built: &Built, refs: &[(String, crate::mesh::Mesh)]) -> (Assembly, Vec<Option<u32>>) {
+pub fn assembly(
+    built: &Built,
+    refs: &[(String, crate::mesh::Mesh)],
+) -> (Assembly, Vec<Option<u32>>) {
     let facts = &built.model.facts;
     let base: Vec<String> = (built.pieces.iter())
         .map(|p| {

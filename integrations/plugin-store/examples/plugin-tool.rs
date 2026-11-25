@@ -21,7 +21,12 @@ use std::path::Path;
 use std::process::ExitCode;
 
 fn run(args: &[String]) -> Result<(), StoreError> {
-    let usage = || StoreError::new("usage", "plugin-tool pack DIR WASM|- OUT | index DIR | check FILE");
+    let usage = || {
+        StoreError::new(
+            "usage",
+            "plugin-tool pack DIR WASM|- OUT | index DIR | check FILE",
+        )
+    };
     match args {
         [cmd, dir, wasm, out] if cmd == "pack" => {
             let wasm = (wasm != "-").then(|| Path::new(wasm.as_str()));
@@ -35,21 +40,29 @@ fn run(args: &[String]) -> Result<(), StoreError> {
         [cmd, dir] if cmd == "index" => {
             let index = index_from_folder(Path::new(dir))?;
             let path = Path::new(dir).join(INDEX_FILE);
-            std::fs::write(&path, index.to_text()).map_err(|e| StoreError::new("io", e.to_string()))?;
+            std::fs::write(&path, index.to_text())
+                .map_err(|e| StoreError::new("io", e.to_string()))?;
             let unsigned = index
                 .plugins
                 .iter()
                 .flat_map(|p| &p.versions)
                 .filter(|v| v.signature.is_empty())
                 .count();
-            println!("{} ({} plugins, {unsigned} unsigned versions)", path.display(), index.plugins.len());
+            println!(
+                "{} ({} plugins, {unsigned} unsigned versions)",
+                path.display(),
+                index.plugins.len()
+            );
             Ok(())
         }
         [cmd, file] if cmd == "check" => {
             let bytes = std::fs::read(file).map_err(|e| StoreError::new("io", e.to_string()))?;
             let package = read_package(&bytes)?;
             check_contents(&package)?;
-            println!("{file}: {} {} ok", package.manifest.id, package.manifest.version);
+            println!(
+                "{file}: {} {} ok",
+                package.manifest.id, package.manifest.version
+            );
             Ok(())
         }
         _ => Err(usage()),

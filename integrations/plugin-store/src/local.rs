@@ -35,7 +35,10 @@ impl Fetch for FolderFetch {
     fn fetch(&mut self, url: &str) -> Result<Vec<u8>, StoreError> {
         let name = url.rsplit('/').next().unwrap_or(url);
         if name.is_empty() || name.starts_with('.') || name.contains('\\') {
-            return Err(StoreError::new("fetch", format!("`{url}` is not a file name.")));
+            return Err(StoreError::new(
+                "fetch",
+                format!("`{url}` is not a file name."),
+            ));
         }
         std::fs::read(self.dir.join(name))
             .map_err(|e| StoreError::new("fetch", format!("{url}: {e}")))
@@ -89,8 +92,11 @@ pub fn index_from_folder(dir: &Path) -> Result<Index, StoreError> {
         }
     }
     for p in &mut index.plugins {
-        p.versions
-            .sort_by_key(|v| v.version.parse::<Version>().unwrap_or(Version::new(0, 0, 0)));
+        p.versions.sort_by_key(|v| {
+            v.version
+                .parse::<Version>()
+                .unwrap_or(Version::new(0, 0, 0))
+        });
     }
     index.plugins.sort_by(|a, b| a.id.cmp(&b.id));
     index.check()?;

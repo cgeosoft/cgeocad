@@ -126,7 +126,9 @@ pub fn read_package(bytes: &[u8]) -> Result<Package, StoreError> {
             .read_to_end(&mut data)
             .map_err(|e| bad(format!("`{name}` is damaged: {e}")))?;
         if data.len() as u64 != size {
-            return Err(bad(format!("`{name}` has another size than its header says.")));
+            return Err(bad(format!(
+                "`{name}` has another size than its header says."
+            )));
         }
         if files.insert(name.clone(), data).is_some() {
             return Err(bad(format!("`{name}` occurs two times.")));
@@ -138,7 +140,9 @@ pub fn read_package(bytes: &[u8]) -> Result<Package, StoreError> {
     let text = std::str::from_utf8(toml).map_err(|_| bad("plugin.toml is not UTF-8 text."))?;
     let manifest = Manifest::parse(text).map_err(|e| StoreError::new("manifest", e.to_string()))?;
     if manifest.runtime == Runtime::Wasm && !files.contains_key("plugin.wasm") {
-        return Err(bad("The manifest says `wasm`, but the package has no plugin.wasm."));
+        return Err(bad(
+            "The manifest says `wasm`, but the package has no plugin.wasm.",
+        ));
     }
     if manifest.runtime == Runtime::Builtin || manifest.runtime == Runtime::Process {
         return Err(StoreError::new(

@@ -123,7 +123,11 @@ pub struct Renderer {
 }
 
 fn theme(dark: bool) -> sg::Theme {
-    if dark { sg::Theme::Dark } else { sg::Theme::Light }
+    if dark {
+        sg::Theme::Dark
+    } else {
+        sg::Theme::Light
+    }
 }
 
 impl Renderer {
@@ -159,7 +163,8 @@ impl Renderer {
         for (i, p) in a.parts.iter().enumerate() {
             let copy = a.copies.get(i).copied().flatten();
             if let Some(&id) = copy.and_then(|(shape, _)| shapes.get(&shape)) {
-                self.parts.push((id, copy.map_or(Mat4::IDENTITY, |(_, place)| place)));
+                self.parts
+                    .push((id, copy.map_or(Mat4::IDENTITY, |(_, place)| place)));
                 continue;
             }
             let (id, place) = match copy {
@@ -245,7 +250,11 @@ impl Renderer {
             show_mesh: view.show_mesh,
             mesh_alpha: view.mesh_alpha,
             wireframe: view.wireframe,
-            lines: if view.grid { self.grid.clone() } else { Vec::new() },
+            lines: if view.grid {
+                self.grid.clone()
+            } else {
+                Vec::new()
+            },
             section: sg::Section {
                 planes: planes.to_vec(),
                 outlines: view.section.outlines.clone(),
@@ -330,7 +339,9 @@ fn part_mesh(a: &Assembly, i: usize, m: Mat4) -> PartMesh {
             if flip { [t[0], t[2], t[1]] } else { t }
         })
         .collect();
-    let edges = (a.edges[p.edges.clone()].iter()).map(|e| e.map(&mut at)).collect();
+    let edges = (a.edges[p.edges.clone()].iter())
+        .map(|e| e.map(&mut at))
+        .collect();
     PartMesh {
         vertices,
         triangles,

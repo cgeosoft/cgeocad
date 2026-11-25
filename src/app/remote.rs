@@ -337,7 +337,9 @@ impl App {
     fn set_unit_tool(&mut self, args: &Json, reply: &Reply) -> Outcome {
         self.need_model()?;
         let unit = args["unit"].as_str().ok_or("unit must be a unit id")?;
-        let key = args["key"].as_str().ok_or("key must be the key of a field")?;
+        let key = args["key"]
+            .as_str()
+            .ok_or("key must be the key of a field")?;
         let value = match &args["value"] {
             Json::Null => None,
             v @ (Json::Number(_) | Json::Bool(_) | Json::String(_)) => Some(v.clone()),
@@ -842,9 +844,7 @@ impl App {
             .and_then(|w| w.as_bool())
             .unwrap_or(true);
         if patch.is_empty() {
-            return Err(
-                "Give one or more state keys: area, gap, only, fixes, parts.".into(),
-            );
+            return Err("Give one or more state keys: area, gap, only, fixes, parts.".into());
         }
         self.apply_optimize(&Json::Object(patch))?;
         self.note("changed the Optimize values".into());

@@ -132,7 +132,8 @@ impl Selection {
         if gone(&self.part) {
             self.part = None;
         }
-        self.group.retain(|n| find(parts, Some(n.as_str())).is_some());
+        self.group
+            .retain(|n| find(parts, Some(n.as_str())).is_some());
         if gone(&self.focus) {
             self.focus = None;
             self.focus_at = None;

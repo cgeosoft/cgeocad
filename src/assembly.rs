@@ -677,7 +677,9 @@ fn off_surface(main: &Mesh, tris: Vec<[u32; 3]>, parts: &[Part]) -> Vec<[u32; 3]
     let (min, max) = (min - ON_SURFACE, max + ON_SURFACE);
     let near: Vec<[Vec3; 3]> = (parts.iter())
         .flat_map(|p| (0..p.mesh.triangles.len()).map(|i| p.mesh.tri(i)))
-        .filter(|[a, b, c]| a.min(*b).min(*c).cmple(max).all() && min.cmple(a.max(*b).max(*c)).all())
+        .filter(|[a, b, c]| {
+            a.min(*b).min(*c).cmple(max).all() && min.cmple(a.max(*b).max(*c)).all()
+        })
         .collect();
     if near.is_empty() || tris.len().saturating_mul(near.len()) > SURFACE_WORK {
         return tris;

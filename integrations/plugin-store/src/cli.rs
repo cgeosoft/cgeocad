@@ -103,10 +103,17 @@ pub fn install(
 
 /// Installs the update of a plugin, if the index has a newer version. The old versions stay, so that projects
 /// that lock them still work and the user can go back.
-pub fn update(store: &Store, source: &mut Source, id: &str) -> Result<Option<Installed>, StoreError> {
+pub fn update(
+    store: &Store,
+    source: &mut Source,
+    id: &str,
+) -> Result<Option<Installed>, StoreError> {
     let installed = store.versions(id);
     let Some(newest) = installed.last() else {
-        return Err(StoreError::new("not-found", format!("`{id}` is not installed.")));
+        return Err(StoreError::new(
+            "not-found",
+            format!("`{id}` is not installed."),
+        ));
     };
     match update_available(source.index, id, &newest.version) {
         Some(v) => install(store, source, id, Some(&VersionReq::Exact(v))).map(Some),
@@ -115,13 +122,20 @@ pub fn update(store: &Store, source: &mut Source, id: &str) -> Result<Option<Ins
 }
 
 /// Removes one version, or all versions when `version` is `None`. Gives the removed versions.
-pub fn remove(store: &Store, id: &str, version: Option<&Version>) -> Result<Vec<Version>, StoreError> {
+pub fn remove(
+    store: &Store,
+    id: &str,
+    version: Option<&Version>,
+) -> Result<Vec<Version>, StoreError> {
     let list: Vec<Version> = match version {
         Some(v) => vec![*v],
         None => store.versions(id).iter().map(|i| i.version).collect(),
     };
     if list.is_empty() {
-        return Err(StoreError::new("not-found", format!("`{id}` is not installed.")));
+        return Err(StoreError::new(
+            "not-found",
+            format!("`{id}` is not installed."),
+        ));
     }
     for v in &list {
         store.remove(id, v)?;

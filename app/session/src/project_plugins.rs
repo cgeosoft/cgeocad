@@ -15,9 +15,9 @@
 //!   plugins and a SHA-256 of each package (for a builtin plugin: of its
 //!   manifest and its SCAD library files).
 
+use crate::plugin_store::{Available, Origin, available, newest_in, package_of};
 use crate::project::{Note, ProjectSession, write_atomic};
 use anyhow::Result;
-use crate::plugin_store::{Available, Origin, available, newest_in, package_of};
 use cocad_plugin_host::{Included, Layers, Package, PluginHost, write_libraries};
 use cocad_scene::Version;
 use cocad_scene::lock::{Lock, Locked, lock_file_name};

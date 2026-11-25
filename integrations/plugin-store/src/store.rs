@@ -53,7 +53,11 @@ impl Installed {
     /// The folder of the SCAD library: give it to OpenSCAD on the library path. `None` when the plugin has none.
     pub fn scad_dir(&self) -> Option<PathBuf> {
         let scad = self.manifest.scad.as_ref()?;
-        let dir = if scad.dir.is_empty() { "scad" } else { &scad.dir };
+        let dir = if scad.dir.is_empty() {
+            "scad"
+        } else {
+            &scad.dir
+        };
         Some(self.dir.join(dir))
     }
 
@@ -91,7 +95,11 @@ pub fn check_package(bytes: &[u8], expect: &Expect) -> Result<Package, StoreErro
     if bytes.len() as u64 != e.size {
         return Err(StoreError::new(
             "size",
-            format!("The package has {} bytes. The index says {}.", bytes.len(), e.size),
+            format!(
+                "The package has {} bytes. The index says {}.",
+                bytes.len(),
+                e.size
+            ),
         ));
     }
     let sha = sha256_hex(bytes);
@@ -127,7 +135,10 @@ pub fn check_package(bytes: &[u8], expect: &Expect) -> Result<Package, StoreErro
 pub fn check_contents(package: &Package) -> Result<(), StoreError> {
     let m = &package.manifest;
     if !is_plugin_id(&m.id) {
-        return Err(StoreError::new("manifest", format!("`{}` is not a plugin id.", m.id)));
+        return Err(StoreError::new(
+            "manifest",
+            format!("`{}` is not a plugin id.", m.id),
+        ));
     }
     m.version
         .parse::<Version>()
@@ -208,7 +219,9 @@ impl Store {
             }
             return Err(StoreError::new(
                 "exists",
-                format!("`{id}` {version} is installed already with other content. Remove it first."),
+                format!(
+                    "`{id}` {version} is installed already with other content. Remove it first."
+                ),
             ));
         }
         let parent = self.root.join(id);
@@ -238,7 +251,10 @@ impl Store {
         let dir = self.version_dir(id, version);
         let read = |name: &str| {
             std::fs::read_to_string(dir.join(name)).map_err(|e| {
-                StoreError::new("not-found", format!("`{id}` {version} is not installed: {e}"))
+                StoreError::new(
+                    "not-found",
+                    format!("`{id}` {version} is not installed: {e}"),
+                )
             })
         };
         let manifest = Manifest::parse(&read("plugin.toml")?)
@@ -285,7 +301,10 @@ impl Store {
     /// Removes one installed version. A project that locks it must choose another version.
     pub fn remove(&self, id: &str, version: &Version) -> Result<(), StoreError> {
         if !is_plugin_id(id) {
-            return Err(StoreError::new("not-found", format!("`{id}` is not a plugin id.")));
+            return Err(StoreError::new(
+                "not-found",
+                format!("`{id}` is not a plugin id."),
+            ));
         }
         let dir = self.version_dir(id, version);
         if !dir.join(INSTALL_FILE).exists() {

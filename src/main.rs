@@ -10,9 +10,9 @@ mod app;
 mod assembly;
 mod cli_gpu;
 mod cli_marks;
-mod cli_project;
 mod cli_plugin_store;
 mod cli_plugins;
+mod cli_project;
 mod csg_split;
 mod examples;
 mod export;
@@ -510,7 +510,10 @@ fn cmd_sets(args: &[String]) -> Result<()> {
         eprintln!("warning: {w}");
     }
     if json {
-        println!("{}", serde_json::to_string_pretty(&definition::openscad_json(&def))?);
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&definition::openscad_json(&def))?
+        );
         return Ok(());
     }
     for s in &def.sets {

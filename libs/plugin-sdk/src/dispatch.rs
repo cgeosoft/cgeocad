@@ -73,9 +73,9 @@ pub fn handle<P: Plugin + ?Sized>(
             args::<AnalyzeArgs>(op, input)
                 .and_then(|a| plugin.analyze(host, &a.facts, &a.settings)),
         ),
-        Op::Panel => reply(
-            args::<PanelArgs>(op, input).and_then(|a| plugin.panel(host, &a.id, &a.state)),
-        ),
+        Op::Panel => {
+            reply(args::<PanelArgs>(op, input).and_then(|a| plugin.panel(host, &a.id, &a.state)))
+        }
         Op::Event => reply(
             args::<EventArgs>(op, input)
                 .and_then(|a| plugin.event(host, &a.id, &a.event, &a.state)),
@@ -83,8 +83,8 @@ pub fn handle<P: Plugin + ?Sized>(
         Op::Act => {
             reply(args::<ActArgs>(op, input).and_then(|a| plugin.act(host, &a.id, &a.input)))
         }
-        Op::Document => reply(
-            args::<ActArgs>(op, input).and_then(|a| plugin.document(host, &a.id, &a.input)),
-        ),
+        Op::Document => {
+            reply(args::<ActArgs>(op, input).and_then(|a| plugin.document(host, &a.id, &a.input)))
+        }
     }
 }

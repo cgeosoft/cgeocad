@@ -184,10 +184,18 @@ fn run_gpu(gpu: &Gpu, s: &Shared) -> Result<(), String> {
     }
     let limits = gpu.device.limits();
     let biggest = (w * h * 16).max(geo.tris.len() * 64) as u64;
-    if biggest > limits.max_storage_buffer_binding_size.min(limits.max_buffer_size) {
+    if biggest
+        > limits
+            .max_storage_buffer_binding_size
+            .min(limits.max_buffer_size)
+    {
         return Err(format!("{w} × {h} or the mesh is too large for the GPU"));
     }
-    let planes = s.model.clip.as_ref().map_or(Vec::new(), |c| c.planes.clone());
+    let planes = s
+        .model
+        .clip
+        .as_ref()
+        .map_or(Vec::new(), |c| c.planes.clone());
     if planes.len() > MAX_PLANES {
         return Err(format!("{} section planes", planes.len()));
     }
@@ -209,7 +217,11 @@ fn run_gpu(gpu: &Gpu, s: &Shared) -> Result<(), String> {
             count: n.count,
         })
         .collect();
-    let paint = s.model.paint.as_ref().map_or(Vec::new(), |p| ranges(&p.ends, &p.colors));
+    let paint = s
+        .model
+        .paint
+        .as_ref()
+        .map_or(Vec::new(), |p| ranges(&p.ends, &p.colors));
     let clip = match &s.model.clip {
         Some(c) if !planes.is_empty() => ranges(&c.ends, &c.offsets),
         _ => Vec::new(),

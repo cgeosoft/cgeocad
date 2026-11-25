@@ -160,19 +160,19 @@ pub fn inputs(
     let (assembly, found) = match (&split, marked) {
         (_, Some(a)) => (a, Found::Marks),
         (split, None) => match split {
-        Some(s) => {
-            let a = Assembly::from_split(&mesh, s);
-            // One shown value: its pieces give sources after the first.
-            let pieces = a.parts.iter().any(|p| !p.reference && p.source > 0);
-            let found = match (&s.kind, s.parts.is_empty()) {
-                (assembly::Kind::Shown(_), _) if pieces => Found::Selector,
-                (assembly::Kind::Shown(_), _) | (_, true) => Found::Shells,
-                (assembly::Kind::Colors, false) => Found::List,
-                (assembly::Kind::Labeled, false) => Found::Selector,
-                (assembly::Kind::Modules | assembly::Kind::Marked, false) => Found::Modules,
-            };
-            (a, found)
-        }
+            Some(s) => {
+                let a = Assembly::from_split(&mesh, s);
+                // One shown value: its pieces give sources after the first.
+                let pieces = a.parts.iter().any(|p| !p.reference && p.source > 0);
+                let found = match (&s.kind, s.parts.is_empty()) {
+                    (assembly::Kind::Shown(_), _) if pieces => Found::Selector,
+                    (assembly::Kind::Shown(_), _) | (_, true) => Found::Shells,
+                    (assembly::Kind::Colors, false) => Found::List,
+                    (assembly::Kind::Labeled, false) => Found::Selector,
+                    (assembly::Kind::Modules | assembly::Kind::Marked, false) => Found::Modules,
+                };
+                (a, found)
+            }
             None => (
                 Assembly::shells(&mesh, part_param::shown_label(params).as_deref()),
                 Found::Shells,

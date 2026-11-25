@@ -22,7 +22,9 @@ use std::sync::Arc;
 /// on macOS, else `$XDG_DATA_HOME/cocad` or `~/.local/share/cocad`.
 pub fn data_dir() -> Option<PathBuf> {
     let base = if cfg!(windows) {
-        PathBuf::from(std::env::var_os("APPDATA")?).join("cocad").join("data")
+        PathBuf::from(std::env::var_os("APPDATA")?)
+            .join("cocad")
+            .join("data")
     } else if cfg!(target_os = "macos") {
         PathBuf::from(std::env::var_os("HOME")?).join("Library/Application Support/cocad")
     } else {
@@ -143,10 +145,15 @@ pub fn next_version(id: &str, present: &str, back: bool) -> Option<Version> {
 /// already: this changes a version, it does not include a plugin. Gives the old version.
 pub fn set_model_version(scad: &Path, id: &str, version: &Version) -> Result<String> {
     let yml = cocad_params::definition::path_for(scad);
-    let text = std::fs::read_to_string(&yml)
-        .with_context(|| format!("cannot read {}", yml.display()))?;
+    let text =
+        std::fs::read_to_string(&yml).with_context(|| format!("cannot read {}", yml.display()))?;
     let def: Definition = cocad_params::definition::parse(&text, false)?;
-    let Some(old) = def.plugins.iter().find(|(k, _)| k == id).map(|(_, v)| v.clone()) else {
+    let Some(old) = def
+        .plugins
+        .iter()
+        .find(|(k, _)| k == id)
+        .map(|(_, v)| v.clone())
+    else {
         bail!("{} does not include the plugin {id}", yml.display());
     };
     if package_of(id, &version.to_string()).is_none() {

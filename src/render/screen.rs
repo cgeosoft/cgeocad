@@ -99,7 +99,12 @@ impl Screen {
         let mut r = self.state.renderer.write();
         let id = match self.texture {
             Some(id) if new => {
-                r.update_egui_texture_from_wgpu_texture(&self.state.device, target.view(), filter, id);
+                r.update_egui_texture_from_wgpu_texture(
+                    &self.state.device,
+                    target.view(),
+                    filter,
+                    id,
+                );
                 id
             }
             Some(id) => id,

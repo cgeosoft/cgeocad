@@ -52,7 +52,10 @@ fn model_plugins(scad: &Path) -> Result<Vec<(String, String)>> {
 /// `cocad plugin list [FILE.scad]`.
 pub fn list(args: &[String]) -> Result<()> {
     let store = store()?;
-    let mut ids: Vec<String> = cocad_plugin_host::BUILTINS.iter().map(|b| b.id.to_string()).collect();
+    let mut ids: Vec<String> = cocad_plugin_host::BUILTINS
+        .iter()
+        .map(|b| b.id.to_string())
+        .collect();
     for id in store.ids() {
         if !ids.contains(&id) {
             ids.push(id);
@@ -81,7 +84,10 @@ pub fn list(args: &[String]) -> Result<()> {
             println!("{} includes no plugin.", file.display());
         }
         for (id, v) in plugins {
-            let from = match ps::available(&id).into_iter().find(|a| a.version.to_string() == v) {
+            let from = match ps::available(&id)
+                .into_iter()
+                .find(|a| a.version.to_string() == v)
+            {
                 Some(a) => match a.origin {
                     Origin::Builtin => "builtin".to_string(),
                     Origin::Installed { dir, .. } => format!("installed, {}", dir.display()),
@@ -103,7 +109,8 @@ fn key(arg: Option<String>) -> Result<PublicKey> {
             .filter(|p| p.exists())
             .context("give the public key of the store with --key FILE (or put it in <config>/plugin-key.pub)")?,
     };
-    let text = std::fs::read_to_string(&path).with_context(|| format!("cannot read {}", path.display()))?;
+    let text = std::fs::read_to_string(&path)
+        .with_context(|| format!("cannot read {}", path.display()))?;
     PublicKey::parse(&text).map_err(|e| anyhow::anyhow!("{e}"))
 }
 
@@ -123,9 +130,15 @@ fn index(arg: &str) -> Result<(Index, PathBuf)> {
         }
     } else {
         let dir = p.parent().map(Path::to_path_buf).unwrap_or_default();
-        (std::fs::read_to_string(&p).with_context(|| format!("cannot read {arg}"))?, dir)
+        (
+            std::fs::read_to_string(&p).with_context(|| format!("cannot read {arg}"))?,
+            dir,
+        )
     };
-    Ok((Index::parse(&text).map_err(|e| anyhow::anyhow!("{e}"))?, dir))
+    Ok((
+        Index::parse(&text).map_err(|e| anyhow::anyhow!("{e}"))?,
+        dir,
+    ))
 }
 
 /// `cocad plugin install PACKAGE|ID[@RANGE] --index FILE|DIR [--key FILE]`.
@@ -142,14 +155,29 @@ pub fn install(args: &[String]) -> Result<()> {
         let bytes = std::fs::read(target)?;
         let sha = hex(&sha256(&bytes));
         let (id, entry) = (index.plugins.iter())
-            .find_map(|p| p.versions.iter().find(|v| v.sha256 == sha).map(|v| (p.id.clone(), v)))
+            .find_map(|p| {
+                p.versions
+                    .iter()
+                    .find(|v| v.sha256 == sha)
+                    .map(|v| (p.id.clone(), v))
+            })
             .with_context(|| format!("the index has no package with the SHA-256 of {target}"))?;
         store
-            .install(&bytes, &Expect { id: &id, entry, key: &key })
+            .install(
+                &bytes,
+                &Expect {
+                    id: &id,
+                    entry,
+                    key: &key,
+                },
+            )
             .map_err(|e| anyhow::anyhow!("{e}"))?
     } else {
         let (id, range) = match target.split_once('@') {
-            Some((i, r)) => (i, Some(r.parse::<VersionReq>().map_err(|e| anyhow::anyhow!(e))?)),
+            Some((i, r)) => (
+                i,
+                Some(r.parse::<VersionReq>().map_err(|e| anyhow::anyhow!(e))?),
+            ),
             None => (target.as_str(), None),
         };
         let mut fetch = FolderFetch { dir };
@@ -193,7 +221,10 @@ pub fn update(args: &[String]) -> Result<()> {
     let present = model_plugins(&file)?;
     for id in ids {
         let Some((_, now)) = present.iter().find(|(i, _)| *i == id) else {
-            bail!("{} does not include {id}. Include it in the window first", file.display());
+            bail!(
+                "{} does not include {id}. Include it in the window first",
+                file.display()
+            );
         };
         match ps::next_version(&id, now, back) {
             Some(v) => {
@@ -201,7 +232,10 @@ pub fn update(args: &[String]) -> Result<()> {
                 println!("{}: {id} {old} -> {v}", file.display());
             }
             None if back => println!("{}: {id} {now}, CoCAD has no older version", file.display()),
-            None => println!("{}: {id} {now} is the newest version that CoCAD has", file.display()),
+            None => println!(
+                "{}: {id} {now} is the newest version that CoCAD has",
+                file.display()
+            ),
         }
     }
     Ok(())
@@ -216,7 +250,8 @@ pub fn remove(args: &[String]) -> Result<()> {
         Some(v) => Some(v.parse::<Version>().map_err(|e| anyhow::anyhow!(e))?),
         None => None,
     };
-    let removed = cli::remove(&store()?, id, version.as_ref()).map_err(|e| anyhow::anyhow!("{e}"))?;
+    let removed =
+        cli::remove(&store()?, id, version.as_ref()).map_err(|e| anyhow::anyhow!("{e}"))?;
     for v in removed {
         println!("Removed {id} {v}");
     }
@@ -225,7 +260,9 @@ pub fn remove(args: &[String]) -> Result<()> {
 
 /// The folder of the state of `plugin dev` for one plugin folder.
 fn dev_state_dir(folder: &Path) -> PathBuf {
-    let abs = folder.canonicalize().unwrap_or_else(|_| folder.to_path_buf());
+    let abs = folder
+        .canonicalize()
+        .unwrap_or_else(|_| folder.to_path_buf());
     let key = hex(&sha256(abs.to_string_lossy().as_bytes()));
     cocad_store::cache_dir()
         .unwrap_or_else(std::env::temp_dir)
@@ -248,7 +285,10 @@ pub fn dev(args: &[String]) -> Result<()> {
     let now: Map<String, Value> = (files.iter())
         .map(|(k, v)| (k.clone(), json!(hex(&sha256(v)))))
         .collect();
-    match std::fs::read(&snap_file).ok().and_then(|b| serde_json::from_slice::<Map<String, Value>>(&b).ok()) {
+    match std::fs::read(&snap_file)
+        .ok()
+        .and_then(|b| serde_json::from_slice::<Map<String, Value>>(&b).ok())
+    {
         None => println!("{} {}: {} files", manifest.id, manifest.version, now.len()),
         Some(old) => {
             let mut changed: Vec<&String> = (now.iter())
@@ -282,7 +322,11 @@ pub fn dev(args: &[String]) -> Result<()> {
         std::fs::create_dir_all(to.parent().unwrap_or(&pkg_dir))?;
         std::fs::write(&to, bytes)?;
     }
-    let runtime = if files.contains_key("plugin.wasm") { "wasm" } else { "builtin" };
+    let runtime = if files.contains_key("plugin.wasm") {
+        "wasm"
+    } else {
+        "builtin"
+    };
     let toml = String::from_utf8_lossy(&files["plugin.toml"]).into_owned();
     let toml: String = (toml.lines())
         .map(|l| {
@@ -299,7 +343,9 @@ pub fn dev(args: &[String]) -> Result<()> {
     std::fs::write(pkg_dir.join("plugin.toml"), toml)?;
     let (id, v, dir) = (manifest.id.clone(), version.clone(), pkg_dir.clone());
     register_package_source(Arc::new(move |i: &str, ver: &str| -> Option<Package> {
-        (i == id && ver == v).then(|| Package::from_dir(&dir).ok()).flatten()
+        (i == id && ver == v)
+            .then(|| Package::from_dir(&dir).ok())
+            .flatten()
     }));
     let def_path = cocad_params::definition::path_for(&model);
     let text = std::fs::read_to_string(&def_path).unwrap_or_default();
