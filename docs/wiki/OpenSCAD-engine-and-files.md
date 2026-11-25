@@ -33,6 +33,8 @@ The [command line](Command-line) uses the same settings.
 | Windows | `%APPDATA%\cgeocad` |
 | macOS | `~/Library/Application Support/cgeocad` |
 
+CgeoCAD was CoCAD before version 0.9, with the folder `cocad` in the same place. At the first start, when the folder `cgeocad` does not exist and the folder `cocad` does, CgeoCAD copies the settings, the consent, the recent models, the model states, the last sets, the thumbnails, the examples and the window state. It does not copy `mcp/`. It does not change or delete the folder `cocad`, so that version 0.8 still works. When the copy fails, CgeoCAD starts with the default settings and tells it.
+
 | Item | Content |
 |---|---|
 | `config` | The settings, with the default print area and the cards that you closed |

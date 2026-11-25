@@ -157,13 +157,18 @@ jobs:
       # The update notice of the app lists the bullets of the release notes.
       # GitHub lists only pull requests, and most changes go directly to main.
       # The last line gives the result of the private test suite from the tag.
+      # The update notice of the app shows the lines that start with "* ".
       - name: Write release notes
         env:
           TESTS: ${{ needs.gate.outputs.tests }}
         run: |
           prev=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)
+          # docs/release-notes/<version>.md comes first, when it exists.
+          : > notes.md
+          first="docs/release-notes/${GITHUB_REF_NAME#v}.md"
+          [ -f "$first" ] && cat "$first" >> notes.md
           git log --no-merges --pretty='* %s' "${prev:+$prev..}$GITHUB_REF_NAME" \
-            | { grep -vE '^\* (Version |Website: )' || true; } > notes.md
+            | { grep -vE '^\* (Version |Website: )' || true; } >> notes.md
           printf '\nTests: %s (private test suite, run before the tag)\n' "$TESTS" >> notes.md
       - uses: actions/download-artifact@v4
         with:

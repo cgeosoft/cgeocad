@@ -32,6 +32,8 @@ Use the full path of the binary when it is not on the `PATH` of the client:
 
 The step **Connect an agent** of the welcome tour shows both texts with the path of the running program.
 
+Version 0.8 had the name CoCAD and the command `cocad mcp`. That command does not exist any more: change the command to `cgeocad` and the server name to `cgeocad`.
+
 ## How it works
 
 The client starts `cgeocad mcp`. This process has no window. It sends each tool call to the open window, and you see the changes there. `open_model` and `new_model` start the app when it is not running.

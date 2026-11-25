@@ -60,6 +60,10 @@ Run the copied command in a terminal. It looks like this:
 claude mcp add cgeocad -- "cgeocad" mcp
 ```
 
+### From version 0.8
+
+CgeoCAD was CoCAD before version 0.9. The command `cocad` does not exist any more. If your client has `"command": "cocad"` or a path that ends in `cocad`, change it to `cgeocad`, and change the server name `cocad` to `cgeocad`. Then start the client again. When CgeoCAD copies the settings of version 0.8 at its first start, it shows this one time.
+
 ## Use it
 
 1. Start CgeoCAD and open a model, or ask the assistant to make a new model. If CgeoCAD is not open, the assistant can start it when it opens or makes a model.
