@@ -114,9 +114,9 @@ pub fn penetration(a: &Obb, b: &Obb) -> f64 {
         test(a.axes[i]);
         test(b.axes[i]);
     }
-    for i in 0..3 {
-        for j in 0..3 {
-            let c = cross(a.axes[i], b.axes[j]);
+    for ax in a.axes {
+        for bx in b.axes {
+            let c = cross(ax, bx);
             // Axes that are almost parallel give no new direction.
             if len(c) > 1e-6 {
                 test(c);
