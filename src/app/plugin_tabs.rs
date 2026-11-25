@@ -277,7 +277,7 @@ impl PluginPanels {
             notice(ui, Level::Warning, e);
         }
         let Some(tree) = v.tree.clone() else { return };
-        let salt = egui::Id::new(("plugin-panel", plugin, panel));
+        let salt = egui::Id::unique(("plugin-panel", plugin, panel));
         let events = plugin_ui::show(ui, &tree, salt, v.generation);
         for e in events {
             self.send(host, plugin, panel, e);
@@ -307,10 +307,10 @@ impl PluginPanels {
                             me.show(ui, host, &plugin, &window);
                         });
                 };
-                if class == egui::ViewportClass::Embedded {
+                if class == egui::ViewportClass::EmbeddedWindow {
                     let mut open = true;
                     egui::Window::new(&title)
-                        .id(egui::Id::new(id))
+                        .id(egui::Id::unique(id))
                         .open(&mut open)
                         .default_size([720.0, 480.0])
                         .show(ctx, |ui| body(ui, self, host));
@@ -335,7 +335,7 @@ fn notice(ui: &mut egui::Ui, level: Level, text: &str) {
         level,
         text: text.into(),
     };
-    plugin_ui::show(ui, &w, egui::Id::new("plugin-notice"), 0);
+    plugin_ui::show(ui, &w, egui::Id::unique("plugin-notice"), 0);
 }
 
 /// The view of a plugin that stopped: the error and a Restart button. Gives true on a click of Restart.

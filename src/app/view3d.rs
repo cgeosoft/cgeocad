@@ -574,13 +574,13 @@ impl App {
             .inner_margin(egui::Margin::same(18))
             .stroke(egui::Stroke::new(1.0_f32, ui::c().line));
         let row_height = 30.0;
-        let height = (ctx.screen_rect().height() - 220.0).clamp(row_height * 3.0, 420.0);
+        let height = (ctx.content_rect().height() - 220.0).clamp(row_height * 3.0, 420.0);
         let v = &mut self.view3d;
         // The reference parts are always gray.
         let rows: Vec<usize> = (0..a.parts.len())
             .filter(|&i| !a.parts[i].reference)
             .collect();
-        let modal = egui::Modal::new(egui::Id::new("part_colors"))
+        let modal = egui::Modal::new(egui::Id::unique("part_colors"))
             .frame(frame)
             .show(ctx, |ui| {
                 ui.set_width(420.0);

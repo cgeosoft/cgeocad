@@ -61,7 +61,7 @@ fn shown_name(area: Area, picked: Option<&str>) -> &'static str {
 pub fn area_editor(ui: &mut egui::Ui, area: &mut Area, picked: &mut String) -> bool {
     let before = *area;
     let shown = shown_name(*area, Some(picked.as_str()));
-    egui::ComboBox::from_id_salt(ui.id().with("printer-preset"))
+    egui::ComboBox::from_id_salt(ui.scope_id().with("printer-preset"))
         .selected_text(shown)
         .width(ui.available_width())
         .show_ui(ui, |ui| {

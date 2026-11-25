@@ -43,7 +43,7 @@ pub(crate) fn table(ui: &mut egui::Ui, w: &Widget, f: &mut Frame) {
         .max(1);
     // The width of each column: the widest cell.
     let mut widths = vec![0.0_f32; n];
-    ui.fonts(|fonts| {
+    ui.fonts_mut(|fonts| {
         for (i, h) in header.iter().enumerate() {
             let g = fonts.layout_no_wrap(h.to_uppercase(), head_font.clone(), ui::c().dim);
             widths[i] = widths[i].max(g.size().x);
@@ -115,7 +115,7 @@ pub(crate) fn table(ui: &mut egui::Ui, w: &Widget, f: &mut Frame) {
 
 /// Tells if the first column is narrower than some of its texts.
 fn cut_first(widths: &[f32], rows: &[Vec<String>], ui: &egui::Ui, font: &FontId) -> bool {
-    ui.fonts(|f| {
+    ui.fonts_mut(|f| {
         rows.iter().filter_map(|r| r.first()).any(|t| {
             f.layout_no_wrap(t.clone(), font.clone(), ui::c().text)
                 .size()

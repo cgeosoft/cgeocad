@@ -4,7 +4,7 @@
 
 ## Requirements
 
-- Rust (stable, 1.85 or later)
+- Rust (stable, 1.95 or later)
 - An OpenSCAD development snapshot with the Manifold backend. See [Install](Install#step-1-install-an-openscad-development-snapshot).
 - Debian and Ubuntu: the GTK 3 and OpenGL development files
 
@@ -130,7 +130,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `docs/wiki/` | The source of these wiki pages. `scripts/publish-wiki.sh` copies them to the GitHub wiki. |
 | `libs/plugin-sdk/`, `integrations/plugin-wasm/`, `integrations/plugin-store/` | The plugin SDK, the `wasm` loader and the plugin store. See [Plugin development](Plugin-development) |
 
-Stack: Rust 2024, `eframe`/`egui` 0.31 with the `glow` (OpenGL 3.3) backend and an own renderer in an egui paint callback. `glam` for math, `zip` for 3MF, `rfd` for file dialogs.
+Stack: Rust 2024, `eframe`/`egui` 0.37 with the `glow` (OpenGL 3.3) backend and an own renderer in an egui paint callback. `glam` for math, `zip` for 3MF, `rfd` for file dialogs.
 
 ## Change these pages
 

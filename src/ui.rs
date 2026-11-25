@@ -212,7 +212,7 @@ pub fn visuals(dark: bool) -> egui::Visuals {
 }
 
 fn style(ctx: &egui::Context) {
-    ctx.style_mut(|s| {
+    ctx.global_style_mut(|s| {
         use FontFamily::{Monospace, Proportional};
         s.text_styles = [
             (TextStyle::Small, FontId::new(12.0, Proportional)),
@@ -308,7 +308,7 @@ pub fn scroll<R>(ui: &mut egui::Ui, pad: i8, add: impl FnOnce(&mut egui::Ui) -> 
                 .inner
         });
     let view = out.inner_rect;
-    let top = out.state.offset.y;
+    let top = out.state.clamped_offset().y;
     let below = out.content_size.y - view.height() - top;
     edge_shadow(ui, view, true, (top / 24.0).clamp(0.0, 1.0));
     edge_shadow(ui, view, false, (below / 24.0).clamp(0.0, 1.0));
@@ -532,7 +532,7 @@ pub fn segmented<T: PartialEq + Copy>(
 pub fn vertical_slider(ui: &mut egui::Ui, rect: Rect, value: usize, count: usize) -> usize {
     let max = count.saturating_sub(1);
     let mut value = value.min(max);
-    let resp = ui.interact(rect, ui.id().with("vslider"), Sense::click_and_drag());
+    let resp = ui.interact(rect, ui.scope_id().with("vslider"), Sense::click_and_drag());
     let track = rect.shrink2(vec2(0.0, 10.0));
     if let Some(p) = resp
         .interact_pointer_pos()
@@ -542,7 +542,14 @@ pub fn vertical_slider(ui: &mut egui::Ui, rect: Rect, value: usize, count: usize
         value = (t * max as f32).round() as usize;
     }
     if resp.hovered() {
-        let wheel = ui.input(|i| i.raw_scroll_delta.y);
+        let wheel: f32 = ui.input(|i| {
+            (i.events.iter())
+                .map(|e| match e {
+                    egui::Event::MouseWheel { delta, .. } => delta.y,
+                    _ => 0.0,
+                })
+                .sum()
+        });
         if wheel > 0.0 {
             value = (value + 1).min(max);
         } else if wheel < 0.0 {
@@ -875,7 +882,7 @@ fn one_line(ui: &egui::Ui, text: &str, font: FontId, max: f32) -> Arc<egui::Gall
     let mut job =
         egui::text::LayoutJob::simple_singleline(text.to_owned(), font, Color32::PLACEHOLDER);
     job.wrap = egui::text::TextWrapping::truncate_at_width(max);
-    ui.fonts(|f| f.layout_job(job))
+    ui.fonts_mut(|f| f.layout_job(job))
 }
 
 fn accent_tint() -> Color32 {
@@ -1074,7 +1081,7 @@ pub fn tabs<T: PartialEq + Copy>(
             rect.min + vec2((w + GAP) * i as f32, 0.0),
             vec2(w, rect.height()),
         );
-        let resp = ui.interact(cell, ui.id().with(("tab", i)), Sense::click());
+        let resp = ui.interact(cell, ui.scope_id().with(("tab", i)), Sense::click());
         let sel = *value == *v;
         if resp.clicked() && !sel {
             *value = *v;
@@ -1105,7 +1112,7 @@ pub fn tabs<T: PartialEq + Copy>(
             c().dim
         };
         let font = FontId::proportional(14.5);
-        let galley = ui.fonts(|f| f.layout_no_wrap(label.to_string(), font, fg));
+        let galley = ui.fonts_mut(|f| f.layout_no_wrap(label.to_string(), font, fg));
         let center = cell.center() + vec2(0.0, if sel { 0.0 } else { 1.5 });
         ui.painter()
             .galley(center - galley.size() / 2.0, galley, fg);

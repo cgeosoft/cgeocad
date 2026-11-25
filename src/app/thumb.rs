@@ -128,7 +128,7 @@ impl App {
         };
         let jobs = std::mem::take(&mut self.thumb_jobs);
         let cb = egui::PaintCallback {
-            rect: ctx.screen_rect(),
+            rect: ctx.content_rect(),
             callback: Arc::new(eframe::egui_glow::CallbackFn::new(move |_info, painter| {
                 let mut r = r.lock().unwrap();
                 for job in &jobs {

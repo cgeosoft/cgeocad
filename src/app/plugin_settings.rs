@@ -58,7 +58,7 @@ pub(crate) fn settings_page(
         return Vec::new();
     };
     let tree = settings_tree(&list, &r.values);
-    let salt = egui::Id::new(("plugin-settings", plugin));
+    let salt = egui::Id::unique(("plugin-settings", plugin));
     plugin_ui::show(ui, &tree, salt, 0)
         .into_iter()
         .filter_map(|e| match e.kind {
