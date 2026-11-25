@@ -149,7 +149,9 @@ module _sa_zop(rev, off) translate([0, 0, off ? _sa_n() * _sa_s() : 0])
   if (rev) translate([0, 0, 2 * _sa_zp()]) mirror([0, 0, 1]) children(); else children();
 // One solid frame bolt M8 x 16 at p, its axis turned by r from +z: the head under the outer face, the nut on
 // the inner face of the two flanges (2 t).
-module _sa_hw(p, r) translate(p) rotate(r) { cocad_bolt(8, 16); translate([0, 0, 2 * _sa_t()]) cocad_nut(8); }
+// The nut is turned 30 degrees so that a flat faces the middle of the frame: so the nuts of the bolts B keep out of
+// the box behind of the opening (see _sa_open).
+module _sa_hw(p, r) translate(p) rotate(r) { cocad_bolt(8, 16); translate([0, 0, 2 * _sa_t()]) rotate([0, 0, 30]) cocad_nut(8); }
 module _sa_bolt(p, r, d) translate(p) rotate(r) cylinder(d = d, h = 13, $fn = 48);
 // Face flags: [rev width, rev depth left, rev depth right, off, no front width rail]
 function _sa_cbs(f, cx) = !f[3] && f[1 + cx] == f[0];
@@ -213,15 +215,22 @@ function _sa_keep(sides, W, D, zs) = let (g = _sa_g())
 // The opening is the box between the inner faces of the post flanges, see docs/plan/opening-lines.md:
 // x from t to W - t, y from t to D - t. The holes of a line are on the side flange (x side) at hole_line - t
 // from the front or back face of the opening.
-module _sa_open(W, D, H, z0, z1, seat, cut, outs = [0, 0], keep = []) {
-  t = _sa_t(); s = [W - 2 * t, D - 2 * t, z1 - z0]; o = [t, t, z0];
+// The box behind (O70): in x between the nuts of the frame bolts B in the corners (hole line, half the share and
+// half the width across flats of the nut from the side planes), in y inside the upright flanges of the width
+// rails (2 t from the front and back planes), in z over the nuts on the flat flanges of the bottom face
+// (seat + nut) and under those of the top face (bz1), but never lower than the opening.
+module _sa_open(W, D, H, z0, z1, seat, cut, outs = [0, 0], keep = [], bz1 = undef) {
+  t = _sa_t(); s = [W - 2 * t, D - 2 * t, z1 - z0]; o = [t, t, z0]; hb = cocad_bolt_head(8); nut = hb[2];
+  xb = _sa_g() + _sa_e() / 2 + hb[0] / 2;
   $cocad_slotted_angle_frame = [[-t, -t, -z0], [W, D, H], seat, cut, outs];
+  bh = [[xb, 2 * t, min(z0, seat + nut)] - o, [W - xb, D - 2 * t, max(z1, is_undef(bz1) ? z1 : bz1)] - o];
+  lo = [for (i = [0 : 2]) min(0, bh[0][i])]; hi = [for (i = [0 : 2]) max(s[i], bh[1][i])];
   ks = [for (k = keep) let (a = k[0] - o, b = k[1] - o)
-    if (a[0] < s[0] && b[0] > 0 && a[1] < s[1] && b[1] > 0 && a[2] < s[2] && b[2] > 0)
-      [[for (i = [0 : 2]) max(0, a[i])], [for (i = [0 : 2]) min(s[i], b[i])]]];
+    if (a[0] < hi[0] && b[0] > lo[0] && a[1] < hi[1] && b[1] > lo[1] && a[2] < hi[2] && b[2] > lo[2])
+      [[for (i = [0 : 2]) max(lo[i], a[i])], [for (i = [0 : 2]) min(hi[i], b[i])]]];
   translate(o) cocad_opening(s, "hole",
     [for (x = [0, 1], y = [0, 1]) [x, y, _sa_g() - t, _sa_s(), _sa_g() - _sa_s() + _sa_e() - z0, _sa_kinds()]],
-    keep = ks) children();
+    keep = ks, behind = bh) children();
 }
 
 // ---------------------------------------------------------------------------
@@ -270,7 +279,8 @@ module cocad_slotted_angle_frame(w, d, h, id = "", no_front_top = false, no_fron
     if (steel && _sa("hardware", "rows") != "solid") _sa_bolt_rows(_sa_bolts(F[0]) + _sa_bolts(F[1]) - (cast ? _sa_cbolts(F[0]) : 0));
     if (_sa_floor(F[0]) + _sa_floor(F[1]) >= H) cocad_warn("frame-low", "The rails of the top and the bottom face meet. Make the frame higher");
     _sa_open(W, D, H, _sa_floor(F[0]), H - _sa_floor(F[1]), _sa_seat(F[0]), _sa_cbs(F[0], 0) || _sa_cbs(F[0], 1),
-      [_sa_out(F[1], 0), _sa_out(F[1], 1)], is_undef($_sa_keep) ? [] : $_sa_keep) children();
+      [_sa_out(F[1], 0), _sa_out(F[1], 1)], is_undef($_sa_keep) ? [] : $_sa_keep,
+      H - _sa_seat(F[1]) - cocad_bolt_head(8)[2]) children();
   }
 }
 
@@ -430,9 +440,16 @@ function _sa_caster_xy(size, gaps, strip) = let (P = 60, py = _sa_g() + _sa_t() 
 //   gaps    x of the middle of each gap between frames.
 //   strip   [width, thickness] of a strip in mm.
 //   caster  height of a caster in mm.
+//   gap     gap between the frames in mm: the strip bolts of a gap strip are
+//           on the depth rails of both frames.
+// Strip bolts (M8, head under the strip, nut on the rail flange): on each
+// depth rail over a strip the two corner bolts and the first round hole past
+// each caster plate (k = 9 from the rail end), and on a side strip the width
+// rail ends, one round hole in from the corner bolt (k = 5). With the setting
+// hardware = "solid" they are core bolts and nuts, else rows.
 // Example:
 //   cocad_slotted_angle_casters([578.9, 578.9], 116);
-module cocad_slotted_angle_casters(size, h = 116, gaps = [], strip = [100, 16], caster = 100) {
+module cocad_slotted_angle_casters(size, h = 116, gaps = [], strip = [100, 16], caster = 100, gap = 20) {
   sw = strip[0]; st = strip[1]; rz = h - st - caster;
   if (rz < 0) cocad_warn("caster-high", str("The base is too low for the casters. It must be at least ", st + caster, " mm"));
   for (x = concat([sw / 2], gaps, [size[0] - sw / 2])) translate([x - sw / 2, 0, h - st]) cocad_sheet([sw, size[1], st], str("mdf-", st));
@@ -442,13 +459,26 @@ module cocad_slotted_angle_casters(size, h = 116, gaps = [], strip = [100, 16], 
     mirror([0, p[1] > size[1] / 2 ? 1 : 0, 0]) _sa_caster(caster);
   }
   cocad_hardware("caster-screw", "Screw for a caster plate", 4 * len(_sa_caster_xy(size, gaps, strip)));
-  // Strip bolts: on each depth rail bolt line over a strip, the two corner bolts and the first free round hole past
-  // each caster plate, and on a side strip also the width rail ends, one round hole in from the corner bolt.
-  lines = 2 + 2 * len(gaps);
-  nb = lines * 4 + 2 * 2;
-  cocad_hardware(str("bolt-m8x", _sa_bolt_len(st + 2 * _sa_t())), str("Bolt M8 x ", _sa_bolt_len(st + 2 * _sa_t())), nb);
-  cocad_hardware("nut-m8", "Nut M8", nb);
+  bs = _sa_strip_bolts(size, gaps, gap, _sa_caster_xy(size, gaps, strip)[0][1] + 30 + 10);
+  bl = _sa_bolt_len(st + 2 * _sa_t());
+  if (_sa("hardware", "rows") == "solid")
+    for (b = bs) translate([b[0], b[1], h - st]) { cocad_bolt(8, bl); translate([0, 0, st + b[2]]) cocad_nut(8); }
+  else {
+    cocad_hardware(str("bolt-m8x", bl), str("Bolt M8 x ", bl), len(bs));
+    cocad_hardware("nut-m8", "Nut M8", len(bs));
+  }
 }
+
+// The strip bolts of a caster base: [x, y, steel over the strip]. pe: the first bolt past the caster plate is at
+// least pe from the strip end. Lines: [frame edge x, direction into the frame, side strip].
+function _sa_strip_bolts(size, gaps, gap, pe) = let (t = _sa_t(), g = _sa_g(), e = _sa_e(), y0 = g - _sa_s() + e, D = size[1],
+    rk = [for (k = [1 : _sa_n() * 40]) if (cocad_slotted_angle_kind(k) == "round") k],
+    kd = [for (k = rk) if (y0 + k * _sa_s() >= pe) k][0], kw = rk[1],
+    lines = concat([[0, 1, true]], [for (x = gaps) each [[x - gap / 2, -1, false], [x + gap / 2, 1, false]]], [[size[0], -1, true]]))
+  [for (L = lines) each concat(
+    [for (y = [g + (t + e) / 2, D - g - (t + e) / 2]) [L[0] + L[1] * (g + (t + e) / 2), y, 2 * t]],   // corner bolts
+    [for (y = [y0 + kd * _sa_s(), D - y0 - kd * _sa_s()]) [L[0] + L[1] * (t + g), y, t]],             // depth rail
+    L[2] ? [for (y = [t + g, D - t - g]) [L[0] + L[1] * (y0 + kw * _sa_s()), y, 2 * t]] : [])];      // width rail ends
 
 // One swivel caster of height h: a plate of 60 x 60 x 2 at the top, a swivel housing, a fork and a wheel of
 // 75 x 24 mm. The swivel axis is at x = y = 0. The wheel axle trails 35.5 mm in +y.
@@ -461,10 +491,10 @@ module _sa_caster(h = 100) cocad_part("Swivel caster", "buy", size = [h]) color(
   translate([-12, tr, r]) rotate([0, 90, 0]) cylinder(r = r, h = 24, $fn = 32);
 }
 
-module _sa_base(type, size, h, gaps) {
+module _sa_base(type, size, h, gaps, gap = 20) {
   if (type == "feet") cocad_slotted_angle_feet(size, h, gaps);
   else if (type == "legs") cocad_slotted_angle_legs(size, h, gaps);
-  else if (type == "casters") cocad_slotted_angle_casters(size, h, gaps);
+  else if (type == "casters") cocad_slotted_angle_casters(size, h, gaps, gap = gap);
 }
 function _sa_base_h(type, h) = type == "none" ? 0 : h > 0 ? h : type == "feet" ? 15 : type == "legs" ? 100 : 116;
 // [free height, spans] under a base
@@ -567,7 +597,7 @@ module cocad_slotted_angle_stack(nx, ny, nz, w = 7, d = 7, h = 3, id = "", gap =
         translate([X(ix), Y(iy), Z(nz - 1)]) _sa_top(W, D, HZ(nz - 1), d, 19, "mdf-19", gap / 2,
           [ix == 0 ? so : gap / 2 - c, ix == nx - 1 ? so : gap / 2 - c, iy == 0 ? 0 : gap / 2 - c, iy == ny - 1 ? (sides == "back" ? so : 0) : gap / 2 - c],
           [_sa_out(F, 0), _sa_out(F, 1)]);
-      _sa_base(base, [TW, TD], bh, gaps);
+      _sa_base(base, [TW, TD], bh, gaps, gap);
     }
     if (!is_undef(clearance)) let ($cocad_slotted_angle_base = _sa_base_free(base, TW, bh, gaps), sp = $cocad_slotted_angle_base[1])
       translate([len(sp) ? sp[0][0] : 0, 0, 0]) cocad_slotted_angle_clearance(clearance, "under");
@@ -674,8 +704,11 @@ module cocad_slotted_angle_rack(bays, depth, height, levels, stiff = "panel", wi
             if (top) translate([0, 0, k * s + 2 * _sa_zp()]) mirror([0, 0, 1]) _sa_face(W, D, w, depth, f, bolts, steel);
             else translate([0, 0, k * s]) _sa_face(W, D, w, depth, f, bolts, steel);
             if (steel && _sa("hardware", "rows") != "solid") _sa_bolt_rows(_sa_bolts(f));
-            if (j < L - 1) let (k2 = ks[j + 1], z1 = k2 == n4 ? k2 * s + 2 * _sa_zp() - _sa_floor(f) : k2 * s)
-              if (!top) _sa_open(W, D, H, k * s + _sa_floor(f), z1, k * s + _sa_seat(f), true, [0, 0], keep) {
+            // the heads of the corner bolts C of the next level are under its face plane, in the opening
+            if (j < L - 1) let (k2 = ks[j + 1], z1 = k2 == n4 ? k2 * s + 2 * _sa_zp() - _sa_floor(f) : k2 * s,
+                hb = cocad_bolt_head(8), c = _sa_g() + (t + _sa_e()) / 2, r = hb[0] / 2 / cos(30),
+                heads = k2 == n4 ? [] : [for (x = [c, W - c], y = [c, D - c]) [[x - r, y - r, z1 - hb[1]], [x + r, y + r, z1]]])
+              if (!top) _sa_open(W, D, H, k * s + _sa_floor(f), z1, k * s + _sa_seat(f), true, [0, 0], concat(keep, heads)) {
                 $cocad_slotted_angle_cell = [b, j];
                 if (shelves) cocad_slotted_angle_shelf();
                 children();
@@ -709,7 +742,7 @@ module cocad_slotted_angle_rack(bays, depth, height, levels, stiff = "panel", wi
           if (len(zs)) { cocad_hardware(str("bolt-m8x", _sa_bolt_len(2 * t + gap)), str("Bolt M8 x ", _sa_bolt_len(2 * t + gap)), 2 * len(zs)); cocad_hardware("nut-m8", "Nut M8", 2 * len(zs)); }
         }
       }
-    if (steel) translate([0, 0, -bh]) _sa_base(base, [TW, D], bh, gaps);
+    if (steel) translate([0, 0, -bh]) _sa_base(base, [TW, D], bh, gaps, gap);
   }
   if (!is_undef(clearance)) let ($cocad_slotted_angle_base = _sa_base_free(base, TW, bh, gaps), sp = $cocad_slotted_angle_base[1])
     translate([len(sp) ? sp[0][0] : 0, 0, 0]) cocad_slotted_angle_clearance(clearance, "under");
