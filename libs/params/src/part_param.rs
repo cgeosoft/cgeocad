@@ -12,8 +12,8 @@
 //! The part list comes from the `parts` of the model definition
 //! (`definition.rs`), with the part names and colors. Without it, CgeoCAD
 //! uses the dropdown list of the `.scad` file: the labels of a `part` list
-//! are the names (`mark_legacy`), and a `cgeocad_part` list is a multicolor
-//! list.
+//! are the names (`mark_legacy`), and a `cocad_part` or `cgeocad_part` list
+//! is a multicolor list.
 //!
 //! The parameter carries the list in `Param::parts`, so each copy of the
 //! parameters has it. Each solid of a value is a print part of its own.
@@ -23,9 +23,10 @@ use crate::params::{Param, Value, Widget};
 
 /// The parameter of a part list in the `.scad` file without a definition.
 const PARAM: &str = "part";
-/// The parameter of a multicolor list in the `.scad` file without a
-/// definition. Models before CgeoCAD 0.8 use it.
-const LEGACY_COLORS: &str = "cgeocad_part";
+/// The parameters of a multicolor list in the `.scad` file without a
+/// definition. Models before CoCAD 0.8 use `cocad_part` (old name, read for
+/// ever). The new name works too.
+const LEGACY_COLORS: [&str; 2] = ["cocad_part", "cgeocad_part"];
 /// The value that shows all parts.
 pub const ALL: &str = "all";
 
@@ -69,7 +70,8 @@ pub fn mark(params: &mut [Param], i: usize, list: PartList) {
 /// Finds the part list in the dropdown lists of the `.scad` file, for a
 /// model without parts in its definition:
 ///
-/// - A `cgeocad_part` list with string values: a multicolor list. The values
+/// - A `cocad_part` (old name) or `cgeocad_part` list with string values: a
+///   multicolor list. The values
 ///   are the names.
 /// - Else a `part` list with string values, `all` and two or more other
 ///   values. The labels are the names.
@@ -99,7 +101,7 @@ pub fn mark_legacy(params: &mut [Param]) {
             })
             .collect()
     };
-    if let Some(i) = params.iter().position(|p| p.name == LEGACY_COLORS)
+    if let Some(i) = params.iter().position(|p| LEGACY_COLORS.contains(&p.name.as_str()))
         && let Some(options) = strings(&params[i])
     {
         let choices = choices(&options, false);

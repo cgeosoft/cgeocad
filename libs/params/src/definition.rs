@@ -51,6 +51,11 @@ use std::path::{Path, PathBuf};
 pub const VERSION: u64 = 1;
 /// The published JSON Schema of version 1.
 pub const SCHEMA_URL: &str = "https://cad.cgeosoft.com/schema/model-1.json";
+/// The key of the version.
+pub const KEY: &str = "cgeocad";
+/// The key of the version in files of CoCAD 0.8 (old name). CgeoCAD reads it
+/// for ever and writes `KEY` in its place.
+pub const OLD_KEY: &str = "cocad";
 /// The default name of the parameter that selects a part.
 pub const PART_PARAMETER: &str = "part";
 
@@ -269,7 +274,8 @@ pub fn parse(text: &str, json: bool) -> Result<Definition> {
         Json::Null => Map::new(),
         _ => bail!("the file is not a mapping of keys and values"),
     };
-    if !root.contains_key("cgeocad")
+    if !root.contains_key(KEY)
+        && !root.contains_key(OLD_KEY)
         && (root.contains_key("parameterSets") || root.contains_key("fileFormatVersion"))
     {
         let mut def = from_openscad(&root);
@@ -282,7 +288,13 @@ pub fn parse(text: &str, json: bool) -> Result<Definition> {
 fn from_root(root: &Map<String, Json>) -> Result<Definition> {
     let mut def = Definition::default();
     let w = &mut def.warnings;
-    match root.get("cgeocad") {
+    // The old key of 0.8 (old name). With both keys, the new one wins.
+    if root.contains_key(KEY) && root.contains_key(OLD_KEY) {
+        w.push(format!(
+            "the file has `{KEY}` and the old `{OLD_KEY}`. CgeoCAD reads `{KEY}`"
+        ));
+    }
+    match root.get(KEY).or_else(|| root.get(OLD_KEY)) {
         None => w.push(format!(
             "no `cgeocad` version. CgeoCAD reads it as version {VERSION}"
         )),
@@ -297,7 +309,7 @@ fn from_root(root: &Map<String, Json>) -> Result<Definition> {
     }
     for (key, value) in root {
         match key.as_str() {
-            "cgeocad" | "parts" | "sets" | "plugins" | "units" | "settings" => {}
+            KEY | OLD_KEY | "parts" | "sets" | "plugins" | "units" | "settings" => {}
             k if META_KEYS.contains(&k) => {}
             "part_parameter" => match value.as_str().map(str::trim) {
                 Some(s) if !s.is_empty() => def.part_parameter = Some(s.to_string()),

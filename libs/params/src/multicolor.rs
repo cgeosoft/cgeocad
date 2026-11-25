@@ -13,8 +13,9 @@
 //! Each part renders on its own with `-D part="plate"` (see `part_param.rs`
 //! for the part parameter). The order of the list sets the filament number.
 //! A part without a color in the definition can set it with
-//! `echo(cgeocad_color = "red")`: CgeoCAD reads it from the OpenSCAD log. Models
-//! before CgeoCAD 0.8 list the parts in a `cgeocad_part` dropdown.
+//! `echo(cgeocad_color = "red")`: CgeoCAD reads it from the OpenSCAD log.
+//! Models before CoCAD 0.8 list the parts in a `cocad_part` dropdown and use
+//! `echo(cocad_color = "red")` (old names, read for ever).
 
 use crate::params::{Param, Value};
 use crate::part_param::{self, PartList};
@@ -78,9 +79,12 @@ pub fn color(defined: Option<[u8; 3]>, log: &str, i: usize) -> [u8; 3] {
         .unwrap_or(PALETTE[i % PALETTE.len()])
 }
 
-/// Finds `ECHO: cgeocad_color = "red"` in the OpenSCAD log.
+/// Finds `ECHO: cgeocad_color = "red"` in the OpenSCAD log, else the old
+/// name `cocad_color` of models before 0.8.
 fn echoed_color(log: &str) -> Option<[u8; 3]> {
-    let (_, rest) = log.split_once("cgeocad_color = \"")?;
+    let (_, rest) = (log.split_once("cgeocad_color = \""))
+        // old name, read for ever
+        .or_else(|| log.split_once("cocad_color = \""))?;
     let (text, _) = rest.split_once('"')?;
     parse_color(text)
 }

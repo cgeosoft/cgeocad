@@ -78,6 +78,16 @@ impl Default for Config {
 /// `~/Library/Application Support/cgeocad` on macOS, else
 /// `$XDG_CONFIG_HOME/cgeocad` or `~/.config/cgeocad`.
 pub fn config_dir() -> Option<PathBuf> {
+    Some(config_base()?.join("cgeocad"))
+}
+
+/// The settings folder of CoCAD 0.8 (old name), next to `config_dir`. The
+/// first start copies its files (`rename.rs`). CgeoCAD never changes it.
+pub fn old_config_dir() -> Option<PathBuf> {
+    Some(config_base()?.join(crate::rename::OLD_NAME))
+}
+
+fn config_base() -> Option<PathBuf> {
     let base = if cfg!(windows) {
         PathBuf::from(std::env::var_os("APPDATA")?)
     } else if cfg!(target_os = "macos") {
@@ -87,7 +97,7 @@ pub fn config_dir() -> Option<PathBuf> {
             .map(PathBuf::from)
             .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))?
     };
-    Some(base.join("cgeocad"))
+    Some(base)
 }
 
 /// Per-user cache folder: `%LOCALAPPDATA%` on Windows, `~/Library/Caches`

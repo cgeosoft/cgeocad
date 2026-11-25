@@ -8,6 +8,7 @@ pub mod definition;
 pub mod models;
 pub mod presets;
 pub mod recent;
+pub mod rename;
 pub mod thumbs;
 
 pub use config::{cache_dir, config_dir};

@@ -4,6 +4,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE)
 ![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-555.svg)
 
+CgeoCAD was CoCAD before version 0.9. The repository was `cgeosoft/cocad`.
+
 A fast desktop viewer for OpenSCAD models. Open a `.scad` file, change its Customizer parameters with sliders, and see the model update. Prepare the parts for your 3D printer, check the print layers, export STL, 3MF or STEP, and render a photo of the part.
 
 ![CgeoCAD](assets/preview.png)
