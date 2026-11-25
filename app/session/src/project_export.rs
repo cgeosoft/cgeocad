@@ -177,10 +177,11 @@ impl ProjectSession {
         Ok(list)
     }
 
-    /// Writes the package zip to `out`. Gives the file list. A missing file
-    /// that is not optional is an error.
+    /// Writes the package zip to `out`. Gives the list of the files in the
+    /// zip. A missing file that is not optional is an error.
     pub fn write_package(&self, out: &Path) -> Result<PackageList> {
-        let list = self.package_list()?;
+        let mut list = self.package_list()?;
+        let mut written = Vec::new();
         let mut buf = std::io::Cursor::new(Vec::new());
         {
             let mut zip = zip::ZipWriter::new(&mut buf);
@@ -194,11 +195,13 @@ impl ProjectSession {
                 };
                 zip.start_file(e.target.as_str(), opts)?;
                 zip.write_all(&data)?;
+                written.push(e.target.clone());
             }
             zip.finish()?;
         }
         write_atomic(out, &buf.into_inner())
             .with_context(|| format!("cannot write {}", out.display()))?;
+        list.entries.retain(|e| written.contains(&e.target));
         Ok(list)
     }
 }

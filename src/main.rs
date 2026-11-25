@@ -5,6 +5,7 @@
 mod app;
 mod assembly;
 mod cli_marks;
+mod cli_project;
 mod csg_split;
 mod examples;
 mod export;
@@ -92,6 +93,8 @@ Usage:
   cocad checks FILE.scad [-P SET] [-D name=value]...
                                                The checks of the model. The exit code is 1
                                                when a check is a warning
+  cocad project --help                   Projects (.cocad): new, add, check, and
+                                               parts-list, checks and export of a project
 
 Parameter sets:
   -P SET      Apply a saved parameter set before the -D values
@@ -145,6 +148,8 @@ fn main() -> Result<()> {
             println!("cocad {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
+        // Projects: `project`, and `parts-list`, `checks`, `export` of a `.cocad` file.
+        Some(_) if cli_project::wants(&args) => cli_project::run(&args),
         // `params` does not run OpenSCAD, so it needs no check.
         Some("params") => cmd_params(&args[1..]),
         Some("sets") => cmd_sets(&args[1..]),
