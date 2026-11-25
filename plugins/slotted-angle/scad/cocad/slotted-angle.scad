@@ -511,17 +511,22 @@ module cocad_slotted_angle_clearance(size, way = "under") {
 //   base         "none", "feet", "legs" or "casters".
 //   base_h       height of the base in mm, 0 for the default of the base.
 //   clearance    undef, or [x, y, z] of a box that must pass under.
+//   heights      undef, or a list of the frame heights in units, one for each level from the lowest. The last
+//                value is for the levels over the list.
 // Example:
 //   cocad_slotted_angle_stack(3, 1, 2, id = "wall", sides = "back") cocad_slotted_angle_shelf();
 module cocad_slotted_angle_stack(nx, ny, nz, w = 7, d = 7, h = 3, id = "", gap = 20, sides = "none",
-    top = false, base = "none", base_h = 0, clearance = undef, bolts = false, steel = true) {
-  W = cocad_slotted_angle_size(w); D = cocad_slotted_angle_size(d); H = cocad_slotted_angle_size(h);
+    top = false, base = "none", base_h = 0, clearance = undef, bolts = false, steel = true, heights = undef) {
+  W = cocad_slotted_angle_size(w); D = cocad_slotted_angle_size(d);
+  hz = function (iz) is_undef(heights) ? h : heights[min(iz, len(heights) - 1)];
+  HZ = function (iz) cocad_slotted_angle_size(hz(iz));
+  zsz = function (iz) _sa_post_plugs(hz(iz));
   bh = _sa_base_h(base, base_h); TW = nx * W + (nx - 1) * gap; TD = ny * D + (ny - 1) * gap;
   gaps = [for (i = [1 : 1 : nx - 1]) i * (W + gap) - gap / 2];
   fid = function (ix, iy, iz) id == "" ? "" : str(id, "_", ix, "_", iy, "_", iz);
   faces = function (ix, iy, iz) _sa_frame_faces(_sa_frame_values(fid(ix, iy, iz), [for (i = [0 : 9]) false]));
-  X = function (ix) ix * (W + gap); Y = function (iy) iy * (D + gap); Z = function (iz) bh + iz * (H + gap);
-  zs = _sa_post_plugs(h); t = _sa_t(); g = _sa_g();
+  X = function (ix) ix * (W + gap); Y = function (iy) iy * (D + gap); Z = function (iz) bh + _sa_sum([for (k = [0 : 1 : iz - 1]) HZ(k) + gap]);
+  t = _sa_t(); g = _sa_g();
   cocad_unit(id, []) {
     $cocad_slotted_angle_in = true;
     _sa_corner_note(true);
@@ -531,16 +536,16 @@ module cocad_slotted_angle_stack(nx, ny, nz, w = 7, d = 7, h = 3, id = "", gap =
       // bolt ends of the joints and panels in this frame, for the fill
       $_sa_keep = _sa_keep([each ix > 0 || (sides != "none") ? ["left"] : [],
           each ix < nx - 1 || (sides != "none") ? ["right"] : [], each iy > 0 ? ["front"] : [],
-          each iy < ny - 1 || (sides == "back") ? ["back"] : []], W, D, zs);
-      cocad_slotted_angle_frame(w, d, h, id = fid(ix, iy, iz), bolts = bolts, steel = steel) children();
+          each iy < ny - 1 || (sides == "back") ? ["back"] : []], W, D, zsz(iz));
+      cocad_slotted_angle_frame(w, d, hz(iz), id = fid(ix, iy, iz), bolts = bolts, steel = steel) children();
     }
     if (steel) {
       // side by side and front to back
-      for (iz = [0 : nz - 1], z = zs) {
+      for (iz = [0 : nz - 1], z = zsz(iz)) {
         for (ix = [0 : 1 : nx - 2], iy = [0 : ny - 1], y = [g, D - g]) translate([X(ix) + W, Y(iy) + y, Z(iz) + z]) rotate([0, 90, 0]) _sa_plug(gap);
         for (iy = [0 : 1 : ny - 2], ix = [0 : nx - 1], x = [g, W - g]) translate([X(ix) + x, Y(iy) + D, Z(iz) + z]) rotate([-90, 0, 0]) _sa_plug(gap);
       }
-      nj = nz * len(zs) * 2 * ((nx - 1) * ny + nx * (ny - 1));
+      nj = _sa_sum([for (iz = [0 : nz - 1]) len(zsz(iz))]) * 2 * ((nx - 1) * ny + nx * (ny - 1));
       if (nj > 0) { cocad_hardware(str("bolt-m8x", _sa_bolt_len(2 * t + gap)), str("Bolt M8 x ", _sa_bolt_len(2 * t + gap)), nj); cocad_hardware("nut-m8", "Nut M8", nj); }
       // stacked: between the depth rail flanges
       ky = _sa_ends(_sa_free(d)); ys = [for (k = len(ky) ? ky : [2, _sa_n() * d]) g - _sa_s() + _sa_e() + k * _sa_s()];
@@ -551,7 +556,7 @@ module cocad_slotted_angle_stack(nx, ny, nz, w = 7, d = 7, h = 3, id = "", gap =
       nv = (nz - 1) * nx * ny * 2 * len(ys);
       if (nv > 0) { cocad_hardware(str("bolt-m8x", _sa_bolt_len(2 * t + gap)), str("Bolt M8 x ", _sa_bolt_len(2 * t + gap)), nv); cocad_hardware("nut-m8", "Nut M8", nv); }
       // panels
-      if (sides != "none") for (iz = [0 : nz - 1]) translate([0, 0, Z(iz)]) {
+      if (sides != "none") for (iz = [0 : nz - 1]) let (H = HZ(iz), zs = zsz(iz)) translate([0, 0, Z(iz)]) {
         for (iy = [0 : ny - 1]) {
           translate([0, Y(iy), 0]) _sa_panel("left", W, D, 0, H, zs, 8, gap / 2, "osb-8");
           translate([X(nx - 1), Y(iy), 0]) _sa_panel("right", W, D, 0, H, zs, 8, gap / 2, "osb-8");
@@ -559,7 +564,7 @@ module cocad_slotted_angle_stack(nx, ny, nz, w = 7, d = 7, h = 3, id = "", gap =
         if (sides == "back") for (ix = [0 : nx - 1]) translate([X(ix), Y(ny - 1), 0]) _sa_panel("back", W, D, 0, H, zs, 8, gap / 2, "osb-8");
       }
       if (top) for (ix = [0 : nx - 1], iy = [0 : ny - 1]) let (so = sides != "none" ? 8 + gap / 2 : 0, c = 1.5, F = faces(ix, iy, nz - 1)[1])
-        translate([X(ix), Y(iy), Z(nz - 1)]) _sa_top(W, D, H, d, 19, "mdf-19", gap / 2,
+        translate([X(ix), Y(iy), Z(nz - 1)]) _sa_top(W, D, HZ(nz - 1), d, 19, "mdf-19", gap / 2,
           [ix == 0 ? so : gap / 2 - c, ix == nx - 1 ? so : gap / 2 - c, iy == 0 ? 0 : gap / 2 - c, iy == ny - 1 ? (sides == "back" ? so : 0) : gap / 2 - c],
           [_sa_out(F, 0), _sa_out(F, 1)]);
       _sa_base(base, [TW, TD], bh, gaps);
