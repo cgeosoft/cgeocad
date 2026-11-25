@@ -104,8 +104,8 @@ pub(super) fn run(
     let union = |stop: &Arc<AtomicBool>| {
         openscad::render(&cfg, &file, &defines, stop).map_err(|e| e.to_string())
     };
-    let first = register_values(&file, &def);
     if cfg.copies == Copies::Off || !may_have_marks(&file) {
+        register_values(&file, &def);
         let r = union(&cancel);
         if cancel.load(Ordering::Relaxed) {
             let _ = tx.send(Err("cancelled".into()));
@@ -114,21 +114,13 @@ pub(super) fn run(
         let _ = tx.send(r.map(|out| union_rendered(out, &params)));
         return;
     }
+    // The tree first: it also checks the unit values that the union build
+    // gets. The union build does not take the processor from the tree.
+    let tree = from_tree(&cfg, &file, &params, &def, &cancel);
     std::thread::scope(|s| {
-        let mut stop = Arc::new(AtomicBool::new(false));
+        let stop = Arc::new(AtomicBool::new(false));
         let st = stop.clone();
-        let mut job = s.spawn(move || union(&st));
-        let tree = from_tree(&cfg, &file, &params, &def, &cancel);
-        if let Ok(TreeResult { defines: d, .. }) = &tree
-            && *d != first
-        {
-            // A unit value is not used: the union builds again without it.
-            stop.store(true, Ordering::Relaxed);
-            let _ = wait(job, &cancel, &stop);
-            stop = Arc::new(AtomicBool::new(false));
-            let st = stop.clone();
-            job = s.spawn(move || union(&st));
-        }
+        let job = s.spawn(move || union(&st));
         if cancel.load(Ordering::Relaxed) {
             stop.store(true, Ordering::Relaxed);
             let _ = tx.send(Err("cancelled".into()));
@@ -146,7 +138,7 @@ pub(super) fn run(
             }) => {
                 let mesh = assembly.mesh.clone();
                 let _ = tx.send(Ok(Rendered {
-                    info: MeshInfo::of(&mesh),
+                    info: MeshInfo::of_view(&mesh),
                     mesh,
                     assembly,
                     log: String::new(),
@@ -198,7 +190,11 @@ impl App {
     pub(super) fn set_marks(&mut self, marks: Option<Marks>) {
         self.marks = marks.map(|marks| {
             let print = (marks.view)
-                .then(|| self.assembly.as_ref().map(|a| Arc::new(print_assembly(a, &marks))))
+                .then(|| {
+                    self.assembly
+                        .as_ref()
+                        .map(|a| Arc::new(print_assembly(a, &marks)))
+                })
                 .flatten();
             MarkState { marks, print }
         });

@@ -17,8 +17,8 @@ use cocad_geom::mesh::Mesh;
 use cocad_geom::ops::transformed;
 use cocad_model_tree::{Bounds, Model, Options, Reading, fact_sizes, read};
 use cocad_openscad::Config;
-use cocad_openscad::shapes::{CacheUse, build_shapes};
 pub use cocad_openscad::shapes::cache_folder;
+use cocad_openscad::shapes::{CacheUse, build_shapes};
 use glam::Mat4;
 use std::path::Path;
 use std::sync::Arc;
@@ -84,7 +84,10 @@ pub struct Built {
 impl Built {
     /// The number of triangles of all pieces and the rest.
     pub fn triangles(&self) -> usize {
-        self.pieces.iter().map(|p| p.mesh.triangles.len()).sum::<usize>()
+        self.pieces
+            .iter()
+            .map(|p| p.mesh.triangles.len())
+            .sum::<usize>()
             + self.rest.as_ref().map_or(0, |m| m.triangles.len())
     }
 }

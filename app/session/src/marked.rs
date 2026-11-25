@@ -70,7 +70,10 @@ pub fn checks(model: &Model, list: &PartsList, more: &[Finding]) -> Vec<Finding>
         out.push(Finding {
             level: Level::Note,
             code: "list-mark".into(),
-            text: n.split_once(": ").map_or(n.as_str(), |(_, t)| t).to_string(),
+            text: n
+                .split_once(": ")
+                .map_or(n.as_str(), |(_, t)| t)
+                .to_string(),
             facts: fact.into_iter().collect(),
         });
     }
@@ -99,15 +102,19 @@ pub fn fact_name(f: &Fact) -> String {
             .or_else(|| get("key"))
             .unwrap_or("Part")
             .to_string(),
-        "sheet" => format!("Sheet {}", get("material").unwrap_or("")).trim().to_string(),
-        "unit" => format!("Unit {}", get("id").unwrap_or("")).trim().to_string(),
+        "sheet" => format!("Sheet {}", get("material").unwrap_or(""))
+            .trim()
+            .to_string(),
+        "unit" => format!("Unit {}", get("id").unwrap_or(""))
+            .trim()
+            .to_string(),
         k => k.to_string(),
     }
 }
 
 /// The unit that a fact is in: the fact itself when it is a unit, else the
 /// nearest unit above it.
-pub fn unit_of<'a>(model: &'a Model, fact: u32) -> Option<&'a Unit> {
+pub fn unit_of(model: &Model, fact: u32) -> Option<&Unit> {
     let mut at = Some(fact);
     while let Some(id) = at {
         if let Some(u) = model.units.iter().find(|u| u.fact == id) {
@@ -130,7 +137,12 @@ pub fn fact_and_inside(model: &Model, fact: u32) -> Vec<u32> {
         }
         false
     };
-    model.facts.iter().filter(|f| inside(f)).map(|f| f.id).collect()
+    model
+        .facts
+        .iter()
+        .filter(|f| inside(f))
+        .map(|f| f.id)
+        .collect()
 }
 
 /// `get_parts_list`: `{ "rows": [ { "key", "label", "size", "qty", "make",

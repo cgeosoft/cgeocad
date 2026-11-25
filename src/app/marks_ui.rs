@@ -93,7 +93,9 @@ impl App {
         if self.job.is_some() || !needs_core_use(&self.log) {
             return;
         }
-        let Some(file) = self.file.clone() else { return };
+        let Some(file) = self.file.clone() else {
+            return;
+        };
         let mut add = false;
         ui::card(ui, |ui| {
             ui.label(RichText::new("CoCAD library").strong());
@@ -113,12 +115,12 @@ impl App {
         });
         ui.add_space(4.0);
         if add {
-            let r = std::fs::read_to_string(&file).map_err(|e| e.to_string()).and_then(|src| {
-                match with_core_use(&src) {
+            let r = std::fs::read_to_string(&file)
+                .map_err(|e| e.to_string())
+                .and_then(|src| match with_core_use(&src) {
                     Some(new) => std::fs::write(&file, new).map_err(|e| e.to_string()),
                     None => Ok(()),
-                }
-            });
+                });
             match r {
                 Ok(()) => self.reload(),
                 Err(e) => {
@@ -229,7 +231,15 @@ impl App {
     fn unit_card(&mut self, ui: &mut egui::Ui) {
         let Some(id) = self.shown_unit() else { return };
         let Some(m) = &self.marks else { return };
-        let Some(unit) = m.marks.report.model.units.iter().find(|u| u.id == id).cloned() else {
+        let Some(unit) = m
+            .marks
+            .report
+            .model
+            .units
+            .iter()
+            .find(|u| u.id == id)
+            .cloned()
+        else {
             return;
         };
         let saved = self.def.unit(&id).cloned();
@@ -269,7 +279,10 @@ impl App {
                                     .show_ui(ui, |ui| {
                                         for c in list {
                                             if ui.selectable_label(*c == shown, c).clicked() {
-                                                edit = Some((f.key.clone(), Some(json_value(&kind, c))));
+                                                edit = Some((
+                                                    f.key.clone(),
+                                                    Some(json_value(&kind, c)),
+                                                ));
                                             }
                                         }
                                     });
@@ -317,7 +330,9 @@ impl App {
         ui.add_space(4.0);
         match edit {
             Some((key, None)) if key.is_empty() => {
-                let keys: Vec<String> = saved.map(|s| s.values.into_iter().map(|v| v.0).collect()).unwrap_or_default();
+                let keys: Vec<String> = saved
+                    .map(|s| s.values.into_iter().map(|v| v.0).collect())
+                    .unwrap_or_default();
                 for k in keys {
                     self.save_unit(&id, &k, None);
                 }
@@ -343,7 +358,9 @@ impl App {
             ctx.request_repaint_after(wait);
             return;
         }
-        let Some(e) = self.unit_edit.take() else { return };
+        let Some(e) = self.unit_edit.take() else {
+            return;
+        };
         self.save_unit(&e.unit, &e.key, Some(e.value));
     }
 

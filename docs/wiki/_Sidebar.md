@@ -10,6 +10,8 @@
 **Look at the model**
 
 - [Parts](Parts)
+- [Parts list](Parts-list)
+- [Units](Units)
 - [Render](Render)
 
 **Print**
@@ -33,6 +35,7 @@
 - [Command line](Command-line)
 - [MCP reference](MCP-reference)
 - [Write models for CoCAD](Write-models-for-CoCAD)
+- [Library](Library)
 - [Model definition](Model-definition)
 - [How CoCAD finds the parts](How-CoCAD-finds-the-parts)
 - [OpenSCAD engine and files](OpenSCAD-engine-and-files)

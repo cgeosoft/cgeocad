@@ -835,7 +835,9 @@ fn splice(text: &str, name: &str, block: &str) -> Option<String> {
 /// text of the file, `None` when there is no file. An old `.yml` text keeps
 /// all its other lines. A new file gets all of `def`.
 pub fn sets_text(old: Option<&str>, def: &Definition) -> Result<String> {
-    block_text(old, def, "sets", &sets_yaml(&def.sets), |a, b| a.sets == b.sets)
+    block_text(old, def, "sets", &sets_yaml(&def.sets), |a, b| {
+        a.sets == b.sets
+    })
 }
 
 /// The text of the definition file with the unit values of `def`, as
@@ -885,8 +887,7 @@ fn block_text(
             }
             match spliced {
                 Some(t)
-                    if parse(&t, false)
-                        .is_ok_and(|d| same(&d, def) && same_blocks(&d, &full)) =>
+                    if parse(&t, false).is_ok_and(|d| same(&d, def) && same_blocks(&d, &full)) =>
                 {
                     t
                 }

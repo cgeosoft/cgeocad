@@ -48,7 +48,7 @@ pub fn check_value(kind: &FieldType, v: &Json) -> Result<Value, String> {
                 Json::Number(_) | Json::Bool(_) => v.to_string(),
                 _ => return Err(format!("{v} is not one of {}", list.join(", "))),
             };
-            if !list.iter().any(|c| *c == t) {
+            if !list.contains(&t) {
                 return Err(format!("{t:?} is not one of {}", list.join(", ")));
             }
             // A choice of numbers stays a number, so that the model can
@@ -73,7 +73,10 @@ pub fn check_value(kind: &FieldType, v: &Json) -> Result<Value, String> {
 /// The values of `def` for OpenSCAD, and the notes about the values that
 /// are not used. With `units` (the units that the tree of the model has),
 /// each value is checked. Without them, all values go to OpenSCAD.
-pub fn values(def: &Definition, units: Option<&[Unit]>) -> (Vec<(String, String, Value)>, Vec<Finding>) {
+pub fn values(
+    def: &Definition,
+    units: Option<&[Unit]>,
+) -> (Vec<(String, String, Value)>, Vec<Finding>) {
     let mut out = Vec::new();
     let mut notes = Vec::new();
     let note = |code: &str, text: String| Finding {

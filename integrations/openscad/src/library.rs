@@ -147,7 +147,11 @@ pub fn with_core_use(source: &str) -> Option<String> {
     {
         return None;
     }
-    let nl = if source.contains("\r\n") { "\r\n" } else { "\n" };
+    let nl = if source.contains("\r\n") {
+        "\r\n"
+    } else {
+        "\n"
+    };
     let mut at = 0;
     for line in source.split_inclusive('\n') {
         if line.trim_start().starts_with("//") {

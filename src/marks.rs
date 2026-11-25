@@ -93,7 +93,10 @@ pub fn has_part_list(params: &[Param]) -> bool {
 pub fn assembly(built: &Built) -> (Assembly, Vec<Option<u32>>) {
     let facts = &built.model.facts;
     let base: Vec<String> = (built.pieces.iter())
-        .map(|p| p.fact.map_or_else(String::new, |f| fact_name(&facts[f as usize])))
+        .map(|p| {
+            p.fact
+                .map_or_else(String::new, |f| fact_name(&facts[f as usize]))
+        })
         .collect();
     let mut total = std::collections::HashMap::<&str, usize>::new();
     for b in &base {
@@ -182,11 +185,10 @@ pub enum FromTree {
     },
 }
 
-/// The result of `from_tree` and the `-D` arguments of the unit values
-/// that each run of the model got (see `cocad_session::report`).
+/// The result of `from_tree`. Each later run of the model gets the checked
+/// unit values (see `cocad_session::report::valued_tree`).
 pub struct TreeResult {
     pub found: FromTree,
-    pub defines: Vec<String>,
 }
 
 /// Writes and reads the tree of `file` and builds a model with marks from
@@ -206,7 +208,6 @@ pub fn from_tree(
         Reading::NoMarks { .. } => {
             return Ok(TreeResult {
                 found: FromTree::Plain { tree: text },
-                defines,
             });
         }
         Reading::Marked(m) => m,
@@ -235,7 +236,7 @@ pub fn from_tree(
             let sizes = no_sizes(&model);
             panel(model, sizes, None)
         };
-        return Ok(TreeResult { found, defines });
+        return Ok(TreeResult { found });
     }
     let cache = cache_folder();
     let built = match build_marked(cfg, model.clone(), cache.as_deref(), cancel) {
@@ -245,7 +246,6 @@ pub fn from_tree(
             let note = format!("The parts of the tree failed. The model builds as one: {e:#}");
             return Ok(TreeResult {
                 found: panel(model, sizes, Some(note)),
-                defines,
             });
         }
     };
@@ -273,7 +273,28 @@ pub fn from_tree(
             elapsed: start.elapsed(),
         }
     };
-    Ok(TreeResult { found, defines })
+    Ok(TreeResult { found })
+}
+
+/// The parts of the print plate of a model with marks, for the command
+/// line: the parts that are not printed are reference parts. `None` for a
+/// model whose view does not come from its marks, and with `copies = off`.
+pub fn print_parts(
+    cfg: &Config,
+    file: &Path,
+    params: &[Param],
+    cancel: &Arc<AtomicBool>,
+) -> Option<Assembly> {
+    if cfg.copies == cocad_store::config::Copies::Off || !may_have_marks(file) {
+        return None;
+    }
+    let def = crate::definition::load(&crate::definition::path_for(file)).unwrap_or_default();
+    match from_tree(cfg, file, params, &def, cancel).ok()?.found {
+        FromTree::View {
+            assembly, marks, ..
+        } => Some(print_assembly(&assembly, &marks)),
+        _ => None,
+    }
 }
 
 /// True when the tree of the model can have marks: the file uses a library

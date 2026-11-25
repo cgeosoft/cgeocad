@@ -65,7 +65,11 @@ fn header(line: &str) -> Option<(String, String, String)> {
         }
     }
     let sig = &rest[..=end?];
-    Some((kind.to_string(), name, sig.split_whitespace().collect::<Vec<_>>().join(" ")))
+    Some((
+        kind.to_string(),
+        name,
+        sig.split_whitespace().collect::<Vec<_>>().join(" "),
+    ))
 }
 
 /// The doc blocks of the public modules and functions of `text`: names that

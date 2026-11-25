@@ -323,6 +323,16 @@ impl MeshInfo {
             open_edges: m.open_edges(),
         })
     }
+
+    /// The figures of the view of a model with marks. The open edges of
+    /// separate parts mean nothing: the union build gives them later.
+    fn of_view(m: &Mesh) -> Option<MeshInfo> {
+        m.bounds().map(|bounds| MeshInfo {
+            bounds,
+            volume: m.volume().abs(),
+            open_edges: 0,
+        })
+    }
 }
 
 /// The files that an export wrote, and a note (for example the parts that

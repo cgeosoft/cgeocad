@@ -57,6 +57,9 @@ The examples in **File > Examples** all have a definition. CoCAD writes them to 
 | `part_parameter` | The parameter that selects a part. Default: `part`. |
 | `multicolor` | `true`: the parts are the colors of one object. See [Multicolor prints](Multicolor-prints). Default: `false`. |
 | `sets` | The parameter sets. See [Sets](#sets). |
+| `units` | The values of the units of the model. See [Units](#units). |
+| `plugins` | The plugins of the model, each with the exact version of its library. Optional. |
+| `settings` | Plugin settings of this model, by plugin id. Optional. |
 | `x-...` | A key for other tools. CoCAD does not read it. |
 
 ## Parts
@@ -103,6 +106,26 @@ sets:
 ```
 
 A parameter that is not in the set keeps the default of the model. A set without values gives the defaults. See [Parameter sets](Parameter-sets).
+
+## Units
+
+A model with the [CoCAD library](Library) can have units: parts that you click and change in the **Unit** card (see [Units](Units)). CoCAD writes the values into the `units` block:
+
+```yaml
+units:
+  shelf:             # the id of the unit in cocad_unit()
+    brackets: 3      # the key of a field and its value
+    width: 900
+plugins: { slotted-angle: 0.1.0 }
+settings:
+  slotted-angle: { kerf: 1.5 }
+```
+
+- A value is a number, `true` or `false`, or a text.
+- CoCAD gives the values to OpenSCAD as `$cocad_values`, and the settings as `$cocad_settings`. The `.scad` file does not change.
+- A change in the **Unit** card writes only the `units` block again. The other blocks and their comments stay.
+- A value for a unit that the model does not have stays in the file and gives a note. A value of the wrong type or out of the limits is not used and gives a note.
+- CoCAD 0.8 shows these keys as unknown keys and does not use them.
 
 ## Problems in the file
 
