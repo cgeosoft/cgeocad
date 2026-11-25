@@ -1560,6 +1560,9 @@ impl App {
         if ui::menu_item(ui, "Grid", "", true, self.grid).clicked() {
             self.grid = !self.grid;
         }
+        if ui::menu_item(ui, "Shadow", "", true, self.shadow).clicked() {
+            self.shadow = !self.shadow;
+        }
         let parts = self.assembly.as_ref().map_or(0, |a| a.parts.len());
         let explode = self.view3d.explode;
         if ui::menu_item(ui, "Explode", "E", parts >= 2, explode).clicked() {
@@ -2410,6 +2413,11 @@ impl App {
                     let width = ui.available_width() - 4.0 * (row + sp.item_spacing.x);
                     // egui keeps the popup size of the first open. A new id for each
                     // number of sets lets the popup take the new size.
+                    // egui 0.37 makes the text a few pixels wider. Less padding
+                    // keeps the width of 0.8, so that the panel does not grow.
+                    let (pad, gap) = (sp.button_padding, sp.icon_spacing);
+                    ui.spacing_mut().button_padding.x = pad.x - 2.0;
+                    ui.spacing_mut().icon_spacing = gap - 1.0;
                     egui::ComboBox::from_id_salt(("sets", self.sets.len()))
                         .selected_text(label)
                         .width(width)
@@ -2435,6 +2443,8 @@ impl App {
                             "Parameter sets in {}",
                             path.file_name().unwrap_or_default().to_string_lossy()
                         ));
+                    ui.spacing_mut().button_padding = pad;
+                    ui.spacing_mut().icon_spacing = gap;
                     let edited = self.set_edited && self.active_set.is_some();
                     let save =
                         ui::icon_button(ui, ui::Icon::Save, row, edited).on_hover_text(match &self
@@ -3408,13 +3418,6 @@ impl App {
                         }
                         if ui.add(ui::ghost("Grid", self.grid)).clicked() {
                             self.grid = !self.grid;
-                        }
-                        if ui
-                            .add(ui::ghost("Shadow", self.shadow))
-                            .on_hover_text("The shadow of a sun light on the parts and the floor")
-                            .clicked()
-                        {
-                            self.shadow = !self.shadow;
                         }
                     });
                 });
