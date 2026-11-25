@@ -191,7 +191,18 @@ impl App {
                 .map_or(Tab::Mode(self.mode), Tab::Plugin),
             None => Tab::Mode(self.mode),
         };
-        if ui::tabs(ui, &mut tab, &tabs) {
+        // More than four tabs do not fit in one row: the plugin tabs get a
+        // second row.
+        let changed = if tabs.len() > 4 {
+            let rest = tabs.split_off(super::Mode::ALL.len());
+            let a = ui::tabs(ui, &mut tab, &tabs);
+            ui.add_space(4.0);
+            let b = ui.push_id("plugin-tabs", |ui| ui::tabs(ui, &mut tab, &rest)).inner;
+            a || b
+        } else {
+            ui::tabs(ui, &mut tab, &tabs)
+        };
+        if changed {
             match tab {
                 Tab::Mode(m) => {
                     self.plugins.tab = None;
