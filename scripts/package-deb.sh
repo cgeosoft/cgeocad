@@ -20,6 +20,9 @@ done
 [ "$build" = 1 ] && scripts/build.sh
 
 name=cgeocad
+# The package of version 0.8 (old name). The new package replaces it and
+# removes its files, also /usr/bin/cocad: there is no command with the old name.
+OLD_NAME=cocad
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 # A development version such as 0.9.0-dev.1 becomes 0.9.0~dev1. dpkg sorts
 # it before the release 0.9.0.
@@ -50,6 +53,8 @@ Maintainer: Christos Georgiou <christos@cgeosoft.com>
 Installed-Size: $size
 Depends: libc6, libgcc-s1, libvulkan1, libx11-6, libxkbcommon0, libxcursor1, libxrandr2, libxi6, libgtk-3-0t64 | libgtk-3-0
 Recommends: mesa-vulkan-drivers, libwayland-client0, libxkbcommon-x11-0
+Conflicts: $OLD_NAME
+Replaces: $OLD_NAME
 Section: graphics
 Priority: optional
 Homepage: https://github.com/cgeosoft/cgeocad
