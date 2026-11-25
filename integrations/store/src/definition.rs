@@ -2,7 +2,9 @@
 //! its sets. The format is in `cocad_params::definition`.
 
 use anyhow::{Context, Result};
-use cocad_params::definition::{Definition, is_yaml, parse, sets_text, units_text};
+use cocad_params::definition::{
+    Definition, is_yaml, parse, plugins_text, sets_text, settings_text, units_text,
+};
 use std::path::{Path, PathBuf};
 
 /// The file that `load(path)` reads: `path`, else the `.json` file in the
@@ -53,4 +55,30 @@ pub fn write_units(path: &Path, def: &Definition) -> Result<()> {
     };
     let text = units_text(old.as_deref(), def)?;
     std::fs::write(path, text).with_context(|| format!("cannot write {}", path.display()))
+}
+
+fn write_block(
+    path: &Path,
+    def: &Definition,
+    text_of: fn(Option<&str>, &Definition) -> Result<String>,
+) -> Result<()> {
+    let old = match std::fs::read_to_string(path) {
+        Ok(t) => Some(t),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+        Err(e) => return Err(e).with_context(|| format!("cannot read {}", path.display())),
+    };
+    let text = text_of(old.as_deref(), def)?;
+    std::fs::write(path, text).with_context(|| format!("cannot write {}", path.display()))
+}
+
+/// Writes the plugins of `def` to the definition file `path`, as
+/// `write_sets` does it for the sets. All other lines stay.
+pub fn write_plugins(path: &Path, def: &Definition) -> Result<()> {
+    write_block(path, def, plugins_text)
+}
+
+/// Writes the plugin settings of `def` to the definition file `path`, as
+/// `write_sets` does it for the sets. All other lines stay.
+pub fn write_settings(path: &Path, def: &Definition) -> Result<()> {
+    write_block(path, def, settings_text)
 }

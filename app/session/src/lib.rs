@@ -14,6 +14,11 @@
 //! - `project` and the `project_*` files: a project of many objects (a
 //!   single model is a project with one object), its builds, undo, save,
 //!   results over all objects and its exports.
+//! - `plugins`: the include, the library path, the settings and the facts
+//!   of the plugins of a model.
+//! - `plugin_report`: the parts list and the checks of a model with its
+//!   plugins.
+//! - `prices`: the store of the plugins, with the two price books.
 //!
 //! Tests of this unit are in `suite/checks/session/tests/`.
 
@@ -27,6 +32,9 @@ pub mod project_plugins;
 pub mod project_results;
 pub mod project_scad;
 pub mod project_undo;
+pub mod plugin_report;
+pub mod plugins;
+pub mod prices;
 pub mod report;
 pub mod tree;
 pub mod units;

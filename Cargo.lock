@@ -627,6 +627,7 @@ dependencies = [
  "cocad-model-tree",
  "cocad-openscad",
  "cocad-params",
+ "cocad-plugin-host",
  "cocad-scene",
  "cocad-session",
  "cocad-store",

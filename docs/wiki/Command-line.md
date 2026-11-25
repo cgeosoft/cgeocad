@@ -23,13 +23,16 @@ The names before 0.7, `--slice` and `--photo`, also work.
 | `cocad export FILE.scad -o OUT` | Build and write `OUT`. The extension sets the format: `.stl`, `.3mf` or `.step`. STL and 3MF get the print plate, STEP gets the model as built. |
 | `cocad slice FILE.scad` | Slice the plate and show the estimates |
 | `cocad photo FILE.scad -o OUT.png` | Make a path traced photo from the iso view. It uses all CPU cores, not the GPU. |
-| `cocad parts-list FILE.scad` | Write the [parts list](Parts-list) of a model with the [CoCAD library](Library): the amounts in the groups buy, cut, print and own, as Markdown. With `--csv`, as a CSV table. |
+| `cocad parts-list FILE.scad` | Write the [parts list](Parts-list) of a model with the [CoCAD library](Library): the amounts in the groups buy, cut, print and own, as Markdown. With `--csv`, as a CSV table. With `--mode net` or `--mode buy`, the rows with their [prices](Prices) and the total. A row without a price does not count as 0: the last line gives their number. |
 | `cocad checks FILE.scad` | Write the checks of the model, one on each line. The exit code is 1 when a check is a warning. |
+| `cocad plugin list` | List the [plugins](Plugins) of CoCAD |
+| `cocad run PLUGIN ACTION FILE.scad` | Build the model and run an action of a plugin that the model includes, for example `cut_plan` of `slotted-angle`. Writes the JSON answer. `--json` writes it on one line. `--input JSON` gives more input to the action. |
+| `cocad documents FILE.scad -o DIR` | Write all documents of the plugins that the model includes to `DIR`: the beam cut list, the sheet plan, the panel drawings (PDF and DXF) and the shopping list. |
 | `cocad mcp` | Serve MCP on stdin and stdout. See [MCP reference](MCP-reference). |
 | `cocad --help` | Show the usage text |
 | `cocad --version` | Show the version |
 
-`export`, `slice`, `photo`, `parts-list`, `checks` and `mcp` stop with an error when the OpenSCAD binary has no Manifold backend. The error shows the install steps. `params` does not run OpenSCAD.
+`export`, `slice`, `photo`, `parts-list`, `checks`, `run`, `documents` and `mcp` stop with an error when the OpenSCAD binary has no Manifold backend. The error shows the install steps. `params` does not run OpenSCAD.
 
 ## Examples
 
@@ -46,6 +49,9 @@ cocad export badge.scad -o badge.3mf --for orca     # multicolor 3MF for OrcaSli
 cocad slice model.scad --layer-height 0.2 --infill 20 --walls 3
 cocad parts-list shelf.scad --csv > parts.csv        # the parts list as a table
 cocad checks shelf.scad || echo "the model has warnings"
+cocad parts-list rack.scad --mode buy                # the cost of whole packs and beams
+cocad run slotted-angle cut_plan rack.scad --json    # the beam cut plan as JSON
+cocad documents cabinet.scad -o out/                 # cut lists, sheet plan, drawings
 cocad photo model.scad -o model.png --size 1600x1200 --samples 256 --color eb6f40 --finish satin --layer-lines
 ```
 

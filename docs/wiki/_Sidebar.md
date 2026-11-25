@@ -14,6 +14,14 @@
 - [Units](Units)
 - [Render](Render)
 
+**Furniture**
+
+- [Plugins](Plugins)
+- [Slotted angle](Slotted-angle)
+- [Cabinet](Cabinet)
+- [Sheet cutting](Sheet-cutting)
+- [Prices](Prices)
+
 **Print**
 
 - [Optimize](Optimize)

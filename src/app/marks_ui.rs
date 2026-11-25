@@ -47,10 +47,14 @@ fn list_row(ui: &mut egui::Ui, on: bool, click: bool, text: &str, size: &str) ->
     }
     let left = rect.left_center() + egui::vec2(6.0, 0.0);
     let right = rect.right_center() - egui::vec2(6.0, 0.0);
-    let font = egui::FontId::proportional(13.5);
-    p.text(left, egui::Align2::LEFT_CENTER, text, font, ui::c().text);
     let font = egui::FontId::proportional(12.5);
-    p.text(right, egui::Align2::RIGHT_CENTER, size, font, ui::c().dim);
+    let size = p.text(right, egui::Align2::RIGHT_CENTER, size, font, ui::c().dim);
+    // A long label ends with "…" before the size.
+    let font = egui::FontId::proportional(13.5);
+    let mut job = egui::text::LayoutJob::simple_singleline(text.into(), font, ui::c().text);
+    job.wrap = egui::text::TextWrapping::truncate_at_width((size.left() - left.x - 8.0).max(24.0));
+    let g = p.layout_job(job);
+    p.galley(left - egui::vec2(0.0, g.size().y / 2.0), g, ui::c().text);
     if click {
         resp.on_hover_cursor(egui::CursorIcon::PointingHand)
     } else {
@@ -60,7 +64,7 @@ fn list_row(ui: &mut egui::Ui, on: bool, click: bool, text: &str, size: &str) ->
 
 impl App {
     /// The fact of the selected part.
-    fn selected_fact(&self) -> Option<u32> {
+    pub(super) fn selected_fact(&self) -> Option<u32> {
         let m = self.marks.as_ref()?;
         let a = self.assembly.as_ref()?;
         let name = self.view3d.sel.part()?;
@@ -69,7 +73,7 @@ impl App {
     }
 
     /// Selects the parts of the facts in the 3D view.
-    fn select_facts(&mut self, facts: &[u32]) {
+    pub(super) fn select_facts(&mut self, facts: &[u32]) {
         let (Some(m), Some(a)) = (&self.marks, &self.assembly) else {
             return;
         };
@@ -96,6 +100,11 @@ impl App {
         let Some(file) = self.file.clone() else {
             return;
         };
+        // The file has the line: the unknown module is of a library that is
+        // not on the path, for example of a plugin that is not included.
+        if std::fs::read_to_string(&file).is_ok_and(|s| with_core_use(&s).is_none()) {
+            return;
+        }
         let mut add = false;
         ui::card(ui, |ui| {
             ui.label(RichText::new("CoCAD library").strong());
@@ -132,18 +141,20 @@ impl App {
 
     /// The cards of the marks, under the Parts card.
     pub(super) fn marks_cards(&mut self, ui: &mut egui::Ui) {
+        self.plugin_notices(ui);
         self.core_use_card(ui);
         if self.marks.is_none() {
             return;
         }
         self.unit_card(ui);
+        self.plugin_cards(ui);
         self.parts_list_card(ui);
         self.checks_card(ui);
     }
 
     fn parts_list_card(&mut self, ui: &mut egui::Ui) {
         let Some(m) = &self.marks else { return };
-        let list = m.marks.report.list.clone();
+        let Some(list) = self.shown_list() else { return };
         if list.rows.is_empty() {
             return;
         }
@@ -185,8 +196,10 @@ impl App {
     }
 
     fn checks_card(&mut self, ui: &mut egui::Ui) {
-        let Some(m) = &self.marks else { return };
-        let checks = m.marks.report.checks.clone();
+        if self.marks.is_none() {
+            return;
+        }
+        let checks = self.shown_checks();
         if checks.is_empty() {
             return;
         }

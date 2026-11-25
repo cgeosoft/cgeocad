@@ -1,0 +1,146 @@
+//! The requests of the plugin panels: open a window, save a document, run
+//! an action, select parts, write settings and unit values.
+
+use super::App;
+use super::plugin_tabs::Request;
+use cocad_plugin_host::{Format, PluginHost, unit_changes, write_pages};
+use cocad_session::plugins as sp;
+use eframe::egui;
+use serde_json::{Value, json};
+use std::path::Path;
+use std::time::Instant;
+
+/// The bytes of the TrueType font of the PDF documents: the default
+/// proportional font of egui, which the window has too.
+pub(crate) fn pdf_font() -> Option<Vec<u8>> {
+    let defs = egui::FontDefinitions::default();
+    let name = defs
+        .families
+        .get(&egui::FontFamily::Proportional)?
+        .first()?
+        .clone();
+    Some(defs.font_data.get(&name)?.font.to_vec())
+}
+
+impl App {
+    /// Does what a panel asks.
+    pub(super) fn plugin_request(&mut self, r: Request) {
+        match r {
+            Request::OpenWindow { .. } => {}
+            Request::Document { plugin, id } => self.save_document(&plugin, &id),
+            Request::Action { plugin, id } => {
+                let p = &mut self.plugins;
+                match p.host.run_action(&plugin, &id, &json!({})) {
+                    Ok(v) => {
+                        let units = unit_changes(&v);
+                        if !units.is_empty() {
+                            self.plugin_request(Request::Units(units));
+                        }
+                        self.plugins.panels.refresh();
+                    }
+                    Err(e) => self.toast = Some((format!("{e}"), Instant::now())),
+                }
+            }
+            Request::Select { facts } => self.select_facts(&facts),
+            Request::Settings(list) => {
+                let mut rebuild = false;
+                for c in list {
+                    match sp::set_setting(&self.def_file, &self.def, &c.plugin, &c.key, c.value) {
+                        Ok(d) => {
+                            self.def = d;
+                            rebuild |= sp::library_setting(&self.plugins.host, &c.plugin);
+                        }
+                        Err(e) => {
+                            self.toast = Some((format!("Cannot save: {e:#}"), Instant::now()));
+                        }
+                    }
+                }
+                self.load_def();
+                if rebuild {
+                    self.start_render();
+                }
+            }
+            Request::Units(list) => {
+                for u in list {
+                    self.save_unit(&u.id, &u.key, Some(u.value));
+                }
+            }
+        }
+    }
+
+    /// Saves a document of a plugin with a save dialog. The formats come
+    /// from the manifest. PDF gets the font of the window.
+    pub(super) fn save_document(&mut self, plugin: &str, id: &str) {
+        let Some(doc) = self
+            .plugins
+            .host
+            .registry()
+            .get(plugin)
+            .and_then(|p| p.manifest.documents.iter().find(|d| d.id == id).cloned())
+        else {
+            return;
+        };
+        let stem = format!("{}-{}", self.stem(), id);
+        let mut d = rfd::FileDialog::new()
+            .set_title(format!("Save {}", doc.title))
+            .set_file_name(format!(
+                "{stem}.{}",
+                doc.formats.first().map_or("pdf", |f| f.as_str())
+            ));
+        for f in &doc.formats {
+            d = d.add_filter(f.to_uppercase(), &[f.as_str()]);
+        }
+        if let Some(dir) = self.export_dir() {
+            d = d.set_directory(dir);
+        }
+        let Some(path) = d.save_file() else { return };
+        let text = match write_document(&mut self.plugins.host, plugin, id, &path) {
+            Ok(files) => format!("Saved {}", files.join(", ")),
+            Err(e) => format!("Cannot save {}: {e}", doc.title),
+        };
+        self.toast = Some((text, Instant::now()));
+    }
+}
+
+/// Writes a document of a plugin to `path`. The extension selects the
+/// format: `pdf`, `dxf` or `svg` (one file for each page after the first:
+/// `name-2.dxf`), or `md` (the Markdown export of the price list). Gives
+/// the names of the files.
+pub(crate) fn write_document(
+    host: &mut PluginHost,
+    plugin: &str,
+    id: &str,
+    path: &Path,
+) -> Result<Vec<String>, String> {
+    let ext = path
+        .extension()
+        .map(|e| e.to_string_lossy().to_ascii_lowercase())
+        .unwrap_or_else(|| "pdf".into());
+    let name = |p: &Path| p.display().to_string();
+    if ext == "md" {
+        let v = host
+            .run_action(plugin, "export_markdown", &json!({}))
+            .map_err(|e| e.to_string())?;
+        let text = v.get("text").and_then(Value::as_str).unwrap_or("");
+        std::fs::write(path, text).map_err(|e| e.to_string())?;
+        return Ok(vec![name(path)]);
+    }
+    let format = Format::parse(&ext).ok_or_else(|| format!("CoCAD cannot write .{ext}"))?;
+    let pages = host
+        .document(plugin, id, &json!({}))
+        .map_err(|e| e.to_string())?;
+    let font = pdf_font();
+    let files = write_pages(&pages, format, font.as_deref())?;
+    let mut out = Vec::new();
+    for (i, bytes) in files.iter().enumerate() {
+        let p = if i == 0 {
+            path.to_path_buf()
+        } else {
+            let stem = path.file_stem().unwrap_or_default().to_string_lossy();
+            path.with_file_name(format!("{stem}-{}.{ext}", i + 1))
+        };
+        std::fs::write(&p, bytes).map_err(|e| format!("{}: {e}", p.display()))?;
+        out.push(name(&p));
+    }
+    Ok(out)
+}

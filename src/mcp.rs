@@ -299,6 +299,7 @@ pub(crate) fn tools() -> Json {
     let wait = json!({ "type": "boolean", "description": "Wait for the build. Default: true." });
     let mut list = old_tools(photo, wait.clone());
     list.extend(marks_tools(wait));
+    list.extend(crate::mcp_plugins::tools());
     Json::Array(list)
 }
 
@@ -689,6 +690,11 @@ impl Bridge {
             // The library needs no window.
             "list_library" => {
                 use cocad_session::library::{library_json, list_library};
+                // The libraries of the plugins that the model of the window
+                // includes.
+                let st = (self.window().ok()).and_then(|w| w.call("get_state", &json!({})).ok());
+                let file = st.as_ref().and_then(|s| s["file"].as_str());
+                crate::mcp_plugins::library_for(file);
                 Ok(library_json(&list_library()))
             }
             "select_window" => {
@@ -732,13 +738,24 @@ impl Bridge {
                     .unwrap_or(latest);
                 json!({
                     "protocolVersion": version,
-                    "capabilities": { "tools": {} },
+                    "capabilities": { "tools": {}, "prompts": {} },
                     "serverInfo": { "name": "cocad", "version": env!("CARGO_PKG_VERSION") },
                     "instructions": INSTRUCTIONS,
                 })
             }
             "ping" => json!({}),
             "tools/list" => json!({ "tools": tools() }),
+            "prompts/list" => crate::mcp_plugins::prompts_list(),
+            "prompts/get" => match crate::mcp_plugins::prompts_get(&msg["params"]) {
+                Ok(v) => v,
+                Err(e) => {
+                    return Some(json!({
+                        "jsonrpc": "2.0",
+                        "id": id,
+                        "error": { "code": -32602, "message": e },
+                    }));
+                }
+            },
             "tools/call" => {
                 let name = msg["params"]["name"].as_str().unwrap_or("");
                 let empty = json!({});

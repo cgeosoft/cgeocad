@@ -26,6 +26,7 @@ mod include;
 mod library;
 mod loader;
 mod merge;
+mod prompts;
 mod registry;
 mod services;
 mod settings;
@@ -47,6 +48,7 @@ pub use loader::{BuiltinLoader, Loader, MakePlugin, NoCode, PluginBox};
 pub use merge::{
     Merged, core_findings, make_of, make_to_api, merge, merge_rows, row_of, row_to_api,
 };
+pub use prompts::{PromptText, prompts};
 pub use registry::{BUILTINS, Builtin, EmbeddedFile, Files, Package, Registry};
 pub use services::{
     BuildScadFn, Callbacks, FetchFn, FileStore, LOG_LINES, LogFn, MemoryStore, Progress, Services,

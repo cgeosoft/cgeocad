@@ -143,6 +143,56 @@ xdotool mousemove 600 680
 shot 11-marks 2
 quit
 
+# Plugins: a storage rack from the template of the slotted angle plugin. The
+# .yml includes the plugin and the price list, as after a click on Include.
+# The project price book has some prices and one proposal of an agent.
+cp plugins/slotted-angle/templates/storage-rack.scad "$models/storage-rack.scad"
+printf 'cocad: 1\nplugins:\n  slotted-angle: 0.1.0\n  price-list: 0.1.0\n' > "$models/storage-rack.yml"
+cat > "$models/prices.yml" <<'YML'
+cocad_prices: 1
+currency: EUR
+items:
+  bolt-m8x16:
+    name: Bolt M8 x 16
+    unit: pcs
+    offers:
+      - shop: Local store
+        price: 0.12
+        date: 2026-11-20
+        product: Bolt M8 x 16, zinc
+        by: user
+  nut-m8:
+    name: Nut M8
+    unit: pcs
+    offers:
+      - shop: Local store
+        price: 0.05
+        date: 2026-11-20
+        product: Nut M8, zinc
+        by: user
+  steel/angle-36:
+    name: Raw slotted angle
+    unit: mm
+    proposals:
+      - shop: Local store
+        price: 18.9
+        pack: { amount: 2438.4, text: 2438 mm }
+        date: 2026-11-24
+        product: Slotted angle 2438 mm
+        by: agent
+YML
+start "$models/storage-rack.scad"
+sleep 6
+mcp set_view '{"view":"iso","fit":true}'
+# The plugin tabs are in the second row of the tab strip: Beams, then Prices.
+xdotool mousemove 880 110 sleep 1 mousemove 884 117 sleep 1 mousedown 1 sleep 0.2 mouseup 1
+xdotool mousemove 600 680
+shot 12-beams 2
+xdotool mousemove 1030 110 sleep 1 mousemove 1036 117 sleep 1 mousedown 1 sleep 0.2 mouseup 1
+xdotool mousemove 600 680
+shot 13-prices 2
+quit
+
 # Optimize tab: the desk dock on the plate, with the print fixes on, the
 # clips flat on the bed (Auto) and the base plate split in two pieces.
 start --optimize "$models/desk-dock.scad"

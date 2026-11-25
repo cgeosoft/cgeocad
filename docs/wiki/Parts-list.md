@@ -33,6 +33,12 @@ The **Checks** card shows warnings and notes about the model:
 
 Click a check to select the parts that it is about. Hold the pointer on a check to see its code.
 
+## Plugins
+
+A [plugin](Plugins) can change the rows of its own parts. For example, the [Slotted angle](Slotted-angle) plugin shows the raw beams to buy in place of the single angles, and the [Cabinet](Cabinet) plugin shows the slides as pairs. The findings of the plugins show in the **Checks** card.
+
+A part to buy can have a size, for example `cocad_hardware("bolt-m8x16", "Bolt M8", qty = 4, size = "M8 x 16")`.
+
 ## Print plate
 
 Only the parts in the **Print** group, and the parts that the model does not name, go to the print plate of the [Optimize](Optimize) tab. Screws, sheets and the other parts to buy or to cut do not go to the plate.
