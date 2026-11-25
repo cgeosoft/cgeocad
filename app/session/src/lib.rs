@@ -11,11 +11,19 @@
 //! - `library`: the modules of the core SCAD library from their doc blocks.
 //! - `report`: the parts list and the checks of a model file, for the
 //!   command line and the MCP server.
+//! - `plugins`: the include, the library path, the settings and the facts
+//!   of the plugins of a model.
+//! - `plugin_report`: the parts list and the checks of a model with its
+//!   plugins.
+//! - `prices`: the store of the plugins, with the two price books.
 //!
 //! Tests of this unit are in `suite/checks/session/tests/`.
 
 pub mod library;
 pub mod marked;
+pub mod plugin_report;
+pub mod plugins;
+pub mod prices;
 pub mod report;
 pub mod tree;
 pub mod units;

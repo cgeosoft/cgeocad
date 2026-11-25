@@ -11,6 +11,7 @@ cocad-model-tree = { path = "../../libs/model-tree" }
 cocad-openscad = { path = "../../integrations/openscad" }
 cocad-params = { path = "../../libs/params" }
 cocad-parts-list = { path = "../../libs/parts-list" }
+cocad-plugin-host = { path = "../../integrations/plugin-host" }
 cocad-store = { path = "../../integrations/store" }
 anyhow = "1"
 glam = "0.29"
