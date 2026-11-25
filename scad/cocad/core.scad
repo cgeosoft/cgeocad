@@ -250,17 +250,23 @@ function cocad_opening_version() = 1;
 //   thick  for "wood": the panel thickness in mm.
 //   front  the open side: "x-", "x+", "y-" or "y+".
 //   keep   list of boxes [[min], [max]] in the opening that a fill must leave free,
-//          for example the bolt ends of joints on the post holes.
+//          for example the bolt ends of joints on the post holes. They count for
+//          the box behind too.
+//   behind optional, undef or a box [[min], [max]] in the coordinates of the
+//          opening: the larger room behind the flanges of a steel frame. A steel
+//          frame gives it, a wood cabinet does not. A fill uses it when it is
+//          there. See docs/plan/opening-lines.md.
 // Example:
 //   cocad_opening([500, 400, 300], "wood", thick = 18) my_drawers();
-module cocad_opening(size, mount = "none", lines = [], thick = 0, front = "y-", keep = []) {
+module cocad_opening(size, mount = "none", lines = [], thick = 0, front = "y-", keep = [], behind = undef) {
   $cocad_opening = [["version", cocad_opening_version()], ["size", size], ["mount", mount],
-    ["lines", lines], ["thick", thick], ["front", front], ["keep", keep]];
+    ["lines", lines], ["thick", thick], ["front", front], ["keep", keep], ["behind", behind]];
   children();
 }
 
 // cocad_opening_get: reads one key of the opening of the parent. Keys:
-// version, size, mount, lines, thick, front, keep.
+// version, size, mount, lines, thick, front, keep, behind (undef when the
+// opening has no box behind).
 // Values:
 //   key      text, the key.
 //   default  the value when there is no opening.
