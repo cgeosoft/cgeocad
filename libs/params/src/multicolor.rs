@@ -114,31 +114,6 @@ pub fn parse_color(text: &str) -> Option<[u8; 3]> {
     })
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::params;
-
-    #[test]
-    fn color_comes_from_the_log() {
-        let log = "ECHO: other = 1\nECHO: cocad_color = \"red\"\n";
-        assert_eq!(echoed_color(log), Some([0xff, 0, 0]));
-        assert_eq!(parse_color("#102030"), Some([0x10, 0x20, 0x30]));
-        assert_eq!(echoed_color("no color"), None);
-        assert_eq!(parse_color("#12"), None);
-    }
-
-    #[test]
-    fn one_selected_part_takes_its_color() {
-        let p = params::parse("cocad_part = \"star\"; // [all, plate, star]\n");
-        assert_eq!(shown_color(&p, ""), Some(PALETTE[1]));
-        assert_eq!(
-            shown_color(&p, "ECHO: cocad_color = \"blue\""),
-            Some([0, 0, 0xff])
-        );
-        assert!(!needs_render(&p));
-        let all = params::parse("cocad_part = \"all\"; // [all, plate, star]\n");
-        assert_eq!(shown_color(&all, ""), None);
-        assert!(needs_render(&all));
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../../suite/inline/libs/params/src/multicolor.rs"]
+mod tests;

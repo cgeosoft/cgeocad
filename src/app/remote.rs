@@ -959,30 +959,6 @@ fn finish_photo(job: &pathtrace::Job, samples: u32) -> Result<u32, String> {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn extension_check_ignores_case() {
-        assert!(has_ext(std::path::Path::new("/a/model.SCAD"), "scad"));
-        assert!(!has_ext(std::path::Path::new("/a/id_ed25519"), "scad"));
-        assert!(!has_ext(std::path::Path::new("/a/.bashrc"), "png"));
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn output_refuses_symlink() {
-        let dir = std::env::temp_dir().join(format!("cocad-test-link-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let target = dir.join("target.png");
-        let link = dir.join("link.png");
-        std::fs::write(&target, b"x").unwrap();
-        std::os::unix::fs::symlink(&target, &link).unwrap();
-        let args = json!({ "path": link, "overwrite": true });
-        assert!(output(&args).unwrap_err().contains("symbolic link"));
-        let args = json!({ "path": target, "overwrite": true });
-        assert!(output(&args).is_ok());
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/app/remote.rs"]
+mod tests;

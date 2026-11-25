@@ -119,40 +119,6 @@ impl Checker {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn release(version: &str) -> Release {
-        Release {
-            version: Version::parse(version).unwrap(),
-            changes: Vec::new(),
-        }
-    }
-
-    #[test]
-    fn current_version_parses() {
-        let numbers = env!("CARGO_PKG_VERSION").split('-').next().unwrap();
-        assert_eq!(current().to_string(), numbers);
-    }
-
-    fn checker(latest: &str, dismissed: Option<&str>) -> Checker {
-        Checker {
-            url: None,
-            job: None,
-            checked: None,
-            releases: vec![release(latest)],
-            dismissed: dismissed.and_then(Version::parse),
-        }
-    }
-
-    #[test]
-    fn a_dismissed_version_stays_hidden_until_a_newer_one() {
-        assert_eq!(checker("0.4.0", None).offer(), Version::parse("0.4.0"));
-        assert_eq!(checker("0.4.0", Some("0.4.0")).offer(), None);
-        assert_eq!(
-            checker("0.4.1", Some("0.4.0")).offer(),
-            Version::parse("0.4.1")
-        );
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../suite/inline/src/update.rs"]
+mod tests;

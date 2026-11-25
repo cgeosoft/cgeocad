@@ -162,43 +162,6 @@ pub fn multmatrix(m: Mat4) -> String {
     format!("multmatrix([{}, {}, {}, {}])", r(0), r(1), r(2), r(3))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn numbers_are_short() {
-        assert_eq!(num(1.0), "1");
-        assert_eq!(num(0.25), "0.25");
-        assert_eq!(num(-0.0), "0");
-        assert_eq!(num(-1.5), "-1.5");
-    }
-
-    #[test]
-    fn exact_numbers_give_the_f32_back() {
-        assert_eq!(exact(2.8), "2.799999952316284");
-        assert_eq!(exact(0.5), "0.5");
-        assert_eq!(exact(-0.0), "0");
-        for x in [2.8f32, 0.1, -36.0, 153.2, 329.99, 1.0e-3] {
-            let back: f64 = exact(x).parse().unwrap();
-            assert_eq!(back, x as f64);
-        }
-    }
-
-    #[test]
-    fn polygon_numbers_the_points_over_all_loops() {
-        let a = vec![Vec2::ZERO, Vec2::X, Vec2::Y];
-        let b = vec![Vec2::splat(0.1), Vec2::splat(0.2), Vec2::new(0.1, 0.2)];
-        let p = polygon(&[a, b]);
-        assert!(p.contains("paths = [[0, 1, 2], [3, 4, 5]]"), "{p}");
-    }
-
-    #[test]
-    fn multmatrix_writes_rows() {
-        let m = Mat4::from_translation(Vec3::new(1.0, 2.0, 3.0));
-        assert_eq!(
-            multmatrix(m),
-            "multmatrix([[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3], [0, 0, 0, 1]])"
-        );
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/optimize/scad.rs"]
+mod tests;

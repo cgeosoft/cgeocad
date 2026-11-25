@@ -393,31 +393,6 @@ pub fn render(
     })
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn manifold_is_always_added_unless_the_user_selects_a_backend() {
-        assert_eq!(with_backend(""), ["--backend=manifold"]);
-        assert_eq!(
-            with_backend("--enable=lazy-union"),
-            ["--enable=lazy-union", "--backend=manifold"]
-        );
-        assert_eq!(with_backend("--backend=cgal"), ["--backend=cgal"]);
-        assert!(cgal_arg("--backend=cgal"));
-        assert!(cgal_arg("-q --backend CGAL"));
-        assert!(!cgal_arg("--backend=manifold"));
-        assert!(!cgal_arg("--backend"));
-        assert!(!cgal_arg(""));
-    }
-
-    #[test]
-    fn search_takes_the_first_binary_with_manifold() {
-        let found = ["openscad-nightly".to_string(), "openscad".to_string()];
-        assert_eq!(first_with_manifold(&found, |b| b == "openscad"), "openscad");
-        assert_eq!(first_with_manifold(&found, |_| true), "openscad-nightly");
-        assert_eq!(first_with_manifold(&found, |_| false), "openscad-nightly");
-        assert_eq!(first_with_manifold(&[], |_| true), "openscad");
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../../suite/inline/integrations/openscad/src/run.rs"]
+mod tests;

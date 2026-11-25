@@ -99,49 +99,6 @@ pub fn area_editor(ui: &mut egui::Ui, area: &mut Area, picked: &mut String) -> b
     *area != before
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn preset_of_needs_an_exact_match() {
-        let mk4s = Area {
-            w: 250.0,
-            d: 210.0,
-            h: 220.0,
-        };
-        assert_eq!(preset_of(mk4s).map(|p| p.name), Some("Prusa MK4S"));
-        let near = Area { h: 221.0, ..mk4s };
-        assert!(preset_of(near).is_none());
-        for p in &PRESETS {
-            assert_eq!(preset_of(p.area).unwrap().area, p.area);
-        }
-    }
-
-    #[test]
-    fn shown_name_keeps_the_picked_preset_of_a_shared_area() {
-        let k1c = PRESETS[3].area;
-        assert_eq!(shown_name(k1c, None), "Creality K1C");
-        assert_eq!(
-            shown_name(k1c, Some("Creality Ender-3 V3")),
-            "Creality Ender-3 V3"
-        );
-        // A picked preset with another area does not count.
-        assert_eq!(shown_name(k1c, Some("Prusa MK4S")), "Creality K1C");
-        let custom = Area {
-            w: 300.0,
-            d: 300.0,
-            h: 300.0,
-        };
-        assert_eq!(shown_name(custom, Some("Prusa MK4S")), CUSTOM);
-    }
-
-    #[test]
-    fn presets_are_in_the_limits() {
-        for p in &PRESETS {
-            for v in [p.area.w, p.area.d, p.area.h] {
-                assert!((MIN_MM..=MAX_MM).contains(&v), "{}", p.name);
-            }
-        }
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../suite/inline/src/printer.rs"]
+mod tests;

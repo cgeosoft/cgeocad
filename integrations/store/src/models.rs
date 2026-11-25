@@ -51,20 +51,6 @@ pub fn store(scad: &Path, state: Map<String, Json>) {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn newest_last_capped() {
-        let mut all = Map::new();
-        for n in 0..MAX + 5 {
-            all = merged(all, format!("/m/{n}.scad"), Map::new());
-        }
-        assert_eq!(all.len(), MAX);
-        assert!(!all.contains_key("/m/0.scad"));
-        all = merged(all, "/m/10.scad".into(), Map::new());
-        assert_eq!(all.len(), MAX);
-        assert_eq!(all.keys().next_back().unwrap(), "/m/10.scad");
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../../suite/inline/integrations/store/src/models.rs"]
+mod tests;

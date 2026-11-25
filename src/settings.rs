@@ -86,53 +86,6 @@ impl AppSettings {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn settings_text_round_trip() {
-        let s = AppSettings {
-            config: Config {
-                binary: "/opt/openscad".into(),
-                theme: "dark".into(),
-                closed_cards: ["Mesh", "Print settings"].map(String::from).into(),
-                ..Config::default()
-            },
-            bed: Area {
-                w: 250.0,
-                d: 210.0,
-                h: 220.5,
-            },
-            bed_preset: "Creality Ender-3 V3".into(),
-        };
-        let text = s.text();
-        assert!(
-            text.ends_with(
-                "closed_cards = Mesh,Print settings\nbed_w = 250\nbed_d = 210\nbed_h = 220.5\n\
-                 bed_preset = Creality Ender-3 V3\n"
-            ),
-            "{text}"
-        );
-        assert_eq!(AppSettings::parse(&text), s);
-        assert_eq!(
-            AppSettings::parse(&AppSettings::default().text()),
-            AppSettings::default()
-        );
-    }
-
-    #[test]
-    fn print_area_out_of_the_limits_keeps_the_default() {
-        let s = AppSettings::parse("bed_w = 300\nbed_d = -5\nbed_h = x\n");
-        let default = Area::default();
-        assert_eq!((s.bed.w, s.bed.d, s.bed.h), (300.0, default.d, default.h));
-    }
-
-    #[test]
-    fn config_save_cannot_write_consent() {
-        let text = AppSettings::default().text();
-        for key in ["analytics", "error_reports", "privacy_asked"] {
-            assert!(!text.contains(key), "{key}");
-        }
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../suite/inline/src/settings.rs"]
+mod tests;

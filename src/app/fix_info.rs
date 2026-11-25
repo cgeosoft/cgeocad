@@ -243,29 +243,6 @@ impl App {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn each_fix_has_a_picture_that_decodes() {
-        for f in &FIXES {
-            let ([w, h], rgba) = decode(f.image).unwrap_or_else(|e| panic!("{}: {e}", f.title));
-            assert_eq!(rgba.len(), w * h * 4, "{}", f.title);
-            // Small enough for any GPU texture, and not tiny.
-            assert!(
-                (600..=2048).contains(&w) && h >= 200,
-                "{}: {w} x {h}",
-                f.title
-            );
-        }
-    }
-
-    #[test]
-    fn index_finds_the_card_names() {
-        for (k, f) in FIXES.iter().enumerate() {
-            assert_eq!(index(f.title), Some(k));
-        }
-        assert_eq!(index("No such fix"), None);
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/app/fix_info.rs"]
+mod tests;

@@ -451,48 +451,6 @@ fn code_block(ui: &mut egui::Ui, title: &str, code: &str, copied: &mut Option<St
         });
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn screenshots_decode_at_the_same_shape() {
-        for step in &STEPS {
-            let ([w, h], rgb) = decode(step.image).unwrap();
-            assert_eq!(w * 10, h * 16, "{}", step.title);
-            assert_eq!(rgb.len(), w * h * 3, "{}", step.title);
-        }
-    }
-
-    #[test]
-    fn connect_step_is_about_mcp() {
-        assert_eq!(STEPS[CONNECT].title, "Connect an agent");
-        assert!(STEPS[CONNECT].points.is_empty());
-    }
-
-    #[test]
-    fn marker_is_claimed_once() {
-        let dir = std::env::temp_dir().join(format!("scad-tour-{}", std::process::id()));
-        let marker = dir.join("sub").join("tour_seen");
-        assert!(claim(&marker));
-        assert!(!claim(&marker));
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-
-    #[test]
-    fn client_config_escapes_the_path() {
-        let text = client_config("C:\\Apps\\cocad.exe");
-        let v: serde_json::Value = serde_json::from_str(&text).unwrap();
-        let server = &v["mcpServers"]["cocad"];
-        assert_eq!(server["command"], "C:\\Apps\\cocad.exe");
-        assert_eq!(server["args"][0], "mcp");
-    }
-
-    #[test]
-    fn claude_code_command_quotes_the_path() {
-        assert_eq!(
-            claude_code_command("/Apps/CoCAD.app/cocad"),
-            "claude mcp add cocad -- \"/Apps/CoCAD.app/cocad\" mcp"
-        );
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/app/tour.rs"]
+mod tests;

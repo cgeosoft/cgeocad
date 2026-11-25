@@ -212,23 +212,6 @@ pub fn area(p: &[Vec2]) -> f32 {
     (0..n).map(|i| p[i].perp_dot(p[(i + 1) % n])).sum::<f32>() * 0.5
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// Paths that do not meet stay open and are dropped.
-    #[test]
-    fn far_paths_do_not_join() {
-        let a = vec![Vec2::new(0., 0.), Vec2::new(10., 0.), Vec2::new(10., 10.)];
-        let b = vec![
-            Vec2::new(10., 10.02),
-            Vec2::new(0., 10.),
-            Vec2::new(0., 0.03),
-        ];
-        let (closed, rest) = join_paths(vec![a.clone(), b], JOIN_GAPS[0]);
-        assert_eq!((closed.len(), rest.len()), (1, 0));
-        let far = vec![Vec2::new(10., 11.5), Vec2::new(0., 10.), Vec2::new(0., 1.5)];
-        let (closed, rest) = join_paths(vec![a, far], JOIN_GAPS[1]);
-        assert_eq!((closed.len(), rest.len()), (0, 2));
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../../suite/inline/libs/geom/src/section.rs"]
+mod tests;

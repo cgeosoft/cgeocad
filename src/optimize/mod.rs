@@ -115,19 +115,10 @@ impl Default for Limits {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/optimize/mod.rs"]
+mod tests;
 
-    #[test]
-    fn layers_count_whole_layers() {
-        let l = Layers::default();
-        assert_eq!(l.count_to(0.0), 0);
-        assert_eq!(l.count_to(0.2), 1);
-        assert_eq!(l.count_to(0.4), 2);
-        assert!((l.top(1) - 0.4).abs() < 1e-6);
-    }
-}
-
-#[cfg(test)]
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/optimize/showcase.rs"]
 mod showcase;

@@ -8,3 +8,7 @@ publish = false
 [dependencies]
 anyhow = "1"
 glam = "0.29"
+
+[features]
+# Builds the tests of the private test suite (`suite/inline/`). See `scripts/suite.sh`.
+suite = []

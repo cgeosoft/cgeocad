@@ -70,22 +70,6 @@ pub fn set_export_dir(path: &Path) {
     let _ = std::fs::write(file, dir.display().to_string() + "\n");
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn newest_first_no_duplicates_capped() {
-        let p = |n: usize| PathBuf::from(format!("/m/{n}.scad"));
-        let mut list = Vec::new();
-        for n in 0..MAX + 3 {
-            list = merged(list, &p(n));
-        }
-        assert_eq!(list.len(), MAX);
-        assert_eq!(list[0], p(MAX + 2));
-        let list = merged(list, &p(MAX));
-        assert_eq!(list[0], p(MAX));
-        assert_eq!(list.iter().filter(|x| **x == p(MAX)).count(), 1);
-        assert_eq!(list.len(), MAX);
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../../suite/inline/integrations/store/src/recent.rs"]
+mod tests;

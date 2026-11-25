@@ -12,3 +12,7 @@ cocad-model-tree = { path = "../../libs/model-tree" }
 cocad-params = { path = "../../libs/params" }
 cocad-store = { path = "../store" }
 anyhow = "1"
+
+[features]
+# Builds the tests of the private test suite (`suite/inline/`). See `scripts/suite.sh`.
+suite = []

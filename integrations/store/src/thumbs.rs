@@ -100,29 +100,6 @@ pub fn decode(bytes: &[u8]) -> Option<(usize, usize, Vec<u8>)> {
     Some((info.width as usize, info.height as usize, buf))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn file_name_depends_on_the_path() {
-        let dir = Path::new("/thumbs");
-        let a = file_in(dir, Path::new("/no/such/a.scad"));
-        let b = file_in(dir, Path::new("/no/such/b.scad"));
-        assert_ne!(a, b);
-        assert_eq!(a, file_in(dir, Path::new("/no/such/a.scad")));
-        assert_eq!(a.extension().unwrap(), "png");
-    }
-
-    #[test]
-    fn save_and_load() {
-        let dir = std::env::temp_dir().join(format!("cocad-thumbs-{}", std::process::id()));
-        let file = dir.join("t.png");
-        let img: Vec<u8> = (0..4 * 4 * 4).map(|i| i as u8).collect();
-        save_to(&file, &img, 4).unwrap();
-        let (w, h, px) = load(&file).unwrap();
-        assert_eq!((w, h), (4, 4));
-        assert_eq!(px, img);
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../../suite/inline/integrations/store/src/thumbs.rs"]
+mod tests;

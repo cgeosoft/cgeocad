@@ -744,12 +744,6 @@ fn attach_console() {
     }
 }
 
-#[cfg(test)]
-mod icon_tests {
-    #[test]
-    fn window_icon_decodes() {
-        let icon = super::window_icon();
-        assert_eq!((icon.width, icon.height), (256, 256));
-        assert_eq!(icon.rgba.len(), 256 * 256 * 4);
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../suite/inline/src/main/icon_tests.rs"]
+mod icon_tests;

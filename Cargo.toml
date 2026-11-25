@@ -44,6 +44,8 @@ exclude = ["suite"]
 resolver = "3"
 
 [features]
+# Builds the tests of the private test suite (`suite/inline/`). See `scripts/suite.sh`.
+suite = []
 # The `wasm` loader of plugins (wasmtime with its compiler). On by default. The macOS check from Linux needs
 # `--no-default-features`, because wasmtime builds a C file that needs the macOS SDK.
 default = ["wasm"]

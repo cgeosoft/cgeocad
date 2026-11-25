@@ -10,3 +10,7 @@ cocad-params = { path = "../../libs/params" }
 anyhow = "1"
 png = "0.17"
 serde_json = { version = "1", features = ["preserve_order"] }
+
+[features]
+# Builds the tests of the private test suite (`suite/inline/`). See `scripts/suite.sh`.
+suite = []

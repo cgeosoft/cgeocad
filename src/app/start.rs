@@ -472,23 +472,6 @@ fn one_line(ui: &egui::Ui, text: &str, font: FontId, max: f32) -> std::sync::Arc
     ui.fonts_mut(|f| f.layout_job(job))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn template_has_parameters() {
-        let params = crate::params::parse(TEMPLATE);
-        let names: Vec<_> = params.iter().map(|p| p.name.as_str()).collect();
-        assert_eq!(names, ["width", "depth", "height", "radius"]);
-    }
-
-    #[test]
-    fn write_new_adds_the_extension() {
-        let dir = std::env::temp_dir().join(format!("cocad-new-{}", std::process::id()));
-        let path = write_new(&dir.join("box"), None).unwrap();
-        assert_eq!(path, dir.join("box.scad"));
-        assert_eq!(std::fs::read_to_string(&path).unwrap(), TEMPLATE);
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/app/start.rs"]
+mod tests;

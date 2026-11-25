@@ -984,7 +984,7 @@ impl App {
 
     /// Starts a background job that renders the parts of the current mesh
     /// one by one. When it is done, its parts replace the shells of the mesh
-    /// in the 3D view (see `Assembly::from_parts`). When `render` gives
+    /// in the 3D view (see `Assembly::assemble`). When `render` gives
     /// `None`, the shells stay. `paint` gives all printed parts one color. A
     /// new build or file cancels the job. The Parts card shows `note` while
     /// the job runs.

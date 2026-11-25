@@ -290,42 +290,6 @@ fn publish(s: &Shared, rgba: Vec<u8>, passes: u32) -> bool {
     true
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::mesh::cube;
-
-    /// A GPU job that no GPU serves goes on with the CPU after `STALL`.
-    #[test]
-    fn a_stalled_gpu_job_renders_on_the_cpu() {
-        let look = Look {
-            color: super::super::srgb(0xff9300),
-            roughness: 0.4,
-            layer_lines: 0.0,
-            studio: super::super::Studio::Dark,
-            exposure: 1.0,
-        };
-        let cam = Camera {
-            eye: Vec3::new(30.0, -30.0, 25.0),
-            target: Vec3::splat(5.0),
-            fov: 0.6,
-        };
-        let queue = Queue::default();
-        let job = super::super::Job::start_with(
-            Some(&queue),
-            Arc::new(cube(10.0)),
-            cam,
-            look,
-            32,
-            24,
-            2,
-        );
-        assert_eq!(job.backend(), super::super::Backend::Gpu);
-        let until = Instant::now() + STALL + Duration::from_secs(10);
-        while job.frame.lock().unwrap().samples < 2 && Instant::now() < until {
-            std::thread::sleep(Duration::from_millis(50));
-        }
-        assert_eq!(job.frame.lock().unwrap().samples, 2);
-        assert_eq!(job.backend(), super::super::Backend::Cpu);
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/pathtrace/gpu.rs"]
+mod tests;

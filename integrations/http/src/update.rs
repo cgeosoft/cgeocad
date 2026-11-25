@@ -111,66 +111,6 @@ pub fn fetch(url: &str, user_agent: &str) -> Result<String, ureq::Error> {
         .read_to_string()
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn version_reads_tags_and_compares_as_numbers() {
-        assert_eq!(Version::parse("v0.3.2"), Some(Version(0, 3, 2)));
-        assert_eq!(Version::parse("1.2.3\n"), Some(Version(1, 2, 3)));
-        assert_eq!(Version::parse("0.3"), None);
-        assert_eq!(Version::parse("0.3.2.1"), None);
-        assert_eq!(Version::parse("v0.4.0-rc1"), None);
-        assert_eq!(Version::parse(""), None);
-        assert!(Version(0, 10, 0) > Version(0, 9, 9));
-        assert_eq!(Version(0, 3, 2).to_string(), "0.3.2");
-    }
-
-    #[test]
-    fn a_build_version_drops_its_suffix() {
-        assert_eq!(Version::of_build("0.9.0-dev.1"), Some(Version(0, 9, 0)));
-        assert_eq!(Version::of_build("1.2.3+build"), Some(Version(1, 2, 3)));
-        assert_eq!(Version::of_build("0.9.0"), Some(Version(0, 9, 0)));
-        assert_eq!(Version::of_build("0.9-dev"), None);
-    }
-
-    #[test]
-    fn changes_drop_github_extras() {
-        let notes = "## What's Changed\n\
-            * Bump zip from 2.6.1 to 9.0.5 by @dependabot[bot] in https://github.com/x/y/pull/1\r\n\
-            - Add a thing\n\
-            \n\
-            ## New Contributors\n\
-            * @dependabot[bot] made their first contribution in https://github.com/x/y/pull/1\n\
-            \n\
-            **Full Changelog**: https://github.com/x/y/compare/v0.3.1...v0.3.2";
-        assert_eq!(
-            changes(notes),
-            ["Bump zip from 2.6.1 to 9.0.5", "Add a thing"]
-        );
-    }
-
-    #[test]
-    fn changes_of_a_note_without_bullets_are_empty() {
-        assert!(changes("**Full Changelog**: https://example.com").is_empty());
-    }
-
-    #[test]
-    fn releases_skip_drafts_and_prereleases_and_sort() {
-        let json = r#"[
-            {"tag_name": "v0.3.10", "body": "* Ten"},
-            {"tag_name": "v0.3.9", "body": null},
-            {"tag_name": "v0.4.0", "prerelease": true},
-            {"tag_name": "v0.5.0", "draft": true},
-            {"tag_name": "nightly"},
-            {"body": "no tag"}
-        ]"#;
-        let list = parse_releases(json);
-        assert_eq!(list.len(), 2);
-        assert_eq!(list[0].version, Version(0, 3, 10));
-        assert_eq!(list[0].changes, ["Ten"]);
-        assert_eq!(list[1].version, Version(0, 3, 9));
-        assert!(list[1].changes.is_empty());
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../../suite/inline/integrations/http/src/update.rs"]
+mod tests;

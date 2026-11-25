@@ -269,28 +269,6 @@ impl App {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn closed_groups_read_strings_only() {
-        let v = json!(["Advanced", 3, "Size", null]);
-        let mut g: Vec<String> = closed_groups(&v).into_iter().collect();
-        g.sort();
-        assert_eq!(g, ["Advanced", "Size"]);
-        assert!(closed_groups(&json!("Advanced")).is_empty());
-    }
-
-    #[test]
-    fn old_mode_names_read_as_the_new_tabs() {
-        assert_eq!(Mode::from_name("slice"), Some(Mode::Optimize));
-        assert_eq!(Mode::from_name("photo"), Some(Mode::Render));
-        for m in Mode::ALL {
-            assert_eq!(Mode::from_name(m.name()), Some(m));
-        }
-        assert_eq!(Mode::Optimize.name(), "optimize");
-        assert_eq!(Mode::Render.name(), "render");
-        assert_eq!(Mode::from_name("other"), None);
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/app/state.rs"]
+mod tests;

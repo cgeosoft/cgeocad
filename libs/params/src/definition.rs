@@ -932,35 +932,6 @@ fn same_blocks(a: &Definition, b: &Definition) -> bool {
         && a.settings == b.settings
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn schema_matches_the_version() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../extras/website/public/schema")
-            .join(SCHEMA_URL.rsplit('/').next().unwrap());
-        let schema: Json = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
-        assert_eq!(schema["$id"], SCHEMA_URL);
-        assert_eq!(schema["properties"]["cocad"]["const"], VERSION);
-        // The schema and the reader know the same root keys.
-        let mut keys: Vec<&str> = (schema["properties"].as_object().unwrap().keys())
-            .map(String::as_str)
-            .collect();
-        keys.sort_unstable();
-        let mut known: Vec<&str> = META_KEYS.to_vec();
-        known.extend([
-            "cocad",
-            "part_parameter",
-            "multicolor",
-            "parts",
-            "sets",
-            "plugins",
-            "units",
-            "settings",
-        ]);
-        known.sort_unstable();
-        assert_eq!(keys, known);
-    }
-}
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../../suite/inline/libs/params/src/definition.rs"]
+mod tests;
