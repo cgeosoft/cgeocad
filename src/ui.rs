@@ -364,7 +364,7 @@ pub fn group_header(ui: &mut egui::Ui, title: &str, open: bool, edited: usize) -
             &format!("{edited} edited"),
             FontId::proportional(11.0),
             ACCENT,
-            Color32::from_rgba_unmultiplied(0xff, 0x93, 0x00, 30),
+            tint(0xff, 0x93, 0x00, 30),
         );
     }
     resp
@@ -651,11 +651,21 @@ pub fn split_button(
 }
 
 /// Borderless icon-ish button for toolbars.
+/// A color with alpha, premultiplied in linear space as in egui 0.31.
+/// `Color32::from_rgba_unmultiplied` of egui 0.37 multiplies the gamma
+/// values, which gives a fainter tint than CoCAD 0.8 had.
+fn tint(r: u8, g: u8, b: u8, a: u8) -> Color32 {
+    use egui::ecolor::{gamma_u8_from_linear_f32, linear_f32_from_gamma_u8};
+    let k = a as f32 / 255.0;
+    let c = |v: u8| gamma_u8_from_linear_f32(linear_f32_from_gamma_u8(v) * k);
+    Color32::from_rgba_premultiplied(c(r), c(g), c(b), a)
+}
+
 pub fn ghost(text: &str, active: bool) -> egui::Button<'static> {
     let color = if active { ACCENT } else { c().text };
     egui::Button::new(RichText::new(text.to_string()).color(color))
         .fill(if active {
-            Color32::from_rgba_unmultiplied(0xff, 0x93, 0x00, 28)
+            tint(0xff, 0x93, 0x00, 28)
         } else {
             Color32::TRANSPARENT
         })
@@ -889,7 +899,7 @@ fn one_line(ui: &egui::Ui, text: &str, font: FontId, max: f32) -> Arc<egui::Gall
 }
 
 fn accent_tint() -> Color32 {
-    Color32::from_rgba_unmultiplied(0xff, 0x93, 0x00, 42)
+    tint(0xff, 0x93, 0x00, 42)
 }
 
 /// Row of a side navigation list, with an optional state dot at the right.
