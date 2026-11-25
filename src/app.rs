@@ -28,6 +28,7 @@ mod fix_info;
 mod marks_job;
 mod marks_ui;
 mod optimize_tab;
+mod plugin_mcp;
 pub(crate) mod plugin_menu;
 pub(crate) mod plugin_tabs;
 mod plugin_requests;

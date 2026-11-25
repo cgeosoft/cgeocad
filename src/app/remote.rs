@@ -159,6 +159,7 @@ impl App {
             "export_model" => self.rendering() || self.parts_job.is_some(),
             STATE_WHEN_DONE | "save_photo" | "view_model" | "slice" | UNITS_WHEN_DONE
             | "get_parts_list" | "get_checks" | "get_units" | "set_unit" => self.rendering(),
+            t if crate::mcp_plugins::is_plugin_tool(t) => self.rendering(),
             _ => false,
         }
     }
@@ -305,6 +306,7 @@ impl App {
                 self.marks_json(tool).map(Some)
             }
             "set_unit" => self.set_unit_tool(args, reply),
+            t if crate::mcp_plugins::is_plugin_tool(t) => self.plugin_tool(t, args).map(Some),
             _ => Err(format!("Unknown tool {tool}.")),
         }
     }
@@ -316,9 +318,9 @@ impl App {
         self.need_model()?;
         let report = self.marks.as_ref().map(|m| &m.marks.report);
         let mut v = match (tool, report) {
-            ("get_parts_list", Some(r)) => parts_list_json(&r.list),
+            ("get_parts_list", Some(_)) => parts_list_json(&self.shown_list().unwrap_or_default()),
             ("get_parts_list", None) => json!({ "rows": [] }),
-            ("get_checks", Some(r)) => checks_json(&r.checks),
+            ("get_checks", Some(_)) => checks_json(&self.shown_checks()),
             ("get_checks", None) => json!({ "findings": [] }),
             (_, Some(r)) => units_json(&r.model.units),
             (_, None) => json!({ "units": [] }),

@@ -11,6 +11,7 @@ mod examples;
 mod export;
 mod marks;
 mod mcp;
+mod mcp_plugins;
 mod optimize;
 mod part_param;
 mod pathtrace;
