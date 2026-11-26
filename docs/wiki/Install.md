@@ -56,7 +56,7 @@ CgeoCAD needs a graphics driver with Vulkan (Linux and Windows), Metal (macOS) o
 
 Start CgeoCAD. At the first start, CgeoCAD asks about your [privacy choices](Privacy) and shows a welcome tour.
 
-Look at the bottom of the window. The status bar shows the OpenSCAD version when CgeoCAD found OpenSCAD.
+Look at the bottom of the window. Point to **Ready** or **No file** at the right of the status bar. The popup shows the OpenSCAD version when CgeoCAD found OpenSCAD.
 
 ## If CgeoCAD does not find OpenSCAD with Manifold
 

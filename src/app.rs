@@ -2730,8 +2730,8 @@ impl App {
     }
 
     /// Thin bar at the bottom. At the left: the app name and version, and
-    /// the parameter set. At the right: open edges, the build state and the
-    /// OpenSCAD version.
+    /// the parameter set. At the right: open edges and the build state. The
+    /// popup of the build state shows the OpenSCAD version.
     fn status_bar(&mut self, ui: &mut egui::Ui) {
         let small = |t: String| RichText::new(t).size(12.5);
         let dim = |t: String| RichText::new(t).size(12.5).color(ui::c().dim);
@@ -2756,33 +2756,34 @@ impl App {
                 )));
             }
 
-            // From the right edge to the left: engine, build state, open edges.
+            // From the right edge to the left: build state, open edges.
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let probe = openscad::probe(&self.cfg.binary());
-                let version = probe
-                    .version
-                    .trim_start_matches("OpenSCAD version ")
-                    .to_string();
-                let label = format!("OpenSCAD {version}");
-                if probe.manifold {
-                    ui.label(dim(label)).on_hover_text(self.cfg.binary());
-                } else {
-                    ui.label(small(label).color(ui::c().danger))
-                        .on_hover_text(format!("{}: no Manifold backend", self.cfg.binary()));
-                }
-                sep(ui);
+                // The OpenSCAD binary. It shows in a popup on the build state.
+                let binary = self.cfg.binary();
+                let probe = openscad::probe(&binary);
+                let engine = |ui: &mut egui::Ui| {
+                    let version = probe.version.trim_start_matches("OpenSCAD version ");
+                    ui.label(small(format!("OpenSCAD {version}")).strong());
+                    ui.label(dim(binary.clone()));
+                    if probe.manifold {
+                        ui.label(dim("Manifold backend".into()));
+                    } else {
+                        ui.label(small("No Manifold backend".into()).color(ui::c().danger));
+                    }
+                };
 
                 // Render state. The layout goes to the left, so the text
-                // comes before its spinner or dot.
-                if let Some(job) = &self.job {
-                    ui.label(
+                // comes before its spinner or dot. An error has its own
+                // popup: a click on it opens the OpenSCAD output.
+                let state = if let Some(job) = &self.job {
+                    let text = ui.label(
                         small(format!(
                             "Building {:.1} s",
                             job.started.elapsed().as_secs_f32()
                         ))
                         .color(ui::ACCENT),
                     );
-                    ui.add(egui::Spinner::new().size(12.0).color(ui::ACCENT));
+                    Some(text.union(ui.add(egui::Spinner::new().size(12.0).color(ui::ACCENT))))
                 } else if let Some(e) = &self.error {
                     let r = ui.add(
                         egui::Label::new(small(format!("Error: {e}")).color(ui::c().danger))
@@ -2792,22 +2793,27 @@ impl App {
                     if r.on_hover_text("Show the OpenSCAD output").clicked() {
                         self.show_log = true;
                     }
+                    None
                 } else if self.no_manifold.is_some() {
-                    ui.label(
+                    Some(ui.label(
                         small("Not built: OpenSCAD has no Manifold".into()).color(ui::c().danger),
-                    );
+                    ))
                 } else if self.dirty_since.is_some() && !self.auto_render {
-                    ui.label(small("Parameters changed. Press F5.".into()).color(ui::ACCENT));
+                    Some(ui.label(small("Parameters changed. Press F5.".into()).color(ui::ACCENT)))
                 } else if self.file.is_some() {
                     let t = self
                         .last_time
                         .map(|t| format!("Ready  ·  {:.2} s", t.as_secs_f32()))
                         .unwrap_or("Ready".into());
-                    ui.label(small(t));
-                    let (r, _) = ui.allocate_exact_size(Vec2::splat(8.0), egui::Sense::hover());
+                    let text = ui.label(small(t));
+                    let (r, dot) = ui.allocate_exact_size(Vec2::splat(8.0), egui::Sense::hover());
                     ui.painter().circle_filled(r.center(), 4.0, ui::GOOD);
+                    Some(text.union(dot))
                 } else {
-                    ui.label(dim("No file".into()));
+                    Some(ui.label(dim("No file".into())))
+                };
+                if let Some(r) = state {
+                    r.on_hover_ui(engine);
                 }
 
                 // A mesh that is not closed. The Model tab shows the figures.

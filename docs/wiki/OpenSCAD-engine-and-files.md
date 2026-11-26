@@ -11,7 +11,7 @@ CgeoCAD needs an OpenSCAD binary with the Manifold backend. The development snap
 - CgeoCAD runs the binary with `--version` and `--help`. The binary has Manifold when its `--help` text names the `--backend` option and `manifold`.
 - CgeoCAD adds `--backend=manifold` to each OpenSCAD run, unless **Extra arguments** has a `--backend` argument. With `--backend=cgal`, the settings page shows a warning.
 - When the binary has no Manifold, the window shows a notice with the install steps and builds no model. See [Install](Install#if-cgeocad-does-not-find-openscad-with-manifold). `cgeocad export`, `cgeocad slice`, `cgeocad photo` and `cgeocad mcp` stop with an error that shows the same steps.
-- The status bar shows the OpenSCAD version. It is red when the binary has no Manifold.
+- Point to the build state in the status bar to see the OpenSCAD version. The popup shows "No Manifold backend" in red when the binary has no Manifold.
 
 The print fixes and the splits of the [Optimize](Optimize) tab also run OpenSCAD: CgeoCAD writes a small `.scad` file that imports the part mesh and adds or cuts simple shapes. This is why CgeoCAD needs the fast Manifold backend.
 

@@ -57,7 +57,7 @@ If you have no model, start with an example. **File > Examples > Gear** is a goo
 | 3D view | Middle | The model |
 | Sidebar | Right | The cards of the tab that you selected |
 | Tab strip | Right edge | An icon for each tab: **Model**, **Optimize**, **Render**, the tabs of the [plugins](Plugins), and the **OpenSCAD console** at the bottom |
-| Status bar | Bottom | The CgeoCAD version, the state of the build and the OpenSCAD version |
+| Status bar | Bottom | The CgeoCAD version and the state of the build. Point to the state to see the OpenSCAD version. |
 
 The tabs show only an icon. Point to an icon to see the name of the tab and its key. The three tabs of CgeoCAD change what the 3D view shows:
 
@@ -102,7 +102,8 @@ At the right, the status bar shows, from left to right:
 
 - The number of open edges, if the model has some. See [Export](Export#check-the-model-before-you-export).
 - The state of the build and the time it took. **Ready** means that the model is up to date. CgeoCAD calls the OpenSCAD step "build". Click an error to open the console.
-- The OpenSCAD version. It shows in red when the program has no Manifold backend. See [Install](Install).
+
+Point to the state of the build to see the OpenSCAD version, the path of the program and its backend. The line "No Manifold backend" is red. See [Install](Install).
 
 The **OpenSCAD console** tab shows the messages of OpenSCAD. Look there when a model shows an error. Its icon is at the bottom of the tab strip. **View > OpenSCAD console** also opens it. Click another tab to close it.
 
