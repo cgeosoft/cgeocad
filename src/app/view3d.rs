@@ -2,7 +2,8 @@
 //! explode. The style of each part comes from `View3d::styles` every frame.
 //! The "Parts" and "Explode" cards are in the Model and Render tabs.
 
-use super::{App, Mode};
+use super::App;
+use super::tabs::TabView;
 use crate::assembly::{PALETTE, PartInfo};
 use crate::mesh::{Bounds, Mesh};
 use crate::pathtrace;
@@ -335,9 +336,9 @@ impl App {
         let Some(a) = &self.assembly else {
             return Vec::new();
         };
-        let view = self.mode != Mode::Optimize;
+        let view = self.tab_view() != TabView::Plate;
         let mut styles = self.view3d.styles(&a.parts, view);
-        if self.mode == Mode::Model {
+        if self.tab_view() == TabView::Model {
             for (s, p) in styles.iter_mut().zip(&a.parts) {
                 if !p.reference {
                     s.alpha = s.alpha.min(self.view3d.opacity(p));
@@ -347,7 +348,7 @@ impl App {
         if view {
             self.view3d.sel.mark(&a.parts, &mut styles);
         }
-        if self.mode != Mode::Model {
+        if self.tab_view() != TabView::Model {
             for (s, p) in styles.iter_mut().zip(&a.parts) {
                 if p.reference {
                     s.alpha = 0.0;
@@ -369,7 +370,7 @@ impl App {
     /// with its offset. Fit and the grid use them.
     pub(super) fn view_bounds(&self) -> Option<Bounds> {
         // The Optimize tab shows the bed.
-        if self.mode == Mode::Optimize {
+        if self.tab_view() == TabView::Plate {
             return Some(self.bed_bounds());
         }
         let fallback = || self.info.as_ref().map(|i| i.bounds);

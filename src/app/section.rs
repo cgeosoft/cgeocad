@@ -13,7 +13,8 @@
 //! images show the cut. The photo and the MCP images show the cut of the
 //! model. The grid, fit and all exports ignore it.
 
-use super::{App, Mode};
+use super::App;
+use super::tabs::TabView;
 use crate::mesh::Bounds;
 use crate::pathtrace;
 use crate::render;
@@ -45,9 +46,9 @@ pub(super) enum Space {
 }
 
 impl Space {
-    /// The space of the cut in tab `mode`.
-    pub fn of(mode: Mode) -> Space {
-        if mode == Mode::Optimize {
+    /// The space of the cut in a tab with the view `view`.
+    pub fn of(view: TabView) -> Space {
+        if view == TabView::Plate {
             Space::Plate
         } else {
             Space::Model
@@ -287,7 +288,7 @@ impl Section {
 impl App {
     /// The space of the cut in the current tab.
     pub(super) fn section_space(&self) -> Space {
-        Space::of(self.mode)
+        Space::of(self.tab_view())
     }
 
     /// The section cut of the 3D view in this frame. The Optimize tab cuts

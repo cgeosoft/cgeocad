@@ -6,7 +6,8 @@
 //! new tab, no new menu, no notice.
 
 use super::App;
-use super::plugin_tabs::{PluginPanels, plugin_tabs};
+use super::plugin_tabs::PluginPanels;
+use super::tabs;
 use crate::ui;
 use cgeocad_plugin_host::{IncludeState, PluginHost};
 use cgeocad_session::plugin_report::{has_plugins, merged_checks, merged_list};
@@ -29,8 +30,6 @@ pub(super) struct Plugins {
     store_for: Option<PathBuf>,
     /// The book revision that the analysis of the price list saw.
     book_rev: u64,
-    /// The selected plugin tab: plugin id and tab id. `None`: a tab of `Mode`.
-    pub tab: Option<(String, String)>,
     /// The notices of the open model.
     pub notices: Vec<IncludeState>,
     /// The offers that the user closed with "Not now", by plugin id.
@@ -52,7 +51,6 @@ impl Default for Plugins {
             store: None,
             store_for: None,
             book_rev: 0,
-            tab: None,
             notices: Vec::new(),
             dismissed: Vec::new(),
             picked: None,
@@ -61,11 +59,9 @@ impl Default for Plugins {
     }
 }
 
-/// One tab of the tab strip: a tab of `Mode`, a plugin tab or the console.
-#[derive(Clone, Copy, PartialEq)]
-enum Tab {
-    Mode(super::Mode),
-    Plugin(usize),
+/// A click in the tab strip: a tab of the registry, by id, or the console.
+enum Pick {
+    Tab(String),
     Console,
 }
 
@@ -82,11 +78,11 @@ impl App {
     pub(super) fn plugins_open(&mut self) {
         let model = self.plugin_model();
         let p = &mut self.plugins;
-        if p.store_for.as_deref() != Some(model.as_path()) {
+        let new_model = p.store_for.as_deref() != Some(model.as_path());
+        if new_model {
             p.store = Some(sp::open(&mut p.host, &model, &self.def));
             p.store_for = Some(model.clone());
             p.dismissed.clear();
-            p.tab = None;
             p.picked = None;
         } else {
             sp::configure(&mut p.host, &self.def);
@@ -94,13 +90,14 @@ impl App {
         let source = std::fs::read_to_string(&model).unwrap_or_default();
         p.notices = sp::notices(&source, &p.host);
         p.feeds = plugin_feeds(&source, &p.host);
-        // A tab of a plugin that the model no longer includes goes away.
-        if let Some((id, _)) = &p.tab
-            && !p.host.active().contains(id)
-        {
-            p.tab = None;
-        }
         p.panels.refresh();
+        // A plugin tab closes when another model opens, or when the model no
+        // longer includes its plugin. The saved tab of the model comes after
+        // this (`restore_panels`).
+        let gone = !self.tabs().iter().any(|e| e.id == self.tab);
+        if gone || (new_model && !tabs::is_standard(&self.tab)) {
+            self.tab = tabs::MODEL.to_string();
+        }
     }
 
     /// The definition for a build: with the settings of the plugins.
@@ -176,72 +173,46 @@ impl App {
         }
     }
 
-    /// The tab strip at the right edge of the window: the tabs of `Mode`,
-    /// the tabs of the included plugins, and the console at the bottom.
-    /// The tabs show only an icon. The tooltip gives the name.
+    /// The tab strip at the right edge of the window: the tabs of the
+    /// registry (`tabs.rs`), and the console at the bottom. The tabs show
+    /// only an icon. The tooltip gives the name.
     pub(super) fn side_tabs(&mut self, ui: &mut egui::Ui) {
-        let extra = plugin_tabs(&self.plugins.host);
-        let current = if self.show_log {
-            Tab::Console
-        } else {
-            match &self.plugins.tab {
-                Some(t) => extra
-                    .iter()
-                    .position(|e| e.plugin == t.0 && e.id == t.1)
-                    .map_or(Tab::Mode(self.mode), Tab::Plugin),
-                None => Tab::Mode(self.mode),
-            }
-        };
+        let all = self.tabs();
+        // The tab of a plugin that the model does not include closes. Both
+        // tabs show the model: no event and no fit.
+        if !all.iter().any(|e| e.id == self.tab) {
+            self.tab = tabs::MODEL.to_string();
+        }
+        let shown = self.shown_tab().map(str::to_string);
         let mut picked = None;
         ui.spacing_mut().item_spacing.y = 6.0;
-        for m in super::Mode::ALL {
-            let name = match m.key() {
-                Some(k) => format!("{} ({})", m.label(), k.name()),
-                None => m.label().to_string(),
-            };
-            if ui::strip_tab(ui, m.icon(), &name, current == Tab::Mode(m)).clicked() {
-                picked = Some(Tab::Mode(m));
+        let mut line = false;
+        for e in &all {
+            if !e.standard && !line {
+                // A short line between the standard tabs and the plugin tabs.
+                line = true;
+                let size = egui::vec2(ui.available_width(), 1.0);
+                let (r, _) = ui.allocate_exact_size(size, egui::Sense::hover());
+                ui.painter().hline(
+                    r.x_range().shrink(6.0),
+                    r.center().y,
+                    egui::Stroke::new(1.0_f32, ui::c().line),
+                );
             }
-        }
-        if !extra.is_empty() {
-            // A short line between the tabs of the app and the plugin tabs.
-            let (r, _) =
-                ui.allocate_exact_size(egui::vec2(ui.available_width(), 1.0), egui::Sense::hover());
-            ui.painter().hline(
-                r.x_range().shrink(6.0),
-                r.center().y,
-                egui::Stroke::new(1.0_f32, ui::c().line),
-            );
-        }
-        for (i, t) in extra.iter().enumerate() {
-            let icon = ui::Icon::named(&t.icon).unwrap_or_else(|| {
-                ui::Icon::Letter(
-                    t.title
-                        .chars()
-                        .next()
-                        .map_or('?', |c| c.to_ascii_uppercase()),
-                )
-            });
-            if ui::strip_tab(ui, icon, &t.title, current == Tab::Plugin(i)).clicked() {
-                picked = Some(Tab::Plugin(i));
+            let selected = shown.as_deref() == Some(e.id.as_str());
+            if ui::strip_tab(ui, e.icon, &e.tooltip(), selected).clicked() {
+                picked = Some(Pick::Tab(e.id.clone()));
             }
         }
         ui.with_layout(egui::Layout::bottom_up(egui::Align::Center), |ui| {
             let console = ui::strip_tab(ui, ui::Icon::Console, "OpenSCAD console", self.show_log);
             if console.clicked() {
-                picked = Some(Tab::Console);
+                picked = Some(Pick::Console);
             }
         });
         match picked {
-            Some(Tab::Mode(m)) => self.set_mode(m),
-            Some(Tab::Plugin(i)) => {
-                if self.mode != super::Mode::Model {
-                    self.set_mode(super::Mode::Model);
-                }
-                self.show_log = false;
-                self.plugins.tab = extra.get(i).map(|t| (t.plugin.clone(), t.id.clone()));
-            }
-            Some(Tab::Console) => self.show_log = true,
+            Some(Pick::Tab(id)) => self.open_tab(&id),
+            Some(Pick::Console) => self.show_log = true,
             None => {}
         }
     }
@@ -280,17 +251,14 @@ impl App {
             });
     }
 
-    /// Draws the selected plugin tab.
-    pub(super) fn plugin_tab_panel(&mut self, ui: &mut egui::Ui) {
-        let Some((plugin, tab)) = self.plugins.tab.clone() else {
-            return;
-        };
+    /// Draws tab `tab` of plugin `plugin`.
+    pub(super) fn plugin_tab_panel(&mut self, ui: &mut egui::Ui, plugin: &str, tab: &str) {
         ui::scroll(ui, ui::PANEL_PAD, |ui| {
             if plugin == "price-list" {
                 self.price_undo_row(ui);
             }
             let p = &mut self.plugins;
-            p.panels.show(ui, &mut p.host, &plugin, &tab);
+            p.panels.show(ui, &mut p.host, plugin, tab);
         });
     }
 

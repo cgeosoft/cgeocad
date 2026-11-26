@@ -24,7 +24,7 @@
 //! "optimize" and "render".
 
 use super::view3d::{Axis, MIN_OPACITY};
-use super::{App, Mode};
+use super::{App, tabs};
 use crate::pathtrace::Studio;
 use crate::{params, presets};
 pub(super) use cgeocad_store::models::load;
@@ -88,7 +88,7 @@ impl App {
         let mut closed: Vec<&String> = self.collapsed.iter().collect();
         closed.sort();
         let state = json!({
-            "mode": self.mode.name(),
+            "mode": tabs::name_of(&self.tab),
             "auto_render": self.auto_render,
             "slice": {
                 "layer_height": s.layer_height,
@@ -136,8 +136,12 @@ impl App {
     /// of range stay as they are.
     pub(super) fn restore_panels(&mut self, st: &Map<String, Json>) {
         let st = Json::Object(st.clone());
-        if let Some(m) = st.get("mode").and_then(|m| m.as_str()) {
-            self.mode = Mode::from_name(m).unwrap_or(Mode::Model);
+        // A plugin tab stays open when the same model opens again. Another
+        // model closes it before this (`plugins_open`).
+        if let Some(m) = st.get("mode").and_then(|m| m.as_str())
+            && tabs::is_standard(&self.tab)
+        {
+            self.tab = tabs::from_name(m).unwrap_or(tabs::MODEL).to_string();
         }
         if let Some(b) = bool_of(&st, "auto_render") {
             self.auto_render = b;

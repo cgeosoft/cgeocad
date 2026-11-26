@@ -12,7 +12,8 @@
 //!   than the bed, the slicer arranges them on its plates.
 //! - The STL and 3MF exports write the plate. STEP writes the model.
 
-use super::{App, Mode, fix_info, fmt_duration, rgb, setting, stat};
+use super::tabs::TabView;
+use super::{App, fix_info, fmt_duration, rgb, setting, stat};
 use crate::assembly::{Assembly, PALETTE, Source};
 use crate::export::{self, Format, Meta};
 use crate::mesh::{Bounds, Mesh};
@@ -666,7 +667,7 @@ impl App {
             }
             ctx.request_repaint();
         }
-        if !(self.mode == Mode::Optimize || self.tool_needs_outcome()) {
+        if !(self.tab_view() == TabView::Plate || self.tool_needs_outcome()) {
             return;
         }
         let Some(inputs) = self.opt_inputs() else {

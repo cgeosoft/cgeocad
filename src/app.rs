@@ -13,7 +13,7 @@ use crate::recent;
 use crate::render::{self, View};
 use crate::settings::AppSettings;
 use crate::slicer::{self, Settings, Sliced};
-use crate::telemetry::{self, Event, Screen, Source};
+use crate::telemetry::{self, Event, Source};
 use crate::ui;
 use crate::update;
 use eframe::egui::{self, Color32, RichText, Vec2};
@@ -23,6 +23,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant, SystemTime};
+use tabs::{Owner, TabView};
 
 mod fix_info;
 mod marks_job;
@@ -41,6 +42,7 @@ mod section;
 mod select;
 mod start;
 mod state;
+mod tabs;
 mod thumb;
 mod tour;
 mod view3d;
@@ -48,76 +50,6 @@ mod view3d;
 const DEBOUNCE: Duration = Duration::from_millis(350);
 /// Auto save writes the set when the values do not change for this time.
 const AUTOSAVE: Duration = Duration::from_millis(600);
-
-/// The tabs of the right panel.
-#[derive(PartialEq, Eq, Clone, Copy, Debug)]
-pub(crate) enum Mode {
-    Model,
-    /// Print preparation and the slice preview. Was the Slice tab.
-    Optimize,
-    /// The path traced render. Was the Photo tab.
-    Render,
-}
-
-impl Mode {
-    pub const ALL: [Mode; 3] = [Mode::Model, Mode::Optimize, Mode::Render];
-
-    fn screen(self) -> Screen {
-        match self {
-            Mode::Model => Screen::Model,
-            Mode::Optimize => Screen::Optimize,
-            Mode::Render => Screen::Render,
-        }
-    }
-
-    /// The name in `models.json`, the CLI and the MCP tools.
-    pub fn name(self) -> &'static str {
-        match self {
-            Mode::Model => "model",
-            Mode::Optimize => "optimize",
-            Mode::Render => "render",
-        }
-    }
-
-    /// The mode with this name. The old names "slice" and "photo" (before
-    /// 0.7) give Optimize and Render.
-    pub fn from_name(name: &str) -> Option<Mode> {
-        match name {
-            "model" => Some(Mode::Model),
-            "optimize" | "slice" => Some(Mode::Optimize),
-            "render" | "photo" => Some(Mode::Render),
-            _ => None,
-        }
-    }
-
-    /// The tab label.
-    pub fn label(self) -> &'static str {
-        match self {
-            Mode::Model => "Model",
-            Mode::Optimize => "Optimize",
-            Mode::Render => "Render",
-        }
-    }
-
-    /// The icon of the tab in the tab strip.
-    fn icon(self) -> ui::Icon {
-        match self {
-            Mode::Model => ui::Icon::Cube,
-            Mode::Optimize => ui::Icon::Nozzle,
-            Mode::Render => ui::Icon::Camera,
-        }
-    }
-
-    /// The key that opens the tab. The same key again goes back to the
-    /// Model tab.
-    fn key(self) -> Option<egui::Key> {
-        match self {
-            Mode::Model => None,
-            Mode::Optimize => Some(egui::Key::O),
-            Mode::Render => Some(egui::Key::R),
-        }
-    }
-}
 
 #[derive(PartialEq, Clone, Copy)]
 enum Menu {
@@ -388,7 +320,8 @@ pub struct App {
     info: Option<MeshInfo>,
     fit_pending: bool,
 
-    mode: Mode,
+    /// The id of the open tab (`tabs.rs`). The console shows over it.
+    tab: String,
     settings: Settings,
     sliced: Option<Arc<Sliced>>,
     slice_rev: u64,
@@ -537,10 +470,10 @@ impl App {
         let renderer = render::Screen::new(cc);
         let cfg = AppSettings::load();
         let (cfg_bed, cfg_preset) = (cfg.bed, cfg.bed_preset.clone());
-        let start_mode = Mode::from_name(mode).unwrap_or(Mode::Model);
+        let start_tab = tabs::from_name(mode).unwrap_or(tabs::MODEL);
         let consent = telemetry::load_consent();
         telemetry::event(Event::AppStarted {
-            view: start_mode.screen(),
+            view: tabs::screen_of(start_tab),
             first_run: false,
         });
         let mut app = App {
@@ -565,7 +498,7 @@ impl App {
             view3d: Default::default(),
             info: None,
             fit_pending: true,
-            mode: start_mode,
+            tab: start_tab.to_string(),
             settings: Settings::default(),
             sliced: None,
             slice_rev: 0,
@@ -1063,7 +996,7 @@ impl App {
     /// True when the slice preview must follow the plate: in the Optimize
     /// tab, or for a tool call.
     fn slice_wanted(&self) -> bool {
-        self.mode == Mode::Optimize || self.tool_needs_slice()
+        self.tab_view() == TabView::Plate || self.tool_needs_slice()
     }
 
     fn poll(&mut self, ctx: &egui::Context) {
@@ -1555,18 +1488,40 @@ impl App {
         }
     }
 
-    /// The `Mode` tab that the tab strip shows, if the strip shows one. A
-    /// plugin tab and the console tab are not a `Mode` tab.
-    fn mode_tab(&self) -> Option<Mode> {
-        (!self.show_log && self.plugins.tab.is_none()).then_some(self.mode)
+    /// The tabs of the tab strip: the standard tabs and the tabs of the
+    /// included plugins.
+    fn tabs(&self) -> Vec<tabs::Entry> {
+        tabs::registry(&plugin_tabs::plugin_tabs(&self.plugins.host))
+    }
+
+    /// The entry of the open tab. A tab that is not in the registry gives
+    /// the Model tab.
+    fn open_entry(&self) -> tabs::Entry {
+        let mut all = self.tabs();
+        match all.iter().position(|e| e.id == self.tab) {
+            Some(i) => all.swap_remove(i),
+            None => all.swap_remove(0),
+        }
+    }
+
+    /// The id of the tab that the tab strip shows. `None` while the console
+    /// shows: the console is not in the registry.
+    fn shown_tab(&self) -> Option<&str> {
+        (!self.show_log).then_some(self.tab.as_str())
+    }
+
+    /// What the 3D view shows: the view of the open tab, also while the
+    /// console shows.
+    fn tab_view(&self) -> TabView {
+        tabs::view_of(&self.tab)
     }
 
     fn view_menu(&mut self, ui: &mut egui::Ui) {
-        for mode in Mode::ALL {
-            let key = mode.key().map_or("", |k| k.name());
-            let shown = self.mode_tab() == Some(mode);
-            if ui::menu_item(ui, mode.label(), key, true, shown).clicked() {
-                self.set_mode(mode);
+        for e in self.tabs().into_iter().filter(|e| e.standard) {
+            let key = e.key.map_or("", |k| k.name());
+            let shown = self.shown_tab() == Some(e.id.as_str());
+            if ui::menu_item(ui, &e.label, key, true, shown).clicked() {
+                self.open_tab(&e.id);
             }
         }
         ui::menu_separator(ui);
@@ -1683,7 +1638,7 @@ impl App {
             self.toast = Some((format!("Cannot save your choice: {e}"), Instant::now()));
         }
         telemetry::event(Event::AppStarted {
-            view: self.mode.screen(),
+            view: tabs::screen_of(&self.tab),
             first_run: prompt.source == Source::Setup,
         });
     }
@@ -2163,15 +2118,15 @@ impl App {
         }
     }
 
-    fn set_mode(&mut self, mode: Mode) {
-        if mode != self.mode {
-            telemetry::event(Event::ViewChanged {
-                view: mode.screen(),
-            });
+    /// Opens tab `id` of the registry and closes the console.
+    fn open_tab(&mut self, id: &str) {
+        let screen = tabs::screen_of(id);
+        if screen != tabs::screen_of(&self.tab) {
+            telemetry::event(Event::ViewChanged { view: screen });
         }
-        let refit = (mode == Mode::Optimize) != (self.mode == Mode::Optimize);
-        self.mode = mode;
-        self.plugins.tab = None;
+        let plate = |v: TabView| v == TabView::Plate;
+        let refit = plate(tabs::view_of(id)) != plate(self.tab_view());
+        self.tab = id.to_string();
         self.show_log = false;
         // The Optimize tab shows the bed, the other tabs the model.
         if refit {
@@ -3454,7 +3409,7 @@ impl App {
         if rect.left() + m + width + 8.0 > right.left() {
             at.y = right.top() - 8.0;
         }
-        let render = self.mode == Mode::Render;
+        let render = self.tab_view() == TabView::Photo;
         egui::Area::new(id)
             .order(egui::Order::Middle)
             .pivot(egui::Align2::LEFT_BOTTOM)
@@ -3492,7 +3447,7 @@ impl App {
     fn viewport(&mut self, ui: &mut egui::Ui) {
         let rect = ui.available_rect_before_wrap();
         let resp = ui.allocate_rect(rect, egui::Sense::click_and_drag());
-        self.cam.ortho = self.ortho && self.mode != Mode::Render;
+        self.cam.ortho = self.ortho && self.tab_view() != TabView::Photo;
 
         // Camera input.
         if resp.dragged_by(egui::PointerButton::Primary) && !ui.input(|i| i.modifiers.shift) {
@@ -3512,7 +3467,7 @@ impl App {
             }
         }
         // The Optimize tab shows the plate on the bed.
-        let optimize = self.mode == Mode::Optimize;
+        let optimize = self.tab_view() == TabView::Plate;
         if optimize {
             self.plate_click(&resp, rect);
             self.ensure_plate();
@@ -3583,10 +3538,10 @@ impl App {
             );
         }
 
-        if self.mode == Mode::Model {
+        if self.tab_view() == TabView::Model {
             self.paint_overlays(ui, rect);
         }
-        if self.mode == Mode::Render {
+        if self.tab_view() == TabView::Photo {
             self.photo_view(ui, rect);
         } else {
             // The Render tab starts no render by itself: the user clicks Render.
@@ -3736,15 +3691,15 @@ impl App {
         }
         // O and R open their tab, and the same key goes back to the Model
         // tab. Ctrl+O (open a file) is used above.
-        for mode in Mode::ALL {
-            let Some(key) = mode.key() else { continue };
+        for e in self.tabs() {
+            let Some(key) = e.key else { continue };
             let pressed = ctx.input(|i| {
                 let m = i.modifiers;
                 i.key_pressed(key) && !m.command && !m.ctrl && !m.alt
             });
             if pressed {
-                let back = self.mode_tab() == Some(mode);
-                self.set_mode(if back { Mode::Model } else { mode });
+                let back = self.shown_tab() == Some(e.id.as_str());
+                self.open_tab(if back { tabs::MODEL } else { &e.id });
             }
         }
         if f5 {
@@ -3756,7 +3711,7 @@ impl App {
         if w {
             self.wireframe = !self.wireframe;
         }
-        if self.mode == Mode::Optimize {
+        if self.tab_view() == TabView::Plate {
             let max = self
                 .sliced
                 .as_ref()
@@ -4380,16 +4335,21 @@ impl eframe::App for App {
                         )
                         .show_separator_line(false)
                 };
-                let shown = match self.mode {
-                    _ if self.show_log || self.plugins.tab.is_some() => None,
-                    Mode::Model => self
+                // The console shows over the open tab.
+                let open = (!self.show_log).then(|| self.open_entry());
+                let core = open.as_ref().filter(|e| e.owner == Owner::Core);
+                let shown = match core.map(|e| e.id.as_str()) {
+                    Some(tabs::MODEL) => self
                         .info
                         .is_some()
                         .then(|| bar("model").show(ui, |ui| self.model_bar(ui)).response),
-                    Mode::Optimize => {
+                    Some(tabs::OPTIMIZE) => {
                         Some(bar("export").show(ui, |ui| self.export_bar(ui)).response)
                     }
-                    Mode::Render => Some(bar("render").show(ui, |ui| self.render_bar(ui)).response),
+                    Some(tabs::RENDER) => {
+                        Some(bar("render").show(ui, |ui| self.render_bar(ui)).response)
+                    }
+                    _ => None,
                 };
                 if let Some(r) = &shown {
                     ui.painter().hline(r.rect.x_range(), r.rect.top(), line);
@@ -4403,12 +4363,16 @@ impl eframe::App for App {
                         top: PAD,
                         bottom: 0,
                     }))
-                    .show(ui, |ui| match self.mode {
-                        _ if self.show_log => self.console_panel(ui),
-                        _ if self.plugins.tab.is_some() => self.plugin_tab_panel(ui),
-                        Mode::Model => self.model_panel(ui),
-                        Mode::Optimize => self.optimize_panel(ui),
-                        Mode::Render => self.render_panel(ui),
+                    .show(ui, |ui| match &open {
+                        None => self.console_panel(ui),
+                        Some(e) => match &e.owner {
+                            Owner::Plugin(p) => self.plugin_tab_panel(ui, p, &e.tab),
+                            Owner::Core => match e.id.as_str() {
+                                tabs::OPTIMIZE => self.optimize_panel(ui),
+                                tabs::RENDER => self.render_panel(ui),
+                                _ => self.model_panel(ui),
+                            },
+                        },
                     });
             })
             .response
