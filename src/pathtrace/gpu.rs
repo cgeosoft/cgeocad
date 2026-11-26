@@ -235,17 +235,14 @@ fn run_gpu(gpu: &Gpu, s: &Shared) -> Result<(), String> {
     };
     let mut tracer = PathTracer::new(gpu, &scene, view(s, &geo));
     drop((tris, nodes));
-    // Rows of one submit: the budget over the time of one row.
-    let mut rows = 32u32.min(h as u32);
+    let mut band = Band::new(h as u32);
     let mut last_read: Option<Instant> = None;
     while s.running() {
-        tracer.set_band(rows);
+        tracer.set_band(band.rows);
         let t = Instant::now();
         tracer.step(gpu, 1);
         gpu.wait();
-        let per_row = t.elapsed().as_secs_f64() / h as f64;
-        let want = (BUDGET.as_secs_f64() / per_row.max(1e-9)) as u32;
-        rows = want.clamp(1, h as u32);
+        band.update(t.elapsed(), h as u32);
         s.beat.fetch_add(1, Ordering::Relaxed);
         let passes = tracer.samples();
         if passes >= s.samples || last_read.is_none_or(|l| l.elapsed() >= READ_EVERY) {
@@ -257,6 +254,36 @@ fn run_gpu(gpu: &Gpu, s: &Shared) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// The rows of one submit: `BUDGET` over the time of one row.
+///
+/// The time of one row is the smallest time so far. A slow step, for
+/// example when other work uses the GPU, gives a time that is too large.
+/// On some GPUs a small band takes almost as long as a large band. Then
+/// a smaller band from a slow step makes the next steps slower, the band
+/// gets smaller again, and the watchdog moves the job to the CPU.
+struct Band {
+    rows: u32,
+    /// Seconds for one row. Infinite before the first step.
+    per_row: f64,
+}
+
+impl Band {
+    fn new(height: u32) -> Band {
+        Band {
+            rows: 32u32.min(height),
+            per_row: f64::INFINITY,
+        }
+    }
+
+    /// Takes the time of one step (one sample of all `height` rows) and
+    /// sets the rows of the next step.
+    fn update(&mut self, step: Duration, height: u32) {
+        self.per_row = self.per_row.min(step.as_secs_f64() / height.max(1) as f64);
+        let want = (BUDGET.as_secs_f64() / self.per_row.max(1e-9)) as u32;
+        self.rows = want.clamp(1, height.max(1));
+    }
 }
 
 /// The camera, the size, the look and the studio of a job.
