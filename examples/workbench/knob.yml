@@ -6,7 +6,7 @@ description: >-
   rotate_extrude, small features and text.
 author: cgeosoft
 license: MIT
-url: https://github.com/cgeosoft/cgeocad/blob/main/examples/knob.scad
+url: https://github.com/cgeosoft/cgeocad/blob/main/examples/workbench/knob.scad
 
 sets:
   Volume knob:

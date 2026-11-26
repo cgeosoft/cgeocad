@@ -6,7 +6,7 @@ description: >-
   thin walls.
 author: cgeosoft
 license: MIT
-url: https://github.com/cgeosoft/cgeocad/blob/main/examples/honeycomb-tray.scad
+url: https://github.com/cgeosoft/cgeocad/blob/main/examples/desk/honeycomb-tray.scad
 
 sets:
   Desk tray:

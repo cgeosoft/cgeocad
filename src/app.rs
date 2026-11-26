@@ -99,13 +99,22 @@ impl Mode {
         }
     }
 
-    /// The key that opens the tab, and the index of its letter in the
-    /// label. The same key again goes back to the Model tab.
-    fn key(self) -> Option<(egui::Key, usize)> {
+    /// The icon of the tab in the tab strip.
+    fn icon(self) -> ui::Icon {
+        match self {
+            Mode::Model => ui::Icon::Cube,
+            Mode::Optimize => ui::Icon::Nozzle,
+            Mode::Render => ui::Icon::Camera,
+        }
+    }
+
+    /// The key that opens the tab. The same key again goes back to the
+    /// Model tab.
+    fn key(self) -> Option<egui::Key> {
         match self {
             Mode::Model => None,
-            Mode::Optimize => Some((egui::Key::O, 0)),
-            Mode::Render => Some((egui::Key::R, 0)),
+            Mode::Optimize => Some(egui::Key::O),
+            Mode::Render => Some(egui::Key::R),
         }
     }
 }
@@ -137,12 +146,13 @@ const VIEWS: [(&str, f32, f32); 4] = [
 
 const REPO: &str = "https://github.com/cgeosoft/cgeocad";
 
-const SHORTCUTS: [(&str, &str); 17] = [
+const SHORTCUTS: [(&str, &str); 18] = [
     ("Ctrl+N", "New model"),
     ("Ctrl+O", "Open a file"),
     ("Ctrl+,", "Settings"),
     ("Ctrl+Q", "Quit"),
     ("Alt+F, M, V, H", "Open a menu"),
+    ("F11", "Full screen"),
     ("F5", "Build now"),
     ("F, double click", "Fit the model"),
     ("W", "Wireframe"),
@@ -731,6 +741,7 @@ impl App {
             }
         }
         self.params = fresh;
+        self.plugins.feeds = plugins::plugin_feeds(&src, &self.plugins.host);
         self.reload_sets();
         self.mtime = mtime(&path);
         self.start_render();
@@ -1462,9 +1473,12 @@ impl App {
             .show(ctx, |ui| {
                 ui::dark_scope(ui, |ui| {
                     ui::menu_frame(ui, |ui| {
-                        for (label, file) in examples::MENU {
-                            if ui::menu_item(ui, label, "", true, false).clicked() {
-                                self.open_example(file);
+                        for project in &examples::PROJECTS {
+                            ui::menu_header(ui, project.title);
+                            for (label, file) in project.models {
+                                if ui::menu_item(ui, label, "", true, false).clicked() {
+                                    self.open_example(file);
+                                }
                             }
                         }
                     })
@@ -1541,10 +1555,17 @@ impl App {
         }
     }
 
+    /// The `Mode` tab that the tab strip shows, if the strip shows one. A
+    /// plugin tab and the console tab are not a `Mode` tab.
+    fn mode_tab(&self) -> Option<Mode> {
+        (!self.show_log && self.plugins.tab.is_none()).then_some(self.mode)
+    }
+
     fn view_menu(&mut self, ui: &mut egui::Ui) {
         for mode in Mode::ALL {
-            let key = mode.key().map_or("", |(k, _)| k.name());
-            if ui::menu_item(ui, mode.label(), key, true, self.mode == mode).clicked() {
+            let key = mode.key().map_or("", |k| k.name());
+            let shown = self.mode_tab() == Some(mode);
+            if ui::menu_item(ui, mode.label(), key, true, shown).clicked() {
                 self.set_mode(mode);
             }
         }
@@ -1572,8 +1593,16 @@ impl App {
         if ui::menu_item(ui, "Explode", "E", parts >= 2, explode).clicked() {
             self.toggle_explode();
         }
-        if ui::menu_item(ui, "OpenSCAD console", "", true, self.show_log).clicked() {
+        // The console is a tab of the tab strip, which shows only with a model.
+        let has_model = self.file.is_some();
+        if ui::menu_item(ui, "OpenSCAD console", "", has_model, self.show_log).clicked() {
             self.show_log = !self.show_log;
+        }
+        ui::menu_separator(ui);
+        let full = ui.ctx().input(|i| i.viewport().fullscreen.unwrap_or(false));
+        if ui::menu_item(ui, "Full screen", "F11", true, full).clicked() {
+            ui.ctx()
+                .send_viewport_cmd(egui::ViewportCommand::Fullscreen(!full));
         }
     }
 
@@ -2134,6 +2163,7 @@ impl App {
         let refit = (mode == Mode::Optimize) != (self.mode == Mode::Optimize);
         self.mode = mode;
         self.plugins.tab = None;
+        self.show_log = false;
         // The Optimize tab shows the bed, the other tabs the model.
         if refit {
             self.fit();
@@ -2168,8 +2198,15 @@ impl App {
                     .iter()
                     .filter(|p| p.group == g && p.changed())
                     .count();
+                // The plugins whose modules get a value of the group.
+                let users: Vec<String> = (self.plugins.feeds.iter())
+                    .filter(|(_, names)| {
+                        (self.params.iter()).any(|p| p.group == g && names.contains(&p.name))
+                    })
+                    .map(|(name, _)| name.clone())
+                    .collect();
                 ui::card(ui, |ui| {
-                    if ui::group_header(ui, &g, open, edited).clicked() {
+                    if ui::group_header(ui, &g, open, edited, &users).clicked() {
                         if open {
                             self.collapsed.insert(g.clone());
                         } else {
@@ -2692,7 +2729,9 @@ impl App {
         }
     }
 
-    /// Thin bar at the bottom: build state, OpenSCAD version, model, mode details.
+    /// Thin bar at the bottom. At the left: the app name and version, and
+    /// the parameter set. At the right: open edges, the build state and the
+    /// OpenSCAD version.
     fn status_bar(&mut self, ui: &mut egui::Ui) {
         let small = |t: String| RichText::new(t).size(12.5);
         let dim = |t: String| RichText::new(t).size(12.5).color(ui::c().dim);
@@ -2702,78 +2741,82 @@ impl App {
         };
         ui.horizontal_centered(|ui| {
             ui.spacing_mut().item_spacing.x = 12.0;
-            ui.spacing_mut().button_padding = Vec2::new(8.0, 2.0);
 
-            // Render state.
-            if let Some(job) = &self.job {
-                ui.add(egui::Spinner::new().size(12.0).color(ui::ACCENT));
-                ui.label(
-                    small(format!(
-                        "Building {:.1} s",
-                        job.started.elapsed().as_secs_f32()
-                    ))
-                    .color(ui::ACCENT),
-                );
-            } else if let Some(e) = &self.error {
-                let r = ui.add(
-                    egui::Label::new(small(format!("Error: {e}")).color(ui::c().danger))
-                        .sense(egui::Sense::click()),
-                );
-                if r.on_hover_text("Show the OpenSCAD output").clicked() {
-                    self.show_log = true;
-                }
-            } else if self.no_manifold.is_some() {
-                ui.label(small("Not built: OpenSCAD has no Manifold".into()).color(ui::c().danger));
-            } else if self.dirty_since.is_some() && !self.auto_render {
-                ui.label(small("Parameters changed. Press F5.".into()).color(ui::ACCENT));
-            } else if self.file.is_some() {
-                let (r, _) = ui.allocate_exact_size(Vec2::splat(8.0), egui::Sense::hover());
-                ui.painter().circle_filled(r.center(), 4.0, ui::GOOD);
-                let t = self
-                    .last_time
-                    .map(|t| format!("Ready  ·  {:.2} s", t.as_secs_f32()))
-                    .unwrap_or("Ready".into());
-                ui.label(small(t));
-            } else {
-                ui.label(dim("No file".into()));
-            }
-
-            // Engine.
-            sep(ui);
-            let probe = openscad::probe(&self.cfg.binary());
-            let version = probe
-                .version
-                .trim_start_matches("OpenSCAD version ")
-                .to_string();
-            let label = format!("OpenSCAD {version}");
-            if probe.manifold {
-                ui.label(dim(label)).on_hover_text(self.cfg.binary());
-            } else {
-                ui.label(small(label).color(ui::c().danger))
-                    .on_hover_text(format!("{}: no Manifold backend", self.cfg.binary()));
-            }
-
-            // A mesh that is not closed. The Model tab shows the figures.
-            if let Some(i) = self.info.as_ref().filter(|i| i.open_edges > 0) {
-                sep(ui);
-                ui.label(small(format!("{} open edges", i.open_edges)).color(ui::ACCENT))
-                    .on_hover_text("The mesh is not closed. Slicing and STEP export may be wrong.");
-            }
-
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            // App name and version.
+            ui.scope(|ui| {
+                ui.spacing_mut().item_spacing.x = 6.0;
+                ui.label(small("CgeoCAD".into()));
                 ui.label(dim(format!("v{}", env!("CARGO_PKG_VERSION"))));
-                if ui
-                    .add(ui::ghost("Console", self.show_log))
-                    .on_hover_text("OpenSCAD output")
-                    .clicked()
-                {
-                    self.show_log = !self.show_log;
+            });
+            if let Some(n) = &self.active_set {
+                sep(ui);
+                ui.label(dim(format!(
+                    "Set: {n}{}",
+                    if self.set_edited { " (edited)" } else { "" }
+                )));
+            }
+
+            // From the right edge to the left: engine, build state, open edges.
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let probe = openscad::probe(&self.cfg.binary());
+                let version = probe
+                    .version
+                    .trim_start_matches("OpenSCAD version ")
+                    .to_string();
+                let label = format!("OpenSCAD {version}");
+                if probe.manifold {
+                    ui.label(dim(label)).on_hover_text(self.cfg.binary());
+                } else {
+                    ui.label(small(label).color(ui::c().danger))
+                        .on_hover_text(format!("{}: no Manifold backend", self.cfg.binary()));
                 }
-                if let Some(n) = &self.active_set {
-                    ui.label(dim(format!(
-                        "Set: {n}{}",
-                        if self.set_edited { " (edited)" } else { "" }
-                    )));
+                sep(ui);
+
+                // Render state. The layout goes to the left, so the text
+                // comes before its spinner or dot.
+                if let Some(job) = &self.job {
+                    ui.label(
+                        small(format!(
+                            "Building {:.1} s",
+                            job.started.elapsed().as_secs_f32()
+                        ))
+                        .color(ui::ACCENT),
+                    );
+                    ui.add(egui::Spinner::new().size(12.0).color(ui::ACCENT));
+                } else if let Some(e) = &self.error {
+                    let r = ui.add(
+                        egui::Label::new(small(format!("Error: {e}")).color(ui::c().danger))
+                            .truncate()
+                            .sense(egui::Sense::click()),
+                    );
+                    if r.on_hover_text("Show the OpenSCAD output").clicked() {
+                        self.show_log = true;
+                    }
+                } else if self.no_manifold.is_some() {
+                    ui.label(
+                        small("Not built: OpenSCAD has no Manifold".into()).color(ui::c().danger),
+                    );
+                } else if self.dirty_since.is_some() && !self.auto_render {
+                    ui.label(small("Parameters changed. Press F5.".into()).color(ui::ACCENT));
+                } else if self.file.is_some() {
+                    let t = self
+                        .last_time
+                        .map(|t| format!("Ready  ·  {:.2} s", t.as_secs_f32()))
+                        .unwrap_or("Ready".into());
+                    ui.label(small(t));
+                    let (r, _) = ui.allocate_exact_size(Vec2::splat(8.0), egui::Sense::hover());
+                    ui.painter().circle_filled(r.center(), 4.0, ui::GOOD);
+                } else {
+                    ui.label(dim("No file".into()));
+                }
+
+                // A mesh that is not closed. The Model tab shows the figures.
+                if let Some(i) = self.info.as_ref().filter(|i| i.open_edges > 0) {
+                    sep(ui);
+                    ui.label(small(format!("{} open edges", i.open_edges)).color(ui::ACCENT))
+                        .on_hover_text(
+                            "The mesh is not closed. Slicing and STEP export may be wrong.",
+                        );
                 }
             });
         });
@@ -3627,6 +3670,10 @@ impl App {
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Q)) {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
+        if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::F11)) {
+            let full = ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));
+            ctx.send_viewport_cmd(egui::ViewportCommand::Fullscreen(!full));
+        }
         // The tour uses the arrow keys, and the app waits behind it.
         if self.tour.is_some() || self.consent.is_some() || self.no_manifold.is_some() {
             return;
@@ -3675,13 +3722,14 @@ impl App {
         // O and R open their tab, and the same key goes back to the Model
         // tab. Ctrl+O (open a file) is used above.
         for mode in Mode::ALL {
-            let Some((key, _)) = mode.key() else { continue };
+            let Some(key) = mode.key() else { continue };
             let pressed = ctx.input(|i| {
                 let m = i.modifiers;
                 i.key_pressed(key) && !m.command && !m.ctrl && !m.alt
             });
             if pressed {
-                self.set_mode(if self.mode == mode { Mode::Model } else { mode });
+                let back = self.mode_tab() == Some(mode);
+                self.set_mode(if back { Mode::Model } else { mode });
             }
         }
         if f5 {
@@ -4248,37 +4296,6 @@ impl eframe::App for App {
                     .stroke(line),
             )
             .show(root, |ui| self.status_bar(ui));
-        if self.show_log {
-            egui::Panel::bottom("log")
-                .resizable(true)
-                .default_size(160.0)
-                .frame(
-                    egui::Frame::NONE
-                        .fill(ui::c().bg)
-                        .inner_margin(egui::Margin::same(16))
-                        .stroke(line),
-                )
-                .show(root, |ui| {
-                    ui::section(ui, "OpenSCAD output");
-                    egui::ScrollArea::vertical()
-                        .stick_to_bottom(true)
-                        .auto_shrink([false, false])
-                        .show(ui, |ui| {
-                            ui::bar_room(ui, |ui| {
-                                // Problems of the definition come first.
-                                for n in &self.def_notes {
-                                    ui.label(RichText::new(format!("WARNING: {n}")).monospace());
-                                }
-                                let text = if self.log.is_empty() {
-                                    "No OpenSCAD output yet."
-                                } else {
-                                    &self.log
-                                };
-                                ui.label(RichText::new(text).monospace().color(ui::c().dim));
-                            });
-                        });
-                });
-        }
         // The side panels have a border only on the side of the 3D view.
         let side = egui::Frame::NONE
             .fill(ui::c().panel)
@@ -4296,10 +4313,15 @@ impl eframe::App for App {
             self.update_notice(ctx);
             return;
         }
+        // In a narrow window, for example a window tiled to half of the
+        // screen, a side panel gets at most 40 % of the width, so that the
+        // 3D view keeps some room. The content of a panel needs 280 points.
+        let width = ctx.content_rect().width();
+        let range = |max: f32| 280.0..=max.min(width * 0.4).max(280.0);
         let params = egui::Panel::left("params")
             .resizable(true)
             .default_size(340.0)
-            .size_range(280.0..=560.0)
+            .size_range(range(560.0))
             .frame(side.inner_margin(egui::Margin {
                 top: ui::PANEL_PAD,
                 ..egui::Margin::ZERO
@@ -4308,28 +4330,28 @@ impl eframe::App for App {
             .response
             .rect;
         edge(ctx, params.right() - 0.5, params);
+        // The tab strip at the right edge of the window, at the right of
+        // the side panel. It has the darker color of the status bar.
+        let strip = egui::Panel::right("tab_strip")
+            .resizable(false)
+            .exact_size(ui::STRIP_WIDTH)
+            .frame(
+                egui::Frame::NONE
+                    .fill(ui::c().bg)
+                    .inner_margin(egui::Margin::symmetric(ui::STRIP_PAD, 10)),
+            )
+            .show_separator_line(false)
+            .show(root, |ui| self.side_tabs(ui))
+            .response
+            .rect;
+        edge(ctx, strip.left() + 0.5, strip);
         let side_panel = egui::Panel::right("side")
             .resizable(true)
             .default_size(320.0)
-            .size_range(280.0..=480.0)
+            .size_range(range(480.0))
             .frame(side.inner_margin(egui::Margin::ZERO))
             .show(root, |ui| {
                 const PAD: i8 = ui::PANEL_PAD;
-                // The tabs sit in a darker strip. The selected tab has the
-                // panel color, so it joins the panel below it.
-                egui::Panel::top("side_tabs")
-                    .frame(
-                        egui::Frame::NONE
-                            .fill(ui::c().bg)
-                            .inner_margin(egui::Margin {
-                                left: 10,
-                                right: 10,
-                                top: 10,
-                                bottom: 0,
-                            }),
-                    )
-                    .show_separator_line(false)
-                    .show(ui, |ui| self.side_tabs(ui));
                 // The bar at the bottom before the tab, so that the tab gets
                 // the height that is left above it: the figures of the tab,
                 // and Export in the Optimize tab, Render and Save in the
@@ -4344,7 +4366,7 @@ impl eframe::App for App {
                         .show_separator_line(false)
                 };
                 let shown = match self.mode {
-                    _ if self.plugins.tab.is_some() => None,
+                    _ if self.show_log || self.plugins.tab.is_some() => None,
                     Mode::Model => self
                         .info
                         .is_some()
@@ -4367,6 +4389,7 @@ impl eframe::App for App {
                         bottom: 0,
                     }))
                     .show(ui, |ui| match self.mode {
+                        _ if self.show_log => self.console_panel(ui),
                         _ if self.plugins.tab.is_some() => self.plugin_tab_panel(ui),
                         Mode::Model => self.model_panel(ui),
                         Mode::Optimize => self.optimize_panel(ui),

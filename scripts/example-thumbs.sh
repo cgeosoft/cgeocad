@@ -6,7 +6,9 @@
 # example through MCP. The window of the user is not touched.
 # Needs Xephyr, ImageMagick, OpenSCAD and mesa-vulkan-drivers.
 #
-# Usage: scripts/example-thumbs.sh
+# Usage: scripts/example-thumbs.sh [MODEL...]
+# MODEL is a path below examples/, for example storage-room/rack.scad.
+# Without a MODEL, the script makes the thumbnails of all menu models.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -24,6 +26,21 @@ thumbs=$XDG_CONFIG_HOME/cgeocad/thumbs
 mkdir -p "$models" "$XDG_CONFIG_HOME/cgeocad" "$thumbs" "$out"
 cp -r examples/. "$models/"
 touch "$XDG_CONFIG_HOME/cgeocad/tour_seen"
+# A model that uses the library of a builtin plugin gets the plugin in the
+# .yml of its copy, as after a click on Include. The files of examples/ do
+# not change.
+plugins=$("$bin" plugin list | sed -n 's/^\([a-z0-9-]*\) (.*): \([0-9.]*\) (builtin)$/\1 \2/p')
+for scad in "$models"/*/*.scad; do
+    lines=
+    while read -r id version; do
+        if grep -q "use <cgeocad/$id.scad>" "$scad"; then
+            lines+="  $id: $version"$'\n'
+        fi
+    done <<< "$plugins"
+    if [ -n "$lines" ]; then
+        printf 'plugins:\n%s' "$lines" >> "${scad%.scad}.yml"
+    fi
+done
 
 xephyr=
 app=
@@ -52,9 +69,13 @@ mcp() {
         | "$bin" mcp >/dev/null
 }
 
-# The example files of the File menu, from src/examples.rs.
-files=$(sed -n '/^pub const MENU/,/^];/p' src/examples.rs | grep -o '"[a-z0-9-]*\.scad"' | tr -d '"')
-for f in $files; do
+# The example models of the File menu, from src/examples.rs.
+files=("$@")
+if [ ${#files[@]} -eq 0 ]; then
+    mapfile -t files < <(sed -n '/^pub const PROJECTS/,/^];/p' src/examples.rs \
+        | grep -o '"[a-z0-9-]*/[a-z0-9-]*\.scad"' | tr -d '"')
+fi
+for f in "${files[@]}"; do
     before=$(ls "$thumbs")
     mcp open_model "{\"path\":\"$models/$f\",\"wait\":true}"
     # The thumbnail comes after the part search. Wait for a new file.
@@ -69,6 +90,7 @@ for f in $files; do
         exit 1
     fi
     sleep 0.5
-    convert "$thumbs/$new" -resize "${size}x${size}" -strip "PNG32:$out/${f%.scad}.png"
-    echo "${f%.scad}.png"
+    name=$(basename "$f" .scad).png
+    convert "$thumbs/$new" -resize "${size}x${size}" -strip "PNG32:$out/$name"
+    echo "$name"
 done

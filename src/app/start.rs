@@ -257,10 +257,12 @@ impl App {
             ui.add_space(10.0);
             // The card keeps its height when the tab changes.
             let rows = self.recent.len().clamp(1, RECENT_MAX) as f32;
-            let examples = examples::MENU.len().div_ceil(2) as f32;
+            let examples: f32 = examples::PROJECTS
+                .iter()
+                .map(|p| HEADER_ROW + p.models.len().div_ceil(2) as f32 * EXAMPLE_ROW)
+                .sum();
             ui.set_min_height(
-                ui.cursor().top() - ui.max_rect().top()
-                    + (rows * RECENT_ROW).max(examples * EXAMPLE_ROW),
+                ui.cursor().top() - ui.max_rect().top() + (rows * RECENT_ROW).max(examples),
             );
             match tab {
                 StartTab::Recent if self.recent.is_empty() => {
@@ -279,20 +281,23 @@ impl App {
                 }
                 StartTab::Examples => {
                     let w = (ui.available_width() - 4.0) / 2.0;
-                    for pair in examples::MENU.chunks(2) {
-                        ui.horizontal(|ui| {
-                            ui.spacing_mut().item_spacing.x = 4.0;
-                            for (label, file) in pair {
-                                let path = examples::path(file);
-                                let card = path.as_deref().map(|p| {
-                                    self.start_cache.card(ui.ctx(), p, examples::thumb(file))
-                                });
-                                let texture = card.as_ref().and_then(|c| c.texture);
-                                if example_row(ui, label, w, texture) {
-                                    example = Some(*file);
+                    for project in &examples::PROJECTS {
+                        ui::menu_header(ui, project.title);
+                        for pair in project.models.chunks(2) {
+                            ui.horizontal(|ui| {
+                                ui.spacing_mut().item_spacing.x = 4.0;
+                                for (label, file) in pair {
+                                    let path = examples::path(file);
+                                    let card = path.as_deref().map(|p| {
+                                        self.start_cache.card(ui.ctx(), p, examples::thumb(file))
+                                    });
+                                    let texture = card.as_ref().and_then(|c| c.texture);
+                                    if example_row(ui, label, w, texture) {
+                                        example = Some(*file);
+                                    }
                                 }
-                            }
-                        });
+                            });
+                        }
                     }
                 }
             }
@@ -313,9 +318,10 @@ pub(super) enum StartTab {
     Examples,
 }
 
-/// Row heights of the two tabs.
+/// Row heights of the two tabs, and of the title of an example project.
 const RECENT_ROW: f32 = 56.0;
 const EXAMPLE_ROW: f32 = 48.0;
+const HEADER_ROW: f32 = 26.0;
 
 /// The thumbnail of a model in a square at the left of `row`, or an empty
 /// square when the model has none yet. Returns the right edge of the square.

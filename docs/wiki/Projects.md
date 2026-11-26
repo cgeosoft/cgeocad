@@ -14,9 +14,19 @@ A project puts many objects into one room. For example: a steel rack, a drawer c
 
 The project is one file that ends in `.cgeocad`, in the folder of its models. The [Project file](Project-file) page tells the format.
 
-## Try the example
+## Try the examples
 
-The folder `examples/projects/storage-room` of the source has an example project. Open a terminal in that folder:
+CgeoCAD has three example projects. Each project is a folder with a `.cgeocad` file and its models:
+
+| Project | Objects |
+|---|---|
+| Desk (`desk/desk.cgeocad`) | A desk top with a phone dock, a vase, a tray, a pencil tray, two boxes and a badge |
+| Workbench (`workbench/workbench.cgeocad`) | A bench top with a bracket, a gear, a knob, a box with a reference screw and a cube with an open face |
+| Storage room (`storage-room/storage-room.cgeocad`) | A steel rack, a drawer cabinet, a crate, a knob from an STL file and a wall shelf |
+
+**File > Examples** shows the models of each project. When you open an example, CgeoCAD writes the three project folders to the `examples` folder of the [settings folder](OpenSCAD-engine-and-files). The folder `examples/` of the source has the same projects.
+
+Open a terminal in the folder `storage-room`:
 
 ```bash
 cgeocad project check storage-room.cgeocad

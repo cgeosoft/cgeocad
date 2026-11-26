@@ -4,8 +4,6 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE)
 ![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-555.svg)
 
-CgeoCAD was CoCAD before version 0.9. The repository was `cgeosoft/cocad`.
-
 A fast desktop viewer for OpenSCAD models. Open a `.scad` file, change its Customizer parameters with sliders, and see the model update. Prepare the parts for your 3D printer, check the print layers, export STL, 3MF or STEP, and render a photo of the part.
 
 ![CgeoCAD](assets/preview.png)
@@ -58,7 +56,7 @@ Usage analytics and error reports are optional. Each stays off until you accept 
 Requirements: Rust (stable, 1.97 or later), an OpenSCAD development snapshot and a graphics driver with Vulkan (Linux, Windows), Metal (macOS) or DirectX 12 (Windows).
 
 ```bash
-cargo run --release -- examples/demo-box.scad
+cargo run --release -- examples/desk/demo-box.scad
 ```
 
 For the system packages, the scripts, CI and the source layout, see [Build from source](https://github.com/cgeosoft/cgeocad/wiki/Build-from-source).

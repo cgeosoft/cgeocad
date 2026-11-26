@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://cad.cgeosoft.com/schema/project-1.json
+# Example project: test parts on a workbench. A bracket, a gear, a knob, a
+# box with a reference screw and a cube with an open face.
+cgeocad_project: 1
+title: Workbench
+length_unit: mm
+
+materials:
+  wood: { color: "#c8a165", roughness: 0.8, metal: 0 }
+  pla-blue: { color: "#4e8fd6", roughness: 0.4, metal: 0 }
+  pla-orange: { color: "#f28e2b", roughness: 0.4, metal: 0 }
+  pla-black: { color: "#3a3a3a", roughness: 0.4, metal: 0 }
+  pla-teal: { color: "#3fb0a8", roughness: 0.4, metal: 0 }
+  pla-red: { color: "#e15759", roughness: 0.4, metal: 0 }
+
+objects:
+  # The bench top. Its top face is at z = 0.
+  - id: top
+    name: Bench top
+    type: box
+    size: [300, 100, 20]
+    material: wood
+    place: { at: [-20, -30, -20] }
+  - id: bracket
+    name: Bracket
+    type: scad
+    file: bracket.scad
+    material: pla-blue
+    place: { at: [0, 0, 0] }
+  - id: gear
+    name: Gear
+    type: scad
+    file: gear.scad
+    material: pla-orange
+    place: { at: [90, 15, 0] }
+  - id: knob
+    name: Knob
+    type: scad
+    file: knob.scad
+    material: pla-black
+    place: { at: [150, 15, 0] }
+  # The screw has the % mark: it is a reference part.
+  - id: reference
+    name: Reference part
+    type: scad
+    file: reference-part.scad
+    material: pla-teal
+    place: { at: [190, 5, 0] }
+  # One face is missing: the checks give the open-edge warning.
+  - id: open_mesh
+    name: Open mesh
+    type: scad
+    file: open-mesh.scad
+    material: pla-red
+    place: { at: [235, 5, 0] }
+
+scenes:
+  - id: bench
+    show: [top, bracket, gear, knob, reference, open_mesh]
+
+views:
+  - { name: Front, yaw: -1.571, pitch: 0, fit: true }
+  - { name: Top, yaw: -1.571, pitch: 1.571, fit: true }

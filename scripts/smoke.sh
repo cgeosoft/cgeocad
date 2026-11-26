@@ -7,8 +7,9 @@
 #   --no-openscad   Only the commands without OpenSCAD: version, params, gpu-test
 #   --gpu-out FILE  Where gpu-test writes its picture (default: a temporary file)
 # Steps: version; params, export (STL, 3MF), slice and parts-list of two
-# examples; gpu-test. gpu-test without a graphics adapter gives "not tested"
-# and does not fail the smoke test.
+# examples; project check of the example projects and the GLB export of one;
+# gpu-test. gpu-test without a graphics adapter gives "not tested" and does
+# not fail the smoke test.
 set -uo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
@@ -21,7 +22,7 @@ while [ $# -gt 0 ]; do
         --bin) bin=${2:?--bin needs a path}; shift 2 ;;
         --no-openscad) openscad=0; shift ;;
         --gpu-out) gpu_out=${2:?--gpu-out needs a file}; shift 2 ;;
-        -h|--help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "unknown argument $1" >&2; exit 1 ;;
     esac
 done
@@ -64,14 +65,22 @@ file_step() {
 }
 
 step "version" "$bin" --version
-for m in bracket marked-parts; do
-    step "params $m" "$bin" params "examples/$m.scad"
+for f in workbench/bracket storage-room/wall-shelf; do
+    m=$(basename "$f")
+    step "params $m" "$bin" params "examples/$f.scad"
     [ $openscad = 1 ] || continue
-    file_step "export $m.stl" "$out/$m.stl" "$bin" export "examples/$m.scad" -o "$out/$m.stl"
-    file_step "export $m.3mf" "$out/$m.3mf" "$bin" export "examples/$m.scad" -o "$out/$m.3mf"
-    step "slice $m" "$bin" slice "examples/$m.scad"
-    step "parts-list $m" "$bin" parts-list "examples/$m.scad"
+    file_step "export $m.stl" "$out/$m.stl" "$bin" export "examples/$f.scad" -o "$out/$m.stl"
+    file_step "export $m.3mf" "$out/$m.3mf" "$bin" export "examples/$f.scad" -o "$out/$m.3mf"
+    step "slice $m" "$bin" slice "examples/$f.scad"
+    step "parts-list $m" "$bin" parts-list "examples/$f.scad"
 done
+for p in desk workbench storage-room; do
+    step "project check $p" "$bin" project check "examples/$p/$p.cgeocad"
+done
+if [ $openscad = 1 ]; then
+    file_step "export workbench.glb" "$out/workbench.glb" \
+        "$bin" export examples/workbench/workbench.cgeocad -o "$out/workbench.glb"
+fi
 
 "$bin" gpu-test -o "$gpu_out" >"$out/log" 2>&1
 code=$?

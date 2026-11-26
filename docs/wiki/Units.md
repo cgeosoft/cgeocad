@@ -4,7 +4,7 @@ A unit is a part of a model that you can click and change, for example the shelf
 
 ## Change a unit
 
-1. Open a model with units, for example **Marked parts** (**File > Examples**).
+1. Open a model with units, for example **Wall shelf** (**File > Examples**).
 2. Click a part of the unit in the 3D view, or a row in the [Parts list](Parts-list).
 3. The **Unit** card opens in the **Model** tab, with the values of the unit.
 4. Change a value. A number has a slider, a choice has a list, and a switch is on or off.

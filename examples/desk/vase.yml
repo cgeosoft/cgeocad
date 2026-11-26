@@ -6,7 +6,7 @@ description: >-
   many sloped faces.
 author: cgeosoft
 license: MIT
-url: https://github.com/cgeosoft/cgeocad/blob/main/examples/vase.scad
+url: https://github.com/cgeosoft/cgeocad/blob/main/examples/desk/vase.scad
 
 sets:
   Twisted vase:

@@ -24,7 +24,7 @@ What 0.7.0 does not do, or does in a different way:
 - While the Check card is open, the 3D view shows the faces of the problems in one color. The faces that a fix changed have no color.
 - `export_model` has `plate` as its only print option. The other print values go through `set_optimize`.
 - The closed state of the cards is stored for all models in `config` (`closed_cards`). The closed parameter groups are stored per model in `models.json`.
-- The examples have one showcase model for the fixes, the orientation and the split (`examples/desk-dock.scad`), and `examples/reference-part.scad` for the `%` mark. There is no separate test model for each fix.
+- The examples have one showcase model for the fixes, the orientation and the split (`examples/desk/desk-dock.scad`), and `examples/workbench/reference-part.scad` for the `%` mark. There is no separate test model for each fix.
 
 ## Goal
 

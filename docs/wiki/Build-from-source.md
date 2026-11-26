@@ -29,7 +29,7 @@ sudo apt install libgtk-3-dev libxkbcommon-dev libvulkan1 mesa-vulkan-drivers
 ## Build and run
 
 ```bash
-cargo run --release -- examples/demo-box.scad
+cargo run --release -- examples/desk/demo-box.scad
 ```
 
 On Linux, the scripts build and package:
@@ -65,23 +65,32 @@ The code of CgeoCAD is open source under the MIT License. The test suite is priv
 
 - `cargo test --workspace` runs no tests without the suite.
 - `scripts/suite.sh` runs the suite when you have access. Without access it prints "The test suite is private" and ends with exit code 2.
-- `scripts/smoke.sh` is public. It runs `--version`, and `params`, `export`, `slice` and `parts-list` of two examples, and `cgeocad gpu-test`. It does not compare values. `--no-openscad` runs only the commands that need no OpenSCAD.
+- `scripts/smoke.sh` is public. It runs `--version`, `params`, `export`, `slice` and `parts-list` of two examples, `project check` of the three example projects, the GLB export of one project, and `cgeocad gpu-test`. It does not compare values. `--no-openscad` runs only the commands that need no OpenSCAD.
 
-## Example models
+## Example projects
+
+Each folder of `examples/` is a [project](Projects): a `.cgeocad` file and its models. **File > Examples** shows the models of each project.
 
 | Model | What it shows |
 |---|---|
+| **`desk/`** | **Printed parts on a desk top** |
 | `demo-box.scad` | Every Customizer widget type, text, hull |
+| `desk-dock.scad` | The showcase of the Optimize tab: a part too large for the bed, horizontal holes, counterbores with holes above, blind holes, a thin foot, three same parts in a tilted rotation, `%` reference parts |
+| `honeycomb-tray.scad` | Many holes per layer, thin webs, `include <lib/hex.scad>` |
+| `lid-box.scad` | A `part` list with names and colors in `lid-box.yml`: a box, a lid and a knob that touch |
+| `multicolor-badge.scad` | SVG inlays, one part for each color in touching solids |
+| `part-selector.scad` | A `part` selector list: each value builds on its own, and the parts get the labels as names |
+| `vase.scad` | linear_extrude with twist and scale, sloped walls, 450 layers |
+| **`workbench/`** | **Test parts on a bench top** |
+| `bracket.scad` | Holes, slots, a gusset, overhangs |
 | `gear.scad` | Involute teeth from polygon math, many facets |
 | `knob.scad` | rotate_extrude, ribs, D-shaft bore, text |
-| `vase.scad` | linear_extrude with twist and scale, sloped walls, 450 layers |
-| `bracket.scad` | Holes, slots, a gusset, overhangs |
-| `honeycomb-tray.scad` | Many holes per layer, thin webs, `include <lib/hex.scad>` |
-| `multicolor-badge.scad` | SVG inlays, one part for each color in touching solids |
-| `desk-dock.scad` | The showcase of the Optimize tab: a part too large for the bed, horizontal holes, counterbores with holes above, blind holes, a thin foot, three same parts in a tilted rotation, `%` reference parts |
-| `reference-part.scad` | A `%` reference part that is not printed or exported |
-| `part-selector.scad` | A `part` selector list: each value builds on its own, and the parts get the labels as names |
 | `open-mesh.scad` | Open mesh: open-edge warning, STEP as an open shell |
+| `reference-part.scad` | A `%` reference part that is not printed or exported |
+| **`storage-room/`** | **Furniture with plugins, a box and a mesh** |
+| `cabinet.scad` | A drawer cabinet of the cabinet plugin |
+| `rack.scad` | A slotted angle rack of the slotted angle plugin |
+| `wall-shelf.scad` | Marks of the [CgeoCAD library](Library): parts, sheets, hardware, a unit, an opening, a warning and a note |
 
 ## Source layout
 
@@ -112,7 +121,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/assembly.rs` | Parts of the 3D view: shells, named parts, part palette, moved mesh for the photo |
 | `src/csg_split.rs` | Module split: parses the CSG tree, finds the module calls and renders each one |
 | `src/ui.rs` | Dark and light palettes and widgets |
-| `src/examples.rs` | Example models in the File menu |
+| `src/examples.rs` | Example projects in the File menu and on the start page |
 | `src/update.rs` | Update check of the window: the check every hour, the dismissed version |
 | `src/part_param.rs` | Builds each value of a part list |
 | `src/export.rs` | Writes the exports to files |
@@ -134,7 +143,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `integrations/store/` | `cgeocad-store`: the settings folder: settings file, `models.json`, recent models, thumbnails (`thumbs/`), last parameter sets. Reads and writes `<model>.yml` |
 | `integrations/http/` | `cgeocad-http`: HTTP client, release list of GitHub, optional analytics and error reports (PostHog, `telemetry.rs`, `telemetry/consent.rs`, `telemetry/report.rs`) |
 | `suite/` | The private test suite (git submodule, its own Cargo workspace). Empty in a public clone |
-| `examples/` | Test models. The binary embeds the models that render. |
+| `examples/` | The example projects: a folder with a `.cgeocad` file and its models for each. The binary embeds all their files. |
 | `scripts/` | Build and packaging scripts |
 | `packaging/` | Desktop entry, icon, MIME type for the `.deb` |
 | `assets/tour/` | Tour screenshots, embedded in the binary |

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Makes the screenshots of the Optimize guide in assets/guide/: the desk dock
-# example (examples/desk-dock.scad) before and after the print preparation.
+# example (examples/desk/desk-dock.scad) before and after the print preparation.
 # Runs the app on a private display with private settings, and drives it
 # through MCP and xdotool. The window of the user is not touched.
 # Needs Xephyr, xdotool, ImageMagick, openscad-nightly and mesa-vulkan-drivers.
@@ -20,7 +20,7 @@ work=$(mktemp -d)
 export XDG_CONFIG_HOME=$work/config XDG_DATA_HOME=$work/data
 mkdir -p "$XDG_CONFIG_HOME/cgeocad" "$work/models" "$out"
 # The model and its definition file: the title, the description and the sets.
-cp examples/desk-dock.scad examples/desk-dock.yml "$work/models/"
+cp examples/desk/desk-dock.scad examples/desk/desk-dock.yml "$work/models/"
 touch "$XDG_CONFIG_HOME/cgeocad/tour_seen"
 echo 'theme = dark' > "$XDG_CONFIG_HOME/cgeocad/config"
 
@@ -76,7 +76,7 @@ mcp set_optimize '{"fixes":{"teardrops":true,"hole_size":true,"bridges":true,"ch
 shot app-3-fixes 4
 # The info window of a fix: the info button after "Teardrop holes", then the
 # Right key to the last fix, Mouse ears. The pointer goes off the buttons.
-xdotool mousemove 1220 505 sleep 0.5 click 1
+xdotool mousemove 1172 457 sleep 0.5 click 1
 for _ in 1 2 3 4 5; do xdotool key Right sleep 0.3; done
 xdotool mousemove 700 17
 shot app-9-fix-info 2
@@ -100,7 +100,7 @@ mcp set_view '{"view":"top","fit":true}' >/dev/null
 # Open the export menu: the arrow
 # is the narrow button at the right of Export 3MF. Then move the pointer off
 # the buttons, so that no tooltip shows. Escape closes the menu.
-xdotool mousemove $((width - 39)) $((height - 60)) sleep 0.5 click 1
+xdotool mousemove $((width - 87)) $((height - 60)) sleep 0.5 click 1
 xdotool mousemove 700 17
 shot app-7-small-bed 2
 xdotool key Escape

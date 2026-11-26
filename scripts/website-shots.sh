@@ -35,7 +35,9 @@ work=$(mktemp -d)
 models=$work/models
 export XDG_CONFIG_HOME=$work/config XDG_DATA_HOME=$work/data
 mkdir -p "$models" "$XDG_CONFIG_HOME/cgeocad" "$out"
-cp examples/*.scad examples/*.yml "$models/"
+# The models of all example projects in one folder.
+cp examples/*/*.scad examples/*/*.yml "$models/"
+cp -r examples/desk/lib "$models/"
 touch "$XDG_CONFIG_HOME/cgeocad/tour_seen"
 for m in desk-dock gear knob vase honeycomb-tray demo-box; do
     echo "$models/$m.scad"
@@ -147,13 +149,13 @@ if want fixes fixinfo; then
     dock
     sleep 4
     if want fixinfo; then
-        xdotool mousemove 1398 769 sleep 0.5 click 1
+        xdotool mousemove 1350 721 sleep 0.5 click 1
         park
         shot screen-fixinfo 2
         xdotool key Escape
     fi
     if want fixes; then
-        xdotool mousemove 1440 600 click 5 click 5 click 5
+        xdotool mousemove 1392 600 click 5 click 5 click 5
         park
         shot screen-fixes 2
     fi
@@ -180,7 +182,7 @@ if want export; then
     start --optimize "$models/lid-box.scad"
     mcp set_view '{"view":"iso","fit":true}' >/dev/null
     sleep 3
-    xdotool mousemove $((width - 39)) $((height - 60)) sleep 0.5 click 1
+    xdotool mousemove $((width - 87)) $((height - 60)) sleep 0.5 click 1
     park
     shot screen-export 2
     xdotool key Escape

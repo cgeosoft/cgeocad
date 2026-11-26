@@ -6,7 +6,7 @@ description: >-
   sets the part names, the colors and the filament order.
 author: cgeosoft
 license: MIT
-url: https://github.com/cgeosoft/cgeocad/blob/main/examples/multicolor-badge.scad
+url: https://github.com/cgeosoft/cgeocad/blob/main/examples/desk/multicolor-badge.scad
 multicolor: true
 
 parts:

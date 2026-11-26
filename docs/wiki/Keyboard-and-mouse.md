@@ -17,7 +17,7 @@
 
 ## Keys
 
-The keys do nothing while a text field has the focus. Point to a tab name to see its key.
+The keys do nothing while a text field has the focus. Point to a tab icon in the strip at the right edge to see the name of the tab and its key.
 
 | Key | Action |
 |---|---|
@@ -39,10 +39,15 @@ The keys do nothing while a text field has the focus. Point to a tab name to see
 | Ctrl+O | Open a file |
 | Ctrl+, | Settings |
 | Ctrl+Q | Quit |
+| F11 | Full screen, on or off |
 | Alt+F | Open the File menu |
 | Alt+M | Open the Model menu |
 | Alt+V | Open the View menu |
 | Alt+H | Open the Help menu |
+
+## Keys of the desktop
+
+The window uses the window keys of your desktop. On GNOME, `Super+Left` and `Super+Right` put the window on the left or the right half of the screen. `Super+Up` makes the window full size, and `Super+Down` makes it small again. The window is at least 900 × 600 pixels, so half of the screen must be at least 900 pixels wide.
 
 ## Keys in the welcome tour
 
@@ -58,5 +63,5 @@ The keys do nothing while a text field has the focus. Point to a tab name to see
 |---|---|
 | **File** | Open…, Examples, Recent models, Clear list, Settings, Quit |
 | **Model** | Build now, Auto build, Export STL (binary), Export 3MF, Export STEP (AP214, faceted). For a model with named parts, also the multicolor 3MF exports. |
-| **View** | Model, Optimize, Render, Fit, Iso, Top, Front, Right, Wireframe, Grid, Shadow, Explode, OpenSCAD console |
+| **View** | Model, Optimize, Render, Fit, Iso, Top, Front, Right, Wireframe, Grid, Shadow, Explode, OpenSCAD console, Full screen |
 | **Help** | Welcome tour, GitHub page, About and shortcuts |

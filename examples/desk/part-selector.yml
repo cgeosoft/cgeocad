@@ -7,7 +7,7 @@ description: >-
   and colors from part-selector.yml.
 author: cgeosoft
 license: MIT
-url: https://github.com/cgeosoft/cgeocad/blob/main/examples/part-selector.scad
+url: https://github.com/cgeosoft/cgeocad/blob/main/examples/desk/part-selector.scad
 
 parts:
   - id: box

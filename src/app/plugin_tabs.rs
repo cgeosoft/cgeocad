@@ -62,17 +62,28 @@ pub(crate) struct PluginPanels {
     pub log: Vec<String>,
 }
 
-/// The tabs of the included plugins, in the order of the registry: plugin id, tab id and title. They come
-/// after the tabs of the `Mode` enum.
-pub(crate) fn plugin_tabs(host: &PluginHost) -> Vec<(String, String, String)> {
+/// A tab of an included plugin.
+pub(crate) struct PluginTab {
+    pub plugin: String,
+    pub id: String,
+    pub title: String,
+    /// The icon name of the manifest. Can be empty.
+    pub icon: String,
+}
+
+/// The tabs of the included plugins, in the order of the registry. They come after the tabs of the
+/// `Mode` enum.
+pub(crate) fn plugin_tabs(host: &PluginHost) -> Vec<PluginTab> {
     host.active()
         .iter()
         .filter_map(|id| host.registry().get(id))
         .flat_map(|p| {
-            p.manifest
-                .tabs
-                .iter()
-                .map(|t| (p.id().to_string(), t.id.clone(), t.title.clone()))
+            p.manifest.tabs.iter().map(|t| PluginTab {
+                plugin: p.id().to_string(),
+                id: t.id.clone(),
+                title: t.title.clone(),
+                icon: t.icon.clone(),
+            })
         })
         .collect()
 }

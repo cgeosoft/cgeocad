@@ -28,7 +28,7 @@ OUT = ROOT / "extras/website/public/assets"
 MODELS = {
     "vase": {
         "title": "Twisted vase",
-        "file": "examples/vase.scad",
+        "file": "examples/desk/vase.scad",
         "groups": [
             ("Shape", [
                 {"name": "sides", "label": "Sides", "type": "slider", "values": [3, 5, 7], "hint": "[3:1:16]"},
@@ -39,7 +39,7 @@ MODELS = {
     },
     "gear": {
         "title": "Spur gear",
-        "file": "examples/gear.scad",
+        "file": "examples/workbench/gear.scad",
         "groups": [
             ("Gear", [
                 {"name": "teeth", "label": "Teeth", "type": "slider", "values": [12, 16, 20, 24, 32, 40], "hint": "[8:1:80]"},
@@ -53,7 +53,7 @@ MODELS = {
     },
     "box": {
         "title": "Demo box",
-        "file": "examples/demo-box.scad",
+        "file": "examples/desk/demo-box.scad",
         "groups": [
             ("Size", [
                 {"name": "width", "label": "Width", "type": "slider", "values": [40, 60, 90], "hint": "[20:150]"},

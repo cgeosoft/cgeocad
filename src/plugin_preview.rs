@@ -255,7 +255,10 @@ impl Preview {
             merged.rows.len(),
             merged.findings.len()
         )));
-        let tabs: Vec<String> = plugin_tabs(&self.host).into_iter().map(|t| t.2).collect();
+        let tabs: Vec<String> = plugin_tabs(&self.host)
+            .into_iter()
+            .map(|t| t.title)
+            .collect();
         ui.label(ui::dim(format!("Plugin tabs: {}", tabs.join(", "))));
         if ui.button("Pick the first fact").clicked()
             && let Some(f) = self.host.input().facts.first().map(|f| f.id)

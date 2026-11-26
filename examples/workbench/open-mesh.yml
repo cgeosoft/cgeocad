@@ -6,7 +6,7 @@ description: >-
   STEP export of an open shell.
 author: cgeosoft
 license: MIT
-url: https://github.com/cgeosoft/cgeocad/blob/main/examples/open-mesh.scad
+url: https://github.com/cgeosoft/cgeocad/blob/main/examples/workbench/open-mesh.scad
 
 sets:
   Missing face:

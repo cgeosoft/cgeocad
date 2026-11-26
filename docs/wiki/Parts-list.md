@@ -2,7 +2,7 @@
 
 A model can name its parts with the [CgeoCAD library](Library). CgeoCAD then makes a parts list: what to buy, what to cut, what to print and what you have. Equal parts are on one row with their number.
 
-The example **Marked parts** (**File > Examples**) is a wall shelf with brackets, a board, screws, a bolt and a box. Open it to try the parts list.
+The example **Wall shelf** (**File > Examples**) is a wall shelf with brackets, a board, screws, a bolt and a box. Open it to try the parts list.
 
 ## The Parts list card
 

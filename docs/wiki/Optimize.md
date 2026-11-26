@@ -10,7 +10,7 @@ For a full example with pictures of each change, see [Prepare a model for printi
 
 ## Open the tab
 
-Click **Optimize** on the right, or press `O`. Press `O` again to go back to the **Model** tab. Point to the tab name to see its key.
+Click the **Optimize** icon (a print nozzle) in the tab strip at the right edge, or press `O`. Press `O` again to go back to the **Model** tab. Point to the icon to see the name of the tab and its key.
 
 When you open the tab, CgeoCAD prepares the plate. The **Plate** card shows "Preparing the plate…" and the time. For the print fixes and the splits, CgeoCAD runs OpenSCAD in the background, so this can take some seconds. CgeoCAD keeps the results of these slow steps. When you change one value, CgeoCAD makes again only the parts that the change touches. The bar at the bottom of the tab shows the time of the last run, for example "prepared in 240 ms".
 

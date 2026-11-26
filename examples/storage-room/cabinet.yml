@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://cad.cgeosoft.com/schema/model-1.json
+cgeocad: 1
+title: Drawer cabinet
+description: >-
+  A wood cabinet with drawers on roller slides. It uses the cabinet plugin:
+  click Include in the notice to build it.
+author: cgeosoft
+license: MIT
+url: https://github.com/cgeosoft/cgeocad/blob/main/examples/storage-room/cabinet.scad
+
+sets:
+  Three drawers:
+    description: The default cabinet.
+  Tall chest:
+    description: A tall cabinet with six drawers.
+    values:
+      height: 1000
+      drawers: 6
+  Wide drawers:
+    description: A wide, low cabinet with two drawers.
+    values:
+      width: 900
+      height: 400
+      drawers: 2

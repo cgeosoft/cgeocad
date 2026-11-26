@@ -28,6 +28,7 @@ default = false
 [[tabs]]
 id = "prices"
 title = "Prices"
+icon = "tag"
 
 [[documents]]
 id = "shopping-list"

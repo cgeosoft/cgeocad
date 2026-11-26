@@ -20,7 +20,9 @@ work=$(mktemp -d)
 models=$work/models
 export XDG_CONFIG_HOME=$work/config XDG_DATA_HOME=$work/data
 mkdir -p "$models" "$XDG_CONFIG_HOME/cgeocad" "$out"
-cp examples/*.scad examples/*.yml "$models/"
+# The models of all example projects in one folder.
+cp examples/*/*.scad examples/*/*.yml "$models/"
+cp -r examples/desk/lib "$models/"
 # The tour must not cover the app in its own screenshots.
 touch "$XDG_CONFIG_HOME/cgeocad/tour_seen"
 echo 'theme = dark' > "$XDG_CONFIG_HOME/cgeocad/config"
@@ -112,13 +114,14 @@ shot 3-sets
 quit
 
 # Export: Export 3MF at the bottom of the Optimize tab, with the menu of
-# the arrow open. The arrow is the narrow button at the right of Export 3MF.
+# the arrow open. The arrow is the narrow button at the right of Export 3MF,
+# at the left of the tab strip (48 pixels).
 start --optimize "$models/lid-box.scad"
 mcp set_view '{"view":"iso","fit":true}'
 sleep 3
 xdotool mousemove 565 360 click 4 click 4 click 4
 sleep 1
-xdotool mousemove $((width - 39)) $((height - 60)) sleep 0.5 click 1
+xdotool mousemove $((width - 87)) $((height - 60)) sleep 0.5 click 1
 # Move the pointer off the buttons, so that no tooltip shows. The menu stays
 # open. Then put it back in the middle for the next shots.
 xdotool mousemove 600 17
@@ -135,7 +138,7 @@ quit
 
 # A model with marks: a click on the shelf board selects it, shows the Unit
 # card and marks its row in the Parts list.
-start "$models/marked-parts.scad"
+start "$models/wall-shelf.scad"
 sleep 2
 mcp set_view '{"part_colors":true,"view":"iso","fit":true}'
 sleep 1
@@ -185,11 +188,12 @@ YML
 start "$models/storage-rack.scad"
 sleep 6
 mcp set_view '{"view":"iso","fit":true}'
-# The plugin tabs are in the second row of the tab strip: Beams, then Prices.
-xdotool mousemove 880 110 sleep 1 mousemove 884 117 sleep 1 mousedown 1 sleep 0.2 mouseup 1
+# The plugin tabs are icons in the tab strip at the right edge, below the
+# tabs of the app: Beams, then Prices.
+xdotool mousemove $((width - 24)) 190 sleep 1 mousemove $((width - 24)) 195 sleep 1 mousedown 1 sleep 0.2 mouseup 1
 xdotool mousemove 600 680
 shot 12-beams 2
-xdotool mousemove 1030 110 sleep 1 mousemove 1036 117 sleep 1 mousedown 1 sleep 0.2 mouseup 1
+xdotool mousemove $((width - 24)) 232 sleep 1 mousemove $((width - 24)) 237 sleep 1 mousedown 1 sleep 0.2 mouseup 1
 xdotool mousemove 600 680
 shot 13-prices 2
 quit

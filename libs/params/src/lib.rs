@@ -3,6 +3,7 @@
 //! parameter sets. No I/O: the readers take text.
 
 pub mod definition;
+pub mod flow;
 pub mod multicolor;
 pub mod params;
 pub mod part_param;

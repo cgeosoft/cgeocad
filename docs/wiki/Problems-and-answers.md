@@ -25,7 +25,7 @@ Make sure that **Extra arguments** in **File > Settings > OpenSCAD** has no `--b
 You can also turn off **Auto build** in the **Model** tab. Then the model builds only when you click **Build** or press `F5`.
 
 **The model shows an error.**
-Click **Console** in the status bar, or use **View > OpenSCAD console**. The console shows the messages of OpenSCAD.
+Click the error in the status bar, click the **OpenSCAD console** icon at the bottom of the tab strip, or use **View > OpenSCAD console**. The console shows the messages of OpenSCAD.
 
 **A model shows an error, but it is a 2D drawing.**
 CgeoCAD needs a 3D shape. A model that contains only 2D shapes, or no shape, gives an error.

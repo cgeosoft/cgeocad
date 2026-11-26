@@ -14,6 +14,7 @@ use cgeocad_session::plugins::{self as sp, ShapeMeshes};
 use cgeocad_session::prices::ModelStore;
 use eframe::egui;
 use serde_json::json;
+use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::time::Instant;
 
@@ -36,6 +37,9 @@ pub(super) struct Plugins {
     pub dismissed: Vec<String>,
     /// The fact of the part that the last `pick` sent.
     picked: Option<u32>,
+    /// For each plugin that the model uses: its name and the names of the
+    /// values that go into its modules. The parameter groups show the name.
+    pub feeds: Vec<(String, BTreeSet<String>)>,
 }
 
 impl Default for Plugins {
@@ -52,15 +56,17 @@ impl Default for Plugins {
             notices: Vec::new(),
             dismissed: Vec::new(),
             picked: None,
+            feeds: Vec::new(),
         }
     }
 }
 
-/// One tab of the tab strip: a tab of `Mode` or a plugin tab.
+/// One tab of the tab strip: a tab of `Mode`, a plugin tab or the console.
 #[derive(Clone, Copy, PartialEq)]
 enum Tab {
     Mode(super::Mode),
     Plugin(usize),
+    Console,
 }
 
 impl App {
@@ -87,6 +93,7 @@ impl App {
         }
         let source = std::fs::read_to_string(&model).unwrap_or_default();
         p.notices = sp::notices(&source, &p.host);
+        p.feeds = plugin_feeds(&source, &p.host);
         // A tab of a plugin that the model no longer includes goes away.
         if let Some((id, _)) = &p.tab
             && !p.host.active().contains(id)
@@ -169,54 +176,108 @@ impl App {
         }
     }
 
-    /// The tab strip: the tabs of `Mode`, then the tabs of the included
-    /// plugins.
+    /// The tab strip at the right edge of the window: the tabs of `Mode`,
+    /// the tabs of the included plugins, and the console at the bottom.
+    /// The tabs show only an icon. The tooltip gives the name.
     pub(super) fn side_tabs(&mut self, ui: &mut egui::Ui) {
         let extra = plugin_tabs(&self.plugins.host);
-        let mut tabs: Vec<(Tab, &str, Option<usize>)> = super::Mode::ALL
-            .iter()
-            .map(|m| (Tab::Mode(*m), m.label(), m.key().map(|(_, at)| at)))
-            .collect();
-        tabs.extend(
-            extra
-                .iter()
-                .enumerate()
-                .map(|(i, t)| (Tab::Plugin(i), t.2.as_str(), None)),
-        );
-        let mut tab = match &self.plugins.tab {
-            Some(t) => extra
-                .iter()
-                .position(|e| e.0 == t.0 && e.1 == t.1)
-                .map_or(Tab::Mode(self.mode), Tab::Plugin),
-            None => Tab::Mode(self.mode),
-        };
-        // More than four tabs do not fit in one row: the plugin tabs get a
-        // second row.
-        let changed = if tabs.len() > 4 {
-            let rest = tabs.split_off(super::Mode::ALL.len());
-            let a = ui::tabs(ui, &mut tab, &tabs);
-            ui.add_space(4.0);
-            let b = ui
-                .push_id("plugin-tabs", |ui| ui::tabs(ui, &mut tab, &rest))
-                .inner;
-            a || b
+        let current = if self.show_log {
+            Tab::Console
         } else {
-            ui::tabs(ui, &mut tab, &tabs)
+            match &self.plugins.tab {
+                Some(t) => extra
+                    .iter()
+                    .position(|e| e.plugin == t.0 && e.id == t.1)
+                    .map_or(Tab::Mode(self.mode), Tab::Plugin),
+                None => Tab::Mode(self.mode),
+            }
         };
-        if changed {
-            match tab {
-                Tab::Mode(m) => {
-                    self.plugins.tab = None;
-                    self.set_mode(m);
-                }
-                Tab::Plugin(i) => {
-                    if self.mode != super::Mode::Model {
-                        self.set_mode(super::Mode::Model);
-                    }
-                    self.plugins.tab = extra.get(i).map(|t| (t.0.clone(), t.1.clone()));
-                }
+        let mut picked = None;
+        ui.spacing_mut().item_spacing.y = 6.0;
+        for m in super::Mode::ALL {
+            let name = match m.key() {
+                Some(k) => format!("{} ({})", m.label(), k.name()),
+                None => m.label().to_string(),
+            };
+            if ui::strip_tab(ui, m.icon(), &name, current == Tab::Mode(m)).clicked() {
+                picked = Some(Tab::Mode(m));
             }
         }
+        if !extra.is_empty() {
+            // A short line between the tabs of the app and the plugin tabs.
+            let (r, _) =
+                ui.allocate_exact_size(egui::vec2(ui.available_width(), 1.0), egui::Sense::hover());
+            ui.painter().hline(
+                r.x_range().shrink(6.0),
+                r.center().y,
+                egui::Stroke::new(1.0_f32, ui::c().line),
+            );
+        }
+        for (i, t) in extra.iter().enumerate() {
+            let icon = ui::Icon::named(&t.icon).unwrap_or_else(|| {
+                ui::Icon::Letter(
+                    t.title
+                        .chars()
+                        .next()
+                        .map_or('?', |c| c.to_ascii_uppercase()),
+                )
+            });
+            if ui::strip_tab(ui, icon, &t.title, current == Tab::Plugin(i)).clicked() {
+                picked = Some(Tab::Plugin(i));
+            }
+        }
+        ui.with_layout(egui::Layout::bottom_up(egui::Align::Center), |ui| {
+            let console = ui::strip_tab(ui, ui::Icon::Console, "OpenSCAD console", self.show_log);
+            if console.clicked() {
+                picked = Some(Tab::Console);
+            }
+        });
+        match picked {
+            Some(Tab::Mode(m)) => self.set_mode(m),
+            Some(Tab::Plugin(i)) => {
+                if self.mode != super::Mode::Model {
+                    self.set_mode(super::Mode::Model);
+                }
+                self.show_log = false;
+                self.plugins.tab = extra.get(i).map(|t| (t.plugin.clone(), t.id.clone()));
+            }
+            Some(Tab::Console) => self.show_log = true,
+            None => {}
+        }
+    }
+
+    /// The console tab: the problems of the definition and the output of
+    /// OpenSCAD.
+    pub(super) fn console_panel(&mut self, ui: &mut egui::Ui) {
+        egui::Frame::NONE
+            .inner_margin(egui::Margin::symmetric(ui::PANEL_PAD, 0))
+            .show(ui, |ui| ui::section(ui, "OpenSCAD output"));
+        ui.add_space(6.0);
+        egui::ScrollArea::vertical()
+            .stick_to_bottom(true)
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                egui::Frame::NONE
+                    .inner_margin(egui::Margin {
+                        left: ui::PANEL_PAD,
+                        right: ui::PANEL_PAD,
+                        top: 0,
+                        bottom: ui::PANEL_PAD,
+                    })
+                    .show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        // Problems of the definition come first.
+                        for n in &self.def_notes {
+                            ui.label(egui::RichText::new(format!("WARNING: {n}")).monospace());
+                        }
+                        let text = if self.log.is_empty() {
+                            "No OpenSCAD output yet."
+                        } else {
+                            &self.log
+                        };
+                        ui.label(egui::RichText::new(text).monospace().color(ui::c().dim));
+                    });
+            });
     }
 
     /// Draws the selected plugin tab.
@@ -299,4 +360,27 @@ impl App {
             ui.add_space(4.0);
         }
     }
+}
+
+/// For each plugin of the registry with SCAD modules that the source calls:
+/// the plugin name and the names of the values that go into its modules.
+pub(super) fn plugin_feeds(source: &str, host: &PluginHost) -> Vec<(String, BTreeSet<String>)> {
+    let mut plugins: Vec<(&str, &str, &str)> = Vec::new();
+    for p in host.registry().packages() {
+        let m = &p.manifest;
+        if let Some(scad) = m.scad.as_ref().filter(|s| !s.prefix.is_empty())
+            && source.contains(scad.prefix.as_str())
+            && !plugins.iter().any(|(id, _, _)| *id == m.id)
+        {
+            plugins.push((&m.id, &m.name, &scad.prefix));
+        }
+    }
+    let prefixes: Vec<&str> = plugins.iter().map(|p| p.2).collect();
+    let feeds = cgeocad_params::flow::feeds(source, &prefixes);
+    plugins
+        .into_iter()
+        .zip(feeds)
+        .filter(|(_, names)| !names.is_empty())
+        .map(|((_, name, _), names)| (name.to_string(), names))
+        .collect()
 }

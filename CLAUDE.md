@@ -13,7 +13,7 @@ CgeoCAD (cgeosoft) is a Rust desktop app for OpenSCAD models. It edits Customize
 - `src/`: the app. See the "Source layout" table in `docs/wiki/Build-from-source.md`.
 - `libs/`, `integrations/`, `app/session/`, `sys-gpu/`, `plugins/`: workspace crates. See "Layers" below.
 - `suite/`: the private test suite, a git submodule with its own Cargo workspace. A public clone has an empty folder. Fetch it with `git submodule update --init --checkout suite`. Its `CLAUDE.md` has its rules.
-- `examples/`: example models. Each menu model has a `<model>.yml` definition with its title, part names and parameter sets. The `.scad` files hold only OpenSCAD code.
+- `examples/`: example projects. Each folder is a project: `<folder>/<folder>.cgeocad` and its models. Each model is in the File menu and has a `<model>.yml` definition with its title, part names and parameter sets. The `.scad` files hold only OpenSCAD code. An example does not include a plugin in its `.yml`: the user clicks Include.
 - `scripts/`: build, package, smoke test, release gate and asset scripts. Packages go to `dist/`.
 - `packaging/`: desktop entry, icon and MIME type for the `.deb`.
 - `assets/preview.png`: the only README image.
@@ -55,7 +55,7 @@ cargo check --target aarch64-apple-darwin --no-default-features   # without the 
 7. Keep `Depends` in `scripts/package-deb.sh` in sync with new runtime libraries.
 8. The repo is public (MIT). Do not commit secrets, personal paths or host names.
 9. Git LFS stores JPG, PNG, MP4, STL and 3MF files. Keep them small.
-10. `/assets/preview.png`, `assets/tour/`, `assets/fixes/`, `assets/examples/`, `extras/website/images/` and website PNG files are plain git.
+10. `/assets/preview.png`, `assets/tour/`, `assets/fixes/`, `assets/examples/`, the STL files of `examples/`, `extras/website/images/` and website PNG files are plain git.
 11. Warn before you delete files. Push only when the owner asks.
 12. `origin` is the private main repo. `github` is the public mirror. The branch is `main`.
 13. A release bumps the minor version by default. Bump the patch only when the owner says so.

@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=https://cad.cgeosoft.com/schema/project-1.json
+# Example project: printed parts on a desk. A phone dock, a vase, a tray, a
+# pencil tray, two boxes with a lid and a badge.
+cgeocad_project: 1
+title: Desk
+length_unit: mm
+
+materials:
+  wood: { color: "#c8a165", roughness: 0.8, metal: 0 }
+  pla-orange: { color: "#f28e2b", roughness: 0.4, metal: 0 }
+  pla-purple: { color: "#7b6fd6", roughness: 0.4, metal: 0 }
+  pla-yellow: { color: "#edc948", roughness: 0.4, metal: 0 }
+  pla-teal: { color: "#3fb0a8", roughness: 0.4, metal: 0 }
+  pla-blue: { color: "#4e8fd6", roughness: 0.4, metal: 0 }
+
+objects:
+  # The desk top. Its top face is at z = 0.
+  - id: top
+    name: Desk top
+    type: box
+    size: [560, 240, 20]
+    material: wood
+    place: { at: [-140, -20, -20] }
+  # Back row. The dock has its own colors in desk-dock.scad.
+  - id: dock
+    name: Desk dock
+    type: scad
+    file: desk-dock.scad
+    place: { at: [0, 110, 0] }
+  - id: vase
+    name: Vase
+    type: scad
+    file: vase.scad
+    material: pla-purple
+    place: { at: [-70, 150, 0] }
+  - id: tray
+    name: Honeycomb tray
+    type: scad
+    file: honeycomb-tray.scad
+    material: pla-yellow
+    place: { at: [290, 115, 0] }
+  # Front row.
+  - id: pencils
+    name: Pencil tray
+    type: scad
+    file: demo-box.scad
+    set: Pencil tray
+    material: pla-orange
+    place: { at: [-110, 20, 0] }
+  - id: lid_box
+    name: Lid box
+    type: scad
+    file: lid-box.scad
+    material: pla-teal
+    place: { at: [80, 40, 0] }
+  # The feet of this box go 3 mm below its origin.
+  - id: feet_box
+    name: Box with feet
+    type: scad
+    file: part-selector.scad
+    material: pla-blue
+    place: { at: [140, 25, 3] }
+  # The badge has its own colors in multicolor-badge.scad.
+  - id: badge
+    name: Multicolor badge
+    type: scad
+    file: multicolor-badge.scad
+    place: { at: [210, 10, 0], turn: [0, 0, -10] }
+
+scenes:
+  - id: desk
+    show: [top, dock, vase, tray, pencils, lid_box, feet_box, badge]
+
+views:
+  - { name: Front, yaw: -1.571, pitch: 0, fit: true }
+  - { name: Top, yaw: -1.571, pitch: 1.571, fit: true }

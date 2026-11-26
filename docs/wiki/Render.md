@@ -6,7 +6,7 @@ The **Render** tab makes a picture of the part that looks like a studio photo, w
 
 ## Make a photo
 
-1. Click the **Render** tab on the right, or press `R`. Press `R` again to go back to the **Model** tab.
+1. Click the **Render** icon (a camera) in the tab strip at the right edge, or press `R`. Press `R` again to go back to the **Model** tab.
 2. Turn and move the view until you like it. The view dims the area outside the image frame, so you see what the photo will show.
 3. Click **Render** at the bottom of the tab. The render starts when the view rests. The image gets cleaner with time.
 4. Click **Save PNG** below **Render**. The dialog opens in the folder of your last export.

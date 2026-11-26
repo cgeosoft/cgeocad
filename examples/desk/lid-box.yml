@@ -7,7 +7,7 @@ description: >-
   Section in the Model tab.
 author: cgeosoft
 license: MIT
-url: https://github.com/cgeosoft/cgeocad/blob/main/examples/lid-box.scad
+url: https://github.com/cgeosoft/cgeocad/blob/main/examples/desk/lid-box.scad
 
 parts:
   - id: box

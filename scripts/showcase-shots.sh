@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Makes the before and after pictures of the Optimize fixes on
-# examples/desk-dock.scad in assets/guide/, and the pictures of the fix info
+# examples/desk/desk-dock.scad in assets/guide/, and the pictures of the fix info
 # windows in assets/fixes/. Needs openscad-nightly, ImageMagick and the
 # private test suite (the showcase tests make the meshes).
 #

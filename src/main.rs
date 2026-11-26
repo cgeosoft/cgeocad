@@ -253,7 +253,10 @@ fn gui(file: Option<PathBuf>, mode: &str) -> Result<()> {
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
             .with_inner_size([1400.0, 900.0])
-            .with_min_inner_size([1280.0, 720.0])
+            // Less than half of a 1920 pixel screen, so that the window manager
+            // can tile the window to the left or the right half (Super+Left).
+            // The two side panels and the tab strip need 608 points.
+            .with_min_inner_size([900.0, 600.0])
             .with_app_id(APP_ID)
             .with_icon(window_icon())
             .with_title("CgeoCAD"),

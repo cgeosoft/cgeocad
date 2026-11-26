@@ -7,7 +7,7 @@ description: >-
   and add bridges, teardrop holes and a brim.
 author: cgeosoft
 license: MIT
-url: https://github.com/cgeosoft/cgeocad/blob/main/examples/desk-dock.scad
+url: https://github.com/cgeosoft/cgeocad/blob/main/examples/desk/desk-dock.scad
 
 parts:
   - id: plate

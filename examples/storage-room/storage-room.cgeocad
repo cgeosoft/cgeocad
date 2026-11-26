@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://cad.cgeosoft.com/schema/project-1.json
-# Example project: a storage room with a steel rack, a wood cabinet, a crate
-# and a knob from an STL file.
+# Example project: a storage room with a steel rack, a wood cabinet, a crate,
+# a knob from an STL file and a wall shelf.
 cgeocad_project: 1
 title: Storage room
 length_unit: mm
@@ -40,10 +40,17 @@ objects:
     type: mesh
     file: knob.stl
     place: { at: [1000, 200, 500] }
+  # The wall shelf on the back wall, above the crate. Its colors are in
+  # wall-shelf.scad. The turn puts its wall side at the back.
+  - id: shelf
+    name: Wall shelf
+    type: scad
+    file: wall-shelf.scad
+    place: { at: [1400, 450, 1200], turn: [0, 0, -90] }
 
 scenes:
   - id: room
-    show: [rack, cabinet, crate, knob]
+    show: [rack, cabinet, crate, knob, shelf]
   # The same rack with two bays: its parts differ from the room scene.
   - id: wide
     show: [rack]

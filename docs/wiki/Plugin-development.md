@@ -27,6 +27,21 @@ plugins/<id>/
 
 The crate of the plugin depends only on `cgeocad-plugin-api` and on other crates of `libs/`. It does no I/O. All access to the outside goes through the `Host` that each call gets: log, progress, store, shape meshes, OpenSCAD builds and fetch.
 
+## Tabs of a plugin
+
+Each `[[tabs]]` table of `plugin.toml` adds a tab to the tab strip at the right edge of the window. The tab shows only an icon. The tooltip shows the title.
+
+```toml
+[[tabs]]
+id = "beams"      # the panel id that the plugin gets
+title = "Beams"   # the name in the tooltip
+icon = "angle"    # angle, sheet or tag
+```
+
+Without `icon`, or with a name that CgeoCAD does not know, the tab shows the first letter of its title.
+
+The window labels the parameter groups whose values go into the modules of the plugin (the names that start with `prefix` of `[scad]`). It reads the `.scad` file and follows each value through assignments, functions, `for`, `let` and `if` conditions and the modules of the file.
+
 ## The WASM wrapper crate
 
 The folder `plugins/<id>/wasm/` has a crate of type `cdylib` with one line of code:

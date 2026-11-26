@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Makes the before and after pictures of the Optimize fixes on the showcase
-# model examples/desk-dock.scad, for the wiki guide (assets/guide/).
+# model examples/desk/desk-dock.scad, for the wiki guide (assets/guide/).
 #
 # Usage: scripts/showcase-shots.sh   (runs the showcase tests, then this)
 #        python3 -I scripts/showcase-shots.py <stl dir> <out dir>

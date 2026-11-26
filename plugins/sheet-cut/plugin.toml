@@ -44,6 +44,7 @@ default = true
 [[tabs]]
 id = "sheets"
 title = "Sheets"
+icon = "sheet"
 
 [[windows]]
 id = "plan"

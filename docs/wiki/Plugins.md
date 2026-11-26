@@ -5,7 +5,7 @@ A plugin adds functions to CgeoCAD for one type of furniture or work. For exampl
 A plugin can add:
 
 - modules for your `.scad` files, for example `cgeocad_slotted_angle_rack()`,
-- a tab at the right of the window, for example **Beams**, **Sheets** or **Prices**,
+- a tab in the tab strip at the right edge of the window, for example **Beams**, **Sheets** or **Prices**. The tab shows an icon. Point to the icon to see the name,
 - a card below the **Unit** card, for example the **Cabinet** card,
 - its own windows, for example **Beam cutting plan** and **Sheet plan**,
 - documents that you can save, for example a cut list as PDF,
@@ -53,6 +53,10 @@ To remove a plugin, delete its line from the `.yml` file.
 The start page has the card **New from a template**. Click a template, for example **New: Storage rack**, and select a file name. CgeoCAD writes the template to this file, includes its plugin and opens the model.
 
 An **Example** row opens an example of a plugin. It opens without the plugin, so that you see the include notice.
+
+## Plugin names on the parameter groups
+
+A group of parameters shows the name of a plugin after its title when the values of the group go into the modules of that plugin. For example, the **Size** group of a storage rack shows **Slotted angle**. The name shows also before you include the plugin. See [Change the parameters](Parameters).
 
 ## The Furniture menu
 

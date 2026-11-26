@@ -354,18 +354,45 @@ pub fn section(ui: &mut egui::Ui, text: &str) {
 }
 
 /// Clickable group title with a chevron and a count of edited values.
-pub fn group_header(ui: &mut egui::Ui, title: &str, open: bool, edited: usize) -> egui::Response {
-    let (rect, resp, _) = fold_row(ui, title, open);
+/// `plugins` are the names of the plugins that use the values of the
+/// group. Each name shows in a small label after the title.
+pub fn group_header(
+    ui: &mut egui::Ui,
+    title: &str,
+    open: bool,
+    edited: usize,
+    plugins: &[String],
+) -> egui::Response {
+    let (rect, resp, title_w) = fold_row(ui, title, open);
+    let mut right = rect.right() - 26.0;
     if edited > 0 {
-        pill(
+        let r = pill(
             ui.painter(),
-            egui::pos2(rect.right() - 26.0, rect.center().y),
+            egui::pos2(right, rect.center().y),
             Align2::RIGHT_CENTER,
             &format!("{edited} edited"),
             FontId::proportional(11.0),
             ACCENT,
             tint(0xff, 0x93, 0x00, 30),
         );
+        right = r.left() - 6.0;
+    }
+    let pad = vec2(6.0, 2.0);
+    let mut x = rect.left() + title_w + 8.0;
+    for (i, name) in plugins.iter().enumerate() {
+        let max = right - x - pad.x * 2.0;
+        if max < 24.0 {
+            break;
+        }
+        let galley = one_line(ui, name, FontId::proportional(10.5), max);
+        let size = galley.size() + pad * 2.0;
+        let tag = Rect::from_min_size(egui::pos2(x, rect.center().y - size.y / 2.0), size);
+        let p = ui.painter();
+        p.rect_filled(tag, 5.0, c().input);
+        p.galley(tag.min + pad, galley, c().dim);
+        ui.interact(tag, resp.id.with(("plugin", i)), Sense::hover())
+            .on_hover_text(format!("The plugin {name} uses these values"));
+        x = tag.right() + 4.0;
     }
     resp
 }
@@ -742,7 +769,7 @@ pub fn paint_app_mark(p: &egui::Painter, rect: egui::Rect) {
     p.line_segment([at(64.0, 64.0), at(64.0, 106.0)], s);
 }
 
-/// Line icons for `icon_button`.
+/// Line icons for `icon_button` and `strip_tab`.
 #[derive(Clone, Copy)]
 pub enum Icon {
     /// A floppy disk.
@@ -759,13 +786,47 @@ pub enum Icon {
     Info,
     /// A box cut in two, with a dashed cut line: the split of a part.
     Split,
+    /// A cube: the Model tab.
+    Cube,
+    /// A print nozzle above the bed: the Optimize tab.
+    Nozzle,
+    /// A camera: the Render tab.
+    Camera,
+    /// A prompt in a box: the OpenSCAD console.
+    Console,
+    /// The section of an angle with two holes. Plugin icon `angle`.
+    Angle,
+    /// A sheet with cut lines. Plugin icon `sheet`.
+    Sheet,
+    /// A price tag. Plugin icon `tag`.
+    Tag,
+    /// One letter: a plugin tab without a known icon.
+    Letter(char),
+}
+
+impl Icon {
+    /// The icons that a plugin tab can name in its manifest.
+    pub fn named(name: &str) -> Option<Icon> {
+        match name {
+            "angle" => Some(Icon::Angle),
+            "sheet" => Some(Icon::Sheet),
+            "tag" => Some(Icon::Tag),
+            _ => None,
+        }
+    }
 }
 
 /// Draws `icon` on a 16 × 16 grid around `center`.
 fn paint_icon(p: &egui::Painter, icon: Icon, center: Pos2, color: Color32) {
-    let o = center - vec2(8.0, 8.0);
-    let pts = |xy: &[(f32, f32)]| xy.iter().map(|&(x, y)| o + vec2(x, y)).collect::<Vec<_>>();
-    let s = Stroke::new(1.5_f32, color);
+    paint_icon_scaled(p, icon, center, color, 1.0);
+}
+
+/// Draws `icon` on a 16 × 16 grid around `center`, scaled by `k`.
+fn paint_icon_scaled(p: &egui::Painter, icon: Icon, center: Pos2, color: Color32, k: f32) {
+    let o = center - vec2(8.0, 8.0) * k;
+    let at = |x: f32, y: f32| o + vec2(x, y) * k;
+    let pts = |xy: &[(f32, f32)]| xy.iter().map(|&(x, y)| at(x, y)).collect::<Vec<_>>();
+    let s = Stroke::new(1.5_f32.max(1.25 * k), color);
     let line = |xy: &[(f32, f32)]| {
         p.add(egui::Shape::line(pts(xy), s));
     };
@@ -792,21 +853,21 @@ fn paint_icon(p: &egui::Painter, icon: Icon, center: Pos2, color: Color32) {
                 let a = i as f32 * std::f32::consts::FRAC_PI_3;
                 for (r, da) in [(5.0, -0.36), (7.0, -0.2), (7.0, 0.2), (5.0, 0.36)] {
                     let t: f32 = a + da;
-                    outline.push(center + vec2(t.cos(), t.sin()) * r);
+                    outline.push(center + vec2(t.cos(), t.sin()) * r * k);
                 }
             }
             p.add(egui::Shape::closed_line(outline, s));
-            p.circle_stroke(center, 2.2, s);
+            p.circle_stroke(center, 2.2 * k, s);
         }
         Icon::Reset => {
             // Three quarters of a circle from the top, clockwise, and an
             // arrow head at the top that points back.
-            let c = center + vec2(0.0, 0.5);
+            let c = center + vec2(0.0, 0.5) * k;
             let arc: Vec<Pos2> = (0..=18)
                 .map(|i| {
                     let t =
                         -std::f32::consts::FRAC_PI_2 + i as f32 / 18.0 * 1.5 * std::f32::consts::PI;
-                    c + vec2(t.cos(), t.sin()) * 5.25
+                    c + vec2(t.cos(), t.sin()) * 5.25 * k
                 })
                 .collect();
             p.add(egui::Shape::line(arc, s));
@@ -821,8 +882,8 @@ fn paint_icon(p: &egui::Painter, icon: Icon, center: Pos2, color: Color32) {
             line(&[(4.0, 10.0), (8.0, 13.5), (12.0, 10.0)]);
         }
         Icon::Info => {
-            p.circle_stroke(center, 6.25, s);
-            p.circle_filled(o + vec2(8.0, 4.9), 1.0, color);
+            p.circle_stroke(center, 6.25 * k, s);
+            p.circle_filled(at(8.0, 4.9), k, color);
             line(&[(8.0, 7.25), (8.0, 11.5)]);
         }
         Icon::Split => {
@@ -831,6 +892,78 @@ fn paint_icon(p: &egui::Painter, icon: Icon, center: Pos2, color: Color32) {
             line(&[(8.0, 1.0), (8.0, 3.0)]);
             line(&[(8.0, 7.0), (8.0, 9.0)]);
             line(&[(8.0, 13.0), (8.0, 15.0)]);
+        }
+        Icon::Cube => {
+            closed(&[
+                (8.0, 1.5),
+                (14.0, 4.75),
+                (14.0, 11.25),
+                (8.0, 14.5),
+                (2.0, 11.25),
+                (2.0, 4.75),
+            ]);
+            line(&[(2.0, 4.75), (8.0, 8.0), (14.0, 4.75)]);
+            line(&[(8.0, 8.0), (8.0, 14.5)]);
+        }
+        Icon::Nozzle => {
+            closed(&[(4.0, 1.75), (12.0, 1.75), (12.0, 5.0), (4.0, 5.0)]);
+            closed(&[(5.75, 5.0), (10.25, 5.0), (8.75, 8.5), (7.25, 8.5)]);
+            line(&[(3.5, 11.25), (8.0, 11.25)]);
+            line(&[(1.5, 14.25), (14.5, 14.25)]);
+        }
+        Icon::Camera => {
+            closed(&[
+                (1.75, 4.75),
+                (5.0, 4.75),
+                (6.25, 2.75),
+                (9.75, 2.75),
+                (11.0, 4.75),
+                (14.25, 4.75),
+                (14.25, 13.25),
+                (1.75, 13.25),
+            ]);
+            p.circle_stroke(at(8.0, 8.75), 2.6 * k, s);
+        }
+        Icon::Console => {
+            closed(&[(1.75, 2.75), (14.25, 2.75), (14.25, 13.25), (1.75, 13.25)]);
+            line(&[(4.5, 6.0), (6.75, 8.0), (4.5, 10.0)]);
+            line(&[(8.25, 10.0), (11.5, 10.0)]);
+        }
+        Icon::Angle => {
+            closed(&[
+                (2.0, 1.75),
+                (6.0, 1.75),
+                (6.0, 10.0),
+                (14.25, 10.0),
+                (14.25, 14.25),
+                (2.0, 14.25),
+            ]);
+            p.circle_filled(at(4.0, 5.5), 0.9 * k, color);
+            p.circle_filled(at(10.5, 12.1), 0.9 * k, color);
+        }
+        Icon::Sheet => {
+            closed(&[(1.75, 3.25), (14.25, 3.25), (14.25, 12.75), (1.75, 12.75)]);
+            line(&[(8.0, 3.25), (8.0, 12.75)]);
+            line(&[(8.0, 8.0), (14.25, 8.0)]);
+        }
+        Icon::Tag => {
+            closed(&[
+                (2.0, 9.0),
+                (9.0, 2.0),
+                (14.0, 2.0),
+                (14.0, 7.0),
+                (7.0, 14.0),
+            ]);
+            p.circle_stroke(at(11.25, 4.75), 1.1 * k, s);
+        }
+        Icon::Letter(ch) => {
+            p.text(
+                center,
+                Align2::CENTER_CENTER,
+                ch,
+                FontId::proportional(15.0 * k),
+                color,
+            );
         }
     }
 }
@@ -889,6 +1022,45 @@ pub fn icon_button(ui: &mut egui::Ui, icon: Icon, size: f32, active: bool) -> eg
         paint_icon(p, icon, rect.center(), fg);
     }
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
+/// The width of the tab strip at the right edge of the window.
+pub const STRIP_WIDTH: f32 = 48.0;
+/// The space between the tabs of the strip and its edges.
+pub const STRIP_PAD: i8 = 6;
+
+/// A tab of the strip at the right edge of the window: a square with an
+/// icon and no text. The selected tab has the accent color and a bar at
+/// the edge of the panel. The tooltip shows `name`.
+pub fn strip_tab(ui: &mut egui::Ui, icon: Icon, name: &str, selected: bool) -> egui::Response {
+    let side = ui.available_width();
+    let (rect, resp) = ui.allocate_exact_size(vec2(side, side), Sense::click());
+    if ui.is_rect_visible(rect) {
+        let fill = if selected {
+            accent_tint()
+        } else if resp.hovered() {
+            c().input_hover
+        } else {
+            Color32::TRANSPARENT
+        };
+        let fg = if selected {
+            ACCENT
+        } else if resp.hovered() {
+            c().text
+        } else {
+            c().dim
+        };
+        let p = ui.painter();
+        p.rect_filled(rect, 8.0, fill);
+        if selected {
+            let x = rect.left() - STRIP_PAD as f32;
+            let bar = Rect::from_x_y_ranges(x..=x + 2.5, rect.y_range().shrink(8.0));
+            p.rect_filled(bar, 1.0, ACCENT);
+        }
+        paint_icon_scaled(p, icon, rect.center(), fg, 1.25);
+    }
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+        .on_hover_text(name)
 }
 
 fn one_line(ui: &egui::Ui, text: &str, font: FontId, max: f32) -> Arc<egui::Galley> {

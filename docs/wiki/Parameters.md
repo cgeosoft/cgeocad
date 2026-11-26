@@ -20,6 +20,8 @@ The card at the top of the panel shows the name and the description of the model
 
 The parameters are in groups. Click the header of a group to close or open it. The button with two chevrons at the right of the set list closes all groups. When all groups are closed, the same button opens them again. CgeoCAD remembers the closed groups for each model.
 
+A group can show the name of a plugin after its title, for example **Slotted angle**. The values of this group go into the modules of that plugin. Point to the name to read it in full. See [Plugins](Plugins#plugin-names-on-the-parameter-groups).
+
 If the author wrote a description for a parameter, the panel shows the description as the label.
 
 ## See the result

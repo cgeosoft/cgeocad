@@ -19,7 +19,7 @@ When no model is open, the window shows the start page. The start page has:
 - **Work with an agent**: the state of the MCP server, and the steps to connect an AI assistant. See [AI assistant](AI-assistant).
 - A card with two tabs:
   - **Recent**: the last 8 models that you opened. Each row shows a picture of the model, its title and its description. A model with no title shows its file name. A model with no description shows its folder.
-  - **Examples**: the sample models, each with a picture.
+  - **Examples**: the sample models, each with a picture, in three example projects: Desk, Workbench and Storage room.
 
 The title and the description come from the `title` and `description` fields of the [model definition](Model-definition), the `.yml` file next to the model. The picture is the Iso view of the model. CgeoCAD makes it again when the model opens (after the first build) and when it closes, so the picture shows your last values.
 
@@ -55,16 +55,17 @@ If you have no model, start with an example. **File > Examples > Gear** is a goo
 | Menu bar | Top | All commands: **File**, **Model**, **View** and **Help** |
 | Parameters panel | Left | The values that you can change. See [Change the parameters](Parameters). |
 | 3D view | Middle | The model |
-| Sidebar | Right | Three tabs: **Model**, **Optimize** and **Render** |
-| Status bar | Bottom | The state of the model, its size and the **Console** button |
+| Sidebar | Right | The cards of the tab that you selected |
+| Tab strip | Right edge | An icon for each tab: **Model**, **Optimize**, **Render**, the tabs of the [plugins](Plugins), and the **OpenSCAD console** at the bottom |
+| Status bar | Bottom | The CgeoCAD version, the state of the build and the OpenSCAD version |
 
-The three tabs of the sidebar change what the 3D view shows:
+The tabs show only an icon. Point to an icon to see the name of the tab and its key. The three tabs of CgeoCAD change what the 3D view shows:
 
-- **Model**: the shape of the model and its [parts](Parts).
-- **Optimize**: the parts on the bed of your printer, and the print layers. Press `O`. See [Optimize](Optimize).
-- **Render**: a [photo](Render) of the part. Press `R`.
+- **Model** (a cube): the shape of the model and its [parts](Parts).
+- **Optimize** (a print nozzle): the parts on the bed of your printer, and the print layers. Press `O`. See [Optimize](Optimize).
+- **Render** (a camera): a [photo](Render) of the part. Press `R`.
 
-Point to a tab name to see its key. Press the same key again to go back to the **Model** tab.
+Press the same key again to go back to the **Model** tab.
 
 Each tab has cards. Click the header of a card to close it or to open it. Some cards have an **i** icon after the name. Put the mouse on the icon to read what the card does. The **Optimize** tab has **Export 3MF** at the bottom, and the **Render** tab has **Render** and **Save PNG** at the bottom. These bars do not close. The **Model** menu also has the export commands. See [Export](Export).
 
@@ -92,12 +93,18 @@ The buttons at the bottom left of the 3D view turn a display on or off:
 
 ## The status bar
 
-The status bar shows, from left to right:
+At the left, the status bar shows:
 
-- The state of the build and the time it took. **Ready** means that the model is up to date. CgeoCAD calls the OpenSCAD step "build".
-- The OpenSCAD version. It shows in red when the program has no Manifold backend. See [Install](Install).
+- The CgeoCAD version.
+- The parameter set that you selected, if you selected one. See [Parameter sets](Parameter-sets).
+
+At the right, the status bar shows, from left to right:
+
 - The number of open edges, if the model has some. See [Export](Export#check-the-model-before-you-export).
-- The **Console** button. It shows the messages of OpenSCAD. Look there when a model shows an error.
+- The state of the build and the time it took. **Ready** means that the model is up to date. CgeoCAD calls the OpenSCAD step "build". Click an error to open the console.
+- The OpenSCAD version. It shows in red when the program has no Manifold backend. See [Install](Install).
+
+The **OpenSCAD console** tab shows the messages of OpenSCAD. Look there when a model shows an error. Its icon is at the bottom of the tab strip. **View > OpenSCAD console** also opens it. Click another tab to close it.
 
 The bar at the bottom of the right panel shows the data of the tab: in the **Model** tab the size, the volume and the triangles of the model, in the **Optimize** tab the print time and the plate, in the **Render** tab the samples and the image size.
 

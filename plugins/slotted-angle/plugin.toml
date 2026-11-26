@@ -23,6 +23,7 @@ process = false                # only for signed first-party plugins
 [[tabs]]
 id = "beams"
 title = "Beams"
+icon = "angle"
 
 [[windows]]
 id = "cut-plan"
