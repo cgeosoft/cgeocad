@@ -71,8 +71,8 @@ pub(crate) struct PluginTab {
     pub icon: String,
 }
 
-/// The tabs of the included plugins, in the order of the registry. They come after the tabs of the
-/// `Mode` enum.
+/// The tabs of the included plugins, in the order of the registry. The tab registry (`tabs.rs`) puts
+/// them after the standard tabs.
 pub(crate) fn plugin_tabs(host: &PluginHost) -> Vec<PluginTab> {
     host.active()
         .iter()

@@ -101,6 +101,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/main.rs` | CLI and window start |
 | `src/cli_gpu.rs` | `cgeocad gpu-test` |
 | `src/app.rs` | egui application: panels, camera, jobs |
+| `src/app/tabs.rs` | The tab registry: each tab of the tab strip with its id, label, icon, key and owner. The tab names of `models.json`, the CLI and the MCP tools |
 | `src/app/remote.rs` | MCP tools inside the window |
 | `src/app/select.rs` | Select a part in the 3D view, part menu, focus, color window of one part |
 | `src/app/tour.rs` | Welcome tour |

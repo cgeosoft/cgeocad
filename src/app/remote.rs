@@ -413,7 +413,7 @@ impl App {
             .filter(|p| p.changed())
             .map(|p| (p.name.clone(), params::to_json(&p.value)))
             .collect();
-        let mode = self.mode.name();
+        let mode = super::tabs::name_of(&self.tab);
         let lines: Vec<&str> = self.log.lines().collect();
         let log = lines[lines.len().saturating_sub(LOG_LINES)..].join("\n");
         let parts = self.assembly.as_ref().map_or(&[][..], |a| &a.parts[..]);
@@ -860,10 +860,11 @@ impl App {
         let mode = match args["mode"].as_str() {
             None => None,
             Some(m) => Some(
-                Mode::from_name(m)
+                super::tabs::from_name(m)
                     .ok_or_else(|| format!("Unknown mode {m}. Use model, optimize or render."))?,
             ),
         };
+        let tab_view = super::tabs::view_of(mode.unwrap_or(self.tab.as_str()));
         let view = view_angles(args)?;
         let explode = match &args["explode"] {
             Json::Null => None,
@@ -887,16 +888,16 @@ impl App {
         // space of the tab: the bed in the Optimize tab, else the model.
         let mut section = self.view3d.section.clone();
         if !args["section"].is_null() {
-            let space = super::section::Space::of(mode.unwrap_or(self.mode));
+            let space = super::section::Space::of(tab_view);
             section.set_json(space, &args["section"])?;
         }
         // The Render tab starts no render by itself.
         let render = args["render"].as_bool();
-        if render == Some(true) && mode.unwrap_or(self.mode) != Mode::Render {
+        if render == Some(true) && tab_view != super::tabs::TabView::Photo {
             return Err("render needs the Render tab. Give mode render too.".into());
         }
         if let Some(m) = mode {
-            self.set_mode(m);
+            self.open_tab(m);
         }
         self.view3d.section = section;
         // As in the Explode card, a direction turns the explode on.

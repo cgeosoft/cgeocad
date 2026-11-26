@@ -50,7 +50,7 @@ static CLIENT: LazyLock<Client> = LazyLock::new(|| {
 });
 
 /// A view of the window, for the events.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Screen {
     Model,
     Optimize,

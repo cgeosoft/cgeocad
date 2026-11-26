@@ -14,7 +14,8 @@
 //! The selection and the focus show in the 3D view of the Model and Photo
 //! tabs only. The Optimize tab and the path traced photo do not show them.
 
-use super::{App, Camera, Mode};
+use super::tabs::TabView;
+use super::{App, Camera};
 use crate::assembly::PartInfo;
 use crate::mesh::Bounds;
 use crate::render::PartStyle;
@@ -200,7 +201,7 @@ impl App {
     /// The bounds of the part in focus, with its offset.
     pub(super) fn focus_bounds(&self) -> Option<Bounds> {
         // The Optimize tab shows the plate, not the model parts.
-        if self.mode == Mode::Optimize {
+        if self.tab_view() == TabView::Plate {
             return None;
         }
         self.part_bounds(self.view3d.sel.focus.as_deref())
@@ -209,7 +210,7 @@ impl App {
     /// The bounds of the part that a view change turns around: the part in
     /// focus, else the selected part. With its offset.
     pub(super) fn pivot_bounds(&self) -> Option<Bounds> {
-        if self.mode == Mode::Optimize {
+        if self.tab_view() == TabView::Plate {
             return None;
         }
         self.focus_bounds()
@@ -230,7 +231,7 @@ impl App {
 
     /// Click and right click in the 3D view `rect`. A drag does not select.
     pub(super) fn select_input(&mut self, resp: &egui::Response, rect: Rect) {
-        if self.mode == Mode::Optimize || self.assembly.is_none() {
+        if self.tab_view() == TabView::Plate || self.assembly.is_none() {
             return;
         }
         if resp.hovered() && resp.ctx.input(|i| i.pointer.primary_pressed()) {
@@ -352,7 +353,7 @@ impl App {
             Some(_) => part.is_some(),
             None => focus.is_some(),
         };
-        if self.mode == Mode::Optimize || !valid {
+        if self.tab_view() == TabView::Plate || !valid {
             self.view3d.sel.menu = None;
             return;
         }
