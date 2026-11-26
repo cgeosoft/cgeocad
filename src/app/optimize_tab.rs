@@ -77,11 +77,12 @@ impl Inputs {
     }
 
     /// The job: one input for each printable part of the assembly. The
-    /// reference (`%`) parts are not printed.
+    /// reference (`%`) parts and the parts with Printable off are not
+    /// printed.
     pub fn job(&self) -> pipeline::Job {
         let a = &self.assembly;
         let parts = (a.parts.iter())
-            .filter(|p| !p.reference)
+            .filter(|p| !p.reference && self.state.printed(&p.name))
             .map(|p| pipeline::Input {
                 name: p.name.clone(),
                 mesh: Arc::new(opt::sub_mesh(&a.mesh, p.tris.clone())),
@@ -507,7 +508,7 @@ fn box_fits(size: Vec3, area: &opt::Area) -> bool {
 }
 
 /// The top level keys of the Optimize state (`State::to_json`).
-const STATE_KEYS: [&str; 5] = ["area", "gap", "only", "fixes", "parts"];
+const STATE_KEYS: [&str; 6] = ["area", "gap", "only", "fixes", "parts", "not_printed"];
 
 /// Merges `patch` into `target` as a JSON merge patch (RFC 7386): objects
 /// merge key by key, `null` removes a key, other values replace.

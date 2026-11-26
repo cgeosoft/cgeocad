@@ -844,7 +844,9 @@ impl App {
             .and_then(|w| w.as_bool())
             .unwrap_or(true);
         if patch.is_empty() {
-            return Err("Give one or more state keys: area, gap, only, fixes, parts.".into());
+            return Err(
+                "Give one or more state keys: area, gap, only, fixes, parts, not_printed.".into(),
+            );
         }
         self.apply_optimize(&Json::Object(patch))?;
         self.note("changed the Optimize values".into());

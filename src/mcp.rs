@@ -555,6 +555,11 @@ fn old_tools(photo: Json, wait: Json) -> Vec<Json> {
                         "description": "Values of each print part, by name: {\"include\": bool, \"orient\": \"model\" | \"auto\" | \"face\", \"down\": [x, y, z] (with face: the model direction that goes down), \"turns\": quarter turns about z, \"split\": {\"joint\": \"flat\" | \"pins\" | \"dovetail\", \"cuts\": [[axis 0 to 2, position mm]], \"clearance\": mm}}. A split_proposal of get_optimize is a valid split.",
                         "additionalProperties": { "type": ["object", "null"] },
                     },
+                    "not_printed": {
+                        "type": ["array", "null"],
+                        "items": { "type": "string" },
+                        "description": "The parts of the model that do not go to the plate, by part name, as the Printable switch of the Model tab. They are not print parts and are not exported. [] or null: all parts are printed.",
+                    },
                     "wait": { "type": "boolean", "description": "Wait for the plate. Default: true." },
                 },
             })

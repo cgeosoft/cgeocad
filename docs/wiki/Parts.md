@@ -30,6 +30,18 @@ When a part is selected, the view buttons (**Iso**, **Top**, **Front**, **Right*
 
 To clear the selection, click the background or press Esc.
 
+## Printable parts
+
+When a part is selected, the **Parts** card in the **Model** tab shows a **Printable** switch below the size of the part. All parts are printable at the start.
+
+- Turn off **Printable** for a part that you do not want to print, for example a part that you buy. The part then does not go to the [Optimize](Optimize) tab: it is not a print part, it is not on the plate, and the STL and 3MF export do not have it.
+- The part stays in the 3D view of the **Model** tab and in the photo. The **Selected** line shows "(not printed)", and the card counts the part as not printed.
+- Turn on **Printable** again to put the part back on the plate.
+- CgeoCAD keeps the switch by part name, with the Optimize values of the model. `cgeocad export` and `cgeocad slice` also leave the part out. A STEP file and `--as-built` write the model as built, with all parts.
+- [Reference parts](#reference-parts) and the parts that the marks of the model do not print have no switch. They are never printed.
+
+The **Plate** card of the Optimize tab also has a switch for each print part. That switch keeps the print part in the list of the card, but not on the plate.
+
 ## Opacity of a part
 
 When a part is selected, the **Parts** card in the **Model** tab shows an **Opacity** slider below **Part colors**. Use it to see the parts behind the selected part.
@@ -110,6 +122,7 @@ To see an example, open **File > Examples > Reference part** or **File > Example
 |---|---|---|
 | Part colors | Stay | Cleared |
 | Part opacity | Stays | Cleared |
+| Printable switch | Stays | Cleared |
 | Selection and focus | Stay, if a part with the same name exists | Cleared |
 | Explode distance | Stays | Goes back to the default |
 | Section cuts and positions | Stay | Positions go back to the center |

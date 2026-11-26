@@ -8,7 +8,7 @@ use crate::mesh::Mesh;
 use crate::openscad::Config;
 use anyhow::Result;
 use glam::{Mat4, Vec2, Vec3};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::hash::{Hash, Hasher};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -43,6 +43,10 @@ pub struct State {
     /// `Some(name)`: only this print part is on the plate.
     pub only: Option<String>,
     pub parts: BTreeMap<String, PartState>,
+    /// The parts of the model that are not printed, by part name. The
+    /// Printable switch of the Model tab sets them. They do not go to the
+    /// pipeline: no print part, no plate, no export.
+    pub not_printed: BTreeSet<String>,
 }
 
 impl State {
@@ -53,11 +57,26 @@ impl State {
             gap: 10.0,
             only: None,
             parts: BTreeMap::new(),
+            not_printed: BTreeSet::new(),
         }
     }
 
     pub fn part(&self, name: &str) -> PartState {
         self.parts.get(name).cloned().unwrap_or_default()
+    }
+
+    /// False when the user turned off Printable for the model part `name`.
+    pub fn printed(&self, name: &str) -> bool {
+        !self.not_printed.contains(name)
+    }
+
+    /// Turns Printable on or off for the model part `name`.
+    pub fn set_printed(&mut self, name: &str, on: bool) {
+        if on {
+            self.not_printed.remove(name);
+        } else {
+            self.not_printed.insert(name.to_string());
+        }
     }
 }
 
@@ -833,6 +852,9 @@ impl State {
         if !parts.is_empty() {
             m.insert("parts".into(), Json::Object(parts));
         }
+        if !self.not_printed.is_empty() {
+            m.insert("not_printed".into(), json!(self.not_printed));
+        }
         Json::Object(m)
     }
 
@@ -860,6 +882,11 @@ impl State {
             for (k, p) in parts {
                 s.parts.insert(k.clone(), PartState::from_json(p));
             }
+        }
+        if let Some(names) = v.get("not_printed").and_then(Json::as_array) {
+            s.not_printed = (names.iter())
+                .filter_map(|n| n.as_str().map(str::to_string))
+                .collect();
         }
         s
     }

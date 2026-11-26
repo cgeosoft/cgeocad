@@ -102,6 +102,7 @@ There is one plate. All print parts are on it, also a part that is too large for
 | `gap` | The gap between the parts on the plate, in mm |
 | `only` | The name of one print part, or `null` for all parts |
 | `fixes` | `teardrops`, `bridges`, `hole_above` (`sacrificial` or `stepped`), `sacrificial_layers`, `chamfer`, `chamfer_mm`, `brim`, `brim_w`, `brim_gap`, `ears`, `ear_d`, `ear_min`, `hole_size`, `hole_add` |
+| `not_printed` | The names of the model parts that do not go to the plate, as the **Printable** switch of the Model tab. `[]` or `null`: all parts are printed |
 | `parts` | The values of each print part, by name: `include`, `orient` (`model`, `auto` or `face`), `down` (with `face`: the direction of the model that goes down), `turns` (quarter turns on the bed) and `split`: `joint` (`flat`, `pins` or `dovetail`), `cuts` (a list of `[axis 0 to 2, position in mm]`), `clearance`, and the sizes in mm `pin_d`, `pin_depth`, `tab_root`, `tab_tip`, `tab_depth`, `tab_pitch` |
 
 For example, this call turns on the bed chamfer, puts the part "Clip" on its best face and splits the part "Plate" with a dovetail joint at x = 130 mm:

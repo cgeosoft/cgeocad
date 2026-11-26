@@ -23,6 +23,7 @@ The rows of the **Plate** card are the print parts. CgeoCAD makes them from the 
 - The parts of a multicolor model are the colors of one object. They are one print part with the name of the model. See [Multicolor prints](Multicolor-prints).
 - Each piece of a [split](#split-a-part-that-is-too-large) part is a print part, for example "Part 1 1/2".
 - Reference parts (the parts with a `%` mark in the model) are never print parts. See [Parts](Parts#reference-parts).
+- A part with **Printable** off in the **Model** tab is not a print part. It is not on the plate and not in the STL or 3MF export. See [Parts](Parts#printable-parts).
 
 ## Plate and Layers views
 

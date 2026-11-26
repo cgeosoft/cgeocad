@@ -357,6 +357,14 @@ impl App {
         styles
     }
 
+    /// True when the model itself does not print the part: a reference
+    /// (`%`) part, or a part that the marks of the model do not print.
+    pub(super) fn model_skips(&self, p: &PartInfo) -> bool {
+        p.reference
+            || (self.marks.as_ref().and_then(|m| m.print.as_ref()))
+                .is_some_and(|pa| pa.parts.iter().any(|q| q.name == p.name && q.reference))
+    }
+
     /// The bounds of the model as the view shows it: each part that shows,
     /// with its offset. Fit and the grid use them.
     pub(super) fn view_bounds(&self) -> Option<Bounds> {
@@ -460,13 +468,17 @@ impl App {
         };
         let refs = a.references();
         let n = a.parts.len() - refs;
-        let mut count = if n == 1 {
+        // The parts with Printable off.
+        let off = (a.parts.iter())
+            .filter(|p| !p.reference && !self.opt.state.printed(&p.name))
+            .count();
+        let mut count = if n - off == 1 {
             "1 part".to_string()
         } else {
-            format!("{n} parts")
+            format!("{} parts", n - off)
         };
-        if refs > 0 {
-            count.push_str(&format!(", {refs} not printed"));
+        if refs + off > 0 {
+            count.push_str(&format!(", {} not printed", refs + off));
         }
         let how = if n == 1 {
             "The model is one solid."
@@ -500,7 +512,9 @@ impl App {
             "\n\nPart colors gives each part its own color. Colors… sets the color of each part.\
              \n\nOpacity shows when a part is selected. It makes the part transparent in this \
              tab, so that you can see the parts behind it. A click on an opaque part behind it \
-             selects the opaque part. The photo and the export do not change.",
+             selects the opaque part. The photo and the export do not change.\
+             \n\nPrintable shows when a part is selected. Turn it off to keep the part out of \
+             the Optimize tab: it is not on the plate and not in the STL or 3MF export.",
         );
         ui::card(ui, |ui| {
             if !self.card_head_info(ui, "Parts", &count, &info) {
@@ -514,7 +528,7 @@ impl App {
                 ui.horizontal(|ui| {
                     ui.label(ui::dim("Selected"));
                     ui.label(egui::RichText::new(&p.name).strong());
-                    if p.reference {
+                    if self.model_skips(p) || !self.opt.state.printed(&p.name) {
                         ui.label(ui::dim("(not printed)"));
                     }
                     if self.view3d.sel.has_focus(&p.name) {
@@ -529,6 +543,24 @@ impl App {
                     line.push_str(&format!(" · {n} equal"));
                 }
                 ui.label(ui::dim(line));
+                // The parts that the model does not print have no switch.
+                if !self.model_skips(p) {
+                    let mut on = self.opt.state.printed(&p.name);
+                    ui.horizontal(|ui| {
+                        ui.label("Printable");
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if ui::toggle(ui, &mut on)
+                                .on_hover_text(
+                                    "Off: the part does not go to the Optimize tab, the plate \
+                                     and the export",
+                                )
+                                .changed()
+                            {
+                                self.opt.state.set_printed(&p.name, on);
+                            }
+                        });
+                    });
+                }
             }
             ui.add_space(2.0);
             // The switch and the color window on one row.

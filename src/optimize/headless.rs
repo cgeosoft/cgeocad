@@ -86,10 +86,14 @@ pub struct Built {
 }
 
 impl Built {
-    /// The pipeline job for these parts.
+    /// The pipeline job for these parts, without the parts that the user
+    /// does not print.
     pub fn job(&self, state: State, layers: Layers, limits: Limits) -> Job {
         Job {
-            parts: self.parts.clone(),
+            parts: (self.parts.iter())
+                .filter(|p| state.printed(&p.name))
+                .cloned()
+                .collect(),
             whole_volume: self.whole_volume,
             multicolor: self.multicolor,
             model_name: self.model_name.clone(),
