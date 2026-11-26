@@ -7,7 +7,8 @@
 //!     "mode": "optimize", "auto_render": true,
 //!     "slice": { "layer_height": 0.2, ... }, "ghost": false,
 //!     "photo": { "color": [255, 147, 0], "finish": "satin", ... },
-//!     "parts": { "colors": true, "explode": false, "axis": "z", "custom": { "Lid": [1, 2, 3] } },
+//!     "parts": { "colors": true, "explode": false, "axis": "z", "custom": { "Lid": [1, 2, 3] },
+//!                "opacity": { "Lid": 0.4 } },
 //!     "set": "big", "edited": true, "params": { "width": "80" },
 //!     "closed_groups": ["Advanced"],
 //!     "optimize": { "area": [220, 220, 250], "fixes": { ... }, ... },
@@ -22,7 +23,7 @@
 //! Before 0.7 the "mode" values were "slice" and "photo". They read as
 //! "optimize" and "render".
 
-use super::view3d::Axis;
+use super::view3d::{Axis, MIN_OPACITY};
 use super::{App, Mode};
 use crate::pathtrace::Studio;
 use crate::{params, presets};
@@ -76,6 +77,9 @@ impl App {
             .iter()
             .map(|(k, c)| (k.clone(), json!(c)))
             .collect();
+        let opacity: Map<String, Json> = (v.opacity.iter())
+            .map(|(k, a)| (k.clone(), json!(a)))
+            .collect();
         let params: Map<String, Json> = self
             .params
             .iter()
@@ -114,6 +118,7 @@ impl App {
                 "axis": axis_name(v.explode_axis),
                 "explode_mm": v.explode_mm,
                 "custom": custom,
+                "opacity": opacity,
             },
             "set": self.active_set,
             "edited": self.set_edited,
@@ -235,6 +240,14 @@ impl App {
                 v.custom = c
                     .iter()
                     .filter_map(|(k, c)| Some((k.clone(), rgb(c)?)))
+                    .collect();
+            }
+            if let Some(c) = o.get("opacity").and_then(|c| c.as_object()) {
+                let kept = |a: &f32| (MIN_OPACITY..1.0).contains(a);
+                v.opacity = c
+                    .iter()
+                    .filter_map(|(k, a)| Some((k.clone(), a.as_f64()? as f32)))
+                    .filter(|(_, a)| kept(a))
                     .collect();
             }
         }

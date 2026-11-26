@@ -20,6 +20,9 @@ const ORANGE: [u8; 3] = [0xff, 0x93, 0x00];
 /// the OpenSCAD preview.
 const REFERENCE_COLOR: [f32; 3] = [0.72, 0.74, 0.78];
 const REFERENCE_ALPHA: f32 = 0.3;
+/// The lowest opacity of a part. At 0 the part is hidden, and a click
+/// cannot select it again.
+pub(super) const MIN_OPACITY: f32 = 0.1;
 
 /// Options of the 3D view. They apply to the parts of the current assembly.
 #[derive(Default)]
@@ -30,6 +33,10 @@ pub(super) struct View3d {
     /// names ("Part 2", or a name from the part list), so the colors
     /// stay. Opening another model clears them.
     pub custom: HashMap<String, [u8; 3]>,
+    /// The opacity that the user selected, by part name, from `MIN_OPACITY`
+    /// to below 1. A part that is not in the map is opaque. Only the 3D view
+    /// of the Model tab uses it. Opening another model clears it.
+    pub opacity: HashMap<String, f32>,
     /// The part colors window is open.
     pub colors_open: bool,
     /// The last moved mesh for the photo, with its key.
@@ -191,10 +198,11 @@ impl View3d {
         self.section.planes(super::section::Space::Model)
     }
 
-    /// Forgets the colors, the explode distance and the selection of the
-    /// previous model.
+    /// Forgets the colors, the opacity, the explode distance and the
+    /// selection of the previous model.
     pub fn new_model(&mut self) {
         self.custom.clear();
+        self.opacity.clear();
         self.photo_mesh = None;
         self.explode_mm = None;
         self.sel = Default::default();
@@ -260,6 +268,22 @@ impl View3d {
         self.custom.remove(&p.name);
     }
 
+    /// The opacity of a part in the Model tab. 1 is opaque.
+    pub fn opacity(&self, p: &PartInfo) -> f32 {
+        self.opacity.get(&p.name).copied().unwrap_or(1.0)
+    }
+
+    /// Sets the opacity of a part, from `MIN_OPACITY` to 1. At 1 the part
+    /// is opaque again and has no entry.
+    pub fn set_opacity(&mut self, p: &PartInfo, opacity: f32) {
+        let a = opacity.clamp(MIN_OPACITY, 1.0);
+        if a >= 1.0 || a.is_nan() {
+            self.opacity.remove(&p.name);
+        } else {
+            self.opacity.insert(p.name.clone(), a);
+        }
+    }
+
     /// The style of each part for this frame. With `explode` false, no part
     /// moves.
     pub fn styles(&self, parts: &[PartInfo], explode: bool) -> Vec<PartStyle> {
@@ -305,13 +329,21 @@ impl App {
     /// The style of each part in the 3D view. The Optimize tab shows each part
     /// at its real position, so that the mesh agrees with the tool paths.
     /// It does not show the selection and the focus. Only the Model tab
-    /// shows the reference parts: the slice and the render leave them out.
+    /// shows the reference parts and the opacity of the parts: the slice
+    /// and the render leave them out.
     pub(super) fn part_styles(&self) -> Vec<PartStyle> {
         let Some(a) = &self.assembly else {
             return Vec::new();
         };
         let view = self.mode != Mode::Optimize;
         let mut styles = self.view3d.styles(&a.parts, view);
+        if self.mode == Mode::Model {
+            for (s, p) in styles.iter_mut().zip(&a.parts) {
+                if !p.reference {
+                    s.alpha = s.alpha.min(self.view3d.opacity(p));
+                }
+            }
+        }
         if view {
             self.view3d.sel.mark(&a.parts, &mut styles);
         }
@@ -465,7 +497,10 @@ impl App {
             );
         }
         info.push_str(
-            "\n\nPart colors gives each part its own color. Colors… sets the color of each part.",
+            "\n\nPart colors gives each part its own color. Colors… sets the color of each part.\
+             \n\nOpacity shows when a part is selected. It makes the part transparent in this \
+             tab, so that you can see the parts behind it. A click on an opaque part behind it \
+             selects the opaque part. The photo and the export do not change.",
         );
         ui::card(ui, |ui| {
             if !self.card_head_info(ui, "Parts", &count, &info) {
@@ -512,6 +547,17 @@ impl App {
                     }
                 });
             });
+            // The opacity of the selected part, under the colors. The
+            // reference parts are always transparent gray.
+            if let Some(p) = (self.view3d.sel.selected(&a.parts)).filter(|p| !p.reference) {
+                ui.add_space(4.0);
+                let v = &mut self.view3d;
+                let mut pct = (v.opacity(p) * 100.0).round();
+                let min = (MIN_OPACITY * 100.0).round();
+                if super::setting(ui, "Opacity", &mut pct, min..=100.0, 1.0, " %") {
+                    v.set_opacity(p, pct / 100.0);
+                }
+            }
         });
         ui.add_space(4.0);
     }

@@ -30,6 +30,16 @@ When a part is selected, the view buttons (**Iso**, **Top**, **Front**, **Right*
 
 To clear the selection, click the background or press Esc.
 
+## Opacity of a part
+
+When a part is selected, the **Parts** card in the **Model** tab shows an **Opacity** slider below **Part colors**. Use it to see the parts behind the selected part.
+
+- 100 % is opaque. The lowest value is 10 %, so that the part does not disappear.
+- A click on an opaque part behind a transparent part selects the opaque part.
+- Each part keeps its own opacity. The opacity stays when the model builds again, and it comes back when you open the model again later. When you open a different model, the parts of that model are opaque.
+- Only the 3D view of the **Model** tab uses the opacity. The [photo](Render) and the files that you [export](Export) do not change.
+- [Reference parts](#reference-parts) are always transparent gray. They have no **Opacity** slider.
+
 ## Focus on a part
 
 Focus helps you to look at one part of a model with many parts.
@@ -99,6 +109,7 @@ To see an example, open **File > Examples > Reference part** or **File > Example
 | Item | When the model builds again | When you open a different model |
 |---|---|---|
 | Part colors | Stay | Cleared |
+| Part opacity | Stays | Cleared |
 | Selection and focus | Stay, if a part with the same name exists | Cleared |
 | Explode distance | Stays | Goes back to the default |
 | Section cuts and positions | Stay | Positions go back to the center |
