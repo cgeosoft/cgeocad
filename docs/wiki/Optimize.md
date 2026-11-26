@@ -14,6 +14,8 @@ Click the **Optimize** icon (a print nozzle) in the tab strip at the right edge,
 
 When you open the tab, CgeoCAD prepares the plate. The **Plate** card shows "Preparing the plate…" and the time. For the print fixes and the splits, CgeoCAD runs OpenSCAD in the background, so this can take some seconds. CgeoCAD keeps the results of these slow steps. When you change one value, CgeoCAD makes again only the parts that the change touches. The bar at the bottom of the tab shows the time of the last run, for example "prepared in 240 ms".
 
+When you change a value after the first run, the cards do not move. A label at the top left of the 3D view shows "Preparing the plate…". The **Layers** card and the bar at the bottom show the last figures in a dim color, with a spinner in the **Layers** card, until the new figures are ready.
+
 ## Print parts
 
 The rows of the **Plate** card are the print parts. CgeoCAD makes them from the [parts](Parts) of the model:

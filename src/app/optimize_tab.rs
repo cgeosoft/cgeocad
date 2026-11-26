@@ -40,6 +40,8 @@ pub(super) const PLATE_REV: u64 = 1 << 62;
 const WARN: [f32; 3] = [0.86, 0.18, 0.78];
 /// The Check card shows at most this many problems.
 const MAX_ISSUES: usize = 80;
+/// The opacity of the last figures of the plate while new figures come.
+pub(super) const STALE_OPACITY: f32 = 0.45;
 
 /// What the 3D view of the Optimize tab shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -957,18 +959,23 @@ impl App {
             if !self.card_head_info(ui, "Plate", &note, info) {
                 return;
             }
-            if self.parts_job.is_some() {
-                ui.horizontal(|ui| {
-                    ui.spinner();
-                    ui.label("Finding the parts…");
-                });
-            } else if let Some(t) = self.opt.run_seconds() {
-                ui.horizontal(|ui| {
-                    ui.spinner();
-                    ui.label(format!("Preparing the plate…  {t:.1} s"));
-                });
-            } else if self.mesh.is_none() {
-                ui.label(ui::dim("Build the model first."));
+            // The progress row shows only while the card has no plate. With
+            // a plate, the rows stay and the 3D view shows the progress, so
+            // that the cards below do not move at each change.
+            if o.is_none() {
+                if self.parts_job.is_some() {
+                    ui.horizontal(|ui| {
+                        ui.spinner();
+                        ui.label("Finding the parts…");
+                    });
+                } else if let Some(t) = self.opt.run_seconds() {
+                    ui.horizontal(|ui| {
+                        ui.spinner();
+                        ui.label(format!("Preparing the plate…  {t:.1} s"));
+                    });
+                } else if self.mesh.is_none() {
+                    ui.label(ui::dim("Build the model first."));
+                }
             }
             if let Some(e) = &self.opt.error {
                 ui.add(egui::Label::new(RichText::new(e).color(ui::c().danger).size(12.5)).wrap());
@@ -1575,12 +1582,22 @@ impl App {
         ui.add_space(4.0);
     }
 
+    /// True when a new slice of the plate comes soon: a slice or a plate
+    /// run is under way, or waits for its settle time.
+    pub(super) fn slice_pending(&self) -> bool {
+        self.slice_job.is_some()
+            || self.opt.running()
+            || self.opt.want.is_some()
+            || (self.slice_dirty_since.is_some() && self.opt.outcome.is_some())
+    }
+
     fn layers_card(&mut self, ui: &mut egui::Ui) {
-        let sl = self
-            .sliced
-            .clone()
-            .filter(|_| self.sliced_for == self.plate_key());
-        let note = sl.as_ref().map_or(String::new(), |sl| {
+        let current = (self.sliced.clone()).filter(|_| self.sliced_for == self.plate_key());
+        // While a new slice comes, the card shows the last slice dim, with a
+        // spinner, so that the card keeps its height.
+        let stale = current.is_none() && self.slice_pending();
+        let sl = current.or_else(|| self.sliced.clone().filter(|_| stale));
+        let note = sl.as_ref().filter(|_| !stale).map_or(String::new(), |sl| {
             format!(
                 "{}, {:.1} g",
                 fmt_duration(sl.stats.seconds),
@@ -1614,11 +1631,24 @@ impl App {
                 return;
             };
             let st = &sl.stats;
-            ui.label(
-                RichText::new(fmt_duration(st.seconds))
-                    .size(30.0)
-                    .color(ui::ACCENT),
-            );
+            ui.horizontal(|ui| {
+                ui.scope(|ui| {
+                    if stale {
+                        ui.multiply_opacity(STALE_OPACITY);
+                    }
+                    ui.label(
+                        RichText::new(fmt_duration(st.seconds))
+                            .size(30.0)
+                            .color(ui::ACCENT),
+                    );
+                });
+                if stale {
+                    ui.spinner().on_hover_text("Slicing the plate…");
+                }
+            });
+            if stale {
+                ui.multiply_opacity(STALE_OPACITY);
+            }
             ui.columns(3, |c| {
                 stat(&mut c[0], &format!("{:.1} g", st.grams), "weight");
                 stat(&mut c[1], &format!("{:.2} m", st.filament_m), "filament");

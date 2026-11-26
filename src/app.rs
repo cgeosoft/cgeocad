@@ -2036,14 +2036,18 @@ impl App {
     }
 
     /// The figures of the plate at the top of the Optimize bar: the copies,
-    /// and with a slice the layers, the print time and the filament.
+    /// and with a slice the layers, the print time and the filament. While
+    /// a new plate or slice comes, the last figures stay, dim, so that the
+    /// bar keeps its height.
     fn plate_stats(&mut self, ui: &mut egui::Ui) {
-        let Some(copies) = self.plate_copies() else {
+        let Some(o) = self.opt.outcome.clone() else {
             return;
         };
-        let mut sub = vec![plural_of(copies, "copy", "copies")];
+        let slice_current = self.sliced_for == self.plate_key();
+        let stale = !self.outcome_current() || (!slice_current && self.slice_pending());
+        let mut sub = vec![plural_of(o.instances.len(), "copy", "copies")];
         let sliced = (self.sliced.as_ref())
-            .filter(|s| self.sliced_for == self.plate_key() && !s.layers.is_empty());
+            .filter(|s| (slice_current || stale) && !s.layers.is_empty());
         let main = match sliced {
             Some(sl) => {
                 sub.push(format!("{} layers", sl.layers.len()));
@@ -2062,7 +2066,12 @@ impl App {
                 format!("prepared in {:.1} s", t.as_secs_f32())
             });
         }
-        stats(ui, &main, &sub.join("  ·  "));
+        ui.scope(|ui| {
+            if stale {
+                ui.multiply_opacity(optimize_tab::STALE_OPACITY);
+            }
+            stats(ui, &main, &sub.join("  ·  "));
+        });
         ui.add_space(6.0);
     }
 
