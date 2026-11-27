@@ -20,6 +20,8 @@ The look follows the Portfolio website (`portfolio/extras/website`). The colors 
 | `images/` | Full-size screenshots (1600 × 1040) and renders. Source of `public/assets/img/`. Not deployed |
 | `public/assets/img/` | Generated. WebP copies of `images/` |
 | `public/privacy/index.html` | Privacy Notice for the app and the site |
+| `public/plugins/index.html` | The plugins page: the plugins (under development), how they work, the planned plugins and the definition files (work in progress) |
+| `public/plugins/page.js` | Release version, `data-since` marks, scroll reveal and lightbox of the plugins page |
 | `public/llms.txt`, `robots.txt`, `sitemap.xml` | Files for crawlers and LLMs |
 | `public/assets/fonts/` | Self-hosted fonts (Latin subset) with their OFL licenses |
 | `public/schema/model-1.json` | JSON Schema of the model definition `<model>.yml`, version 1. `src/definition.rs` has the URL. A new version gets a new file |
@@ -43,6 +45,27 @@ The chat text is scripted. The tool names and the numbers are real. The page dra
 ## Screenshots
 
 The files `images/screen-*.jpg` are screenshots of the app at 1600 × 1040, in the dark theme. `scripts/website-shots.sh` makes all of them on a private display (`:39`), as the `gui-test` skill does. The render shot takes some minutes. The Optimize tab shots use `examples/desk/desk-dock.scad` with all print fixes on, Auto orientation, the split that CgeoCAD proposes and a 250 × 220 mm print area. The Export shot uses `examples/desk/lid-box.scad` in the Optimize tab, with the menu of Export 3MF open. `scripts/website-shots.sh fixinfo` makes the shot with the info window of a fix. The six fix pictures of the Optimize section come from `assets/fixes/` (`scripts/showcase-shots.sh`). After a change, run `scripts/website-assets.py --images-only`.
+
+## Plugins page
+
+`public/plugins/index.html` shows the plugins. All of them are under development, and the page says so. The section "Definition files" shows the model definition and the project file as work in progress. Update the page when a plugin, a release plan or a format changes.
+
+The pictures `images/plugin-*.jpg` come from the app. Write each template of a plugin to a folder, with a `.yml` file that includes the plugin, then:
+
+```bash
+cgeocad photo rack.scad -o plugin-rack.png --size 1400x1050 --samples 96 --color eb6f40
+cgeocad documents cabinet.scad -o out/     # the sheet plan PDF, with sheet-cut included
+```
+
+| Picture | Source |
+|---|---|
+| `plugin-workbench` | Template Workbench of `slotted-angle` |
+| `plugin-rack` | Template Storage rack of `slotted-angle` |
+| `plugin-drawer-cabinet` | Template Drawer cabinet of `cabinet` |
+| `plugin-frame-drawers` | Template Drawers in a steel frame of `cabinet`, with `slotted-angle` |
+| `plugin-sheet-plan` | Page 2 of the sheet plan PDF of the Drawer cabinet, at 220 dpi, with the colors inverted for the dark page |
+
+Save each picture as JPG in `images/`, then run `scripts/website-assets.py --images-only`. The YAML examples on the page are tested: `cgeocad checks` and `cgeocad project check` read them without errors.
 
 ## Behavior
 

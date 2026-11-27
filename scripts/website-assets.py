@@ -88,6 +88,11 @@ IMAGES = {
     "extras/website/images/render-honeycomb.jpg": ("render-honeycomb", 1000),
     "extras/website/images/render-knob.jpg": ("render-knob", 1000),
     "extras/website/images/render-vase.jpg": ("render-vase", 1000),
+    "extras/website/images/plugin-rack.jpg": ("plugin-rack", 1000),
+    "extras/website/images/plugin-drawer-cabinet.jpg": ("plugin-drawer-cabinet", 1000),
+    "extras/website/images/plugin-frame-drawers.jpg": ("plugin-frame-drawers", 1000),
+    "extras/website/images/plugin-sheet-plan.jpg": ("plugin-sheet-plan", 1000),
+    "extras/website/images/plugin-workbench.jpg": ("plugin-workbench", 1000),
 }
 
 
