@@ -26,19 +26,21 @@ thumbs=$XDG_CONFIG_HOME/cgeocad/thumbs
 mkdir -p "$models" "$XDG_CONFIG_HOME/cgeocad" "$thumbs" "$out"
 cp -r examples/. "$models/"
 touch "$XDG_CONFIG_HOME/cgeocad/tour_seen"
-# A model that uses the library of a builtin plugin gets the plugin in the
-# .yml of its copy, as after a click on Include. The files of examples/ do
-# not change.
+# A model that uses the library of a builtin plugin gets the plugin in its
+# entry in the project file of its copy, as after a click on Include. The
+# files of examples/ do not change.
 plugins=$("$bin" plugin list | sed -n 's/^\([a-z0-9-]*\) (.*): \([0-9.]*\) (builtin)$/\1 \2/p')
 for scad in "$models"/*/*.scad; do
-    lines=
+    pairs=
     while read -r id version; do
         if grep -q "use <cgeocad/$id.scad>" "$scad"; then
-            lines+="  $id: $version"$'\n'
+            pairs+="${pairs:+, }$id: $version"
         fi
     done <<< "$plugins"
-    if [ -n "$lines" ]; then
-        printf 'plugins:\n%s' "$lines" >> "${scad%.scad}.yml"
+    if [ -n "$pairs" ]; then
+        dir=$(dirname "$scad")
+        project=$dir/$(basename "$dir").cgeocad
+        sed -i "s|^  $(basename "$scad"):\$|&\n    plugins: { $pairs }|" "$project"
     fi
 done
 

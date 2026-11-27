@@ -21,7 +21,7 @@ models=$work/models
 export XDG_CONFIG_HOME=$work/config XDG_DATA_HOME=$work/data
 mkdir -p "$models" "$XDG_CONFIG_HOME/cgeocad" "$out"
 # The models of all example projects in one folder.
-cp examples/*/*.scad examples/*/*.yml "$models/"
+cp examples/*/*.scad examples/*/*.cgeocad "$models/"
 cp -r examples/desk/lib "$models/"
 # The tour must not cover the app in its own screenshots.
 touch "$XDG_CONFIG_HOME/cgeocad/tour_seen"
@@ -153,11 +153,11 @@ xdotool mousemove 24 101 sleep 1 mousemove 24 103 sleep 1 mousedown 1 sleep 0.2 
 sleep 1
 quit
 
-# Plugins: a storage rack from the template of the slotted angle plugin. The
-# .yml includes the plugin and the price list, as after a click on Include.
+# Plugins: a storage rack from the template of the slotted angle plugin. Its
+# project includes the plugin and the price list, as after a click on Include.
 # The project price book has some prices and one proposal of an agent.
 cp plugins/slotted-angle/templates/storage-rack.scad "$models/storage-rack.scad"
-printf 'cgeocad: 1\nplugins:\n  slotted-angle: 0.1.0\n  price-list: 0.1.0\n' > "$models/storage-rack.yml"
+printf 'cgeocad_project: 1\nmodels:\n  storage-rack.scad:\n    plugins: { slotted-angle: 0.1.0, price-list: 0.1.0 }\n' > "$models/storage-rack.cgeocad"
 cat > "$models/prices.yml" <<'YML'
 cgeocad_prices: 1
 currency: EUR

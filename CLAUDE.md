@@ -13,7 +13,7 @@ CgeoCAD (cgeosoft) is a Rust desktop app for OpenSCAD models. It edits Customize
 - `src/`: the app. See the "Source layout" table in `docs/wiki/Build-from-source.md`.
 - `libs/`, `integrations/`, `app/session/`, `sys-gpu/`, `plugins/`: workspace crates. See "Layers" below.
 - `suite/`: the private test suite, a git submodule with its own Cargo workspace. A public clone has an empty folder. Fetch it with `git submodule update --init --checkout suite`. Its `CLAUDE.md` has its rules.
-- `examples/`: example projects. Each folder is a project: `<folder>/<folder>.cgeocad` and its models. Each model is in the File menu and has a `<model>.yml` definition with its title, part names and parameter sets. The `.scad` files hold only OpenSCAD code. An example does not include a plugin in its `.yml`: the user clicks Include.
+- `examples/`: example projects. Each folder is a project: `<folder>/<folder>.cgeocad` and its models. Each model is in the File menu. Its title, part names and parameter sets are its entry in `models` of the project file. The `.scad` files hold only OpenSCAD code. An example does not include a plugin in its entry: the user clicks Include.
 - `scripts/`: build, package, smoke test, release gate and asset scripts. Packages go to `dist/`.
 - `packaging/`: desktop entry, icon and MIME type for the `.deb`.
 - `assets/preview.png`: the only README image.

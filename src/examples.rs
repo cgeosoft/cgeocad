@@ -16,8 +16,8 @@ macro_rules! file {
 /// file is `<folder>/<folder>.cgeocad`. Paths are relative to `examples/`.
 pub struct Project {
     pub title: &'static str,
-    /// Menu label and model file. The label is the title of the model
-    /// definition. Models that must fail (`// expect: error`) are not here.
+    /// Menu label and model file. The label is the title in the entry of
+    /// the model in the project file. Models that must fail (`// expect: error`) are not here.
     pub models: &'static [(&'static str, &'static str)],
 }
 
@@ -56,44 +56,29 @@ pub const PROJECTS: [Project; 3] = [
 ];
 
 /// All files of the project folders: path and bytes.
-const FILES: [(&str, &[u8]); 37] = [
+const FILES: [(&str, &[u8]); 22] = [
     file!("desk/desk.cgeocad"),
     file!("desk/demo-box.scad"),
-    file!("desk/demo-box.yml"),
     file!("desk/desk-dock.scad"),
-    file!("desk/desk-dock.yml"),
     file!("desk/honeycomb-tray.scad"),
-    file!("desk/honeycomb-tray.yml"),
     file!("desk/lid-box.scad"),
-    file!("desk/lid-box.yml"),
     file!("desk/multicolor-badge.scad"),
-    file!("desk/multicolor-badge.yml"),
     file!("desk/part-selector.scad"),
-    file!("desk/part-selector.yml"),
     file!("desk/vase.scad"),
-    file!("desk/vase.yml"),
     file!("desk/lib/badge-ring.svg"),
     file!("desk/lib/badge-star.svg"),
     file!("desk/lib/hex.scad"),
     file!("workbench/workbench.cgeocad"),
     file!("workbench/bracket.scad"),
-    file!("workbench/bracket.yml"),
     file!("workbench/gear.scad"),
-    file!("workbench/gear.yml"),
     file!("workbench/knob.scad"),
-    file!("workbench/knob.yml"),
     file!("workbench/open-mesh.scad"),
-    file!("workbench/open-mesh.yml"),
     file!("workbench/reference-part.scad"),
-    file!("workbench/reference-part.yml"),
     file!("storage-room/storage-room.cgeocad"),
     file!("storage-room/cabinet.scad"),
-    file!("storage-room/cabinet.yml"),
     file!("storage-room/knob.stl"),
     file!("storage-room/rack.scad"),
-    file!("storage-room/rack.yml"),
     file!("storage-room/wall-shelf.scad"),
-    file!("storage-room/wall-shelf.yml"),
 ];
 
 /// Built-in thumbnails of the menu models, PNG. `scripts/example-thumbs.sh`

@@ -1,9 +1,0 @@
-# yaml-language-server: $schema=https://cad.cgeosoft.com/schema/model-1.json
-cgeocad: 1
-title: Reference part
-description: >-
-  A box and a screw with the % mark. CgeoCAD shows the screw in gray and does
-  not print or export it.
-author: cgeosoft
-license: MIT
-url: https://github.com/cgeosoft/cgeocad/blob/main/examples/workbench/reference-part.scad

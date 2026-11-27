@@ -36,7 +36,7 @@ models=$work/models
 export XDG_CONFIG_HOME=$work/config XDG_DATA_HOME=$work/data
 mkdir -p "$models" "$XDG_CONFIG_HOME/cgeocad" "$out"
 # The models of all example projects in one folder.
-cp examples/*/*.scad examples/*/*.yml "$models/"
+cp examples/*/*.scad examples/*/*.cgeocad "$models/"
 cp -r examples/desk/lib "$models/"
 touch "$XDG_CONFIG_HOME/cgeocad/tour_seen"
 for m in desk-dock gear knob vase honeycomb-tray demo-box; do
@@ -189,7 +189,7 @@ if want export; then
     quit
 fi
 
-# Parameter sets: a set of the gear from gear.yml, and the list open.
+# Parameter sets: a set of the gear from its project, and the list open.
 if want sets; then
     config ""
     start "$models/gear.scad"

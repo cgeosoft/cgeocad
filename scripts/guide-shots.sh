@@ -19,8 +19,8 @@ height=900
 work=$(mktemp -d)
 export XDG_CONFIG_HOME=$work/config XDG_DATA_HOME=$work/data
 mkdir -p "$XDG_CONFIG_HOME/cgeocad" "$work/models" "$out"
-# The model and its definition file: the title, the description and the sets.
-cp examples/desk/desk-dock.scad examples/desk/desk-dock.yml "$work/models/"
+# The model and its project file: the title, the description and the sets.
+cp examples/desk/desk-dock.scad examples/desk/desk.cgeocad "$work/models/"
 touch "$XDG_CONFIG_HOME/cgeocad/tour_seen"
 echo 'theme = dark' > "$XDG_CONFIG_HOME/cgeocad/config"
 
