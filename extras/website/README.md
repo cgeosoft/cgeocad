@@ -48,14 +48,15 @@ The files `images/screen-*.jpg` are screenshots of the app at 1600 × 1040, in t
 
 ## Plugins page
 
-`public/plugins/index.html` shows the plugins. All of them are under development, and the page says so. The section "Definition files" shows the model definition and the project file as work in progress. Update the page when a plugin, a release plan or a format changes.
+`public/plugins/index.html` shows all plugins of the plan: the four of 0.9 with pictures, and the planned plugins of 0.10 and 0.11 as cards with an icon. All of them are under development, and the page says so. The section "Definition files" shows the project file with the new block `models:` as work in progress: `<model>.yml` goes away. Update the page when a plugin, a release plan or a format changes.
 
-The pictures `images/plugin-*.jpg` come from the app. Write each template of a plugin to a folder, with a `.yml` file that includes the plugin, then:
+The renders `images/plugin-*.jpg` come from the window, with the part colors on, in shades of the site accent `#ff9300`:
 
-```bash
-cgeocad photo rack.scad -o plugin-rack.png --size 1400x1050 --samples 96 --color eb6f40
-cgeocad documents cabinet.scad -o out/     # the sheet plan PDF, with sheet-cut included
-```
+1. Copy each template to a folder, with a `.yml` file that includes its plugins.
+2. Start the app on a private display with private settings, as the `gui-test` skill says. Write the custom part colors into `models.json` first: the steel in a dark shade, the sheets in four shades in turn, the printed pulls pale, the hardware cream.
+3. Save the photo with the MCP tool `save_photo` at 1000 x 750.
+
+The GPU path tracer shows streaks on surfaces far from the origin. The render copies of the rack and the workbench thus have `scale(0.25)`.
 
 | Picture | Source |
 |---|---|
@@ -63,9 +64,9 @@ cgeocad documents cabinet.scad -o out/     # the sheet plan PDF, with sheet-cut 
 | `plugin-rack` | Template Storage rack of `slotted-angle` |
 | `plugin-drawer-cabinet` | Template Drawer cabinet of `cabinet` |
 | `plugin-frame-drawers` | Template Drawers in a steel frame of `cabinet`, with `slotted-angle` |
-| `plugin-sheet-plan` | Page 2 of the sheet plan PDF of the Drawer cabinet, at 220 dpi, with the colors inverted for the dark page |
+| `plugin-sheet-plan` | Page 2 of the sheet plan PDF of the Drawer cabinet (`cgeocad documents`), at 220 dpi, with the colors inverted for the dark page |
 
-Save each picture as JPG in `images/`, then run `scripts/website-assets.py --images-only`. The YAML examples on the page are tested: `cgeocad checks` and `cgeocad project check` read them without errors.
+Save each picture as JPG in `images/`, then run `scripts/website-assets.py --images-only`. The project example is a draft: the app does not read `models:` yet.
 
 ## Behavior
 

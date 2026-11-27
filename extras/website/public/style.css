@@ -394,6 +394,26 @@ input[type="range"]:disabled { opacity: 0.35; cursor: not-allowed; }
 .pl-release li .mono { color: var(--accent-bright); font-size: 12.5px; font-weight: 600; line-height: 1.9; }
 .pl-release-foot { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--border); color: var(--dim); font-size: 13.5px; }
 .pl-files { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.plan-group { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin: 34px 0 14px; }
+.plan-group h3 { display: flex; align-items: baseline; gap: 12px; font: 700 22px var(--display); }
+.plan-group h3 .mono { color: var(--accent); font-size: 15px; }
+.plan-group p { flex: 1 1 360px; margin: 0; color: var(--dim); font-size: 14px; }
+.plan-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.plan-card { display: flex; flex-direction: column; padding: 18px 20px 16px; }
+.plan-card:hover { border-color: rgba(var(--accent-rgb), 0.3); }
+.plan-head { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px; align-items: center; margin-bottom: 10px; }
+.plan-head .pill { grid-column: 1 / -1; justify-self: start; margin-top: 6px; }
+.plan-name h3 { font: 700 17px/1.2 var(--display); }
+.plan-card > p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.plan-card .plugin-spec { display: block; margin-top: auto; font-size: 13.5px; }
+.plan-card .plugin-spec dt { padding: 8px 0 0; line-height: 1.6; }
+.plan-card .plugin-spec dd { padding: 0 0 8px; border-top: 0; }
+.pl-icon { width: 40px; height: 40px; padding: 4px; border: 1px solid rgba(var(--accent-rgb), 0.35); border-radius: var(--radius-sm); background: rgba(var(--accent-rgb), 0.08); color: var(--accent); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pill-old { border-color: var(--border-strong); color: var(--dim); }
+.pl-compare { margin: 0; }
+.pl-compare td:first-child { color: var(--text); font-weight: 600; white-space: nowrap; }
+.pl-compare b { color: var(--text); font-weight: 600; }
+
 .pl-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
 .pl-rules .card, .pl-open { padding: 20px 22px; }
 .pl-rules h3, .pl-open h3 { margin-bottom: 6px; font: 700 18px/1.25 var(--display); }
@@ -403,7 +423,7 @@ input[type="range"]:disabled { opacity: 0.35; cursor: not-allowed; }
 .pl-order li::marker { color: var(--accent); font-family: var(--mono); }
 .pl-open { margin-top: 14px; }
 .pl-open ul { display: grid; gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 14px; }
-.pl-open li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.pl-open li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: baseline; }
 .pl-open .pill { justify-self: start; }
 .pl-dev { padding-top: clamp(40px, 6vw, 64px); }
 .pl-dev-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; padding: 28px; }
@@ -427,7 +447,7 @@ input[type="range"]:disabled { opacity: 0.35; cursor: not-allowed; }
   .gallery { grid-template-columns: 1fr 1fr; }
   .ledger-list, .fix-gallery { grid-template-columns: 1fr 1fr; }
   .fix-info { grid-template-columns: minmax(0, 1fr); }
-  .pl-steps, .pl-rules { grid-template-columns: 1fr 1fr; }
+  .pl-steps, .pl-rules, .plan-grid { grid-template-columns: 1fr 1fr; }
   .pl-hero, .pl-grid, .pl-split, .pl-next, .pl-files, .pl-dev-card { grid-template-columns: minmax(0, 1fr); }
   .loop-head { grid-template-columns: 1fr; }
 }
@@ -452,7 +472,8 @@ input[type="range"]:disabled { opacity: 0.35; cursor: not-allowed; }
   .stage-meta { display: none; }
   .stage-num { grid-row: auto; }
   .rule-grid, .guard-list, .ledger-list, .fix-gallery { grid-template-columns: 1fr; }
-  .pl-facts, .pl-rules { grid-template-columns: 1fr; }
+  .pl-facts, .pl-rules, .plan-grid { grid-template-columns: 1fr; }
+  .pl-compare table { min-width: 560px; }
   .plugin-head .pill { margin-left: 0; }
   .pl-release li, .pl-open li { grid-template-columns: 1fr; gap: 2px; }
   .flow { overflow-x: auto; }

@@ -15,7 +15,7 @@ The layers preview is not a slicer: it has no travel moves or supports, and it w
 ## Docs
 
 - [Website](https://cad.cgeosoft.com/): Overview, the agent loop, the Optimize tab, MCP setup and downloads
-- [Plugins](https://cad.cgeosoft.com/plugins/): The plugins of CgeoCAD (under development), how they work, the planned plugins, and the model and project files (work in progress)
+- [Plugins](https://cad.cgeosoft.com/plugins/): All plugins of CgeoCAD, under development: the four of version 0.9 and the twelve planned for 0.10 and 0.11. How they work, and the project file with the new `models:` block (work in progress)
 - [README](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/README.md): Short overview with links to the wiki
 - [Wiki](https://github.com/cgeosoft/cgeocad/wiki): Install, first steps, each feature, the CLI and the build steps
 - [Optimize tab](https://github.com/cgeosoft/cgeocad/wiki/Optimize): The plate, orientation, print fixes, the check, the split and the layers preview
