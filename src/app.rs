@@ -25,6 +25,7 @@ use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant, SystemTime};
 use tabs::{Owner, TabView};
 
+mod dock;
 mod fix_info;
 mod marks_job;
 mod marks_ui;
@@ -376,6 +377,10 @@ pub struct App {
     /// The menu of the gear button in the sets card, while it is open.
     sets_menu: bool,
     collapsed: std::collections::HashSet<String>,
+    /// The width and the open state of the parameters panel at the left.
+    params_dock: dock::Dock,
+    /// The width and the open state of the tab panel at the right.
+    side_dock: dock::Dock,
     cfg: AppSettings,
     cfg_edit: Option<AppSettings>,
     settings_page: SettingsPage,
@@ -552,6 +557,8 @@ impl App {
             autosave_at: None,
             sets_menu: false,
             collapsed: Default::default(),
+            params_dock: dock::Dock::new("params", dock::Side::Left, 340.0),
+            side_dock: dock::Dock::new("side", dock::Side::Right, 320.0),
             consent: consent
                 .prompt
                 .filter(|_| telemetry::available())
@@ -1552,6 +1559,7 @@ impl App {
         let has_model = self.file.is_some();
         if ui::menu_item(ui, "OpenSCAD console", "", has_model, self.show_log).clicked() {
             self.show_log = !self.show_log;
+            self.side_dock.set_open(true);
         }
         ui::menu_separator(ui);
         let full = ui.ctx().input(|i| i.viewport().fullscreen.unwrap_or(false));
@@ -2128,6 +2136,7 @@ impl App {
         let refit = plate(tabs::view_of(id)) != plate(self.tab_view());
         self.tab = id.to_string();
         self.show_log = false;
+        self.side_dock.set_open(true);
         // The Optimize tab shows the bed, the other tabs the model.
         if refit {
             self.fit();
@@ -2756,6 +2765,7 @@ impl App {
                     );
                     if r.on_hover_text("Show the OpenSCAD output").clicked() {
                         self.show_log = true;
+                        self.side_dock.set_open(true);
                     }
                     None
                 } else if self.no_manifold.is_some() {
@@ -4288,18 +4298,30 @@ impl eframe::App for App {
         // 3D view keeps some room. The content of a panel needs 280 points.
         let width = ctx.content_rect().width();
         let range = |max: f32| 280.0..=max.min(width * 0.4).max(280.0);
+        // The handles at the middle of the panel edges set the width and
+        // hide the panels (`dock`), not the edges.
+        let area = root.available_rect_before_wrap();
+        let params_range = range(560.0);
+        let (w, mut open) = self.params_dock.state(ctx, &params_range);
         let params = egui::Panel::left("params")
-            .resizable(true)
-            .default_size(340.0)
-            .size_range(range(560.0))
+            .resizable(false)
+            .exact_size(w)
             .frame(side.inner_margin(egui::Margin {
                 top: ui::PANEL_PAD,
                 ..egui::Margin::ZERO
             }))
-            .show(root, |ui| self.param_panel(ui))
-            .response
-            .rect;
-        edge(ctx, params.right() - 0.5, params);
+            .show_collapsible(root, &mut open, |ui| {
+                let room = ui.available_width();
+                self.param_panel(ui);
+                ui.min_rect().width() - room
+            })
+            .map(|r| {
+                self.params_dock.fit(w, r.inner);
+                r.response.rect
+            });
+        if let Some(r) = params {
+            edge(ctx, r.right() - 0.5, r);
+        }
         // The tab strip at the right edge of the window, at the right of
         // the side panel. It has the darker color of the status bar.
         let strip = egui::Panel::right("tab_strip")
@@ -4315,12 +4337,14 @@ impl eframe::App for App {
             .response
             .rect;
         edge(ctx, strip.left() + 0.5, strip);
+        let side_range = range(480.0);
+        let (w, mut open) = self.side_dock.state(ctx, &side_range);
         let side_panel = egui::Panel::right("side")
-            .resizable(true)
-            .default_size(320.0)
-            .size_range(range(480.0))
+            .resizable(false)
+            .exact_size(w)
             .frame(side.inner_margin(egui::Margin::ZERO))
-            .show(root, |ui| {
+            .show_collapsible(root, &mut open, |ui| {
+                let room = ui.available_width();
                 const PAD: i8 = ui::PANEL_PAD;
                 // The bar at the bottom before the tab, so that the tab gets
                 // the height that is left above it: the figures of the tab,
@@ -4374,13 +4398,23 @@ impl eframe::App for App {
                             },
                         },
                     });
+                ui.min_rect().width() - room
             })
-            .response
-            .rect;
-        edge(ctx, side_panel.left() + 0.5, side_panel);
+            .map(|r| {
+                self.side_dock.fit(w, r.inner);
+                r.response.rect
+            });
+        if let Some(r) = side_panel {
+            edge(ctx, r.left() + 0.5, r);
+        }
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE)
             .show(root, |ui| self.viewport(ui));
+        let (ys, left, right) = (area.y_range(), area.left(), strip.left());
+        let x = params.map_or(left, |r| r.right());
+        self.params_dock.handle(root, left, x, ys, &params_range);
+        let x = side_panel.map_or(right, |r| r.left());
+        self.side_dock.handle(root, right, x, ys, &side_range);
         self.menu_popup(ctx);
         self.update_notice(ctx);
         self.plugins_frame(ctx);

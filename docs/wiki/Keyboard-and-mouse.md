@@ -15,6 +15,19 @@
 | Click on the background | Clear the selection |
 | Right click on a part | In the Model and Render tabs: open the part menu: **Focus**, **Change color…** |
 
+## Mouse on the side panels
+
+The parameters panel at the left and the panel of the tabs at the right each have a handle at the middle of the edge at the 3D view. The handle has a grip with dots and a round button below the grip.
+
+| Input | Action |
+|---|---|
+| Drag the grip | Change the width of the panel |
+| Drag the grip near the window edge | Hide the panel |
+| Click the button below the grip | Hide the panel, or show it again with its last width |
+| Double click on the grip | Hide the panel, or show it again |
+
+A hidden panel keeps its handle at the window edge. Click a tab in the strip at the right edge to show the panel of the tabs again. CgeoCAD keeps the widths and the hidden panels when you close it.
+
 ## Keys
 
 The keys do nothing while a text field has the focus. Point to a tab icon in the strip at the right edge to see the name of the tab and its key.

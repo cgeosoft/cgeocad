@@ -59,6 +59,8 @@ If you have no model, start with an example. **File > Examples > Gear** is a goo
 | Tab strip | Right edge | An icon for each tab: **Model**, **Optimize**, **Render**, the tabs of the [plugins](Plugins), and the **OpenSCAD console** at the bottom |
 | Status bar | Bottom | The CgeoCAD version and the state of the build. Point to the state to see the OpenSCAD version. |
 
+Each side panel has a handle at the middle of its edge at the 3D view. Drag the grip to make the panel wider or narrower. Click the round button below the grip to hide the panel or to show it again. See [Keyboard and mouse](Keyboard-and-mouse).
+
 The tabs show only an icon. Point to an icon to see the name of the tab and its key. The three tabs of CgeoCAD change what the 3D view shows:
 
 - **Model** (a cube): the shape of the model and its [parts](Parts).

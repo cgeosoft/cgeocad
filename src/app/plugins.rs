@@ -212,7 +212,10 @@ impl App {
         });
         match picked {
             Some(Pick::Tab(id)) => self.open_tab(&id),
-            Some(Pick::Console) => self.show_log = true,
+            Some(Pick::Console) => {
+                self.show_log = true;
+                self.side_dock.set_open(true);
+            }
             None => {}
         }
     }
