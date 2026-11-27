@@ -235,11 +235,14 @@ impl StartCache {
                     ctx.load_texture(name, img, egui::TextureOptions::LINEAR)
                 });
         }
-        let def = crate::definition::path_for(scad);
-        let source = crate::definition::source(&def).unwrap_or(def.clone());
+        let place = cgeocad_store::temp_projects::find(scad);
+        let source = place.as_ref().map(|p| p.project.clone()).unwrap_or_default();
         let key = (source.clone(), mtime(&source));
         if e.def_key.as_ref() != Some(&key) {
-            let meta = crate::definition::load(&def).unwrap_or_default().meta;
+            let meta = (place.as_ref())
+                .and_then(|p| crate::definition::load(p).ok())
+                .unwrap_or_default()
+                .meta;
             e.title = meta.title;
             e.description = meta.description;
             e.def_key = Some(key);

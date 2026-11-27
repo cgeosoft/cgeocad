@@ -14,11 +14,11 @@ use anyhow::{Context, Result, bail};
 use cgeocad_model_tree::{Finding, Level, Reading, fact_sizes};
 use cgeocad_openscad::Config;
 use cgeocad_openscad::shapes::build_shapes;
-use cgeocad_params::definition::{Definition, KeyValues, path_for};
+use cgeocad_params::definition::{Definition, KeyValues, parse_entry};
 use cgeocad_params::params;
 use cgeocad_scene::resolve::Visible;
 use glam::Mat4;
-use serde_json::Value as Json;
+use serde_json::{Map, Value as Json};
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -75,19 +75,17 @@ fn overlay(list: &mut Vec<KeyValues>, layer: &cgeocad_scene::Nested) {
     }
 }
 
-/// The inputs of the object `v`, whose `.scad` file is `file`.
-pub fn scad_inputs(v: &Visible, file: &Path) -> Result<ScadInputs> {
+/// The inputs of the object `v`, whose `.scad` file is `file`. `entry` is
+/// the entry of the file in `models` of the project.
+pub fn scad_inputs(v: &Visible, file: &Path, entry: &Map<String, Json>) -> Result<ScadInputs> {
     let src =
         std::fs::read_to_string(file).with_context(|| format!("cannot read {}", file.display()))?;
     let mut list = params::parse(&src);
     let mut notes = Vec::new();
-    let mut def = match cgeocad_store::definition::load(&path_for(file)) {
-        Ok(d) => d,
-        Err(e) => {
-            notes.push(note(format!("{e:#}")));
-            Definition::default()
-        }
-    };
+    let mut def = parse_entry(entry);
+    for w in &def.warnings {
+        notes.push(note(format!("models, {}: {w}", v.source.file().unwrap_or_default())));
+    }
     if let Some(name) = &v.set {
         match def.set(name) {
             Some(set) => {

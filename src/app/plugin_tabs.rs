@@ -3,7 +3,7 @@
 //! Restart button.
 //!
 //! What the app must do after a frame comes out as [`Request`]s: open a window, save a document, run an
-//! action, select facts in the 3D view, write settings and unit values into the `.yml`.
+//! action, select facts in the 3D view, write settings and unit values into the data of the model.
 
 // The widget code is in files next to this one, so that `app.rs` needs one `mod` line only.
 #[path = "plugin_drawing.rs"]
@@ -35,9 +35,9 @@ pub(crate) enum Request {
     Action { plugin: String, id: String },
     /// Select these facts in the 3D view.
     Select { facts: Vec<u32> },
-    /// Write these settings into the `settings` of the model `.yml`.
+    /// Write these settings into the `settings` of the data of the model.
     Settings(Vec<SettingChange>),
-    /// Write these unit values into `units` of the `.yml` and build again.
+    /// Write these unit values into `units` of the data of the model and build again.
     Units(Vec<UnitChange>),
 }
 

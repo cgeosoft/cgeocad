@@ -1,6 +1,6 @@
 //! Plugin settings.
 //!
-//! The order is: project object, project, model `.yml`, user settings, default of the plugin. The first layer
+//! The order is: project object, project, model data, user settings, default of the plugin. The first layer
 //! with a good value wins. A value of a wrong type or out of the limits is not used and gives a note. Keys that
 //! `describe` does not list pass through in the same order, without a check.
 
@@ -14,7 +14,7 @@ pub struct Layers {
     pub object: Map<String, Value>,
     /// The `settings` of the project.
     pub project: Map<String, Value>,
-    /// The `settings` of the model `.yml`.
+    /// The `settings` of the data of the model.
     pub model: Map<String, Value>,
     /// The settings page of the user.
     pub user: Map<String, Value>,
@@ -26,7 +26,7 @@ impl Layers {
         [
             ("the project object", &self.object),
             ("the project", &self.project),
-            ("the model .yml", &self.model),
+            ("the model data", &self.model),
             ("the user settings", &self.user),
         ]
     }
@@ -188,7 +188,7 @@ pub fn all_settings(describe: &[Setting], manifest: &[Setting]) -> Vec<Setting> 
 }
 
 /// The changes between the settings that a panel had and the settings in its answer state: the keys with a
-/// new value. The app writes them into the `settings` of the model `.yml`.
+/// new value. The app writes them into the `settings` of the data of the model.
 pub fn changes(before: &Map<String, Value>, after: &Value) -> Vec<(String, Value)> {
     let Some(after) = after.as_object() else {
         return Vec::new();

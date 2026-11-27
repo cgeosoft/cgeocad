@@ -48,7 +48,7 @@ impl App {
                         if can
                             && ui
                                 .add(ui::primary("Include"))
-                                .on_hover_text("Write the plugin to the .yml file of the model")
+                                .on_hover_text("Write the plugin to the data of the model")
                                 .clicked()
                         {
                             include = Some(id.clone());
@@ -106,10 +106,10 @@ impl App {
         out
     }
 
-    /// Includes a plugin on a click: writes `plugins:` of the `.yml`, then
+    /// Includes a plugin on a click: writes `plugins` of the data of the model, then
     /// builds again with its library.
     pub(super) fn include_plugin(&mut self, id: &str) {
-        match sp::include(&self.plugins.host, &self.def_file, &self.def, id) {
+        match sp::include(&self.plugins.host, &self.def_place, &self.def, id) {
             Ok(_) => {
                 self.load_def();
                 self.start_render();

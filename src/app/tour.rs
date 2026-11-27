@@ -63,7 +63,7 @@ const STEPS: [Step; 13] = [
             "Select a set to load it. Model defaults resets all values.",
             "The disk button saves to the selected set. The gear menu at the end makes a new set.",
             "The set that you used last loads when you open the model.",
-            "The sets are in <model>.yml next to the model, with the title and the part names.",
+            "The sets are in the project file, with the title and the part names of the model.",
         ],
         image: shot!("3-sets"),
     },
@@ -96,7 +96,7 @@ const STEPS: [Step; 13] = [
         points: &[
             "The Parts list has the groups Buy, Cut, Print and Own. Click a row to select its parts in the 3D view.",
             "The Checks tab shows the warnings and notes of the model. A red dot on its icon tells that the model has warnings. Click a check to see its parts.",
-            "Click a part of a unit to open the Unit card in the Model tab. A change goes to the .yml file of the model, not to the code.",
+            "Click a part of a unit to open the Unit card in the Model tab. A change goes to the data of the model, not to the code.",
             "Only the Print parts go to the plate of the Optimize tab. Open File > Examples > Wall shelf to try it.",
         ],
         image: shot!("11-marks"),
@@ -105,7 +105,7 @@ const STEPS: [Step; 13] = [
         title: "Plugins: the Beams tab",
         intro: "A plugin adds furniture modules, tabs and windows. The start page has templates, for example New: Storage rack.",
         points: &[
-            "A model that uses a plugin shows a notice. Include writes the plugin to the .yml file. Opening a file never includes a plugin.",
+            "A model that uses a plugin shows a notice. Include writes the plugin to the data of the model. Opening a file never includes a plugin.",
             "The plugin tabs are icons below the tabs of CgeoCAD. The Beams tab of the slotted angle plugin shows the raw beams to buy, the waste and the pieces.",
             "Click a piece row to select its angles in the 3D view. Cutting plan opens a window with the cuts. Save PDF prints it at 1:1.",
             "Click an angle of a bay to change its levels in the Unit card. The model builds again.",

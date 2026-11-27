@@ -66,7 +66,7 @@ mod presets {
 }
 
 use anyhow::{Context, Result, bail};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
@@ -80,9 +80,7 @@ Usage:
   cgeocad mcp                              Serve MCP on stdin and stdout, for Claude Desktop and
                                                other MCP clients. Controls the open window.
   cgeocad params FILE.scad                 List the Customizer parameters
-  cgeocad sets FILE.scad [--json]          List the parameter sets of FILE.yml. --json writes
-                                               them in the OpenSCAD Customizer format, for
-                                               openscad -p
+  cgeocad sets FILE.scad [-p PROJECT]      List the parameter sets of the model
   cgeocad export FILE.scad -o OUT [-P SET] [-D name=value]... [PRINT OPTIONS] [--for prusa|orca]
                                                Build and write OUT (.stl, .3mf or .step).
                                                STL and 3MF get the print plate, STEP gets
@@ -131,7 +129,9 @@ Usage:
 
 Parameter sets:
   -P SET      Apply a saved parameter set before the -D values
-  -p FILE     Read sets from FILE (default: FILE.yml, else FILE.json in the OpenSCAD format)
+  -p PROJECT  Read the data of the model (sets, units, plugins) from the project file
+              PROJECT.cgeocad. Default: the unsaved project of the model, else the
+              project in the folder of the model that lists it
 
 Print options (export and slice):
   CgeoCAD starts from the Optimize values that the app stored for the model, else
@@ -346,6 +346,21 @@ struct Batch {
     target: Option<export::Slicer>,
     /// The print options of export and slice.
     print: optimize::headless::Options,
+    /// The data of the model (see `model_place`).
+    def: definition::Definition,
+}
+
+/// The place of the data of the model `file` for a command: the entry of
+/// `file` in the project `project` (option `-p`), else its temporary
+/// project, else the project in its folder that lists it. `None`: the
+/// model has no data.
+fn model_place(file: &Path, project: Option<&Path>) -> Result<Option<definition::DefPlace>> {
+    match project {
+        Some(p) => cgeocad_store::temp_projects::place_in(p, file)
+            .with_context(|| format!("{} does not list {}", p.display(), file.display()))
+            .map(Some),
+        None => Ok(cgeocad_store::temp_projects::find(file)),
+    }
 }
 
 fn parse_batch(args: &[String]) -> Result<Batch> {
@@ -405,16 +420,17 @@ fn parse_batch(args: &[String]) -> Result<Batch> {
     let src = std::fs::read_to_string(&file)
         .with_context(|| format!("cannot read {}", file.display()))?;
     let mut params = params::parse(&src);
-    let def_path = definition::path_for(&file);
-    let shown = definition::source(&def_path).unwrap_or(def_path.clone());
-    let shown = shown.file_name().unwrap_or_default().to_string_lossy();
-    match definition::load(&def_path) {
-        Ok(def) => {
+    let place = model_place(&file, set_file.as_deref())?;
+    let shown = place.as_ref().map(|p| p.label()).unwrap_or_default();
+    let mut def = definition::Definition::default();
+    match place.as_ref().map(definition::load).transpose() {
+        Ok(d) => {
+            def = d.unwrap_or_default();
             for w in def.warnings.iter().chain(&def.apply_parts(&mut params)) {
                 eprintln!("warning: {shown}: {w}");
             }
-            // The unit values and settings of the definition go to each run,
-            // and the SCAD folders of its plugins to the library path.
+            // The unit values and settings of the data go to each run, and
+            // the SCAD folders of its plugins to the library path.
             cgeocad_session::plugin_report::apply_model_libraries(&def);
             let def = cgeocad_session::plugin_report::settings_of(&def);
             cgeocad_session::report::register_values(&file, &def);
@@ -422,8 +438,10 @@ fn parse_batch(args: &[String]) -> Result<Batch> {
         Err(e) => eprintln!("warning: {e:#}"),
     }
     if let Some(name) = &set {
-        let path = set_file.unwrap_or(def_path);
-        for k in presets::apply(&path, name, &mut params)? {
+        let set = def
+            .set(name)
+            .with_context(|| format!("no parameter set '{name}' for {}", file.display()))?;
+        for k in cgeocad_params::presets::apply_set(set, &mut params) {
             eprintln!("warning: set '{name}': skipped '{k}'");
         }
     }
@@ -438,6 +456,7 @@ fn parse_batch(args: &[String]) -> Result<Batch> {
         settings,
         target,
         print,
+        def,
     })
 }
 
@@ -506,29 +525,26 @@ fn need_plate(o: &optimize::pipeline::Outcome) -> Result<()> {
     Ok(())
 }
 
-/// `cgeocad sets FILE.scad [--json]`: the sets of the definition. `--json`
-/// writes them in the format of the OpenSCAD Customizer.
+/// `cgeocad sets FILE.scad [-p PROJECT]`: the sets of the data of the
+/// model (see `model_place`).
 fn cmd_sets(args: &[String]) -> Result<()> {
-    let mut json = false;
     let mut file = None;
-    for a in args {
+    let mut project = None;
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
         match a.as_str() {
-            "--json" => json = true,
+            "-p" => project = Some(PathBuf::from(it.next().context("-p needs a value")?)),
             s if s.starts_with('-') => bail!("unknown option {s}"),
             s => file = Some(PathBuf::from(s)),
         }
     }
     let file = file.context("missing FILE.scad")?;
-    let def = definition::load(&definition::path_for(&file))?;
-    for w in &def.warnings {
-        eprintln!("warning: {w}");
-    }
-    if json {
-        println!(
-            "{}",
-            serde_json::to_string_pretty(&definition::openscad_json(&def))?
-        );
+    let Some(place) = model_place(&file, project.as_deref())? else {
         return Ok(());
+    };
+    let def = definition::load(&place)?;
+    for w in &def.warnings {
+        eprintln!("warning: {}: {w}", place.label());
     }
     for s in &def.sets {
         match &s.description {
@@ -576,7 +592,7 @@ fn cmd_params(args: &[String]) -> Result<()> {
 
 fn cmd_export(args: &[String]) -> Result<()> {
     let b = parse_batch(args)?;
-    cli_plugins::check_unit_values(&b.file, &b.params);
+    cli_plugins::check_unit_values(&b.file, &b.params, &b.def);
     let out = b.out.clone().context("missing -o OUT")?;
     let fmt = export::Format::from_path(&out).context("OUT must end in .stl, .3mf or .step")?;
     let title = b
@@ -675,7 +691,7 @@ fn print_stats(st: &slicer::Stats) {
 
 fn cmd_slice(args: &[String]) -> Result<()> {
     let b = parse_batch(args)?;
-    cli_plugins::check_unit_values(&b.file, &b.params);
+    cli_plugins::check_unit_values(&b.file, &b.params, &b.def);
     if b.print.as_built {
         if b.print.changes_print() || b.print.part.is_some() {
             eprintln!(

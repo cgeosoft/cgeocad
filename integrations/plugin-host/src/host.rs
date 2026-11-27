@@ -561,7 +561,7 @@ impl PluginHost {
 
     /// Takes the changes out of a panel answer: the settings that differ from the settings of the host (they
     /// go into the model layer now) and `set_unit` (it goes out of the state). The app writes both into the
-    /// `.yml`.
+    /// data of the model.
     pub fn absorb(&mut self, id: &str, panel: &mut Panel) -> Result<Changes, CallError> {
         let mut out = Changes::default();
         let list = self.setting_list(id)?;

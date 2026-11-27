@@ -6,7 +6,7 @@
 //!   `cgeocad_model_tree` reads the marks, each different shape builds one
 //!   time with a disk cache, the rest builds as one mesh.
 //! - `marked`: the parts list and the checks of a model with marks.
-//! - `units`: the values of the units in `<model>.yml` and the OpenSCAD
+//! - `units`: the values of the units in the data of the model and the OpenSCAD
 //!   arguments `$cgeocad_values` and `$cgeocad_settings`.
 //! - `library`: the modules of the core SCAD library from their doc blocks.
 //! - `report`: the parts list and the checks of a model file, for the

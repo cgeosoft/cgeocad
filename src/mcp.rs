@@ -336,7 +336,7 @@ fn marks_tools(wait: Json) -> Vec<Json> {
         ),
         tool(
             "set_unit",
-            "Set one value of one unit. The value goes to units in the .yml file of the model, and the model builds again. The .scad file does not change. null removes the value, so that the model uses its default. Returns the units after the build.",
+            "Set one value of one unit. The value goes to units in the data of the model in its project file, and the model builds again. The .scad file does not change. null removes the value, so that the model uses its default. Returns the units after the build.",
             false,
             false,
             json!({
@@ -485,7 +485,7 @@ fn old_tools(photo: Json, wait: Json) -> Vec<Json> {
         ),
         tool(
             "save_parameter_set",
-            "Save the current values as a named set in the definition of the model (<model>.yml next to the .scad file).",
+            "Save the current values as a named set in the data of the model. The data is in the project file. A model that is open alone has its data in an unsaved project in the settings folder.",
             false,
             true,
             json!({

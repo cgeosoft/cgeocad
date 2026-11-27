@@ -135,15 +135,23 @@ impl ProjectSession {
     }
 
     /// A single model as a project in memory: one object at the origin and
-    /// one scene. The plugins are the ones that the `.yml` of the model
-    /// includes.
+    /// one scene. The data of the model comes from its temporary project,
+    /// else from the project in its folder that lists it (see
+    /// `cgeocad_store::temp_projects::find`). The plugins are the ones that
+    /// this data includes.
     pub fn single_model(scad: &Path) -> ProjectSession {
         let name = scad
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        let mut s = ProjectSession::with(single_model(&name), None, folder_of(scad));
-        s.plugins.read_model_yml(scad);
+        let mut project = single_model(&name);
+        let entry = cgeocad_store::temp_projects::find(scad)
+            .and_then(|place| cgeocad_store::definition::entry(&place).ok().flatten())
+            .unwrap_or_default();
+        let def = cgeocad_params::definition::parse_entry(&entry);
+        project.models.insert(name, serde_json::Value::Object(entry));
+        let mut s = ProjectSession::with(project, None, folder_of(scad));
+        s.plugins.read_model(&def);
         s
     }
 

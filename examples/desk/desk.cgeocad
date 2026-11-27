@@ -13,6 +13,269 @@ materials:
   pla-teal: { color: "#3fb0a8", roughness: 0.4, metal: 0 }
   pla-blue: { color: "#4e8fd6", roughness: 0.4, metal: 0 }
 
+models:
+  desk-dock.scad:
+    title: Desk dock
+    description: >-
+      A phone stand on a base plate, with three cable clips. The model has no
+      print code: use the Optimize tab to split the plate, print the stand upright
+      and add bridges, teardrop holes and a brim.
+    author: cgeosoft
+    license: MIT
+    url: https://github.com/cgeosoft/cgeocad/blob/main/examples/desk/desk-dock.scad
+    parts:
+      - id: plate
+        name: Base plate
+        color: "#6c7a89"
+      - id: stand
+        name: Stand
+        color: "#4e8fd6"
+      - id: clips
+        name: Cable clip
+        color: "#edc948"
+    sets:
+      Phone dock:
+        description: The default dock. The plate is 260 mm long, so the Optimize tab proposes a split.
+      Short plate:
+        description: A 180 mm plate that fits most beds without a split.
+        values:
+          plate_l: 180
+          logo_size: 8
+      Upright, thick cables:
+        description: A steeper back support and larger cable holes.
+        values:
+          lean: 8
+          cable_d: 10
+          clip_hole: 9
+      Wide plate, no logo:
+        description: A wider plate with large round corners and no engraving.
+        values:
+          plate_w: 110
+          corner_r: 12
+          logo: false
+
+  vase.scad:
+    title: Vase
+    description: >-
+      A twisted vase made with linear_extrude, twist and scale. Use it to test
+      many sloped faces.
+    author: cgeosoft
+    license: MIT
+    url: https://github.com/cgeosoft/cgeocad/blob/main/examples/desk/vase.scad
+    sets:
+      Twisted vase:
+        description: The default vase with 7 sides and a twist of 120 degrees.
+      Straight hexagon:
+        description: Six sides, no twist and no taper.
+        values:
+          sides: 6
+          twist: 0
+          taper: 1
+      Spiral tower:
+        description: A tall vase with a full turn and a narrow top.
+        values:
+          sides: 5
+          radius: 25
+          height: 180
+          twist: 360
+          taper: 0.8
+      Bowl:
+        description: A wide, low bowl with 12 sides.
+        values:
+          sides: 12
+          radius: 60
+          height: 50
+          twist: 45
+          taper: 1.5
+          floor_thickness: 3
+
+  honeycomb-tray.scad:
+    title: Honeycomb tray
+    description: >-
+      A tray with a honeycomb floor. Use it to test many holes in each layer and
+      thin walls.
+    author: cgeosoft
+    license: MIT
+    url: https://github.com/cgeosoft/cgeocad/blob/main/examples/desk/honeycomb-tray.scad
+    sets:
+      Desk tray:
+        description: The default tray.
+      Coarse cells:
+        description: Large cells with thick webs, so each layer has fewer holes.
+        values:
+          cell: 20
+          web: 2.4
+      Drawer insert:
+        description: A long, deep insert with small cells.
+        values:
+          length: 200
+          width: 60
+          height: 40
+          cell: 8
+          web: 1.2
+
+  demo-box.scad:
+    title: Demo box
+    description: >-
+      A box with compartments, a lid lip and a front label. It uses each
+      Customizer widget type.
+    author: cgeosoft
+    license: MIT
+    url: https://github.com/cgeosoft/cgeocad/blob/main/examples/desk/demo-box.scad
+    sets:
+      Two compartments:
+        description: The default box.
+      Pencil tray:
+        description: A long, low tray with one compartment.
+        values:
+          width: 140
+          depth: 40
+          height: 20
+          compartments: 1
+          label: PENS
+      Parts organizer:
+        description: A large box with four compartments, square corners and no lid lip.
+        values:
+          width: 120
+          depth: 80
+          height: 30
+          corners: square
+          compartments: 4
+          lip: false
+          label: M3
+      Deep box:
+        description: A tall box with thick walls and the label above the center.
+        values:
+          width: 60
+          depth: 60
+          height: 60
+          wall: 3
+          compartments: 1
+          label: BOX
+          label_offset: [0, 15]
+
+  lid-box.scad:
+    title: Lid box
+    description: >-
+      A small box with a lid and a knob. The part parameter selects one part, and
+      the project file gives the part names and colors. Try Part colors, Explode
+      and Section in the Model tab.
+    author: cgeosoft
+    license: MIT
+    url: https://github.com/cgeosoft/cgeocad/blob/main/examples/desk/lid-box.scad
+    parts:
+      - id: box
+        name: Box
+        color: "#3fb0a8"
+      - id: lid
+        name: Lid
+        color: "#7b6fd6"
+      - id: knob
+        name: Knob
+        color: "#edc948"
+    sets:
+      Small box:
+        description: The default box with a lid and a knob.
+      Jewelry box:
+        description: A wider box with large round corners and a large knob.
+        values:
+          width: 90
+          depth: 60
+          height: 35
+          corner: 10
+          knob_d: 20
+          knob_h: 10
+      Tall canister:
+        description: A tall, square box with a deep lip.
+        values:
+          width: 50
+          depth: 50
+          height: 80
+          corner: 12
+          lid_height: 6
+          lip: 6
+          knob_d: 18
+      Flat case:
+        description: A large, flat case with thin walls and a low knob.
+        values:
+          width: 120
+          depth: 80
+          height: 15
+          wall: 1.6
+          corner: 3
+          lid_height: 3
+          lip: 2
+          knob_h: 4
+
+  part-selector.scad:
+    title: Part selector
+    description: >-
+      A box with a lid and four feet. The part parameter selects one part, also in
+      plain OpenSCAD. CgeoCAD builds each part on its own and takes the part names
+      and colors from the project file.
+    author: cgeosoft
+    license: MIT
+    url: https://github.com/cgeosoft/cgeocad/blob/main/examples/desk/part-selector.scad
+    parts:
+      - id: box
+        name: Box
+        color: "#4e8fd6"
+      - id: lid
+        name: Lid
+        color: "#59a14f"
+      - id: feet
+        name: Foot
+        color: "#e15759"
+    sets:
+      Small box:
+        description: The default box with all parts.
+      Card box:
+        description: A box for playing cards, with a thicker lid and larger feet.
+        values:
+          width: 65
+          depth: 80
+          height: 30
+          lid_t: 4
+          foot_d: 10
+      Lid only:
+        description: A set can also set the part parameter. This set shows only the lid.
+        values:
+          part: lid
+
+  multicolor-badge.scad:
+    title: Multicolor badge
+    description: >-
+      A badge with two SVG inlays, one part for each color. The project file
+      sets the part names, the colors and the filament order.
+    author: cgeosoft
+    license: MIT
+    url: https://github.com/cgeosoft/cgeocad/blob/main/examples/desk/multicolor-badge.scad
+    multicolor: true
+    parts:
+      - id: plate
+        name: Plate
+        color: white
+      - id: star
+        name: Star
+        color: red
+      - id: ring
+        name: Ring
+        color: black
+    sets:
+      Badge:
+        description: The default badge.
+      Coaster:
+        description: A large, thick badge with deeper inlays.
+        values:
+          size: 100
+          thickness: 4
+          depth: 0.6
+      Thin tag:
+        description: The smallest badge, 1.6 mm thick.
+        values:
+          size: 46
+          thickness: 1.6
+
 objects:
   # The desk top. Its top face is at z = 0.
   - id: top

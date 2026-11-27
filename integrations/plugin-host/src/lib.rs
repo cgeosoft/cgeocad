@@ -42,7 +42,7 @@ pub use fault::{Fault, guard, in_plugin_call};
 pub use host::PluginHost;
 pub use include::{
     IncludeState, Included, active_plugins, include_notice, include_plugin, include_states,
-    included_in_yml, short_version, used_libraries,
+    short_version, used_libraries,
 };
 pub use library::{library_dir, openscad_path, write_libraries};
 pub use loader::{BuiltinLoader, Loader, MakePlugin, NoCode, PluginBox};

@@ -5,17 +5,18 @@
 //!   installed version never replaces the version that a model names.
 //! - [`available`] gives the builtin and the installed versions of a plugin, for the version choice of a
 //!   project (ranges and lock file).
-//! - [`set_model_version`] writes a version to `plugins:` of a model `.yml`: the user accepts an update for this
+//! - [`set_model_version`] writes a version to `plugins` of the data of a model: the user accepts an update for this
 //!   model only, or goes back one step.
 //!
 //! An install never includes a plugin in a model.
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Result, bail};
 use cgeocad_params::definition::Definition;
 use cgeocad_plugin_host::{Package, Registry, register_package_source};
 use cgeocad_plugin_store::Store;
 use cgeocad_scene::{Version, VersionReq};
-use std::path::{Path, PathBuf};
+use cgeocad_store::DefPlace;
+use std::path::PathBuf;
 use std::sync::Arc;
 
 /// The folder of the data of the user: `%APPDATA%\cgeocad\data` on Windows, `~/Library/Application Support/cgeocad`
@@ -141,20 +142,17 @@ pub fn next_version(id: &str, present: &str, back: bool) -> Option<Version> {
     }
 }
 
-/// Writes the version of a plugin to `plugins:` of the `.yml` of a model. The model must include the plugin
+/// Writes the version of a plugin to `plugins` of the data of a model. The model must include the plugin
 /// already: this changes a version, it does not include a plugin. Gives the old version.
-pub fn set_model_version(scad: &Path, id: &str, version: &Version) -> Result<String> {
-    let yml = cgeocad_params::definition::path_for(scad);
-    let text =
-        std::fs::read_to_string(&yml).with_context(|| format!("cannot read {}", yml.display()))?;
-    let def: Definition = cgeocad_params::definition::parse(&text, false)?;
+pub fn set_model_version(place: &DefPlace, id: &str, version: &Version) -> Result<String> {
+    let def: Definition = cgeocad_store::definition::load(place)?;
     let Some(old) = def
         .plugins
         .iter()
         .find(|(k, _)| k == id)
         .map(|(_, v)| v.clone())
     else {
-        bail!("{} does not include the plugin {id}", yml.display());
+        bail!("{} does not include the plugin {id}", place.label());
     };
     if package_of(id, &version.to_string()).is_none() {
         bail!("CgeoCAD has no version {version} of {id}");
@@ -165,6 +163,6 @@ pub fn set_model_version(scad: &Path, id: &str, version: &Version) -> Result<Str
             p.1 = version.to_string();
         }
     }
-    cgeocad_store::definition::write_plugins(&yml, &new)?;
+    cgeocad_store::definition::write_plugins(place, &new)?;
     Ok(old)
 }

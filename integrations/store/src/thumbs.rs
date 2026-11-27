@@ -11,16 +11,9 @@ pub const SIZE: u32 = 512;
 /// The offscreen render is this many times larger, for smooth edges.
 pub const SUPERSAMPLE: u32 = 2;
 
-/// FNV-1a 64: a hash that stays the same between runs and versions.
-fn fnv(bytes: &[u8]) -> u64 {
-    bytes.iter().fold(0xcbf2_9ce4_8422_2325, |h, b| {
-        (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3)
-    })
-}
-
 fn file_in(dir: &Path, scad: &Path) -> PathBuf {
     let key = scad.canonicalize().unwrap_or_else(|_| scad.to_path_buf());
-    let name = format!("{:016x}.png", fnv(key.to_string_lossy().as_bytes()));
+    let name = format!("{:016x}.png", crate::fnv(key.to_string_lossy().as_bytes()));
     dir.join(name)
 }
 

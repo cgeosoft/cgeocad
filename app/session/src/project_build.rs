@@ -271,7 +271,8 @@ impl ProjectSession {
             }
             Source::Scad { file } => {
                 let path = self.path_of(file);
-                let inputs = scad_inputs(v, &path)?;
+                let entry = self.project.model(file).cloned().unwrap_or_default();
+                let inputs = scad_inputs(v, &path, &entry)?;
                 let key = format!(
                     "scad|{}|{}|{}|{}|{}",
                     v.id,

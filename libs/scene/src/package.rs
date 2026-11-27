@@ -5,9 +5,8 @@
 //! Paths in the zip:
 //!
 //! - The project file and its lock file at the root.
-//! - A file of an object at its path relative to the project file. A
-//!   `scad` object also gets its model definition `<model>.yml` and the
-//!   OpenSCAD Customizer file `<model>.json`, if they exist.
+//! - A file of an object at its path relative to the project file. The
+//!   data of a `scad` object is in `models` of the project file.
 //! - A file outside the project folder (an absolute path, or a path with
 //!   `..` that goes out of the folder) in `external/`, with a warning: the
 //!   project file still has the old path.
@@ -15,7 +14,7 @@
 //!   `libraries/BOSL2/std.scad`. The app adds `libraries` to the library
 //!   path of OpenSCAD when it opens a package.
 
-use crate::model::{Project, Source, is_absolute_path};
+use crate::model::{Project, is_absolute_path};
 
 /// The folder in the zip for SCAD libraries.
 pub const LIBRARIES: &str = "libraries";
@@ -72,14 +71,6 @@ fn file_name(path: &str) -> &str {
     path.rsplit(['/', '\\'])
         .find(|s| !s.is_empty())
         .unwrap_or(path)
-}
-
-fn with_extension(path: &str, ext: &str) -> String {
-    let name = file_name(path);
-    match name.rfind('.') {
-        Some(i) if i > 0 => format!("{}{ext}", &path[..path.len() - name.len() + i]),
-        _ => format!("{path}{ext}"),
-    }
 }
 
 fn join(dir: &str, file: &str) -> String {
@@ -148,15 +139,6 @@ pub fn package_files(
                 }
             }
         };
-        if matches!(o.source, Source::Scad { .. }) {
-            for ext in [".yml", ".json"] {
-                list.add(
-                    with_extension(&source, ext),
-                    with_extension(&target, ext),
-                    true,
-                );
-            }
-        }
         list.add(source, target, false);
     }
     for lib in libraries {

@@ -1,14 +1,14 @@
 //! Which plugins a model uses, and which of them it includes.
 //!
 //! A model uses a plugin when its source has `use <cgeocad/NAME.scad>` or `include <cgeocad/NAME.scad>`. It
-//! includes a plugin when its `.yml` lists it under `plugins:` with a version. Opening a file never includes
+//! includes a plugin when its data (its entry in `models` of the project file) lists it under `plugins` with a version. Opening a file never includes
 //! a plugin by itself: these functions only tell the state. The app shows the notice, and on a click it writes
-//! the version into the `.yml` with [`include_plugin`].
+//! the version into the data of the model with [`include_plugin`].
 
 use crate::registry::Registry;
 use std::collections::BTreeMap;
 
-/// The plugins of a model `.yml`: id and exact version.
+/// The plugins of the data of a model: id and exact version.
 pub type Included = BTreeMap<String, String>;
 
 /// The names `NAME` of `use <cgeocad/NAME.scad>` and `include <cgeocad/NAME.scad>` in an OpenSCAD source, in the
@@ -94,39 +94,17 @@ fn strip_comments(s: &str) -> String {
     out
 }
 
-/// The `plugins:` map of a model `.yml` text: id and version. A missing key, or a text that does not read,
-/// gives an empty map. A version can be a number in YAML (`0.1`): it becomes text.
-pub fn included_in_yml(yml: &str) -> Included {
-    let Ok(v) = serde_yaml_ng::from_str::<serde_yaml_ng::Value>(yml) else {
-        return Included::new();
-    };
-    let Some(map) = v.get("plugins").and_then(|p| p.as_mapping()) else {
-        return Included::new();
-    };
-    let mut out = Included::new();
-    for (k, v) in map {
-        let Some(id) = k.as_str() else { continue };
-        let version = match v {
-            serde_yaml_ng::Value::String(s) => s.clone(),
-            serde_yaml_ng::Value::Number(n) => n.to_string(),
-            _ => continue,
-        };
-        out.insert(id.to_string(), version);
-    }
-    out
-}
-
 /// The state of one plugin for one model.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum IncludeState {
-    /// The `.yml` lists the plugin and the host has this version.
+    /// The data of the model lists the plugin and the host has this version.
     Included {
         /// The plugin id.
         id: String,
-        /// The version of the `.yml`.
+        /// The version in the data of the model.
         version: String,
     },
-    /// The model uses the library, the host knows the plugin, but the `.yml` does not list it.
+    /// The model uses the library, the host knows the plugin, but the data of the model does not list it.
     NotIncluded {
         /// The plugin id.
         id: String,
@@ -135,11 +113,11 @@ pub enum IncludeState {
         /// The notice for the user: "This model uses Slotted angle 0.1. Include it?"
         notice: String,
     },
-    /// The `.yml` lists a version that the host does not have. Before the store exists, nothing can install it.
+    /// The data of the model lists a version that the host does not have. Before the store exists, nothing can install it.
     OtherVersion {
         /// The plugin id.
         id: String,
-        /// The version of the `.yml`.
+        /// The version in the data of the model.
         wanted: String,
         /// The version that the host has.
         have: String,
@@ -182,7 +160,7 @@ pub fn include_notice(name: &str, version: &str) -> String {
 }
 
 /// The states of the plugins of a model: first the libraries of the source, in their order, then the other
-/// plugins of the `.yml`.
+/// plugins of the data of the model.
 pub fn include_states(source: &str, included: &Included, registry: &Registry) -> Vec<IncludeState> {
     let mut out = Vec::new();
     let mut seen: Vec<String> = Vec::new();
@@ -230,7 +208,7 @@ fn state_of(id: &str, included: &Included, registry: &Registry) -> IncludeState 
 }
 
 /// The `plugins:` map after the user includes a plugin: the id with the version that the host has. The app
-/// writes it into the `.yml`.
+/// writes it into the data of the model.
 pub fn include_plugin(included: &Included, id: &str, registry: &Registry) -> Option<Included> {
     let p = registry.get(id)?;
     let mut out = included.clone();

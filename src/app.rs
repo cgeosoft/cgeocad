@@ -16,6 +16,7 @@ use crate::slicer::{self, Settings, Sliced};
 use crate::telemetry::{self, Event, Source};
 use crate::ui;
 use crate::update;
+use cgeocad_store::temp_projects;
 use eframe::egui::{self, Color32, RichText, Vec2};
 use glam::{Mat4, Vec3};
 use std::path::{Path, PathBuf};
@@ -359,10 +360,12 @@ pub struct App {
     themed: bool,
     /// The window title that was sent last. A title command asks for a repaint.
     title: String,
-    /// The model definition `<model>.yml`: text, parts and parameter sets.
+    /// The data of the model: text, parts and parameter sets. It is the
+    /// entry of the model in its temporary project.
     def: definition::Definition,
-    def_file: PathBuf,
-    /// The time of the definition file that `def` was read from.
+    /// Where `def` comes from.
+    def_place: definition::DefPlace,
+    /// The time of the project file that `def` was read from.
     def_mtime: Option<SystemTime>,
     /// The names of the parameter sets of `def`.
     sets: Vec<String>,
@@ -548,7 +551,7 @@ impl App {
             themed: false,
             title: String::new(),
             def: definition::Definition::default(),
-            def_file: PathBuf::new(),
+            def_place: definition::DefPlace::default(),
             def_mtime: None,
             sets: Vec::new(),
             def_notes: Vec::new(),
@@ -617,7 +620,7 @@ impl App {
                 let saved = state::load(&path);
                 self.params = params::parse(&src);
                 self.mtime = mtime(&path);
-                self.def_file = definition::path_for(&path);
+                let listed = self.open_place(&path);
                 self.load_def();
                 self.active_set = None;
                 self.set_edited = false;
@@ -656,6 +659,13 @@ impl App {
                 self.thumb_due = true;
                 self.error = None;
                 self.recent = recent::add(self.file.as_ref().unwrap());
+                if let Some(project) = listed {
+                    let name = project.file_name().unwrap_or_default().to_string_lossy();
+                    let text = format!(
+                        "The project {name} lists this model. Changes go to an unsaved project"
+                    );
+                    self.toast = Some((text, Instant::now()));
+                }
                 telemetry::event(Event::ModelOpened {
                     parameters: self.params.len(),
                 });
@@ -689,10 +699,26 @@ impl App {
         self.start_render();
     }
 
-    /// The time of the file that the definition comes from: `<model>.yml`,
-    /// else the `.json` file of the OpenSCAD Customizer.
+    /// Opens the temporary project of `scad` and makes its entry the place
+    /// of the data. Gives the project in the folder that lists the model.
+    fn open_place(&mut self, scad: &Path) -> Option<PathBuf> {
+        match temp_projects::open(scad) {
+            Ok(o) => {
+                self.def_place = o.place;
+                o.listed_in
+            }
+            Err(e) => {
+                let project = temp_projects::path_of(scad).unwrap_or_default();
+                self.def_place = definition::DefPlace::new(project, temp_projects::key(scad));
+                self.toast = Some((format!("{e:#}"), Instant::now()));
+                None
+            }
+        }
+    }
+
+    /// The time of the project file that the data comes from.
     fn def_source_mtime(&self) -> Option<SystemTime> {
-        definition::source(&self.def_file).and_then(|p| mtime(&p))
+        mtime(&self.def_place.project)
     }
 
     /// Reads the definition of the open model, and gives its parts to the
@@ -700,13 +726,9 @@ impl App {
     /// The problems go to the console, and a new problem to a message.
     fn load_def(&mut self) {
         self.def_mtime = self.def_source_mtime();
-        let name = (definition::source(&self.def_file).as_deref())
-            .and_then(Path::file_name)
-            .unwrap_or_default()
-            .to_string_lossy()
-            .into_owned();
+        let name = self.def_place.label();
         let mut notes = Vec::new();
-        self.def = match definition::load(&self.def_file) {
+        self.def = match definition::load(&self.def_place) {
             Ok(d) => d,
             Err(e) => {
                 notes.push(format!("{e:#}"));
@@ -738,7 +760,7 @@ impl App {
         if m == self.def_mtime {
             return;
         }
-        if definition::load(&self.def_file).is_err() {
+        if definition::load(&self.def_place).is_err() {
             return;
         }
         let parts = |params: &[Param]| {
@@ -759,7 +781,7 @@ impl App {
             self.toast = Some((format!("Set {name} is not in the file"), Instant::now()));
         } else if !self.set_edited {
             let before: Vec<_> = self.params.iter().map(|p| p.value.clone()).collect();
-            let skipped = presets::apply(&self.def_file, &name, &mut self.params);
+            let skipped = presets::apply(&self.def_place, &name, &mut self.params);
             if self.params.iter().map(|p| &p.value).ne(before.iter()) {
                 let text = match skipped {
                     Ok(s) if !s.is_empty() => format!("Skipped: {}", s.join(", ")),
@@ -778,7 +800,7 @@ impl App {
         let Some(name) = presets::autoload(scad, &self.sets) else {
             return;
         };
-        let text = match presets::apply(&self.def_file, &name, &mut self.params) {
+        let text = match presets::apply(&self.def_place, &name, &mut self.params) {
             Ok(skipped) if !skipped.is_empty() => {
                 format!("Loaded set {name}. Skipped: {}", skipped.join(", "))
             }
@@ -821,7 +843,7 @@ impl App {
         let Some(name) = self.active_set.clone() else {
             return;
         };
-        match presets::save(&self.def_file, &name, &self.params) {
+        match presets::save(&self.def_place, &name, &self.params) {
             Ok(()) => {
                 self.set_edited = false;
                 self.load_def();
@@ -2279,13 +2301,12 @@ impl App {
     /// One box with the set list, its buttons (Save, Reset all, Collapse
     /// and the set menu) and the description of the active set. The box
     /// sits directly above the parameter groups, because the set gives their
-    /// values. The sets are in the definition `<model>.yml` next to the
-    /// model.
+    /// values. The sets are in the data of the model in its project.
     fn sets_bar(&mut self, ui: &mut egui::Ui) {
         if self.file.is_none() {
             return;
         }
-        let path = self.def_file.clone();
+        let path = self.def_place.clone();
         let mut msg: Option<String> = None;
         let mut gear_rect = egui::Rect::NOTHING;
         let mut pick: Option<Option<String>> = None;
@@ -2343,10 +2364,7 @@ impl App {
                             }
                         })
                         .response
-                        .on_hover_text(format!(
-                            "Parameter sets in {}",
-                            path.file_name().unwrap_or_default().to_string_lossy()
-                        ));
+                        .on_hover_text(format!("Parameter sets in {}", path.label()));
                     ui.spacing_mut().button_padding = pad;
                     ui.spacing_mut().icon_spacing = gap;
                     let edited = self.set_edited && self.active_set.is_some();
@@ -2477,12 +2495,7 @@ impl App {
         let Some(mut name) = self.new_set.take() else {
             return;
         };
-        let file = self
-            .def_file
-            .file_name()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .into_owned();
+        let file = self.def_place.label();
         let mut submit = false;
         let mut cancel = false;
         let modal = egui::Modal::new(egui::Id::unique("new_set"))
@@ -2526,7 +2539,7 @@ impl App {
         cancel |= modal.should_close();
         let name = name.trim().to_string();
         if submit && !name.is_empty() {
-            match presets::save(&self.def_file, &name, &self.params) {
+            match presets::save(&self.def_place, &name, &self.params) {
                 Ok(()) => {
                     self.load_def();
                     self.toast = Some((format!("Saved {name}"), Instant::now()));
@@ -2548,12 +2561,7 @@ impl App {
             self.confirm_delete = false;
             return;
         };
-        let file = self
-            .def_file
-            .file_name()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .into_owned();
+        let file = self.def_place.label();
         let mut delete = false;
         let mut cancel = false;
         let modal = egui::Modal::new(egui::Id::unique("delete_set"))
@@ -2575,7 +2583,7 @@ impl App {
             });
         cancel |= modal.should_close();
         if delete {
-            match presets::delete(&self.def_file, &n) {
+            match presets::delete(&self.def_place, &n) {
                 Ok(()) => {
                     self.load_def();
                     self.toast = Some((format!("Deleted {n}"), Instant::now()));
@@ -3871,7 +3879,7 @@ fn sets_settings(ui: &mut egui::Ui, edit: &mut AppSettings) {
     ui.add_space(8.0);
     ui.label(ui::dim(
         "When you open a model, CgeoCAD loads the set that you used last, else the first set. \
-         The sets are in <model>.yml next to the model.",
+         The sets are in the data of the model in its project file.",
     ));
 }
 

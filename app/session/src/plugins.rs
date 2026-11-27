@@ -2,7 +2,7 @@
 //! include, the library path, the settings layers, the store and the facts.
 //! The window, the command line and the MCP bridge call these functions.
 //!
-//! - `open` gives the host the `plugins:` of the `.yml` (only these get
+//! - `open` gives the host the `plugins` of the data of the model (only these get
 //!   calls), the settings layers and the store of the model, and puts
 //!   the SCAD folders of the included plugins on the library path.
 //! - `with_settings` gives a copy of the definition whose `settings` have
@@ -10,7 +10,7 @@
 //!   has the defaults and the user values of the plugins too.
 //! - `input` makes the facts and the core rows of a built model for
 //!   `PluginHost::update`.
-//! - `include` and `set_setting` write the `.yml`. Opening a file never
+//! - `include` and `set_setting` write the data of the model. Opening a file never
 //!   includes a plugin: only a click of the user does.
 
 use crate::prices::ModelStore;
@@ -19,6 +19,7 @@ use cgeocad_geom::mesh::Mesh;
 use cgeocad_geom::ops::transformed;
 use cgeocad_model_tree::{Bounds, Finding, Model};
 use cgeocad_params::definition::{Definition, KeyValues};
+use cgeocad_store::DefPlace;
 use cgeocad_plugin_host::{
     Callbacks, IncludeState, Included, Layers, ModelInput, PluginHost, core_findings, core_rows,
     facts_from_model, include_plugin, include_states, write_libraries,
@@ -116,7 +117,7 @@ pub fn save_user_setting(plugin: &str, key: &str, value: Value) -> Result<()> {
     std::fs::write(&path, text).with_context(|| format!("cannot write {}", path.display()))
 }
 
-/// The settings layers of a plugin: `settings.<id>` of the `.yml` and the
+/// The settings layers of a plugin: `settings.<id>` of the data of the model and the
 /// user settings.
 pub fn layers(def: &Definition, user: &Map<String, Value>, id: &str) -> Layers {
     let model = def
@@ -159,7 +160,7 @@ pub fn configure(host: &mut PluginHost, def: &Definition) {
 
 /// A copy of `def` whose `settings` have the values of the host for each
 /// included plugin: the defaults, the user values and the values of the
-/// `.yml`. A model without plugins gets `def` as it is.
+/// data of the model. A model without plugins gets `def` as it is.
 pub fn with_settings(host: &mut PluginHost, def: &Definition) -> Definition {
     let mut out = def.clone();
     for (plugin, key, value) in host.scad_settings() {
@@ -246,12 +247,12 @@ pub fn notices(source: &str, host: &PluginHost) -> Vec<IncludeState> {
         .collect()
 }
 
-/// Includes the plugin `id`: writes its version to `plugins:` of the
-/// definition file and gives the new definition. Only a click of the user
+/// Includes the plugin `id`: writes its version to `plugins` of the data
+/// of the model and gives the new definition. Only a click of the user
 /// calls this.
 pub fn include(
     host: &PluginHost,
-    def_file: &Path,
+    place: &DefPlace,
     def: &Definition,
     id: &str,
 ) -> Result<Definition> {
@@ -259,14 +260,14 @@ pub fn include(
         .with_context(|| format!("CgeoCAD has no plugin {id}"))?;
     let mut new = def.clone();
     new.plugins = map.into_iter().collect();
-    cgeocad_store::definition::write_plugins(def_file, &new)?;
+    cgeocad_store::definition::write_plugins(place, &new)?;
     Ok(new)
 }
 
-/// Writes one setting of a plugin to `settings.<plugin>.<key>` of the
-/// definition file. Gives the new definition.
+/// Writes one setting of a plugin to `settings.<plugin>.<key>` of the data
+/// of the model. Gives the new definition.
 pub fn set_setting(
-    def_file: &Path,
+    place: &DefPlace,
     def: &Definition,
     plugin: &str,
     key: &str,
@@ -288,7 +289,7 @@ pub fn set_setting(
         Some(e) => e.1 = value,
         None => s.values.push((key.to_string(), value)),
     }
-    cgeocad_store::definition::write_settings(def_file, &new)?;
+    cgeocad_store::definition::write_settings(place, &new)?;
     Ok(new)
 }
 

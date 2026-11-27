@@ -149,7 +149,7 @@ impl App {
             .collect();
         let user = sp::user_settings();
         ui.label(ui::dim(
-            "The values for all models. A model can have its own values in its .yml file. \
+            "The values for all models. A model can have its own values in its data. \
              A change here is saved at once.",
         ));
         ui.add_space(6.0);
@@ -235,7 +235,8 @@ impl App {
     }
 }
 
-/// Writes a template to `path` with a `.yml` that includes its plugin.
+/// Writes a template to `path`, and includes its plugin in the data of the
+/// model in its temporary project.
 fn write_template(
     host: &cgeocad_plugin_host::PluginHost,
     t: &TemplateFile,
@@ -243,9 +244,11 @@ fn write_template(
 ) -> Result<PathBuf, String> {
     let path = super::start::write_new(path, Some(&t.text))
         .map_err(|e| format!("cannot write {}: {e}", path.display()))?;
-    let yml = crate::definition::path_for(&path);
-    let def = crate::definition::load(&yml).unwrap_or_default();
-    sp::include(host, &yml, &def, &t.plugin).map_err(|e| format!("{e:#}"))?;
+    let place = cgeocad_store::temp_projects::open(&path)
+        .map_err(|e| format!("{e:#}"))?
+        .place;
+    let def = crate::definition::load(&place).unwrap_or_default();
+    sp::include(host, &place, &def, &t.plugin).map_err(|e| format!("{e:#}"))?;
     Ok(path)
 }
 

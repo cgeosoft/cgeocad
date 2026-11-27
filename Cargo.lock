@@ -522,7 +522,6 @@ dependencies = [
  "cgeocad-plugin-sheet-cut",
  "cgeocad-plugin-slotted-angle",
  "serde_json",
- "serde_yaml_ng",
 ]
 
 [[package]]
@@ -647,6 +646,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "cgeocad-params",
+ "cgeocad-scene",
  "png 0.17.16",
  "serde_json",
 ]

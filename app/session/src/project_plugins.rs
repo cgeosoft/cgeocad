@@ -1,14 +1,14 @@
 //! The plugins of a project.
 //!
 //! - The project lists its plugins with version ranges (`plugins:`). A
-//!   single model lists them with exact versions in its `.yml`.
+//!   single model lists them with exact versions in its data.
 //! - Opening a file never runs a plugin that the user did not accept.
 //!   A project file can come from another person, so its plugins are
 //!   included only after `accept_plugins`: the window asks, the command line
 //!   needs `--include-plugins`. The lock file does not accept plugins: it
 //!   can come in a package from another person too. It only tells which
 //!   versions the project used.
-//! - The `.yml` of a single model includes its plugins, as in Phase 3.
+//! - The data of a single model includes its plugins.
 //! - An included plugin puts its SCAD library on the library path of
 //!   OpenSCAD and analyzes the facts of the objects.
 //! - `save` writes `<name>.cgeocad.lock` with the versions of the included
@@ -21,14 +21,14 @@ use anyhow::Result;
 use cgeocad_plugin_host::{Included, Layers, Package, PluginHost, write_libraries};
 use cgeocad_scene::Version;
 use cgeocad_scene::lock::{Lock, Locked, lock_file_name};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 /// The plugin state of a session.
 #[derive(Default)]
 pub(crate) struct Plugins {
     /// The user accepted the plugins of the project.
     accepted: bool,
-    /// For a single model: the plugins of its `.yml`.
+    /// For a single model: the plugins of its entry.
     model: Option<Included>,
     /// The lock file at the open.
     lock: Option<Lock>,
@@ -36,10 +36,8 @@ pub(crate) struct Plugins {
 }
 
 impl Plugins {
-    pub(crate) fn read_model_yml(&mut self, scad: &Path) {
-        let yml = cgeocad_params::definition::path_for(scad);
-        let text = std::fs::read_to_string(yml).unwrap_or_default();
-        self.model = Some(cgeocad_plugin_host::included_in_yml(&text));
+    pub(crate) fn read_model(&mut self, def: &cgeocad_params::definition::Definition) {
+        self.model = Some(crate::plugins::included(def));
     }
 }
 
@@ -110,7 +108,7 @@ impl ProjectSession {
     }
 
     /// True when the plugins are accepted, or for a single model, where the
-    /// `.yml` includes them.
+    /// data includes them.
     pub fn plugins_accepted(&self) -> bool {
         self.plugins.accepted || self.plugins.model.is_some()
     }

@@ -1,20 +1,20 @@
 //! The values of the units.
 //!
 //! - `cgeocad_unit(id, fields)` in the model says what can change.
-//! - The values are in `units` of `<model>.yml`. They go to OpenSCAD as
+//! - The values are in `units` of the data of the model. They go to OpenSCAD as
 //!   `$cgeocad_values`. The `.scad` file keeps its defaults and never changes.
 //! - A value for a unit that no longer exists stays in the file and gives a
 //!   note. A value of a wrong type or out of the limits is not used and
 //!   gives a note.
-//! - `settings` of the `.yml` go to OpenSCAD as `$cgeocad_settings`.
+//! - `settings` of the data go to OpenSCAD as `$cgeocad_settings`.
 
 use anyhow::{Result, bail};
 use cgeocad_model_tree::{FieldType, Finding, Level, Unit, Value, settings_define, values_define};
 use cgeocad_params::definition::Definition;
 use serde_json::{Value as Json, json};
-use std::path::Path;
+use cgeocad_store::DefPlace;
 
-/// A value from the `.yml` as a value for OpenSCAD.
+/// A value from the data of the model as a value for OpenSCAD.
 pub fn scad_value(v: &Json) -> Option<Value> {
     match v {
         Json::Number(n) => n.as_f64().map(Value::Number),
@@ -91,7 +91,7 @@ pub fn values(
             notes.push(note(
                 "unit-gone",
                 format!(
-                    "The model has no unit \"{}\". Its values stay in the .yml file, but they have no effect",
+                    "The model has no unit \"{}\". Its values stay in the data of the model, but they have no effect",
                     u.id
                 ),
             ));
@@ -124,7 +124,7 @@ pub fn values(
 }
 
 /// The `-D` arguments of the units and the settings of `def`. Empty when
-/// the `.yml` has no unit values and no settings, so that a model without
+/// the data has no unit values and no settings, so that a model without
 /// them runs with the same arguments as in version 0.8.
 pub fn defines(def: &Definition, units: Option<&[Unit]>) -> (Vec<String>, Vec<Finding>) {
     let (vals, notes) = values(def, units);
@@ -147,7 +147,7 @@ pub fn defines(def: &Definition, units: Option<&[Unit]>) -> (Vec<String>, Vec<Fi
     (out, notes)
 }
 
-/// A value for the `.yml` from the text of a field: a number for a range,
+/// A value for the data of the model from the text of a field: a number for a range,
 /// a bool for `bool`, else the text. A choice of numbers keeps a number.
 pub fn json_value(kind: &FieldType, text: &str) -> Json {
     let t = text.trim();
@@ -172,12 +172,12 @@ pub fn json_value(kind: &FieldType, text: &str) -> Json {
     }
 }
 
-/// Sets a value of a unit in the definition file `def_file` and writes
+/// Sets a value of a unit in the data of the model at `place` and writes
 /// only its `units` block again. `units` are the units of the model: the
 /// value is checked against its field. `None` as value removes the key, so
 /// that the model takes its default. Gives the new definition.
 pub fn set_unit(
-    def_file: &Path,
+    place: &DefPlace,
     units: &[Unit],
     id: &str,
     key: &str,
@@ -194,8 +194,8 @@ pub fn set_unit(
     {
         bail!("{key}: {e}");
     }
-    let mut def = cgeocad_store::definition::load(def_file)?;
+    let mut def = cgeocad_store::definition::load(place)?;
     def.set_unit_value(id, key, value);
-    cgeocad_store::definition::write_units(def_file, &def)?;
+    cgeocad_store::definition::write_units(place, &def)?;
     Ok(def)
 }

@@ -7,7 +7,7 @@
 //! - `dev FOLDER [FILE.scad] [--wasm FILE]`: a plugin from a folder.
 //!
 //! An install never includes a plugin in a model: `update` changes only the version of a plugin that the
-//! `.yml` of the model includes already.
+//! data of the model includes already.
 
 use anyhow::{Context, Result, bail};
 use cgeocad_plugin_host::{Package, register_package_source};
@@ -40,13 +40,9 @@ fn store() -> Result<Store> {
     ps::store().context("this system has no data folder for plugins")
 }
 
-/// The plugins of a model `.yml`: id and version.
+/// The plugins of the data of a model: id and version.
 fn model_plugins(scad: &Path) -> Result<Vec<(String, String)>> {
-    let yml = cgeocad_params::definition::path_for(scad);
-    let text = std::fs::read_to_string(&yml).unwrap_or_default();
-    Ok(cgeocad_params::definition::parse(&text, false)
-        .with_context(|| format!("{} does not read", yml.display()))?
-        .plugins)
+    Ok(crate::definition::load_for(scad)?.plugins)
 }
 
 /// `cgeocad plugin list [FILE.scad]`.
@@ -228,7 +224,8 @@ pub fn update(args: &[String]) -> Result<()> {
         };
         match ps::next_version(&id, now, back) {
             Some(v) => {
-                let old = ps::set_model_version(&file, &id, &v)?;
+                let place = cgeocad_store::temp_projects::open(&file)?.place;
+                let old = ps::set_model_version(&place, &id, &v)?;
                 println!("{}: {id} {old} -> {v}", file.display());
             }
             None if back => println!(
@@ -350,9 +347,7 @@ pub fn dev(args: &[String]) -> Result<()> {
             .then(|| Package::from_dir(&dir).ok())
             .flatten()
     }));
-    let def_path = cgeocad_params::definition::path_for(&model);
-    let text = std::fs::read_to_string(&def_path).unwrap_or_default();
-    let mut def = cgeocad_params::definition::parse(&text, false).unwrap_or_default();
+    let mut def = crate::definition::load_for(&model).unwrap_or_default();
     def.plugins.retain(|(i, _)| *i != manifest.id);
     def.plugins.push((manifest.id.clone(), version));
     let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));

@@ -77,7 +77,7 @@ impl App {
         })
     }
 
-    /// Runs an action. Unit changes of the answer go to the `.yml` and the
+    /// Runs an action. Unit changes of the answer go to the data of the model and the
     /// model builds again.
     fn mcp_action(&mut self, plugin: &str, action: &str, input: &Json) -> Result<Json, String> {
         let v = self

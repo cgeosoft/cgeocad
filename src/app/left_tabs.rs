@@ -11,7 +11,6 @@
 //! The open tab persists with the egui memory, as the width of the panel.
 
 use super::{App, humanize};
-use crate::definition;
 use crate::ui;
 use eframe::egui::{self, RichText};
 
@@ -203,8 +202,8 @@ impl App {
                     text_field(ui, &humanize(k), v);
                 }
                 text_field(ui, "File", &file.display().to_string());
-                if let Some(src) = definition::source(&self.def_file) {
-                    text_field(ui, "Definition", &src.display().to_string());
+                if self.def_place.project.exists() {
+                    text_field(ui, "Data", &self.def_place.label());
                 }
                 text_field(ui, "Parameters", &self.params.len().to_string());
                 text_field(ui, "Sets", &self.sets.len().to_string());

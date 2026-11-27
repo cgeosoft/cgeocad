@@ -14,6 +14,75 @@ materials:
   wood: { color: "#c8a165", roughness: 0.8, metal: 0 }
   cardboard: { color: "#b08850", roughness: 0.9, metal: 0 }
 
+models:
+  rack.scad:
+    title: Steel rack
+    description: >-
+      A storage rack of slotted angle with shelves and a back panel. It uses the
+      slotted angle plugin: click Include in the notice to build it. The Beams tab
+      then shows the raw beams to buy and the cuts.
+    author: cgeosoft
+    license: MIT
+    url: https://github.com/cgeosoft/cgeocad/blob/main/examples/storage-room/rack.scad
+    sets:
+      One bay:
+        description: The default rack with one bay and four levels.
+      Two bays:
+        description: Two bays side by side. The storage room project shows it in the scene "wide".
+        values:
+          bays: 2
+      Tall rack:
+        description: One bay with six levels.
+        values:
+          height: 24
+          levels: 6
+
+  cabinet.scad:
+    title: Drawer cabinet
+    description: >-
+      A wood cabinet with drawers on roller slides. It uses the cabinet plugin:
+      click Include in the notice to build it.
+    author: cgeosoft
+    license: MIT
+    url: https://github.com/cgeosoft/cgeocad/blob/main/examples/storage-room/cabinet.scad
+    sets:
+      Three drawers:
+        description: The default cabinet.
+      Tall chest:
+        description: A tall cabinet with six drawers.
+        values:
+          height: 1000
+          drawers: 6
+      Wide drawers:
+        description: A wide, low cabinet with two drawers.
+        values:
+          width: 900
+          height: 400
+          drawers: 2
+
+  wall-shelf.scad:
+    title: Wall shelf
+    description: >-
+      A wall shelf with printed brackets, a board, screws, a bolt and a box with a
+      tray. Marks of the CgeoCAD core library name each part, the unit "shelf" and
+      the checks. The marks do not change the geometry.
+    author: cgeosoft
+    license: MIT
+    url: https://github.com/cgeosoft/cgeocad/blob/main/examples/storage-room/wall-shelf.scad
+    sets:
+      Wall shelf:
+        description: The default shelf, 600 mm wide, with two brackets and a box.
+      Long shelf:
+        description: A shelf of 1200 mm with two brackets. It gives a warning for the span.
+        values:
+          width: 1200
+      Long shelf, three brackets:
+        description: A shelf of 1200 mm with three brackets and no box.
+        values:
+          width: 1200
+          brackets: 3
+          box: false
+
 objects:
   # The rack along the back wall.
   - id: rack

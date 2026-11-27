@@ -48,7 +48,7 @@ pub struct ModelInput {
     pub today: Option<String>,
 }
 
-/// A change of a setting from a panel. The app writes it into the `settings` of the model `.yml`.
+/// A change of a setting from a panel. The app writes it into the `settings` of the data of the model.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SettingChange {
     /// The plugin id.
@@ -60,7 +60,7 @@ pub struct SettingChange {
 }
 
 /// A change of a value of a unit, from `set_unit` in a panel state or `set_units` in an action answer. The app
-/// writes it into `units` of the `.yml` and builds the model again.
+/// writes it into `units` of the data of the model and builds the model again.
 #[derive(Clone, Debug, PartialEq)]
 pub struct UnitChange {
     /// The unit id.

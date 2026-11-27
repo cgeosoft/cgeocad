@@ -5,7 +5,7 @@
 //!   click on a part in the view marks its row.
 //! - A click on a check selects the parts that it is about.
 //! - A click on a part inside a unit shows the Unit card. A change of a
-//!   value goes to `units` in `<model>.yml` and the model builds again. The
+//!   value goes to `units` in the data of the model and the model builds again. The
 //!   `.scad` file does not change.
 
 use super::App;
@@ -279,7 +279,7 @@ impl App {
             return;
         };
         let saved = self.def.unit(&id).cloned();
-        let info = "The values of the unit of the selected part. A change goes to the .yml file \
+        let info = "The values of the unit of the selected part. A change goes to the data of the model \
                     of the model, and the model builds again. The .scad file does not change.";
         let mut edit: Option<(String, Option<Json>)> = None;
         ui::card(ui, |ui| {
@@ -355,7 +355,7 @@ impl App {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui
                         .add_enabled(any, ui::ghost("Defaults", false))
-                        .on_hover_text("Remove the values of this unit from the .yml file")
+                        .on_hover_text("Remove the values of this unit from the data of the model")
                         .clicked()
                     {
                         edit = Some((String::new(), None));
@@ -400,7 +400,7 @@ impl App {
         self.save_unit(&e.unit, &e.key, Some(e.value));
     }
 
-    /// Writes a unit value to the `.yml` file and builds the model again.
+    /// Writes a unit value to the data of the model and builds the model again.
     /// `None` removes the value.
     pub(super) fn save_unit(&mut self, unit: &str, key: &str, value: Option<Json>) {
         if let Err(e) = self.set_unit_value(unit, key, value) {
@@ -417,7 +417,7 @@ impl App {
     ) -> Result<(), String> {
         let m = self.marks.as_ref().ok_or("The model has no marks")?;
         let units = m.marks.report.model.units.clone();
-        set_unit(&self.def_file, &units, unit, key, value).map_err(|e| format!("{e:#}"))?;
+        set_unit(&self.def_place, &units, unit, key, value).map_err(|e| format!("{e:#}"))?;
         self.load_def();
         self.start_render();
         Ok(())

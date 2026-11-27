@@ -144,8 +144,7 @@ pub fn prompts_get(params: &Json) -> Result<Json, String> {
 /// folders of the plugins that the model of the window includes.
 pub fn library_for(file: Option<&str>) {
     let def = file
-        .map(|f| crate::definition::path_for(std::path::Path::new(f)))
-        .and_then(|p| crate::definition::load(&p).ok())
+        .and_then(|f| crate::definition::load_for(std::path::Path::new(f)).ok())
         .unwrap_or_default();
     cgeocad_session::plugin_report::apply_model_libraries(&def);
 }

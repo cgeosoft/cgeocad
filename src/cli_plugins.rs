@@ -8,7 +8,7 @@
 //! - `cgeocad parts-list FILE --mode net|buy`: the parts list with prices
 //!   (see `cli_marks`).
 
-use crate::{definition, openscad, params};
+use crate::{openscad, params};
 use anyhow::{Context, Result, bail};
 use cgeocad_session::plugin_report::{PluginReport, plugin_report};
 use serde_json::{Value, json};
@@ -19,7 +19,7 @@ use std::sync::atomic::AtomicBool;
 /// The model of the batch arguments, built with its plugins.
 pub fn model(args: &[String]) -> Result<PluginReport> {
     let b = crate::parse_batch(args)?;
-    let def = definition::load(&definition::path_for(&b.file)).unwrap_or_default();
+    let def = b.def.clone();
     let cancel = Arc::new(AtomicBool::new(false));
     plugin_report(
         &openscad::Config::load(),
@@ -240,16 +240,19 @@ pub fn priced_list(r: &mut PluginReport, mode: &str) -> Result<String> {
     Ok(out)
 }
 
-/// Checks the unit values of the `.yml` against the units of the model, as
+/// Checks the unit values of the data of the model against its units, as
 /// the window does, for `export` and `slice`. A value that the model cannot
 /// use is left out of each later run, with a note on stderr. A model
 /// without unit values runs as before, without an extra OpenSCAD run.
-pub fn check_unit_values(file: &std::path::Path, params: &[crate::params::Param]) {
-    let def = definition::load(&definition::path_for(file)).unwrap_or_default();
+pub fn check_unit_values(
+    file: &std::path::Path,
+    params: &[crate::params::Param],
+    def: &crate::definition::Definition,
+) {
     if def.units.is_empty() || !crate::marks::may_have_marks(file) {
         return;
     }
-    let def = cgeocad_session::plugin_report::settings_of(&def);
+    let def = cgeocad_session::plugin_report::settings_of(def);
     let cancel = Arc::new(AtomicBool::new(false));
     let cfg = openscad::Config::load();
     match cgeocad_session::report::valued_tree(&cfg, file, &params::defines(params), &def, &cancel)

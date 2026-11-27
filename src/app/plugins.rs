@@ -70,7 +70,7 @@ impl App {
     fn plugin_model(&self) -> PathBuf {
         self.file
             .clone()
-            .unwrap_or_else(|| self.def_file.with_extension("scad"))
+            .unwrap_or_else(|| PathBuf::from(&self.def_place.model))
     }
 
     /// Gives the host the plugins, the settings and the store of the open

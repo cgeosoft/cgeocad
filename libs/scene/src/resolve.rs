@@ -5,14 +5,14 @@
 //!
 //! 1. The values of the scene for the object.
 //! 2. The values of the object.
-//! 3. The values of the parameter set of the object (model `.yml`).
+//! 3. The values of the parameter set of the object (the data of the model in `models`).
 //! 4. The defaults in the `.scad` code.
 //!
 //! Plugin settings, from the highest priority to the lowest: the project
-//! object, the project, the model `.yml`, the user settings, the default of
+//! object, the project, the data of the model, the user settings, the default of
 //! the plugin.
 //!
-//! Unit values: the project object, then the model `.yml`, then the
+//! Unit values: the project object, then the data of the model, then the
 //! defaults in the code.
 //!
 //! This crate knows only the project file. `Visible` holds the merge of
@@ -91,7 +91,7 @@ pub struct SettingLayers<'a> {
     pub object: &'a Nested,
     /// The settings of the project.
     pub project: &'a Nested,
-    /// The settings in the model `.yml`.
+    /// The settings in the data of the model.
     pub model: &'a Nested,
     /// The settings of the user.
     pub user: &'a Nested,

@@ -1,4 +1,4 @@
-//! Parameter sets: the `sets` block of the model definition `<model>.yml`
+//! Parameter sets: the `sets` key of the data of a model
 //! (see `definition.rs`). This part applies a set to the parameters. The
 //! app reads and writes the files.
 

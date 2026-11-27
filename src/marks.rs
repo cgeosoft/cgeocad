@@ -343,7 +343,7 @@ pub fn print_parts(
     if cfg.copies == cgeocad_store::config::Copies::Off || !may_have_marks(file) {
         return None;
     }
-    let def = crate::definition::load(&crate::definition::path_for(file)).unwrap_or_default();
+    let def = crate::definition::load_for(file).unwrap_or_default();
     match from_tree(cfg, file, params, &def, cancel).ok()?.found {
         FromTree::View {
             assembly, marks, ..

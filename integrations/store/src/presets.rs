@@ -1,9 +1,7 @@
-//! Parameter sets: the `sets` block of the model definition `<model>.yml`
-//! (see `definition.rs`). A model without a `.yml` file can have a `.json`
-//! file in the OpenSCAD Customizer format: CgeoCAD reads its sets, and the
-//! first save writes the `.yml` file.
+//! Parameter sets: the `sets` key of the entry of a model in a project file
+//! (see `definition.rs`), and the set that was active last for each model.
 
-use crate::definition;
+use crate::definition::{self, DefPlace};
 use anyhow::{Context, Result};
 use cgeocad_params::definition::{SetDef, json_of};
 use cgeocad_params::params::Param;
@@ -64,8 +62,8 @@ pub fn autoload(scad: &Path, sets: &[String]) -> Option<String> {
 
 /// Saves all parameter values as set `name`. Other sets and the
 /// description of the set stay.
-pub fn save(path: &Path, name: &str, params: &[Param]) -> Result<()> {
-    let mut def = definition::load(path)?;
+pub fn save(place: &DefPlace, name: &str, params: &[Param]) -> Result<()> {
+    let mut def = definition::load(place)?;
     let values = params
         .iter()
         .map(|p| (p.name.clone(), json_of(&p.value)))
@@ -78,21 +76,22 @@ pub fn save(path: &Path, name: &str, params: &[Param]) -> Result<()> {
             values,
         }),
     }
-    definition::write_sets(path, &def)
+    definition::write_sets(place, &def)
 }
 
-pub fn delete(path: &Path, name: &str) -> Result<()> {
-    let mut def = definition::load(path)?;
+/// Removes the set `name`. The other sets stay.
+pub fn delete(place: &DefPlace, name: &str) -> Result<()> {
+    let mut def = definition::load(place)?;
     def.sets.retain(|s| s.name != name);
-    definition::write_sets(path, &def)
+    definition::write_sets(place, &def)
 }
 
 /// Applies set `name`. Values of parameters that are not in the set go back
 /// to the file defaults. Returns the names that could not be applied.
-pub fn apply(path: &Path, name: &str, params: &mut [Param]) -> Result<Vec<String>> {
-    let def = definition::load(path)?;
+pub fn apply(place: &DefPlace, name: &str, params: &mut [Param]) -> Result<Vec<String>> {
+    let def = definition::load(place)?;
     let set = def
         .set(name)
-        .with_context(|| format!("no parameter set '{name}' in {}", path.display()))?;
+        .with_context(|| format!("no parameter set '{name}' in {}", place.label()))?;
     Ok(apply_set(set, params))
 }

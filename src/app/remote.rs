@@ -331,7 +331,7 @@ impl App {
         Ok(v)
     }
 
-    /// `set_unit`: one value of one unit. It goes to `units` in the `.yml`
+    /// `set_unit`: one value of one unit. It goes to `units` in the data of the model
     /// file of the model, and the model builds again. The `.scad` file does
     /// not change. A null value removes it: the model takes its default.
     fn set_unit_tool(&mut self, args: &Json, reply: &Reply) -> Outcome {
@@ -439,7 +439,8 @@ impl App {
             "parameter_count": self.params.len(),
             "changed_params": changed,
             "parameter_sets": {
-                "file": self.def_file,
+                "file": self.def_place.project,
+                "model": self.def_place.model,
                 "names": self.sets,
                 "active": self.active_set,
                 "edited": self.set_edited,
@@ -447,8 +448,9 @@ impl App {
                     .and_then(|n| self.def.set(n)).and_then(|s| s.description.clone()),
             },
             "definition": {
-                "file": self.def_file,
-                "exists": self.def_file.exists(),
+                "file": self.def_place.project,
+                "model": self.def_place.model,
+                "exists": self.def_place.project.exists(),
                 "title": self.def.meta.title,
                 "description": self.def.meta.description,
                 "problems": self.def_notes,
@@ -558,7 +560,7 @@ impl App {
                 if !self.sets.contains(n) {
                     return Err(format!("No parameter set named {n}."));
                 }
-                skipped = presets::apply(&self.def_file, n, &mut self.params)
+                skipped = presets::apply(&self.def_place, n, &mut self.params)
                     .map_err(|e| e.to_string())?;
             }
         }
@@ -580,11 +582,11 @@ impl App {
             return Err(format!("Set {name} exists. Set overwrite to replace it."));
         }
         self.flush_autosave();
-        presets::save(&self.def_file, &name, &self.params).map_err(|e| format!("{e:#}"))?;
+        presets::save(&self.def_place, &name, &self.params).map_err(|e| format!("{e:#}"))?;
         self.load_def();
         self.set_active(Some(name.clone()));
         self.note(format!("saved set {name}"));
-        Ok(Some(json!({ "saved": name, "file": self.def_file })))
+        Ok(Some(json!({ "saved": name, "file": self.def_place.project })))
     }
 
     /// `export_model`: STL and 3MF write the plate as the window does, STEP

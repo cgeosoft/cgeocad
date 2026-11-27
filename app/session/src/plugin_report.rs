@@ -85,7 +85,7 @@ pub fn apply_model_libraries(def: &Definition) {
 }
 
 /// The definition with the settings of its plugins (defaults, user values,
-/// values of the `.yml`), for the `-D` arguments of a command.
+/// values of the data of the model), for the `-D` arguments of a command.
 pub fn settings_of(def: &Definition) -> Definition {
     if def.plugins.is_empty() {
         return def.clone();
