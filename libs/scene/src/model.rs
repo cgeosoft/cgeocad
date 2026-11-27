@@ -19,6 +19,7 @@ pub const ROOT_KEYS: &[&str] = &[
     "plugins",
     "settings",
     "materials",
+    "models",
     "objects",
     "scenes",
     "views",
@@ -293,6 +294,12 @@ pub struct Project {
     pub settings: Nested,
     /// Material name and material, in file order.
     pub materials: Vec<(String, Material)>,
+    /// The data of the OpenSCAD models: the path of a `.scad` file, as in
+    /// `file` of a `scad` object, to its entry, in file order. An entry is
+    /// a mapping with the keys of `cgeocad_params::definition::ENTRY_KEYS`.
+    /// All objects of one file use its entry. This crate does not read the
+    /// keys of an entry.
+    pub models: Nested,
     /// The objects, in order.
     pub objects: Vec<Object>,
     /// The scenes, in order.
@@ -325,6 +332,11 @@ impl Project {
             .iter()
             .find(|(n, _)| n == name)
             .map(|(_, m)| m)
+    }
+
+    /// The entry of the `.scad` file `file` in `models`.
+    pub fn model(&self, file: &str) -> Option<&Map<String, Json>> {
+        self.models.get(file).and_then(Json::as_object)
     }
 
     /// The version range of this plugin.

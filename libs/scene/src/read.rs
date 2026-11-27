@@ -202,6 +202,7 @@ pub fn parse(text: &str) -> Result<Loaded, ReadError> {
             "plugins" => p.plugins = plugins(value, &mut c),
             "settings" => p.settings = nested(value, "settings", line, &mut c),
             "materials" => p.materials = materials(value, &mut c),
+            "models" => p.models = models(value, &mut c),
             "objects" | "scenes" | "views" => {}
             k => {
                 if !k.starts_with("x-") {
@@ -304,6 +305,38 @@ fn unit_fraction(
             None
         }
     }
+}
+
+/// The `models` block: `.scad` path to a mapping. The keys of an entry are
+/// read by `cgeocad_params::definition::parse_entry`.
+fn models(v: &Json, c: &mut Ctx) -> Nested {
+    let mut out = Map::new();
+    let m = match v {
+        Json::Null => return out,
+        Json::Object(m) => m,
+        _ => {
+            c.warn(
+                c.key("models"),
+                "`models` must be a mapping of .scad files".into(),
+            );
+            return out;
+        }
+    };
+    for (i, (file, entry)) in m.iter().enumerate() {
+        match entry {
+            Json::Object(_) => {
+                out.insert(file.clone(), entry.clone());
+            }
+            Json::Null => {
+                out.insert(file.clone(), Json::Object(Map::new()));
+            }
+            _ => c.warn(
+                c.entry("models", i),
+                format!("model `{file}` must be a mapping. CgeoCAD does not use it"),
+            ),
+        }
+    }
+    out
 }
 
 fn materials(v: &Json, c: &mut Ctx) -> Vec<(String, Material)> {

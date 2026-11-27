@@ -24,7 +24,8 @@ The look follows the Portfolio website (`portfolio/extras/website`). The colors 
 | `public/plugins/page.js` | Release version, `data-since` marks, scroll reveal and lightbox of the plugins page |
 | `public/llms.txt`, `robots.txt`, `sitemap.xml` | Files for crawlers and LLMs |
 | `public/assets/fonts/` | Self-hosted fonts (Latin subset) with their OFL licenses |
-| `public/schema/model-1.json` | JSON Schema of the model definition `<model>.yml`, version 1. `src/definition.rs` has the URL. A new version gets a new file |
+| `public/schema/project-1.json` | JSON Schema of the project file `.cgeocad`, version 1, with the data of the models in the `models` block. `libs/scene/src/model.rs` has the URL. A new version gets a new file |
+| `public/schema/model-1.json` | JSON Schema of the model definition `<model>.yml`, version 1. `libs/params/src/definition.rs` has the URL. A new version gets a new file |
 | `public/_headers` | Security and cache headers |
 | `wrangler.toml` | Cloudflare Pages project. Its comment names the two custom domains |
 | `functions/_middleware.js` | The old host `cocad.cgeosoft.com` (the name before 0.9) sends all paths to `cad.cgeosoft.com` with 301, except `/schema/*` |

@@ -163,6 +163,37 @@ pub(crate) fn entry_indent(lines: &[&str], block: &Block) -> Option<usize> {
         .map(|i| indent(lines[i]))
 }
 
+/// The keys of a mapping entry `e` in the block style (`key:` with its
+/// keys on the lines below), each with its lines. `None` when the entry has
+/// a value on its first line, or when its lines do not have a clear layout.
+pub(crate) fn sub_entries(lines: &[&str], e: Entry) -> Option<Vec<(String, Entry)>> {
+    let (key, rest) = split_key(lines[e.start])?;
+    let inner = Block {
+        key,
+        lead: e.start,
+        start: e.start,
+        end: e.end,
+        inline: inline_value(rest),
+    };
+    let subs = entries(lines, &inner)?;
+    subs.into_iter()
+        .map(|s| {
+            let l = lines[s.start];
+            if l.trim_start().starts_with('-') {
+                return None;
+            }
+            split_key(l).map(|(k, _)| (k, s))
+        })
+        .collect()
+}
+
+/// The indent of the keys of a mapping entry `e`. `None` when it has none.
+pub(crate) fn sub_indent(lines: &[&str], e: Entry) -> Option<usize> {
+    (e.start + 1..e.end)
+        .find(|&i| !blank_or_comment(lines[i]))
+        .map(|i| indent(lines[i]))
+}
+
 /// The line number (from 1) of the root key `key`.
 pub(crate) fn key_line(text: &str, key: &str) -> Option<usize> {
     let lines = lines(text);

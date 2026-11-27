@@ -2,47 +2,29 @@
 //!
 //! `to_yaml` writes a full file. `save` writes a project over the text of
 //! the old file: it writes only the root blocks that changed. In the blocks
-//! `plugins`, `settings`, `materials`, `objects`, `scenes` and `views` it
-//! writes only the entries that changed. Comments and the order of the
-//! other blocks and entries stay.
+//! `plugins`, `settings`, `materials`, `models`, `objects`, `scenes` and
+//! `views` it writes only the entries that changed. In a changed entry of
+//! `models` it writes only the keys that changed. Comments and the order of
+//! the other blocks, entries and keys stay.
 
-use crate::layout::{self, Block};
+use crate::layout::{self, Block, Entry};
 use crate::model::*;
 use crate::read;
-use crate::yaml::{flow, flow_map, key, num, scalar, vec3};
+use crate::yaml::{exact, flow_map, key, num, pair, scalar, vec3};
 use serde_json::Value as Json;
 
-const COLLECTIONS: [&str; 6] = [
+const COLLECTIONS: [&str; 7] = [
     "plugins",
     "settings",
     "materials",
+    "models",
     "objects",
     "scenes",
     "views",
 ];
 
-/// A value of a map in the flow style: floats keep a decimal point, so that
-/// they read back as floats.
-fn value(v: &Json) -> String {
-    match v {
-        Json::Number(n) if n.is_f64() => n
-            .as_f64()
-            .map_or_else(|| n.to_string(), |f| format!("{f:?}")),
-        Json::Array(items) => format!(
-            "[{}]",
-            items.iter().map(value).collect::<Vec<_>>().join(", ")
-        ),
-        Json::Object(m) => flow_map(
-            &m.iter()
-                .map(|(k, v)| (k.clone(), value(v)))
-                .collect::<Vec<_>>(),
-        ),
-        other => flow(other),
-    }
-}
-
 fn extra_pairs(extra: &serde_json::Map<String, Json>) -> Vec<(String, String)> {
-    extra.iter().map(|(k, v)| (k.clone(), value(v))).collect()
+    extra.iter().map(|(k, v)| (k.clone(), exact(v))).collect()
 }
 
 fn object_entry(ind: &str, o: &Object) -> String {
@@ -63,7 +45,7 @@ fn object_entry(ind: &str, o: &Object) -> String {
         line("set", scalar(set));
     }
     if !o.values.is_empty() {
-        line("values", value(&Json::Object(o.values.clone())));
+        line("values", exact(&Json::Object(o.values.clone())));
     }
     if !o.place.is_origin() {
         let mut pairs = Vec::new();
@@ -76,10 +58,10 @@ fn object_entry(ind: &str, o: &Object) -> String {
         line("place", flow_map(&pairs));
     }
     if !o.units.is_empty() {
-        line("units", value(&Json::Object(o.units.clone())));
+        line("units", exact(&Json::Object(o.units.clone())));
     }
     if !o.settings.is_empty() {
-        line("settings", value(&Json::Object(o.settings.clone())));
+        line("settings", exact(&Json::Object(o.settings.clone())));
     }
     for (k, v) in extra_pairs(&o.extra) {
         line(&k, v);
@@ -97,7 +79,7 @@ fn scene_entry(ind: &str, sc: &Scene) -> String {
     if !sc.values.is_empty() {
         s += &format!(
             "{ind}  values: {}\n",
-            value(&Json::Object(sc.values.clone()))
+            exact(&Json::Object(sc.values.clone()))
         );
     }
     for (k, v) in extra_pairs(&sc.extra) {
@@ -129,6 +111,48 @@ fn view_entry(ind: &str, v: &View) -> String {
     format!("{ind}- {}\n", flow_map(&pairs))
 }
 
+/// An entry of `models` in the block style: the file on one line, the
+/// keys of the entry below it.
+fn model_entry(ind: &str, file: &str, entry: &Json) -> String {
+    match entry.as_object() {
+        Some(m) if !m.is_empty() => {
+            let mut s = format!("{ind}{}:\n", key(file));
+            for (k, v) in m {
+                s += &pair(ind.len() + 2, k, v);
+            }
+            s
+        }
+        _ => format!("{ind}{}: {{}}\n", key(file)),
+    }
+}
+
+/// A changed entry `e` of `models` with only its changed keys written
+/// again. `None` when the keys of the old entry in the text are not the
+/// keys of `old`.
+fn splice_model(lines: &[&str], e: Entry, old: &Json, new: &Json) -> Option<String> {
+    let (old, new) = (old.as_object()?, new.as_object()?);
+    let subs = layout::sub_entries(lines, e)?;
+    if subs.is_empty() || new.is_empty() || !subs.iter().map(|(k, _)| k).eq(old.keys()) {
+        return None;
+    }
+    let ind = layout::sub_indent(lines, e)?;
+    let mut s = lines[e.lead..=e.start].concat();
+    for (k, v) in new {
+        match subs.iter().find(|(o, _)| o == k).map(|(_, x)| *x) {
+            Some(x) if old.get(k) == Some(v) => s += &lines[x.lead..x.end].concat(),
+            Some(x) => {
+                s += &lines[x.lead..x.start].concat();
+                s += &pair(ind, k, v);
+            }
+            None => s += &pair(ind, k, v),
+        }
+        if !s.ends_with('\n') {
+            s.push('\n');
+        }
+    }
+    Some(s)
+}
+
 fn material_entry(ind: &str, name: &str, m: &Material) -> String {
     let mut pairs = vec![
         ("color".to_string(), scalar(&m.color)),
@@ -145,6 +169,7 @@ fn coll_keys(p: &Project, block: &str) -> Vec<String> {
         "plugins" => p.plugins.iter().map(|(k, _)| k.clone()).collect(),
         "settings" => p.settings.keys().cloned().collect(),
         "materials" => p.materials.iter().map(|(k, _)| k.clone()).collect(),
+        "models" => p.models.keys().cloned().collect(),
         "objects" => p.objects.iter().map(|o| o.id.clone()).collect(),
         "scenes" => p.scenes.iter().map(|s| s.id.clone()).collect(),
         "views" => p.views.iter().map(|v| v.name.clone()).collect(),
@@ -158,6 +183,7 @@ fn coll_same(a: &Project, i: usize, b: &Project, j: usize, block: &str) -> bool 
         "plugins" => a.plugins[i] == b.plugins[j],
         "settings" => a.settings.iter().nth(i) == b.settings.iter().nth(j),
         "materials" => a.materials[i] == b.materials[j],
+        "models" => a.models.iter().nth(i) == b.models.iter().nth(j),
         "objects" => a.objects[i] == b.objects[j],
         "scenes" => a.scenes[i] == b.scenes[j],
         "views" => a.views[i] == b.views[j],
@@ -174,9 +200,13 @@ fn coll_entry(p: &Project, i: usize, block: &str, ind: &str) -> String {
         }
         "settings" => {
             let (k, v) = p.settings.iter().nth(i).expect("index of a settings entry");
-            format!("{ind}{}: {}\n", key(k), value(v))
+            format!("{ind}{}: {}\n", key(k), exact(v))
         }
         "materials" => material_entry(ind, &p.materials[i].0, &p.materials[i].1),
+        "models" => {
+            let (file, entry) = p.models.iter().nth(i).expect("index of a models entry");
+            model_entry(ind, file, entry)
+        }
         "objects" => object_entry(ind, &p.objects[i]),
         "scenes" => scene_entry(ind, &p.scenes[i]),
         "views" => view_entry(ind, &p.views[i]),
@@ -193,6 +223,7 @@ fn block_same(a: &Project, b: &Project, block: &str) -> bool {
         "plugins" => a.plugins == b.plugins,
         "settings" => a.settings == b.settings,
         "materials" => a.materials == b.materials,
+        "models" => a.models == b.models,
         "objects" => a.objects == b.objects,
         "scenes" => a.scenes == b.scenes,
         "views" => a.views == b.views,
@@ -220,7 +251,7 @@ fn block_text(p: &Project, block: &str) -> Option<String> {
         k => p
             .extra
             .get(k)
-            .map(|v| format!("{}: {}\n", key(k), value(v))),
+            .map(|v| format!("{}: {}\n", key(k), exact(v))),
     }
 }
 
@@ -268,8 +299,20 @@ fn splice_entries(lines: &[&str], b: &Block, old: &Project, new: &Project) -> Op
                 // A changed entry keeps the comments above it.
                 used[j] = true;
                 let e = entries[j];
-                s += &lines[e.lead..e.start].concat();
-                s += &coll_entry(new, i, &b.key, &ind);
+                let model = (b.key == "models")
+                    .then(|| {
+                        let (_, o) = old.models.iter().nth(j)?;
+                        let (_, n) = new.models.iter().nth(i)?;
+                        splice_model(lines, e, o, n)
+                    })
+                    .flatten();
+                match model {
+                    Some(m) => s += &m,
+                    None => {
+                        s += &lines[e.lead..e.start].concat();
+                        s += &coll_entry(new, i, &b.key, &ind);
+                    }
+                }
             }
             None => s += &coll_entry(new, i, &b.key, &ind),
         }

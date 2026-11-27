@@ -43,6 +43,10 @@
 //!   and `settings` (plugin id: key: value) are optional. `units` gives the
 //!   values of the units of the model (`cgeocad_unit` in the core SCAD
 //!   library). The `.scad` file keeps its defaults.
+//! - The same data can be an entry of the `models` block of a project file,
+//!   without the key `cgeocad`. `parse_entry` reads an entry. `put_sets`,
+//!   `put_units`, `put_plugins` and `put_settings` change one key of an
+//!   entry, and `to_entry` gives a full entry.
 
 use crate::params::{Param, Value};
 use anyhow::{Result, bail};
@@ -69,6 +73,25 @@ const META_KEYS: [&str; 6] = [
     "version",
     "license",
     "url",
+];
+
+/// The keys of an entry of the `models` block of a project file, in the
+/// order that CgeoCAD writes them. Keys that start with `x-` are for other
+/// tools.
+pub const ENTRY_KEYS: [&str; 13] = [
+    "title",
+    "description",
+    "author",
+    "version",
+    "license",
+    "url",
+    "part_parameter",
+    "multicolor",
+    "parts",
+    "plugins",
+    "units",
+    "settings",
+    "sets",
 ];
 
 /// Text about the model or about one set.
@@ -309,9 +332,27 @@ fn from_root(root: &Map<String, Json>) -> Result<Definition> {
             _ => bail!("`cgeocad` must be a version number, for example {VERSION}"),
         },
     }
+    read_keys(root, &[KEY, OLD_KEY], &mut def);
+    Ok(def)
+}
+
+/// Parses one entry of the `models` block of a project file: the data of
+/// one `.scad` file. The keys are `ENTRY_KEYS`. Bad values and unknown keys
+/// give warnings, and CgeoCAD skips them.
+pub fn parse_entry(entry: &Map<String, Json>) -> Definition {
+    let mut def = Definition::default();
+    read_keys(entry, &[], &mut def);
+    def
+}
+
+/// Reads the keys of a definition or of an entry into `def`. The keys in
+/// `skip` are read by the caller.
+fn read_keys(root: &Map<String, Json>, skip: &[&str], def: &mut Definition) {
+    let w = &mut def.warnings;
     for (key, value) in root {
         match key.as_str() {
-            KEY | OLD_KEY | "parts" | "sets" | "plugins" | "units" | "settings" => {}
+            k if skip.contains(&k) => {}
+            "parts" | "sets" | "plugins" | "units" | "settings" => {}
             k if META_KEYS.contains(&k) => {}
             "part_parameter" => match value.as_str().map(str::trim) {
                 Some(s) if !s.is_empty() => def.part_parameter = Some(s.to_string()),
@@ -372,7 +413,6 @@ fn from_root(root: &Map<String, Json>) -> Result<Definition> {
     }
     def.units = key_values(root.get("units"), "units", "unit", w);
     def.settings = key_values(root.get("settings"), "settings", "plugin", w);
-    Ok(def)
 }
 
 /// A block `id: { key: value }` of `units` or `settings`.
@@ -623,6 +663,154 @@ fn from_openscad(root: &Map<String, Json>) -> Definition {
         }
     }
     def
+}
+
+// ---- Entry ----------------------------------------------------------------
+//
+// The writers of an entry of the `models` block of a project file. Each
+// writer changes one key of the entry and keeps the other keys and their
+// order. `cgeocad_scene::write::save` then writes only the changed keys
+// again, so the comments of the other keys stay.
+
+/// The `parts` key. `None` for no parts.
+fn parts_json(parts: &[PartDef]) -> Option<Json> {
+    (!parts.is_empty()).then(|| {
+        Json::Array(
+            parts
+                .iter()
+                .map(|p| {
+                    let mut m = Map::new();
+                    m.insert("id".into(), Json::String(p.id.clone()));
+                    if let Some(n) = &p.name {
+                        m.insert("name".into(), Json::String(n.clone()));
+                    }
+                    if let Some(c) = &p.color {
+                        m.insert("color".into(), Json::String(c.clone()));
+                    }
+                    Json::Object(m)
+                })
+                .collect(),
+        )
+    })
+}
+
+/// The `sets` key. `None` for no sets.
+fn sets_json(sets: &[SetDef]) -> Option<Json> {
+    (!sets.is_empty()).then(|| {
+        let mut out = Map::new();
+        for s in sets {
+            let mut m = Map::new();
+            if let Some(d) = &s.description {
+                m.insert("description".into(), Json::String(d.clone()));
+            }
+            if !s.values.is_empty() {
+                m.insert("values".into(), Json::Object(s.values.iter().cloned().collect()));
+            }
+            out.insert(s.name.clone(), Json::Object(m));
+        }
+        Json::Object(out)
+    })
+}
+
+/// The `units` or `settings` key. `None` for no entries.
+fn key_values_json(list: &[KeyValues]) -> Option<Json> {
+    (!list.is_empty()).then(|| {
+        Json::Object(
+            list.iter()
+                .map(|u| (u.id.clone(), Json::Object(u.values.iter().cloned().collect())))
+                .collect(),
+        )
+    })
+}
+
+/// The `plugins` key. `None` for no plugins.
+fn plugins_json(list: &[(String, String)]) -> Option<Json> {
+    (!list.is_empty()).then(|| {
+        Json::Object(
+            list.iter()
+                .map(|(id, v)| (id.clone(), Json::String(v.clone())))
+                .collect(),
+        )
+    })
+}
+
+/// Sets the key `key` of `entry` to `value`. `None` removes the key. A key
+/// that the entry has keeps its place. A new key goes before the first key
+/// that comes after it in `ENTRY_KEYS`.
+fn put(entry: &mut Map<String, Json>, key: &str, value: Option<Json>) {
+    let Some(value) = value else {
+        entry.shift_remove(key);
+        return;
+    };
+    if let Some(slot) = entry.get_mut(key) {
+        *slot = value;
+        return;
+    }
+    let rank = |k: &str| ENTRY_KEYS.iter().position(|e| *e == k);
+    let at = rank(key);
+    let mut value = Some(value);
+    let mut out = Map::new();
+    for (k, v) in std::mem::take(entry) {
+        if let (Some(a), Some(r)) = (at, rank(&k))
+            && r > a
+            && let Some(new) = value.take()
+        {
+            out.insert(key.to_string(), new);
+        }
+        out.insert(k, v);
+    }
+    if let Some(new) = value {
+        out.insert(key.to_string(), new);
+    }
+    *entry = out;
+}
+
+/// Writes the sets of `def` into `entry`. The other keys stay.
+pub fn put_sets(entry: &mut Map<String, Json>, def: &Definition) {
+    put(entry, "sets", sets_json(&def.sets));
+}
+
+/// Writes the unit values of `def` into `entry`. The other keys stay.
+pub fn put_units(entry: &mut Map<String, Json>, def: &Definition) {
+    put(entry, "units", key_values_json(&def.units));
+}
+
+/// Writes the plugins of `def` into `entry`. The other keys stay.
+pub fn put_plugins(entry: &mut Map<String, Json>, def: &Definition) {
+    put(entry, "plugins", plugins_json(&def.plugins));
+}
+
+/// Writes the plugin settings of `def` into `entry`. The other keys stay.
+pub fn put_settings(entry: &mut Map<String, Json>, def: &Definition) {
+    put(entry, "settings", key_values_json(&def.settings));
+}
+
+/// The full entry of `def`, with the keys in the order of `ENTRY_KEYS`.
+pub fn to_entry(def: &Definition) -> Map<String, Json> {
+    let mut out = Map::new();
+    for k in META_KEYS {
+        if let Some(v) = def.meta.get(k) {
+            out.insert(k.into(), Json::String(v.to_string()));
+        }
+    }
+    if let Some(p) = &def.part_parameter {
+        out.insert("part_parameter".into(), Json::String(p.clone()));
+    }
+    if def.multicolor {
+        out.insert("multicolor".into(), Json::Bool(true));
+    }
+    for (k, v) in [
+        ("parts", parts_json(&def.parts)),
+        ("plugins", plugins_json(&def.plugins)),
+        ("units", key_values_json(&def.units)),
+        ("settings", key_values_json(&def.settings)),
+        ("sets", sets_json(&def.sets)),
+    ] {
+        if let Some(v) = v {
+            out.insert(k.into(), v);
+        }
+    }
+    out
 }
 
 // ---- Write ----------------------------------------------------------------
