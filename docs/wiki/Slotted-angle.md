@@ -55,7 +55,7 @@ A rack has a unit for each bay. Click an angle of the rack in the 3D view. The *
 
 ## Checks
 
-The **Checks** card shows the problems that the plugin finds, for example a bolt that does not go through two holes. The 3D view shows a label at the place of such a bolt.
+The **Checks** tab shows the problems that the plugin finds, for example a bolt that does not go through two holes. The 3D view shows a label at the place of such a bolt.
 
 ## Command line
 

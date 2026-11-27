@@ -4,9 +4,9 @@ A model can name its parts with the [CgeoCAD library](Library). CgeoCAD then mak
 
 The example **Wall shelf** (**File > Examples**) is a wall shelf with brackets, a board, screws, a bolt and a box. Open it to try the parts list.
 
-## The Parts list card
+## The Parts list tab
 
-The **Parts list** card is in the **Model** tab. It shows only for a model that names its parts. It has four groups:
+The **Parts list** tab is in the panel at the left. Its icon (a list) is in the tab strip at the left edge of the window. The tab shows a list only for a model that names its parts. The list has four groups:
 
 | Group | Parts |
 |---|---|
@@ -26,7 +26,7 @@ The **Parts** card shows the selected part and the number of equal parts, for ex
 
 ## Checks
 
-The **Checks** card shows warnings and notes about the model:
+The **Checks** tab shows warnings and notes about the model. Its icon (a check mark in a circle) is in the tab strip at the left edge, below the **Parts list** icon. When the model has warnings, the icon has a red dot. The tab shows the warnings first, then the notes:
 
 - The model can give them, for example "The span between the brackets is more than 600 mm".
 - CgeoCAD can give them, for example when a value in the model definition is not used. See [Units](Units).
@@ -35,7 +35,7 @@ Click a check to select the parts that it is about. Hold the pointer on a check 
 
 ## Plugins
 
-A [plugin](Plugins) can change the rows of its own parts. For example, the [Slotted angle](Slotted-angle) plugin shows the raw beams to buy in place of the single angles, and the [Cabinet](Cabinet) plugin shows the slides as pairs. The findings of the plugins show in the **Checks** card.
+A [plugin](Plugins) can change the rows of its own parts. For example, the [Slotted angle](Slotted-angle) plugin shows the raw beams to buy in place of the single angles, and the [Cabinet](Cabinet) plugin shows the slides as pairs. The findings of the plugins show in the **Checks** tab.
 
 A part to buy can have a size, for example `cgeocad_hardware("bolt-m8x16", "Bolt M8", qty = 4, size = "M8 x 16")`.
 

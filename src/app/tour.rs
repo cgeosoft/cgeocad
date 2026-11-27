@@ -39,14 +39,15 @@ const STEPS: [Step; 13] = [
             "The start page and the File menu list your recent models.",
             "When the file changes on disk, the model reloads and keeps your values.",
             "Left drag orbits. Right drag pans. The wheel zooms.",
-            "The icons at the right edge open the tabs. Point to an icon to see its name.",
+            "The icons at the left and the right edge open the tabs. Point to an icon to see its name.",
         ],
         image: shot!("1-welcome"),
     },
     Step {
         title: "Change the parameters",
-        intro: "The left panel shows the Customizer parameters of the model.",
+        intro: "The Parameters tab at the left shows the Customizer parameters of the model.",
         points: &[
+            "The Project tab, the folder icon above it, shows the title, the description and the data of the model.",
             "Sliders, dropdowns, switches, text and vectors are in collapsible groups.",
             "A parameter with a description comment shows the description as its label.",
             "The model builds again when you change a value.",
@@ -91,11 +92,11 @@ const STEPS: [Step; 13] = [
     },
     Step {
         title: "Parts list and units",
-        intro: "A model can name its parts with the CgeoCAD library. The Model tab then shows a parts list, the checks and the units.",
+        intro: "A model can name its parts with the CgeoCAD library. The Parts list and Checks tabs at the left then show its parts and checks.",
         points: &[
             "The Parts list has the groups Buy, Cut, Print and Own. Click a row to select its parts in the 3D view.",
-            "Checks shows the warnings and notes of the model. Click a check to see its parts.",
-            "Click a part of a unit to open the Unit card. A change goes to the .yml file of the model, not to the code.",
+            "The Checks tab shows the warnings and notes of the model. A red dot on its icon tells that the model has warnings. Click a check to see its parts.",
+            "Click a part of a unit to open the Unit card in the Model tab. A change goes to the .yml file of the model, not to the code.",
             "Only the Print parts go to the plate of the Optimize tab. Open File > Examples > Wall shelf to try it.",
         ],
         image: shot!("11-marks"),

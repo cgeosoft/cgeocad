@@ -53,15 +53,27 @@ If you have no model, start with an example. **File > Examples > Gear** is a goo
 | Area | Position | Content |
 |---|---|---|
 | Menu bar | Top | All commands: **File**, **Model**, **View** and **Help** |
-| Parameters panel | Left | The values that you can change. See [Change the parameters](Parameters). |
+| Tab strip | Left edge | An icon for each tab of the left panel: **Project**, **Parameters**, **Parts list** and **Checks** |
+| Left panel | Left | The cards of the tab that you selected in the strip at the left edge |
 | 3D view | Middle | The model |
-| Sidebar | Right | The cards of the tab that you selected |
+| Sidebar | Right | The cards of the tab that you selected in the strip at the right edge |
 | Tab strip | Right edge | An icon for each tab: **Model**, **Optimize**, **Render**, the tabs of the [plugins](Plugins), and the **OpenSCAD console** at the bottom |
 | Status bar | Bottom | The CgeoCAD version and the state of the build. Point to the state to see the OpenSCAD version. |
 
 Each side panel has a handle at the middle of its edge at the 3D view. Drag the grip to make the panel wider or narrower. Click the round button below the grip to hide the panel or to show it again. See [Keyboard and mouse](Keyboard-and-mouse).
 
-The tabs show only an icon. Point to an icon to see the name of the tab and its key. The three tabs of CgeoCAD change what the 3D view shows:
+The tabs show only an icon. Point to an icon to see the name of the tab and its key.
+
+The tabs of the left panel show the data of the model:
+
+- **Project** (a folder): the name, the description and all information about the model: for example the author, the license, the model file and the number of parameters and sets.
+- **Parameters** (three sliders): the parameter sets and the values that you can change. See [Change the parameters](Parameters). This tab is open when you start CgeoCAD for the first time.
+- **Parts list** (a list): the parts to buy, cut, print and own. See [Parts list](Parts-list).
+- **Checks** (a check mark in a circle): the warnings and notes of the model. A red dot on the icon tells that the model has warnings. See [Parts list](Parts-list#checks).
+
+The **Parts list** and **Checks** tabs show data only for a model that names its parts with the [CgeoCAD library](Library). CgeoCAD keeps the open tab of the left panel when you close it.
+
+The three tabs of CgeoCAD at the right edge change what the 3D view shows:
 
 - **Model** (a cube): the shape of the model and its [parts](Parts).
 - **Optimize** (a print nozzle): the parts on the bed of your printer, and the print layers. Press `O`. See [Optimize](Optimize).
@@ -107,7 +119,7 @@ At the right, the status bar shows, from left to right:
 
 Point to the state of the build to see the OpenSCAD version, the path of the program and its backend. The line "No Manifold backend" is red. See [Install](Install).
 
-The **OpenSCAD console** tab shows the messages of OpenSCAD. Look there when a model shows an error. Its icon is at the bottom of the tab strip. **View > OpenSCAD console** also opens it. Click another tab to close it.
+The **OpenSCAD console** tab shows the messages of OpenSCAD. Look there when a model shows an error. Its icon is at the bottom of the tab strip at the right edge. **View > OpenSCAD console** also opens it. Click another tab to close it.
 
 The bar at the bottom of the right panel shows the data of the tab: in the **Model** tab the size, the volume and the triangles of the model, in the **Optimize** tab the print time and the plate, in the **Render** tab the samples and the image size.
 

@@ -2,11 +2,11 @@
 
 A parameter is a value of the model that you can change, for example a width, a wall thickness or a text. The author of the model decides which parameters exist and which limits they have.
 
-The **Parameters** panel on the left shows all parameters of the open model.
+The **Parameters** tab of the panel at the left shows all parameters of the open model. Its icon (three sliders) is in the tab strip at the left edge of the window.
 
-The card at the top of the panel shows the name and the description of the model. Click the **i** button in the card to see all information about the model: for example the author, the license, the model file and the number of parameters and sets.
+The **Project** tab (a folder) shows the name and the description of the model, and all information about the model: for example the author, the license, the model file and the number of parameters and sets.
 
-![The Parameters panel](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/assets/tour/2-customizer.jpg)
+![The Parameters tab](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/assets/tour/2-customizer.jpg)
 
 ## The controls
 

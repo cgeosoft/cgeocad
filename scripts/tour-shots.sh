@@ -136,15 +136,21 @@ mcp set_view '{"part_colors":true,"explode":24,"explode_axis":"z","section":{"y"
 shot 5-parts 3
 quit
 
-# A model with marks: a click on the shelf board selects it, shows the Unit
-# card and marks its row in the Parts list.
+# A model with marks: the Parts list tab at the left (the third icon of the
+# strip at the left edge). A click on the shelf board selects it, shows the
+# Unit card and marks its row in the Parts list.
 start "$models/wall-shelf.scad"
 sleep 2
 mcp set_view '{"part_colors":true,"view":"iso","fit":true}'
 sleep 1
+xdotool mousemove 24 143 sleep 1 mousemove 24 145 sleep 1 mousedown 1 sleep 0.2 mouseup 1
 xdotool mousemove 600 330 sleep 0.3 click 1
 xdotool mousemove 600 680
 shot 11-marks 2
+# Open the Parameters tab again (the second icon), so that the next shots
+# show it.
+xdotool mousemove 24 101 sleep 1 mousemove 24 103 sleep 1 mousedown 1 sleep 0.2 mouseup 1
+sleep 1
 quit
 
 # Plugins: a storage rack from the template of the slotted angle plugin. The

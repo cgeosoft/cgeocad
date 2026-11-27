@@ -27,6 +27,7 @@ use tabs::{Owner, TabView};
 
 mod dock;
 mod fix_info;
+mod left_tabs;
 mod marks_job;
 mod marks_ui;
 mod optimize_tab;
@@ -377,7 +378,8 @@ pub struct App {
     /// The menu of the gear button in the sets card, while it is open.
     sets_menu: bool,
     collapsed: std::collections::HashSet<String>,
-    /// The width and the open state of the parameters panel at the left.
+    /// The width and the open state of the panel at the left: the tabs
+    /// Project, Parameters, Parts list and Checks.
     params_dock: dock::Dock,
     /// The width and the open state of the tab panel at the right.
     side_dock: dock::Dock,
@@ -2155,8 +2157,6 @@ impl App {
             return;
         }
         let mut changed = false;
-        // The resize handle of the panel is at its right edge.
-        ui.spacing_mut().scroll.bar_outer_margin = ui::BAR_INSET;
         ui::scroll(ui, ui::PANEL_PAD, |ui| {
             let mut groups: Vec<String> = Vec::new();
             for p in &self.params {
@@ -2210,8 +2210,8 @@ impl App {
         }
     }
 
-    /// The rows above the parameter groups: the model card and the
-    /// parameter sets. False when no model is open.
+    /// The rows above the parameter groups: the parameter sets. False when
+    /// no model is open.
     fn param_head(&mut self, ui: &mut egui::Ui) -> bool {
         if self.file.is_none() {
             ui::card(ui, |ui| {
@@ -2222,8 +2222,6 @@ impl App {
             });
             return false;
         }
-        self.model_card(ui);
-        ui.add_space(4.0);
         if !self.params.is_empty() {
             self.sets_bar(ui);
             ui.add_space(4.0);
@@ -2234,115 +2232,6 @@ impl App {
             });
         }
         true
-    }
-
-    /// A card with the name and the description of the model, from its
-    /// definition. Without a title, the name is the file name. The info
-    /// button opens a window with all fields of the definition.
-    fn model_card(&mut self, ui: &mut egui::Ui) {
-        let Some(file) = &self.file else {
-            return;
-        };
-        let meta = &self.def.meta;
-        let stem = file.file_stem().unwrap_or_default().to_string_lossy();
-        let name = meta.title.clone().unwrap_or_else(|| stem.into_owned());
-        let id = egui::Id::unique("model-info");
-        let mut show = ui.ctx().data(|d| d.get_temp::<bool>(id).unwrap_or(false));
-        egui::Frame::NONE
-            .fill(ui::c().card)
-            .corner_radius(12)
-            .inner_margin(egui::Margin {
-                left: 16,
-                right: 8,
-                top: 8,
-                bottom: 8,
-            })
-            .show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                ui.horizontal(|ui| {
-                    ui.spacing_mut().item_spacing.x = 8.0;
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
-                        if ui::icon_button(ui, ui::Icon::Info, 28.0, show)
-                            .on_hover_text("Model info")
-                            .clicked()
-                        {
-                            show = !show;
-                        }
-                        ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
-                            ui.spacing_mut().item_spacing.y = 2.0;
-                            ui.add_space(4.0);
-                            ui.add(
-                                egui::Label::new(RichText::new(&name).size(15.0).strong())
-                                    .truncate(),
-                            );
-                            if let Some(d) = &meta.description {
-                                ui.add(
-                                    egui::Label::new(
-                                        RichText::new(d).size(12.5).color(ui::c().dim),
-                                    )
-                                    .wrap(),
-                                );
-                            }
-                            ui.add_space(4.0);
-                        });
-                    });
-                });
-            });
-        if show {
-            let frame = egui::Frame::NONE
-                .fill(ui::c().panel)
-                .corner_radius(14)
-                .inner_margin(egui::Margin::same(20))
-                .stroke(egui::Stroke::new(1.0_f32, ui::c().line));
-            let modal = egui::Modal::new(id).frame(frame).show(ui.ctx(), |ui| {
-                ui.set_width(420.0);
-                ui.heading(&name);
-                if let Some(d) = &meta.description {
-                    ui.add(egui::Label::new(RichText::new(d).color(ui::c().dim)).wrap());
-                }
-                ui.add_space(4.0);
-                egui::Grid::new("model-info-grid")
-                    .num_columns(2)
-                    .spacing([16.0, 8.0])
-                    .show(ui, |ui| {
-                        for (k, v) in &meta.other {
-                            ui.label(ui::dim(humanize(k)));
-                            if v.starts_with("https://") || v.starts_with("http://") {
-                                ui.hyperlink_to(v, v);
-                            } else {
-                                ui.add(egui::Label::new(v).wrap());
-                            }
-                            ui.end_row();
-                        }
-                        ui.label(ui::dim("File"));
-                        ui.add(egui::Label::new(file.display().to_string()).wrap());
-                        ui.end_row();
-                        if let Some(src) = definition::source(&self.def_file) {
-                            ui.label(ui::dim("Definition"));
-                            ui.add(egui::Label::new(src.display().to_string()).wrap());
-                            ui.end_row();
-                        }
-                        ui.label(ui::dim("Parameters"));
-                        ui.label(self.params.len().to_string());
-                        ui.end_row();
-                        ui.label(ui::dim("Sets"));
-                        ui.label(self.sets.len().to_string());
-                        ui.end_row();
-                    });
-                ui.add_space(8.0);
-                let row = Vec2::new(ui.available_width(), 34.0);
-                let rtl = egui::Layout::right_to_left(egui::Align::Center);
-                ui.allocate_ui_with_layout(row, rtl, |ui| {
-                    ui.spacing_mut().button_padding = Vec2::new(16.0, 7.0);
-                    ui.add(ui::primary("Close")).clicked()
-                })
-                .inner
-            });
-            if modal.inner || modal.should_close() {
-                show = false;
-            }
-        }
-        ui.ctx().data_mut(|d| d.insert_temp(id, show));
     }
 
     /// Sets all values back to the model defaults.
@@ -4298,6 +4187,21 @@ impl eframe::App for App {
         // 3D view keeps some room. The content of a panel needs 280 points.
         let width = ctx.content_rect().width();
         let range = |max: f32| 280.0..=max.min(width * 0.4).max(280.0);
+        // The tab strip of the panel at the left, at the left edge of the
+        // window. It has the style of the tab strip at the right edge.
+        let left_strip = egui::Panel::left("left_strip")
+            .resizable(false)
+            .exact_size(ui::STRIP_WIDTH)
+            .frame(
+                egui::Frame::NONE
+                    .fill(ui::c().bg)
+                    .inner_margin(egui::Margin::symmetric(ui::STRIP_PAD, 10)),
+            )
+            .show_separator_line(false)
+            .show(root, |ui| self.left_strip(ui))
+            .response
+            .rect;
+        edge(ctx, left_strip.right() - 0.5, left_strip);
         // The handles at the middle of the panel edges set the width and
         // hide the panels (`dock`), not the edges.
         let area = root.available_rect_before_wrap();
@@ -4312,7 +4216,7 @@ impl eframe::App for App {
             }))
             .show_collapsible(root, &mut open, |ui| {
                 let room = ui.available_width();
-                self.param_panel(ui);
+                self.left_panel(ui);
                 ui.min_rect().width() - room
             })
             .map(|r| {
@@ -4410,7 +4314,7 @@ impl eframe::App for App {
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE)
             .show(root, |ui| self.viewport(ui));
-        let (ys, left, right) = (area.y_range(), area.left(), strip.left());
+        let (ys, left, right) = (area.y_range(), left_strip.right(), strip.left());
         let x = params.map_or(left, |r| r.right());
         self.params_dock.handle(root, left, x, ys, &params_range);
         let x = side_panel.map_or(right, |r| r.left());

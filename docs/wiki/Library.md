@@ -25,7 +25,7 @@ CgeoCAD finds the library itself. You do not install it. When a model calls a mo
 | `cgeocad_unit(id, fields)` | A part that you can click and change |
 | `cgeocad_value(id, key, default)` | A value of a unit |
 | `cgeocad_opening(size, mount)`, `cgeocad_opening_get(key)` | The room inside a frame or a cabinet, for the parts that fill it |
-| `cgeocad_warn(code, text)`, `cgeocad_note(code, text)` | A warning or a note in the **Checks** card |
+| `cgeocad_warn(code, text)`, `cgeocad_note(code, text)` | A warning or a note in the **Checks** tab |
 
 An example:
 

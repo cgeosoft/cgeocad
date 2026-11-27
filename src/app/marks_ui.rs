@@ -1,5 +1,5 @@
-//! The cards of a model with marks in the Model tab: the Unit card, the
-//! Parts list and the Checks.
+//! A model with marks: the Unit card of the Model tab, and the tabs Parts
+//! list and Checks of the panel at the left (`left_tabs.rs`).
 //!
 //! - A click on a row of the Parts list selects its parts in the 3D view. A
 //!   click on a part in the view marks its row.
@@ -153,22 +153,25 @@ impl App {
         }
         self.unit_card(ui);
         self.plugin_cards(ui);
-        self.parts_list_card(ui);
-        self.checks_card(ui);
     }
 
-    fn parts_list_card(&mut self, ui: &mut egui::Ui) {
-        let Some(m) = &self.marks else { return };
-        let Some(list) = self.shown_list() else {
-            return;
-        };
-        if list.rows.is_empty() {
-            return;
+    /// The text of the Parts list and the Checks tabs when they have no rows.
+    fn no_marks_text(&self) -> &'static str {
+        if self.marks.is_none() && (self.job.is_some() || self.parts_job.is_some()) {
+            "CgeoCAD shows the data after the build."
+        } else {
+            "The model names no parts. A model names its parts with the modules of the \
+             CgeoCAD library."
         }
-        let groups = list.groups();
-        let selected = self.selected_fact().and_then(|f| list.row_of(f));
-        let view = m.marks.view;
-        let note = format!("{} rows", list.rows.len());
+    }
+
+    /// The Parts list tab: the rows of the list in its groups.
+    pub(super) fn parts_tab(&mut self, ui: &mut egui::Ui) {
+        let list = self.shown_list().filter(|l| !l.rows.is_empty());
+        let view = self.marks.as_ref().is_some_and(|m| m.marks.view);
+        let note = (list.as_ref()).map_or(String::new(), |l| {
+            super::plural_of(l.rows.len(), "row", "rows")
+        });
         let mut info = String::from(
             "The parts that the model names, with equal parts on one row. Buy: parts to buy. \
              Cut: parts to cut from sheets or bars. Print: parts to print. Own: parts that you have.",
@@ -176,73 +179,86 @@ impl App {
         if view {
             info.push_str(" A click on a row selects its parts in the 3D view.");
         }
+        let empty = self.no_marks_text();
+        let selected = self.selected_fact();
         let mut click = None;
-        ui::card(ui, |ui| {
-            if !self.card_head_info(ui, "Parts list", &note, &info) {
-                return;
-            }
-            ui.spacing_mut().item_spacing.y = 2.0;
-            for g in &groups {
-                ui.label(ui::dim(format!("{} ({})", g.make.title(), g.rows.len())));
-                for r in &g.rows {
-                    let i = list.rows.iter().position(|x| x.key == r.key);
-                    let qty = cgeocad_parts_list::num(r.qty);
-                    let text = format!("{qty} × {}", r.label);
-                    let on = i.is_some() && i == selected;
-                    if list_row(ui, on, view, &text, &r.size).clicked() && view {
-                        click = Some(r.facts.clone());
+        ui::scroll(ui, ui::PANEL_PAD, |ui| {
+            ui::card(ui, |ui| {
+                super::left_tabs::card_title(ui, "Parts list", &note, &info);
+                let Some(list) = &list else {
+                    ui.label(ui::dim(empty));
+                    return;
+                };
+                let selected = selected.and_then(|f| list.row_of(f));
+                ui.spacing_mut().item_spacing.y = 2.0;
+                for g in &list.groups() {
+                    ui.label(ui::dim(format!("{} ({})", g.make.title(), g.rows.len())));
+                    for r in &g.rows {
+                        let i = list.rows.iter().position(|x| x.key == r.key);
+                        let qty = cgeocad_parts_list::num(r.qty);
+                        let text = format!("{qty} × {}", r.label);
+                        let on = i.is_some() && i == selected;
+                        if list_row(ui, on, view, &text, &r.size).clicked() && view {
+                            click = Some(r.facts.clone());
+                        }
                     }
+                    ui.add_space(4.0);
                 }
-                ui.add_space(4.0);
-            }
+            });
         });
-        ui.add_space(4.0);
         if let Some(f) = click {
             self.select_facts(&f);
         }
     }
 
-    fn checks_card(&mut self, ui: &mut egui::Ui) {
-        if self.marks.is_none() {
-            return;
-        }
+    /// The Checks tab: the warnings, then the notes.
+    pub(super) fn checks_tab(&mut self, ui: &mut egui::Ui) {
         let checks = self.shown_checks();
-        if checks.is_empty() {
-            return;
-        }
         let warnings = cgeocad_session::marked::warnings(&checks);
         let notes = checks.len() - warnings;
+        let w = super::plural_of(warnings, "warning", "warnings");
+        let n = super::plural_of(notes, "note", "notes");
         let note = match (warnings, notes) {
-            (0, n) => format!("{n} notes"),
-            (w, 0) => format!("{w} warnings"),
-            (w, n) => format!("{w} warnings, {n} notes"),
+            (0, 0) => String::new(),
+            (0, _) => n,
+            (_, 0) => w,
+            _ => format!("{w}, {n}"),
         };
         let info = "Warnings and notes of the model and of CgeoCAD. A click on a check selects \
                     the parts that it is about.";
+        let empty = match &self.marks {
+            Some(_) => "The model has no warnings and no notes.",
+            None => self.no_marks_text(),
+        };
         let mut click = None;
-        ui::card(ui, |ui| {
-            if !self.card_head_info(ui, "Checks", &note, info) {
-                return;
-            }
-            for f in &checks {
-                let (word, color) = match f.level {
-                    Level::Warning => ("Warning", ui::c().danger),
-                    Level::Note => ("Note", ui::c().dim),
-                };
-                let mut job = egui::text::LayoutJob::default();
-                let font = egui::FontId::proportional(13.0);
-                let fmt = |color| egui::TextFormat::simple(font.clone(), color);
-                job.append(&format!("{word}  "), 0.0, fmt(color));
-                job.append(&f.text, 0.0, fmt(ui::c().text));
-                let resp = ui
-                    .add(egui::Label::new(job).wrap().sense(egui::Sense::click()))
-                    .on_hover_text(format!("Code: {}", f.code));
-                if resp.clicked() && !f.facts.is_empty() {
-                    click = Some(f.facts.clone());
+        ui::scroll(ui, ui::PANEL_PAD, |ui| {
+            ui::card(ui, |ui| {
+                super::left_tabs::card_title(ui, "Checks", &note, info);
+                if checks.is_empty() {
+                    ui.label(ui::dim(empty));
+                    return;
                 }
-            }
+                let first = |f: &&cgeocad_model_tree::Finding| f.level == Level::Warning;
+                let (w, n): (Vec<_>, Vec<_>) = checks.iter().partition(first);
+                for f in w.into_iter().chain(n) {
+                    let (word, color) = match f.level {
+                        Level::Warning => ("Warning", ui::c().danger),
+                        Level::Note => ("Note", ui::c().dim),
+                    };
+                    let mut job = egui::text::LayoutJob::default();
+                    let font = egui::FontId::proportional(13.0);
+                    let fmt = |color| egui::TextFormat::simple(font.clone(), color);
+                    job.append(&format!("{word}  "), 0.0, fmt(color));
+                    job.append(&f.text, 0.0, fmt(ui::c().text));
+                    let resp = ui
+                        .add(egui::Label::new(job).wrap().sense(egui::Sense::click()))
+                        .on_hover_text(format!("Code: {}", f.code));
+                    if resp.clicked() && !f.facts.is_empty() {
+                        click = Some(f.facts.clone());
+                    }
+                }
+            });
         });
-        ui.add_space(4.0);
         if let Some(f) = click {
             self.select_facts(&f);
         }

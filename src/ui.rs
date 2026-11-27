@@ -782,8 +782,6 @@ pub enum Icon {
     Collapse,
     /// Two chevrons that point away from each other.
     Expand,
-    /// An "i" in a circle: more information.
-    Info,
     /// A box cut in two, with a dashed cut line: the split of a part.
     Split,
     /// A cube: the Model tab.
@@ -794,6 +792,14 @@ pub enum Icon {
     Camera,
     /// A prompt in a box: the OpenSCAD console.
     Console,
+    /// A folder: the Project tab.
+    Folder,
+    /// Three sliders: the Parameters tab.
+    Sliders,
+    /// Three rows with a dot: the Parts list tab.
+    List,
+    /// A check mark in a circle: the Checks tab.
+    Check,
     /// The section of an angle with two holes. Plugin icon `angle`.
     Angle,
     /// A sheet with cut lines. Plugin icon `sheet`.
@@ -881,11 +887,6 @@ fn paint_icon_scaled(p: &egui::Painter, icon: Icon, center: Pos2, color: Color32
             line(&[(4.0, 6.0), (8.0, 2.5), (12.0, 6.0)]);
             line(&[(4.0, 10.0), (8.0, 13.5), (12.0, 10.0)]);
         }
-        Icon::Info => {
-            p.circle_stroke(center, 6.25 * k, s);
-            p.circle_filled(at(8.0, 4.9), k, color);
-            line(&[(8.0, 7.25), (8.0, 11.5)]);
-        }
         Icon::Split => {
             closed(&[(1.75, 4.25), (6.25, 4.25), (6.25, 11.75), (1.75, 11.75)]);
             closed(&[(9.75, 4.25), (14.25, 4.25), (14.25, 11.75), (9.75, 11.75)]);
@@ -928,6 +929,35 @@ fn paint_icon_scaled(p: &egui::Painter, icon: Icon, center: Pos2, color: Color32
             closed(&[(1.75, 2.75), (14.25, 2.75), (14.25, 13.25), (1.75, 13.25)]);
             line(&[(4.5, 6.0), (6.75, 8.0), (4.5, 10.0)]);
             line(&[(8.25, 10.0), (11.5, 10.0)]);
+        }
+        Icon::Folder => {
+            closed(&[
+                (1.75, 2.75),
+                (6.0, 2.75),
+                (7.5, 4.5),
+                (14.25, 4.5),
+                (14.25, 13.25),
+                (1.75, 13.25),
+            ]);
+            line(&[(1.75, 6.75), (14.25, 6.75)]);
+        }
+        Icon::Sliders => {
+            // Each track has a gap at its knob.
+            for (y, x) in [(3.25, 10.5), (8.0, 5.5), (12.75, 10.5)] {
+                line(&[(1.75, y), (x - 2.0, y)]);
+                line(&[(x + 2.0, y), (14.25, y)]);
+                p.circle_stroke(at(x, y), 2.0 * k, s);
+            }
+        }
+        Icon::List => {
+            for y in [3.75, 8.0, 12.25] {
+                p.circle_filled(at(2.75, y), 1.1 * k, color);
+                line(&[(5.75, y), (14.25, y)]);
+            }
+        }
+        Icon::Check => {
+            p.circle_stroke(center, 6.25 * k, s);
+            line(&[(5.0, 8.25), (7.25, 10.5), (11.25, 5.75)]);
         }
         Icon::Angle => {
             closed(&[
@@ -1024,7 +1054,7 @@ pub fn icon_button(ui: &mut egui::Ui, icon: Icon, size: f32, active: bool) -> eg
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
-/// The width of the tab strip at the right edge of the window.
+/// The width of the tab strips at the left and the right edge of the window.
 pub const STRIP_WIDTH: f32 = 48.0;
 /// The space between the tabs of the strip and its edges.
 pub const STRIP_PAD: i8 = 6;
@@ -1033,6 +1063,29 @@ pub const STRIP_PAD: i8 = 6;
 /// icon and no text. The selected tab has the accent color and a bar at
 /// the edge of the panel. The tooltip shows `name`.
 pub fn strip_tab(ui: &mut egui::Ui, icon: Icon, name: &str, selected: bool) -> egui::Response {
+    strip_tab_at(ui, icon, name, selected, false)
+}
+
+/// A tab of the strip at the left edge of the window, as `strip_tab`. The
+/// bar of the selected tab is at the right, at the edge of the panel.
+pub fn left_strip_tab(
+    ui: &mut egui::Ui,
+    icon: Icon,
+    name: &str,
+    selected: bool,
+) -> egui::Response {
+    strip_tab_at(ui, icon, name, selected, true)
+}
+
+/// A tab of a strip. `panel_right` is true when the panel of the strip is
+/// at its right.
+fn strip_tab_at(
+    ui: &mut egui::Ui,
+    icon: Icon,
+    name: &str,
+    selected: bool,
+    panel_right: bool,
+) -> egui::Response {
     let side = ui.available_width();
     let (rect, resp) = ui.allocate_exact_size(vec2(side, side), Sense::click());
     if ui.is_rect_visible(rect) {
@@ -1053,7 +1106,11 @@ pub fn strip_tab(ui: &mut egui::Ui, icon: Icon, name: &str, selected: bool) -> e
         let p = ui.painter();
         p.rect_filled(rect, 8.0, fill);
         if selected {
-            let x = rect.left() - STRIP_PAD as f32;
+            let x = if panel_right {
+                rect.right() + STRIP_PAD as f32 - 2.5
+            } else {
+                rect.left() - STRIP_PAD as f32
+            };
             let bar = Rect::from_x_y_ranges(x..=x + 2.5, rect.y_range().shrink(8.0));
             p.rect_filled(bar, 1.0, ACCENT);
         }

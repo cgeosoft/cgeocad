@@ -19,13 +19,13 @@ CgeoCAD writes the values into the [model definition](Model-definition#units), t
 
 ## Notes about the values
 
-The **Checks** card of the [Parts list](Parts-list#checks) shows a note when CgeoCAD does not use a value:
+The **Checks** tab (see [Parts list](Parts-list#checks)) shows a note when CgeoCAD does not use a value:
 
 - The `.yml` file has a value for a unit that the model does not have any more. The value stays in the file.
 - A value has the wrong type, for example a text for a number.
 - A value is out of the limits of the unit.
 
-When two units of a model have the same id, the **Checks** card shows a warning.
+When two units of a model have the same id, the **Checks** tab shows a warning.
 
 ## With an AI assistant
 

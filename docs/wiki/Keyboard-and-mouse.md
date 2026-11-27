@@ -17,16 +17,16 @@
 
 ## Mouse on the side panels
 
-The parameters panel at the left and the panel of the tabs at the right each have a handle at the middle of the edge at the 3D view. The handle has a grip with dots and a round button below the grip.
+The panel at the left and the panel at the right each have a handle at the middle of the edge at the 3D view. The handle has a grip with dots and a round button below the grip.
 
 | Input | Action |
 |---|---|
 | Drag the grip | Change the width of the panel |
-| Drag the grip near the window edge | Hide the panel |
+| Drag the grip near the tab strip | Hide the panel |
 | Click the button below the grip | Hide the panel, or show it again with its last width |
 | Double click on the grip | Hide the panel, or show it again |
 
-A hidden panel keeps its handle at the window edge. Click a tab in the strip at the right edge to show the panel of the tabs again. CgeoCAD keeps the widths and the hidden panels when you close it.
+A hidden panel keeps its handle at the edge of its tab strip. Click a tab in the strip to show the panel again. CgeoCAD keeps the widths and the hidden panels when you close it.
 
 ## Keys
 

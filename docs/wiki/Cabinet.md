@@ -26,7 +26,7 @@ Each change goes to `units:` in the `.yml` file, and the model builds again. The
 
 ## Checks
 
-The **Checks** card shows the problems that the plugin finds, for example a slide travel that is not known, or a drawer that has not enough room.
+The **Checks** tab shows the problems that the plugin finds, for example a slide travel that is not known, or a drawer that has not enough room.
 
 ## Parts list
 

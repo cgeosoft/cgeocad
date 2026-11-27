@@ -73,7 +73,7 @@ label = "Hi";          // [10]
 $fn = 64;
 ```
 
-| Line | Result in the Parameters panel |
+| Line | Result in the Parameters tab |
 |---|---|
 | `/* [Size] */` | Starts a group with the name "Size" |
 | `// Outer width` above a parameter | A description. The panel shows it as the label. |

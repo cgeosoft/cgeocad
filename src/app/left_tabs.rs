@@ -1,0 +1,221 @@
+//! The tabs of the panel at the left of the 3D view: Project, Parameters,
+//! Parts list and Checks. Their strip is at the left edge of the window and
+//! has the style of the tab strip at the right edge: the tabs show only an
+//! icon, and the tooltip gives the name.
+//!
+//! - Project: the title, the description and the data of the model.
+//! - Parameters: the parameter sets and the Customizer parameters.
+//! - Parts list and Checks: the parts and the checks of a model with marks
+//!   (`marks_ui.rs`).
+//!
+//! The open tab persists with the egui memory, as the width of the panel.
+
+use super::{App, humanize};
+use crate::definition;
+use crate::ui;
+use eframe::egui::{self, RichText};
+
+/// A tab of the panel at the left.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum LeftTab {
+    Project,
+    Params,
+    Parts,
+    Checks,
+}
+
+/// The tabs in the order of the strip.
+const TABS: [LeftTab; 4] = [
+    LeftTab::Project,
+    LeftTab::Params,
+    LeftTab::Parts,
+    LeftTab::Checks,
+];
+
+/// The width of the names in the data of the Project tab.
+const KEY_WIDTH: f32 = 88.0;
+
+impl LeftTab {
+    /// The name in the egui memory.
+    fn name(self) -> &'static str {
+        match self {
+            LeftTab::Project => "project",
+            LeftTab::Params => "params",
+            LeftTab::Parts => "parts",
+            LeftTab::Checks => "checks",
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            LeftTab::Project => "Project",
+            LeftTab::Params => "Parameters",
+            LeftTab::Parts => "Parts list",
+            LeftTab::Checks => "Checks",
+        }
+    }
+
+    fn icon(self) -> ui::Icon {
+        match self {
+            LeftTab::Project => ui::Icon::Folder,
+            LeftTab::Params => ui::Icon::Sliders,
+            LeftTab::Parts => ui::Icon::List,
+            LeftTab::Checks => ui::Icon::Check,
+        }
+    }
+}
+
+fn memory_id() -> egui::Id {
+    egui::Id::unique("left-tab")
+}
+
+/// The open tab. The Parameters tab when no tab is stored.
+fn open_tab(ctx: &egui::Context) -> LeftTab {
+    let name = ctx.data_mut(|d| d.get_persisted::<String>(memory_id()));
+    (TABS.into_iter())
+        .find(|t| name.as_deref() == Some(t.name()))
+        .unwrap_or(LeftTab::Params)
+}
+
+fn store_tab(ctx: &egui::Context, tab: LeftTab) {
+    ctx.data_mut(|d| d.insert_persisted(memory_id(), tab.name().to_string()));
+}
+
+/// The title row of a card that does not fold: the title, an info icon
+/// that shows `info` on hover, and a dim `note` at the right.
+pub(super) fn card_title(ui: &mut egui::Ui, title: &str, note: &str, info: &str) {
+    ui.horizontal(|ui| {
+        ui::section(ui, title);
+        if !info.is_empty() {
+            ui::info_button(ui).on_hover_ui(|ui| {
+                ui.set_max_width(260.0);
+                ui.label(info);
+            });
+        }
+        let rtl = egui::Layout::right_to_left(egui::Align::Center);
+        ui.with_layout(rtl, |ui| ui.label(ui::dim(note)));
+    });
+    ui.add_space(6.0);
+}
+
+/// One row of data: the name at the left, the value wraps at the right.
+fn field(ui: &mut egui::Ui, key: &str, add: impl FnOnce(&mut egui::Ui)) {
+    ui.horizontal_top(|ui| {
+        let size = egui::vec2(KEY_WIDTH, 18.0);
+        let ltr = egui::Layout::left_to_right(egui::Align::Center);
+        ui.allocate_ui_with_layout(size, ltr, |ui| {
+            ui.set_width(KEY_WIDTH);
+            ui.label(ui::dim(key));
+        });
+        ui.vertical(|ui| {
+            ui.set_width(ui.available_width());
+            add(ui);
+        });
+    });
+}
+
+fn text_field(ui: &mut egui::Ui, key: &str, value: &str) {
+    field(ui, key, |ui| {
+        if value.starts_with("https://") || value.starts_with("http://") {
+            ui.hyperlink_to(value, value);
+        } else {
+            ui.add(egui::Label::new(value).wrap());
+        }
+    });
+}
+
+impl App {
+    /// The strip at the left edge of the window. A click on a tab opens it
+    /// and shows the panel when it is hidden.
+    pub(super) fn left_strip(&mut self, ui: &mut egui::Ui) {
+        let open = open_tab(ui.ctx());
+        let warnings = cgeocad_session::marked::warnings(&self.shown_checks());
+        ui.spacing_mut().item_spacing.y = 6.0;
+        for t in TABS {
+            let name = match t {
+                LeftTab::Checks if warnings > 0 => {
+                    let n = super::plural_of(warnings, "warning", "warnings");
+                    format!("{} ({n})", t.label())
+                }
+                _ => t.label().to_string(),
+            };
+            let r = ui::left_strip_tab(ui, t.icon(), &name, t == open);
+            if t == LeftTab::Checks && warnings > 0 {
+                // A dot at the top right tells that the model has warnings.
+                let at = r.rect.right_top() + egui::vec2(-8.0, 8.0);
+                let p = ui.painter();
+                p.circle_filled(at, 4.5, ui::c().bg);
+                p.circle_filled(at, 3.5, ui::c().danger);
+            }
+            if r.clicked() {
+                store_tab(ui.ctx(), t);
+                self.params_dock.set_open(true);
+            }
+        }
+    }
+
+    /// The content of the panel at the left: the open tab.
+    pub(super) fn left_panel(&mut self, ui: &mut egui::Ui) {
+        // The handle of the panel is at its right edge.
+        ui.spacing_mut().scroll.bar_outer_margin = ui::BAR_INSET;
+        match open_tab(ui.ctx()) {
+            LeftTab::Project => self.project_tab(ui),
+            LeftTab::Params => self.param_panel(ui),
+            LeftTab::Parts => self.parts_tab(ui),
+            LeftTab::Checks => self.checks_tab(ui),
+        }
+    }
+
+    /// The Project tab: the name and the description of the model, then
+    /// all fields of its definition, its files and its counts. Without a
+    /// title, the name is the file name.
+    fn project_tab(&mut self, ui: &mut egui::Ui) {
+        let Some(file) = self.file.clone() else {
+            return;
+        };
+        let meta = self.def.meta.clone();
+        let stem = file.file_stem().unwrap_or_default().to_string_lossy();
+        let name = meta.title.clone().unwrap_or_else(|| stem.into_owned());
+        let plugins: Vec<String> = (self.def.plugins.iter())
+            .map(|(id, version)| {
+                let reg = self.plugins.host.registry();
+                let title = reg.get(id).map_or(id.as_str(), |p| &p.manifest.name);
+                format!("{title} {version}")
+            })
+            .collect();
+        ui::scroll(ui, ui::PANEL_PAD, |ui| {
+            ui::card(ui, |ui| {
+                ui.spacing_mut().item_spacing.y = 4.0;
+                ui.add(egui::Label::new(RichText::new(&name).size(15.0).strong()).wrap());
+                match &meta.description {
+                    Some(d) => {
+                        let d = RichText::new(d).size(12.5).color(ui::c().dim);
+                        ui.add(egui::Label::new(d).wrap())
+                    }
+                    None => ui.label(ui::dim("The model has no description.")),
+                };
+            });
+            ui.add_space(4.0);
+            ui::card(ui, |ui| {
+                card_title(ui, "Details", "", "");
+                ui.spacing_mut().item_spacing.y = 8.0;
+                for (k, v) in &meta.other {
+                    text_field(ui, &humanize(k), v);
+                }
+                text_field(ui, "File", &file.display().to_string());
+                if let Some(src) = definition::source(&self.def_file) {
+                    text_field(ui, "Definition", &src.display().to_string());
+                }
+                text_field(ui, "Parameters", &self.params.len().to_string());
+                text_field(ui, "Sets", &self.sets.len().to_string());
+                if !plugins.is_empty() {
+                    field(ui, "Plugins", |ui| {
+                        for p in &plugins {
+                            ui.add(egui::Label::new(p).wrap());
+                        }
+                    });
+                }
+            });
+        });
+    }
+}
