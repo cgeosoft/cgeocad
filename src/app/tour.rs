@@ -371,13 +371,13 @@ impl App {
                         step = tour.step + 1;
                     }
                     if ui
-                        .add_enabled(tour.step > 0, ui::ghost("Back", false))
+                        .add_enabled(tour.step > 0, ui::secondary("Back"))
                         .clicked()
                     {
                         step = tour.step - 1;
                     }
                     if tour.step != last {
-                        close |= ui.add(ui::ghost("Skip", false)).clicked();
+                        close |= ui.add(ui::secondary("Skip")).clicked();
                     }
                     let ltr = egui::Layout::left_to_right(egui::Align::Center);
                     ui.with_layout(ltr, |ui| {

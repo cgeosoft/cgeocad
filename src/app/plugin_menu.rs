@@ -168,17 +168,13 @@ impl App {
             for t in &list {
                 let kind = if t.example { "Example" } else { "New" };
                 let text = format!("{kind}: {}", t.title);
-                ui.horizontal(|ui| {
-                    let r = ui
-                        .add(egui::Button::new(RichText::new(&text).size(14.0)).frame(false))
-                        .on_hover_text(format!("{} plugin", t.plugin_name));
-                    if r.clicked() {
-                        pick = Some(t.clone());
-                    }
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.label(ui::dim(&t.plugin_name).size(12.0));
-                    });
-                });
+                // A row of a list: it shows a hover state and a hand, so
+                // that it reads as a thing to click.
+                let r = super::marks_ui::list_row(ui, false, true, &text, &t.plugin_name)
+                    .on_hover_text(format!("{} plugin", t.plugin_name));
+                if r.clicked() {
+                    pick = Some(t.clone());
+                }
             }
         });
         ui.add_space(12.0);

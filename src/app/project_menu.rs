@@ -133,7 +133,7 @@ impl App {
                         .add(ui::primary("Open project"))
                         .on_hover_text(project.display().to_string())
                         .clicked();
-                    close = ui.add(ui::ghost("Not now", false)).clicked();
+                    close = ui.add(ui::secondary("Not now")).clicked();
                 });
             });
         });
@@ -167,7 +167,7 @@ impl App {
                     ui.spacing_mut().button_padding = Vec2::new(16.0, 7.0);
                     restore = ui.add(ui::primary("Restore")).clicked();
                     discard = ui
-                        .add(ui::ghost("Discard", false))
+                        .add(ui::secondary("Discard"))
                         .on_hover_text("Open the project as its file has it")
                         .clicked();
                 });

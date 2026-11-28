@@ -1882,7 +1882,7 @@ impl App {
                                 .wrap(),
                             );
                             if ui
-                                .add(ui::ghost("Copy", false))
+                                .add(ui::secondary("Copy"))
                                 .on_hover_text("Copy this line")
                                 .clicked()
                             {
@@ -1903,7 +1903,7 @@ impl App {
                     ui.spacing_mut().button_padding = Vec2::new(16.0, 7.0);
                     again = ui.add(ui::primary("Check again")).clicked();
                     settings = ui
-                        .add(ui::ghost("OpenSCAD settings", false))
+                        .add(ui::secondary("OpenSCAD settings"))
                         .on_hover_text("Select the OpenSCAD binary")
                         .clicked();
                 });
@@ -2025,7 +2025,7 @@ impl App {
                 ui.allocate_ui_with_layout(row, rtl, |ui| {
                     ui.spacing_mut().button_padding = Vec2::new(16.0, 7.0);
                     download = ui.add(ui::primary("Go to downloads")).clicked();
-                    close = ui.add(ui::ghost("Close", false)).clicked();
+                    close = ui.add(ui::secondary("Close")).clicked();
                 });
             });
         if download {
@@ -2134,7 +2134,7 @@ impl App {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if auto {
                     build = ui
-                        .add(ui::ghost("Build", false))
+                        .add(ui::secondary("Build"))
                         .on_hover_text("Build the model now (F5)")
                         .clicked();
                 }
@@ -2395,7 +2395,7 @@ impl App {
             }
 
             let defs = params::defines(&self.params);
-            if !defs.is_empty() && ui.add(ui::ghost("Copy as -D arguments", false)).clicked() {
+            if !defs.is_empty() && ui.add(ui::secondary("Copy as -D arguments")).clicked() {
                 let s: Vec<String> = defs.iter().map(|d| format!("-D '{d}'")).collect();
                 ui.ctx().copy_text(s.join(" "));
                 self.toast = Some(("Copied -D arguments".into(), Instant::now()));
@@ -2711,7 +2711,7 @@ impl App {
                     submit |= ui
                         .add_enabled(!trimmed.is_empty(), ui::primary("Save"))
                         .clicked();
-                    cancel |= ui.add(ui::ghost("Cancel", false)).clicked();
+                    cancel |= ui.add(ui::secondary("Cancel")).clicked();
                 });
             });
         cancel |= modal.should_close();
@@ -2756,7 +2756,7 @@ impl App {
                         .fill(ui::c().danger)
                         .corner_radius(8);
                     delete = ui.add(b).clicked();
-                    cancel = ui.add(ui::ghost("Cancel", false)).clicked();
+                    cancel = ui.add(ui::secondary("Cancel")).clicked();
                 });
             });
         cancel |= modal.should_close();
@@ -3326,7 +3326,7 @@ impl App {
                                     |ui| {
                                         if v.has_custom(p)
                                             && ui
-                                                .add(ui::ghost("Reset", false))
+                                                .add(ui::secondary("Reset"))
                                                 .on_hover_text("Use the default color")
                                                 .clicked()
                                         {
@@ -3343,7 +3343,7 @@ impl App {
                     });
             });
         let any = a.parts.iter().any(|p| v.has_custom(p));
-        if any && ui.add(ui::ghost("Reset all", false)).clicked() {
+        if any && ui.add(ui::secondary("Reset all")).clicked() {
             for p in &a.parts {
                 v.reset_color(p);
             }
@@ -3424,7 +3424,7 @@ impl App {
                             .suffix(" px"),
                     );
                     if ui
-                        .add(ui::ghost("Swap", false))
+                        .add(ui::secondary("Swap"))
                         .on_hover_text("Landscape or portrait")
                         .clicked()
                     {
@@ -3977,7 +3977,7 @@ impl App {
                                         .add_enabled(dirty, ui::primary("Save"))
                                         .on_disabled_hover_text("No changes")
                                         .clicked();
-                                    close |= ui.add(ui::ghost("Cancel", false)).clicked();
+                                    close |= ui.add(ui::secondary("Cancel")).clicked();
                                     if dirty {
                                         ui.with_layout(ltr, |ui| {
                                             ui.label(ui::dim("Unsaved changes").size(12.5))
@@ -4156,7 +4156,7 @@ fn openscad_settings(ui: &mut egui::Ui, edit: &mut AppSettings, probe: &Option<o
     let row = Vec2::new(ui.available_width(), 30.0);
     let rtl = egui::Layout::right_to_left(egui::Align::Center);
     ui.allocate_ui_with_layout(row, rtl, |ui| {
-        if ui.add(ui::ghost("Browse", false)).clicked()
+        if ui.add(ui::secondary("Browse")).clicked()
             && let Some(p) = rfd::FileDialog::new().pick_file()
         {
             edit.binary = p.display().to_string();
@@ -4240,19 +4240,19 @@ fn install_id_row(ui: &mut egui::Ui, p: &mut PrivacyEdit) {
     ui.add_space(4.0);
     ui.horizontal(|ui| {
         if p.confirm_reset {
-            if ui.add(ui::ghost("Keep ID", false)).clicked() {
+            if ui.add(ui::secondary("Keep ID")).clicked() {
                 p.confirm_reset = false;
             }
-            if ui.add(ui::ghost("Reset ID", false)).clicked() {
+            if ui.add(ui::secondary("Reset ID")).clicked() {
                 telemetry::reset_install_id();
                 p.id = None;
                 p.confirm_reset = false;
             }
         } else {
-            if ui.add(ui::ghost("Copy", false)).clicked() {
+            if ui.add(ui::secondary("Copy")).clicked() {
                 ui.ctx().copy_text(id.clone());
             }
-            if ui.add(ui::ghost("Reset", false)).clicked() {
+            if ui.add(ui::secondary("Reset")).clicked() {
                 p.confirm_reset = true;
             }
         }

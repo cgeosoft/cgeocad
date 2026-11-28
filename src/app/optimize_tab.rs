@@ -1174,7 +1174,7 @@ impl App {
                     if current.is_some() {
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             if ui
-                                .add(ui::ghost("Remove split", false))
+                                .add(ui::secondary("Remove split"))
                                 .on_hover_text("Put the whole part back on the plate")
                                 .clicked()
                             {
@@ -1209,7 +1209,7 @@ impl App {
                         self.opt.selected = None;
                     }
                     if self.opt.drafts.contains_key(name)
-                        && ui.add(ui::ghost("Reset", false)).clicked()
+                        && ui.add(ui::secondary("Reset")).clicked()
                     {
                         self.opt.drafts.remove(name);
                     }
@@ -1297,7 +1297,7 @@ impl App {
                 }
                 ui.horizontal(|ui| {
                     if ui
-                        .add(ui::ghost("Turn 90°", false))
+                        .add(ui::secondary("Turn 90°"))
                         .on_hover_text("Turn the part by 90 degrees about z")
                         .clicked()
                     {

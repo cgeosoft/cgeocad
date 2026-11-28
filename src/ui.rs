@@ -713,6 +713,19 @@ fn tint(r: u8, g: u8, b: u8, a: u8) -> Color32 {
     Color32::from_rgba_premultiplied(c(r), c(g), c(b), a)
 }
 
+/// A button for an action that is not the main action of its place: a
+/// filled shape in the color of the fields, so that it reads as a button.
+/// The main action of a card, a bar or a window uses `primary`.
+pub fn secondary(text: &str) -> egui::Button<'static> {
+    egui::Button::new(RichText::new(text.to_string()).color(c().text))
+        .fill(c().input)
+        .corner_radius(8)
+}
+
+/// A button without a shape: only its text, with the accent color when it
+/// is `active`. Use it only in a group of buttons that has a shape of its
+/// own, as the glass bars in the 3D view. A button alone uses `secondary`
+/// or `primary`: text without a shape does not read as a button.
 pub fn ghost(text: &str, active: bool) -> egui::Button<'static> {
     let color = if active { ACCENT } else { c().text };
     egui::Button::new(RichText::new(text.to_string()).color(color))

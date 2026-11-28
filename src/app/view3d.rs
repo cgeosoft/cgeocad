@@ -635,7 +635,7 @@ impl App {
                                     ui.label(&p.name);
                                     let rtl = egui::Layout::right_to_left(egui::Align::Center);
                                     ui.with_layout(rtl, |ui| {
-                                        let reset = ui::ghost("Reset", false);
+                                        let reset = ui::secondary("Reset");
                                         if ui
                                             .add_enabled(v.has_custom(p), reset)
                                             .on_hover_text("Use the default color")
@@ -656,7 +656,7 @@ impl App {
                     ui.spacing_mut().button_padding = Vec2::new(16.0, 7.0);
                     close = ui.add(ui::primary("Close")).clicked();
                     let any = a.parts.iter().any(|p| v.has_custom(p));
-                    if ui.add_enabled(any, ui::ghost("Reset all", false)).clicked() {
+                    if ui.add_enabled(any, ui::secondary("Reset all")).clicked() {
                         for p in &a.parts {
                             v.reset_color(p);
                         }

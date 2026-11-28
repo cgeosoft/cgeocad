@@ -217,7 +217,7 @@ impl App {
                 } else {
                     ("Save project", "Ctrl+S")
                 };
-                save = ui.add(ui::ghost(label, false)).on_hover_text(tip).clicked();
+                save = ui.add(ui::secondary(label)).on_hover_text(tip).clicked();
             }
         });
         if save {
@@ -280,20 +280,20 @@ impl App {
             }
             ui.add_space(8.0);
             ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 4.0;
+                ui.spacing_mut().item_spacing.x = 6.0;
                 let button = ui
-                    .add(ui::ghost("Add object…", false))
+                    .add(ui::secondary("Add object…"))
                     .on_hover_text("Add a file, a box, a new model or a model from a template");
                 add = self.add_menu(ui, &button);
                 add_box = ui
-                    .add(ui::ghost("Add box", false))
+                    .add(ui::secondary("Add box"))
                     .on_hover_text(format!("Add a box of {} mm", three(NEW_BOX)))
                     .clicked();
                 let rtl = egui::Layout::right_to_left(egui::Align::Center);
                 ui.with_layout(rtl, |ui| {
                     let label = self.object_label();
                     remove = ui
-                        .add_enabled(!self.object.is_empty(), ui::ghost("Remove", false))
+                        .add_enabled(!self.object.is_empty(), ui::secondary("Remove"))
                         .on_hover_text(format!("Remove {label} from the project"))
                         .clicked();
                 });

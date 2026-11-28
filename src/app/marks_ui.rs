@@ -360,7 +360,7 @@ impl App {
                             ui.with_layout(rtl, |ui| {
                                 if let Some((id, label)) = tab
                                     && ui
-                                        .add(ui::ghost(&format!("Open {label}"), false))
+                                        .add(ui::secondary(&format!("Open {label}")))
                                         .on_hover_text("Open the tab of the plugin of this check")
                                         .clicked()
                                 {
@@ -368,7 +368,7 @@ impl App {
                                 }
                                 if can
                                     && ui
-                                        .add(ui::ghost("Show parts", false))
+                                        .add(ui::secondary("Show parts"))
                                         .on_hover_text("Select the parts of this check in the 3D view")
                                         .clicked()
                                 {
@@ -479,7 +479,7 @@ impl App {
             ui.horizontal(|ui| {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui
-                        .add_enabled(any, ui::ghost("Defaults", false))
+                        .add_enabled(any, ui::secondary("Defaults"))
                         .on_hover_text("Remove the values of this unit from the data of the model")
                         .clicked()
                     {

@@ -44,7 +44,7 @@ impl App {
                     ui.add_space(16.0);
                     ui.label(RichText::new(MCP_LINE).monospace().color(ui::c().dim));
                     if ui
-                        .add(ui::ghost("Copy", false))
+                        .add(ui::secondary("Copy"))
                         .on_hover_text("Copy this line")
                         .clicked()
                     {

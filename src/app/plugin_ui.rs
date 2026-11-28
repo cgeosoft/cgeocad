@@ -60,7 +60,8 @@ pub(crate) fn show(
     f.events
 }
 
-/// Draws a list of widgets one below the other. Buttons next to each other share one line.
+/// Draws a list of widgets one below the other. Buttons next to each other are a group: two buttons of the
+/// same width in each line, so that the lines of a group are even. A button alone has the width of its text.
 pub(crate) fn items(ui: &mut egui::Ui, list: &[Widget], f: &mut Frame) {
     let mut i = 0;
     while i < list.len() {
@@ -69,14 +70,29 @@ pub(crate) fn items(ui: &mut egui::Ui, list: &[Widget], f: &mut Frame) {
             while i < list.len() && matches!(list[i], Widget::Button { .. }) {
                 i += 1;
             }
-            ui.horizontal_wrapped(|ui| {
-                ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
-                for (n, w) in list[start..i].iter().enumerate() {
-                    if let Widget::Button { id, label, action } = w {
-                        button(ui, id, label, n == 0 && action.is_none(), f);
+            let group = &list[start..i];
+            const GAP: f32 = 6.0;
+            let width = (group.len() > 1).then(|| (ui.available_width() - GAP) / 2.0);
+            let before = ui.spacing().item_spacing;
+            ui.spacing_mut().item_spacing = vec2(GAP, GAP);
+            // A button of half the width of a card has less padding, so
+            // that a label of two words fits.
+            let padding = ui.spacing().button_padding;
+            if width.is_some() {
+                ui.spacing_mut().button_padding.x = 4.0;
+            }
+            for (line, pair) in group.chunks(2).enumerate() {
+                ui.horizontal(|ui| {
+                    for (n, w) in pair.iter().enumerate() {
+                        if let Widget::Button { id, label, action } = w {
+                            let accent = line == 0 && n == 0 && action.is_none();
+                            button(ui, id, label, accent, width, f);
+                        }
                     }
-                }
-            });
+                });
+            }
+            ui.spacing_mut().item_spacing = before;
+            ui.spacing_mut().button_padding = padding;
         } else {
             widget(ui, &list[i], f);
             i += 1;
@@ -120,7 +136,9 @@ pub(crate) fn widget(ui: &mut egui::Ui, w: &Widget, f: &mut Frame) {
             }
         },
         Widget::Color { id, value } => color(ui, id, value, f),
-        Widget::Button { id, label, action } => button(ui, id, label, action.is_none(), f),
+        Widget::Button { id, label, action } => {
+            button(ui, id, label, action.is_none(), None, f)
+        }
         Widget::Notice { level, text } => notice(ui, *level, text),
         Widget::Table { .. } | Widget::List { .. } => plugin_table::table(ui, w, f),
         Widget::Tabs { id, tabs, selected } => plugin_table::tabs(ui, id, tabs, *selected, f),
@@ -355,17 +373,26 @@ fn color(ui: &mut egui::Ui, id: &str, value: &str, f: &mut Frame) {
     }
 }
 
-/// A button. The first button of a line without an action has the accent; the others are plain.
-fn button(ui: &mut egui::Ui, id: &str, label: &str, accent: bool, f: &mut Frame) {
+/// A button. The first button of a group without an action has the accent; the others are plain. With a
+/// `width`, the button has this width, and a label that is too long is cut.
+fn button(
+    ui: &mut egui::Ui,
+    id: &str,
+    label: &str,
+    accent: bool,
+    width: Option<f32>,
+    f: &mut Frame,
+) {
     let b = if accent {
-        ui::primary(label).min_size(vec2(0.0, 30.0))
+        ui::primary(label)
     } else {
-        egui::Button::new(RichText::new(label))
-            .fill(ui::c().input)
-            .corner_radius(8)
-            .min_size(vec2(0.0, 30.0))
+        ui::secondary(label)
     };
-    if ui.add(b).clicked() {
+    let resp = match width {
+        Some(w) => ui.add_sized(vec2(w, 30.0), b.truncate()),
+        None => ui.add(b.min_size(vec2(0.0, 30.0))),
+    };
+    if resp.on_hover_text(label).clicked() {
         f.push(id, EventKind::Click);
     }
 }

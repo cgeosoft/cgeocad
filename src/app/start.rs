@@ -92,10 +92,10 @@ impl App {
                     ui.spacing_mut().button_padding = Vec2::new(16.0, 7.0);
                     add = ui.add(ui::primary("Add to this project")).clicked();
                     alone = ui
-                        .add(ui::ghost("Open alone", false))
+                        .add(ui::secondary("Open alone"))
                         .on_hover_text("The project closes. Its changes stay for the next open")
                         .clicked();
-                    cancel = ui.add(ui::ghost("Cancel", false)).clicked();
+                    cancel = ui.add(ui::secondary("Cancel")).clicked();
                 });
                 cancel |= ui.input(|i| i.key_pressed(egui::Key::Escape));
             });

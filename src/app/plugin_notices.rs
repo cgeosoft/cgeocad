@@ -175,7 +175,7 @@ impl App {
                             .add(ui::primary(a.button))
                             .on_hover_text(include_tip(a))
                             .clicked();
-                        if ui.add(ui::ghost("Not now", false)).clicked() {
+                        if ui.add(ui::secondary("Not now")).clicked() {
                             dismiss = Some(a.key.clone());
                         }
                     });
@@ -190,7 +190,7 @@ impl App {
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.add(ui::ghost("Not now", false)).clicked() {
+                        if ui.add(ui::secondary("Not now")).clicked() {
                             dismiss = Some(key.clone());
                         }
                     });
@@ -271,7 +271,7 @@ impl App {
                 ui.label(RichText::new("Plugins for this model").strong());
                 ui.with_layout(rtl, |ui| {
                     dismiss = ui
-                        .add(ui::ghost("Not now", false))
+                        .add(ui::secondary("Not now"))
                         .on_hover_text("Hide these offers until you open the model again")
                         .clicked();
                 });
@@ -281,7 +281,7 @@ impl App {
                 ui.horizontal(|ui| {
                     ui.with_layout(rtl, |ui| {
                         if ui
-                            .add(ui::ghost("Include", false))
+                            .add(ui::secondary("Include"))
                             .on_hover_text("Write the plugin to the data of the model")
                             .clicked()
                         {

@@ -222,13 +222,13 @@ impl App {
                     ui.spacing_mut().button_padding = Vec2::new(16.0, 7.0);
                     close |= ui.add(ui::primary("Close")).clicked();
                     if ui
-                        .add_enabled(info.index < last, ui::ghost("Next", false))
+                        .add_enabled(info.index < last, ui::secondary("Next"))
                         .clicked()
                     {
                         index = info.index + 1;
                     }
                     if ui
-                        .add_enabled(info.index > 0, ui::ghost("Back", false))
+                        .add_enabled(info.index > 0, ui::secondary("Back"))
                         .clicked()
                     {
                         index = info.index - 1;

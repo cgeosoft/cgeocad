@@ -507,7 +507,7 @@ impl App {
                 ui.spacing_mut().button_padding = Vec2::new(14.0, 6.0);
                 close = ui.add(ui::primary("Close")).clicked();
                 if ui
-                    .add_enabled(v.has_custom(p), ui::ghost("Reset", false))
+                    .add_enabled(v.has_custom(p), ui::secondary("Reset"))
                     .on_hover_text("Use the default color")
                     .clicked()
                 {
