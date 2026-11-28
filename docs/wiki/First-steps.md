@@ -49,7 +49,7 @@ A project is a file with the extension `.cgeocad`. A model is a file with the ex
 
 - Press Ctrl+O, or use **File > Open…**, and select the file.
 - Drop the file on the CgeoCAD window. A dropped STL or 3MF file goes into the open project.
-- Select a file in the recent list. The **File** menu shows the last 10. The **Recent** tab of the start page shows the last 8.
+- Select a file in the recent list. The **File** menu shows the last 10. The **Recent** tab of the start page shows the last 8. **File > Clear list** empties the list. Its message has an **Undo** button that puts the list back.
 - Use **File > Examples**, or the **Examples** tab of the start page. CgeoCAD opens the example project and selects the model.
 
 If you have no model, start with an example. **File > Examples > Gear** is a good first model. **File > Examples > Desk dock** shows the print preparation. See [Prepare a model for printing](Prepare-a-model-for-printing).

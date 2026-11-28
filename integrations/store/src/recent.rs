@@ -48,6 +48,20 @@ pub fn clear() {
     save(&[]);
 }
 
+/// Writes `list` as the list of recent files, newest first, and returns
+/// what was written: at most `MAX` paths. The window uses it to take back
+/// a clear of the list.
+pub fn restore(list: &[PathBuf]) -> Vec<PathBuf> {
+    let list = capped(list);
+    save(&list);
+    list
+}
+
+/// The first `MAX` paths of `list`, in the same sequence.
+fn capped(list: &[PathBuf]) -> Vec<PathBuf> {
+    list.iter().take(MAX).cloned().collect()
+}
+
 fn export_file() -> Option<PathBuf> {
     Some(crate::config_dir()?.join("export_dir"))
 }

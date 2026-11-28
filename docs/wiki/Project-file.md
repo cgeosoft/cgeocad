@@ -326,7 +326,7 @@ A save writes only the blocks that changed. In `plugins`, `settings`, `materials
 - A `.scad` file that you open alone is in an unsaved project. CgeoCAD keeps it in the folder `temp-projects` of the [settings folder](OpenSCAD-engine-and-files), with one object at the origin. Its paths are absolute. Nothing is written next to the `.scad` file. The next open of the same file opens the same unsaved project. CgeoCAD keeps the 100 unsaved projects that you used last.
 - When a project in the folder of the `.scad` file lists the model, the unsaved project starts with a copy of its entry, for example the title, the sets and the plugins. With two such projects, the first one in name order.
 - **File > Save project** of an unsaved project asks for a file. The paths become relative to it.
-- The window does not change a project file until **File > Save project**. It writes each change to a working copy in the same folder `temp-projects` after a short time, and when you open another file or close the window. After a crash, the next open of the project offers the changes: **Restore** or **Discard**. **Save project** and **File > Discard changes** remove the working copy.
+- The window does not change a project file until **File > Save project**. It writes each change to a working copy in the same folder `temp-projects` after a short time, and when you open another file or close the window. After a crash, the next open of the project offers the changes: **Restore** or **Discard**. **Save project** and **File > Discard changes…** remove the working copy.
 
 ## Model data of version 0.9
 

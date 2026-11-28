@@ -52,7 +52,7 @@ const STEPS: [Step; 14] = [
             "A project with two or more scenes has a Scene list in the project card. A scene shows some of the objects and can give them other values.",
             "Add object adds a file, a box, a new model or a model from a template of a plugin. A new object goes at the right of the other objects. The Object card of the Model tab at the right has its name, its place, its turn and its material.",
             "A .scad file that you open alone shows its parameters first. It is in an unsaved project: File > Save project writes it as a .cgeocad file.",
-            "Your changes stay in a working copy until you save. A dot before the project name in the menu bar tells that the project has changes. File > Discard changes goes back to the file.",
+            "Your changes stay in a working copy until you save. A dot before the project name in the menu bar tells that the project has changes. File > Discard changes… goes back to the file. It asks first.",
             "File > Examples opens an example project with the model that you select.",
         ],
         image: shot!("14-project"),

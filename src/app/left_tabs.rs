@@ -298,18 +298,18 @@ impl App {
             }
             text_field(ui, "Object", &self.object);
             text_field(ui, "File", &file.display().to_string());
-            field(ui, "", |ui| {
-                ui.horizontal(|ui| {
-                    ui.spacing_mut().item_spacing.x = 6.0;
-                    edit = ui
-                        .add(ui::secondary("Edit source"))
-                        .on_hover_text("Open the .scad file in a text editor")
-                        .clicked();
-                    folder = ui
-                        .add(ui::secondary("Show in folder"))
-                        .on_hover_text("Show the file in the file manager")
-                        .clicked();
-                });
+            // The two buttons use the width of the card: they do not fit
+            // in the column of the values.
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 6.0;
+                edit = ui
+                    .add(ui::secondary("Edit source"))
+                    .on_hover_text("Open the .scad file in a text editor")
+                    .clicked();
+                folder = ui
+                    .add(ui::secondary("Show in folder"))
+                    .on_hover_text("Show the file in the file manager")
+                    .clicked();
             });
             text_field(ui, "Data", &self.data_label());
             text_field(ui, "Parameters", &self.params.len().to_string());

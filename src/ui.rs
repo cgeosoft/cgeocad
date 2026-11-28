@@ -713,6 +713,15 @@ fn tint(r: u8, g: u8, b: u8, a: u8) -> Color32 {
     Color32::from_rgba_premultiplied(c(r), c(g), c(b), a)
 }
 
+/// A button for an action that removes work and has no way back: a filled
+/// shape in the danger color. Use it for the last step of such an action,
+/// after a question.
+pub fn danger(text: &str) -> egui::Button<'static> {
+    egui::Button::new(RichText::new(text.to_string()).color(Color32::BLACK))
+        .fill(c().danger)
+        .corner_radius(8)
+}
+
 /// A button for an action that is not the main action of its place: a
 /// filled shape in the color of the fields, so that it reads as a button.
 /// The main action of a card, a bar or a window uses `primary`.

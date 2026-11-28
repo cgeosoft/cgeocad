@@ -26,7 +26,7 @@ A message in the 3D view names each change that the assistant makes.
 - It cannot delete a file or a parameter set.
 - It does not replace a file that exists, unless it asks for that explicitly.
 - It can open only `.scad` and `.cgeocad` files, it can make only `.scad` files, and it can save photos only as `.png` files.
-- It does not save the project file. A removed object comes back with **File > Discard changes**, until you save.
+- It does not save the project file. A removed object comes back with **File > Discard changes…**, until you save.
 - It makes a new model only in a file that does not exist.
 
 ## Connect an assistant

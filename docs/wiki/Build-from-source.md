@@ -105,7 +105,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/app/remote.rs` | MCP tools inside the window. `remote/objects.rs`: the object tools (`list_objects`, `add_object`, `set_object`, `place_object`, `remove_object`, `set_scene`) |
 | `src/app/project_file.rs` | The project of the window: the open of a `.scad` file (its unsaved project) or a `.cgeocad` file, the selected object, the scene and the object that show at the open |
 | `src/app/project_values.rs` | The set and the values of the selected object in the project, and the autosave to the work file |
-| `src/app/project_menu.rs` | Save project, Save project as, Discard changes, the notice of a listing project, the offer of a working copy |
+| `src/app/project_menu.rs` | Save project, Save project as, Discard changes and its question, the notice of a listing project, the offer of a working copy with its age |
 | `src/app/project_panel.rs` | The project card, the Objects list, the card of a mesh or a box, the object picker of the Parameters tab, the project name of the menu bar |
 | `src/app/project_actions.rs` | New project, Add object, Add box, Remove, the scene switch, the project of an example |
 | `src/app/scene_view.rs` | The other objects of the scene in the 3D view with Show all: their build on another thread, their place in the frame of the selected object, the click that selects an object, the floor grid, the fit to all objects, the place of a new object |
@@ -113,7 +113,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/app/part_card.rs` | The Model tab: the Object card, the card of the selected part, then the Unit card and the cards of the plugins |
 | `src/app/object_fields.rs` | The Object card of the Model tab: the fields for the name, the place, the turn and the material of the selected object |
 | `src/app/open_file.rs` | Edit source and Show in folder: the commands for the text editor and the file manager of the system, and the message of a model that does not build |
-| `src/app/undo.rs` | Undo and Redo on the undo stack of the session, the Edit menu and the message with an Undo button |
+| `src/app/undo.rs` | Undo and Redo on the undo stack of the session, the Edit menu, the message with an Undo button and the Undo of **Clear list** |
 | `src/app/plugin_notices.rs` | The include notice for the plugins of a project, in the left panel and in the 3D view, and the card with the offers of plugins |
 | `src/app/fold.rs` | The header of a side panel: the name of the tab, and the button that opens or closes all cards of the tab |
 | `src/app/select.rs` | Select a part in the 3D view, part menu, focus, color window of one part |

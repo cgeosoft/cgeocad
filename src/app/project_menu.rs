@@ -13,6 +13,24 @@ use eframe::egui::{self, RichText, Vec2};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
+/// The age of a working copy for the user, from the time since its last
+/// write: "a moment ago", "5 minutes ago", "3 hours ago" or "2 days ago".
+pub(super) fn age_text(age: std::time::Duration) -> String {
+    let plural = |n: u64, word: &str| {
+        if n == 1 {
+            format!("1 {word} ago")
+        } else {
+            format!("{n} {word}s ago")
+        }
+    };
+    match age.as_secs() {
+        s if s < 60 => "a moment ago".to_string(),
+        s if s < 3600 => plural(s / 60, "minute"),
+        s if s < 86_400 => plural(s / 3600, "hour"),
+        s => plural(s / 86_400, "day"),
+    }
+}
+
 /// `path` with `.cgeocad` at the end when it is missing.
 pub(super) fn project_path(path: &Path) -> PathBuf {
     if is_project(path) {
@@ -99,7 +117,46 @@ impl App {
         self.toast = Some((format!("Saved the project {name}"), Instant::now()));
     }
 
-    /// File > Discard changes: the project of its file again.
+    /// The window of File > Discard changes: it tells what goes away and
+    /// asks before the discard, which has no way back.
+    pub(super) fn discard_window(&mut self, ctx: &egui::Context) {
+        if !self.discard_ask {
+            return;
+        }
+        if !self.can_discard() {
+            self.discard_ask = false;
+            return;
+        }
+        let name = self.data_label();
+        let (mut discard, mut cancel) = (false, false);
+        egui::Modal::new(egui::Id::unique("discard_ask"))
+            .frame(Self::dialog_frame())
+            .show(ctx, |ui| {
+                ui.set_width(400.0);
+                ui.heading("Discard changes");
+                ui.add_space(4.0);
+                ui.label(format!(
+                    "{name} goes back to its file. All changes since the last save go away, \
+                     and Edit > Undo cannot bring them back."
+                ));
+                ui.add_space(12.0);
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.spacing_mut().button_padding = Vec2::new(16.0, 7.0);
+                    discard = ui.add(ui::danger("Discard")).clicked();
+                    cancel = ui.add(ui::secondary("Cancel")).clicked();
+                });
+                cancel |= ui.input(|i| i.key_pressed(egui::Key::Escape));
+            });
+        if discard || cancel {
+            self.discard_ask = false;
+        }
+        if discard {
+            self.discard_changes();
+        }
+    }
+
+    /// The discard after the question of `discard_window`: the project of
+    /// its file again.
     pub(super) fn discard_changes(&mut self) {
         self.autosave_at = None;
         self.work_at = None;
@@ -152,30 +209,57 @@ impl App {
             return;
         }
         let name = self.data_label();
-        let (mut restore, mut discard) = (false, false);
+        // The age of the changes: the time of the working copy.
+        let age = (self.work_offer.as_ref())
+            .and_then(|f| f.metadata().and_then(|m| m.modified()).ok())
+            .and_then(|t| t.elapsed().ok())
+            .map(age_text);
+        let asking = self.work_discard_ask;
+        let (mut restore, mut discard, mut back) = (false, false, false);
         egui::Modal::new(egui::Id::unique("work_offer"))
             .frame(Self::dialog_frame())
             .show(ctx, |ui| {
-                ui.set_width(380.0);
+                ui.set_width(400.0);
                 ui.heading("Unsaved changes");
                 ui.add_space(4.0);
-                ui.label(format!(
-                    "{name} has changes that are not saved in the file. Restore them?"
-                ));
+                let when = age.map_or(String::new(), |a| format!(" from {a}"));
+                if asking {
+                    ui.label(format!(
+                        "Discard the changes{when} of {name}? They go away, and no command \
+                         brings them back."
+                    ));
+                } else {
+                    ui.label(format!(
+                        "{name} has changes{when} that are not saved in the file. Restore them?"
+                    ));
+                }
                 ui.add_space(12.0);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.spacing_mut().button_padding = Vec2::new(16.0, 7.0);
-                    restore = ui.add(ui::primary("Restore")).clicked();
-                    discard = ui
-                        .add(ui::secondary("Discard"))
-                        .on_hover_text("Open the project as its file has it")
-                        .clicked();
+                    if asking {
+                        discard = ui.add(ui::danger("Discard")).clicked();
+                        back = ui.add(ui::secondary("Back")).clicked();
+                    } else {
+                        restore = ui.add(ui::primary("Restore")).clicked();
+                        // The discard asks one more time: it has no way back.
+                        if ui
+                            .add(ui::secondary("Discard…"))
+                            .on_hover_text("Open the project as its file has it")
+                            .clicked()
+                        {
+                            self.work_discard_ask = true;
+                        }
+                    }
                 });
             });
+        if back {
+            self.work_discard_ask = false;
+        }
         if !(restore || discard) {
             return;
         }
         self.work_offer = None;
+        self.work_discard_ask = false;
         let Some(s) = &mut self.project else { return };
         let done = if restore { s.restore_work() } else { s.discard() };
         match done {
@@ -184,3 +268,7 @@ impl App {
         }
     }
 }
+
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/app/project_menu.rs"]
+mod tests;

@@ -63,8 +63,8 @@ CgeoCAD does not change the project file until you save. It keeps each change in
 
 - **File > Save project** (Ctrl+S) writes the project file.
 - **File > Save project as…** (Ctrl+Shift+S) writes the project to a new file.
-- **File > Discard changes** opens the project as its file has it.
-- After a crash, the next open of the project asks: **Restore** the changes, or **Discard** them.
+- **File > Discard changes…** opens the project as its file has it. CgeoCAD asks first, because all changes since the last save go away and **Undo** cannot bring them back.
+- After a crash, the next open of the project tells how old the changes are and asks: **Restore** them, or **Discard…** them. **Discard…** asks one more time before the changes go away.
 
 ## Undo and redo
 

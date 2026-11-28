@@ -46,15 +46,42 @@ impl App {
         self.history_step(true);
     }
 
-    /// Shows `text` as a message with an Undo button.
+    /// Shows `text` as a message with an Undo button for the last change
+    /// of the project.
     pub(super) fn offer_undo(&mut self, text: String) {
         self.undo_offer = Some(text.clone());
+        self.recent_undo = None;
+        self.toast = Some((text, Instant::now()));
+    }
+
+    /// File > Clear list: clears the list of recent files, and shows a
+    /// message with an Undo button that puts the list back.
+    pub(super) fn clear_recent(&mut self) {
+        let list = std::mem::take(&mut self.recent);
+        crate::recent::clear();
+        let text = "Cleared the list of recent files".to_string();
+        self.undo_offer = Some(text.clone());
+        self.recent_undo = Some(list);
         self.toast = Some((text, Instant::now()));
     }
 
     /// True while the message `text` has the Undo button.
     pub(super) fn undo_offered(&self, text: &str) -> bool {
-        self.undo_offer.as_deref() == Some(text) && self.can_undo()
+        self.undo_offer.as_deref() == Some(text) && (self.recent_undo.is_some() || self.can_undo())
+    }
+
+    /// The Undo button of a message: puts a cleared list of recent files
+    /// back, else takes the last change of the project back.
+    pub(super) fn undo_from_message(&mut self) {
+        match self.recent_undo.take() {
+            Some(list) => {
+                self.recent = crate::recent::restore(&list);
+                self.undo_offer = None;
+                let text = "The list of recent files is back".to_string();
+                self.toast = Some((text, Instant::now()));
+            }
+            None => self.undo(),
+        }
     }
 
     fn history_step(&mut self, redo: bool) {
@@ -64,6 +91,7 @@ impl App {
         self.store_values();
         self.value_step = None;
         self.undo_offer = None;
+        self.recent_undo = None;
         let source_of = |me: &App| {
             let s = me.project.as_ref()?;
             s.project().object(&me.object).map(|o| o.source.clone())

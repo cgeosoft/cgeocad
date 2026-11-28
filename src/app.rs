@@ -503,6 +503,13 @@ pub struct App {
     settings_leave: bool,
     /// The text of the message that has the Undo button (`undo.rs`).
     undo_offer: Option<String>,
+    /// The list of recent files before Clear list, while its message has
+    /// the Undo button.
+    recent_undo: Option<Vec<PathBuf>>,
+    /// File > Discard changes waits for the answer of the user.
+    discard_ask: bool,
+    /// The window that offers a working copy asks again before a discard.
+    work_discard_ask: bool,
     /// A click on the Undo button of a message: the undo runs at the
     /// start of the next frame.
     undo_wanted: bool,
@@ -727,6 +734,9 @@ impl App {
             place_step: None,
             name_edit: None,
             undo_offer: None,
+            recent_undo: None,
+            discard_ask: false,
+            work_discard_ask: false,
             undo_wanted: false,
             listed_in: None,
             temp_scad: None,
@@ -1662,11 +1672,11 @@ impl App {
         if ui::menu_item(ui, "Save project as…", "Ctrl+Shift+S", has, false).clicked() {
             self.save_project_as();
         }
-        if ui::menu_item(ui, "Discard changes", "", self.can_discard(), false)
-            .on_hover_text("Open the project as its file has it")
+        if ui::menu_item(ui, "Discard changes…", "", self.can_discard(), false)
+            .on_hover_text("Open the project as its file has it. A window asks first")
             .clicked()
         {
-            self.discard_changes();
+            self.discard_ask = true;
         }
         ui::menu_separator(ui);
         let examples = ui::menu_item(ui, "Examples", "\u{25B6}", true, false);
@@ -1684,8 +1694,7 @@ impl App {
             }
         }
         if !self.recent.is_empty() && ui::menu_item(ui, "Clear list", "", true, false).clicked() {
-            recent::clear();
-            self.recent.clear();
+            self.clear_recent();
         }
         ui::menu_separator(ui);
         if ui::menu_item(ui, "Settings", "Ctrl+,", true, false).clicked() {
@@ -3842,7 +3851,7 @@ impl App {
             }
         }
         if std::mem::take(&mut self.undo_wanted) {
-            self.undo();
+            self.undo_from_message();
         }
         // The keys of the 3D view and of the tabs do nothing while the
         // Settings view fills the window.
@@ -4468,6 +4477,7 @@ impl eframe::App for App {
             )
             .show(root, |ui| ui::dark_scope(ui, |ui| self.menu_bar(ui)));
         self.work_notice(ctx);
+        self.discard_window(ctx);
         self.new_model_window(ctx);
         self.new_set_dialog(ctx);
         self.delete_set_dialog(ctx);
