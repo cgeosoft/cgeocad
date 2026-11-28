@@ -486,6 +486,14 @@ pub struct App {
     view_block: egui::Rect,
     /// The state of Explode in the last frame, to fit when it goes on.
     explode_seen: bool,
+    /// True when the Render tab showed in the last frame, and the size of
+    /// the photo then: the view fits the model when the tab opens and when
+    /// the frame changes.
+    photo_seen: bool,
+    photo_size_seen: (usize, usize),
+    /// True for a model that opened without stored settings, until the
+    /// Render tab opens: the tab then selects the photo settings.
+    photo_first: bool,
     /// A new object, and the point of the world for the corner of its
     /// bounds at the least x and y: its place changes after its first
     /// build (`scene_view.rs`).
@@ -748,6 +756,9 @@ impl App {
             view_rect: egui::Rect::NOTHING,
             view_block: egui::Rect::NOTHING,
             explode_seen: false,
+            photo_seen: false,
+            photo_size_seen: (0, 0),
+            photo_first: false,
             place_new: None,
             tab: start_tab.to_string(),
             settings: Settings::default(),
@@ -3142,6 +3153,49 @@ impl App {
     }
 
     /// Runs the photo render for the current view and draws it over the viewport.
+    /// The Render tab opened. A model with marked parts starts with the
+    /// colors of its parts and without print layer lines, when it has no
+    /// stored settings: its parts are not one piece of plastic. A model
+    /// that is not all in the frame of the photo is fitted.
+    fn enter_photo(&mut self) {
+        if std::mem::take(&mut self.photo_first) && self.marks.is_some() {
+            self.view3d.part_colors = true;
+            self.photo.layer_lines = false;
+        }
+        self.fit_if_cut();
+    }
+
+    /// Fits the model when a part of it is out of the clear area of the
+    /// view.
+    fn fit_if_cut(&mut self) {
+        if let Some(b) = self.view_bounds()
+            && !self.cam.sees(&b, self.cam.aspect)
+        {
+            self.fit_view();
+        }
+    }
+
+    /// The width and the height of the model on the screen, in points of
+    /// the 3D view `rect`.
+    fn model_extent(&self, rect: egui::Rect) -> Option<Vec2> {
+        let b = self.view_bounds()?;
+        let m = self.cam.matrix(self.cam.aspect);
+        let (mut min, mut max) = (Vec2::splat(f32::MAX), Vec2::splat(f32::MIN));
+        for k in 0..8 {
+            let pick = |bit: usize, lo: f32, hi: f32| if k & bit == 0 { lo } else { hi };
+            let p = Vec3::new(
+                pick(1, b.min.x, b.max.x),
+                pick(2, b.min.y, b.max.y),
+                pick(4, b.min.z, b.max.z),
+            );
+            let c = m.project_point3(p);
+            let at = Vec2::new(c.x * rect.width() * 0.5, c.y * rect.height() * 0.5);
+            min = min.min(at);
+            max = max.max(at);
+        }
+        Some(max - min)
+    }
+
     fn photo_view(&mut self, ui: &mut egui::Ui, rect: egui::Rect) {
         if self.mesh.is_none() {
             return;
@@ -3261,6 +3315,25 @@ impl App {
             ui::c().text,
             ui::glass(),
         );
+        // A frame that does not suit the shape of the model has a button
+        // that swaps its width and its height.
+        if let Some(label) = self.model_extent(rect).and_then(|e| swap_offer(e, size)) {
+            let tip = "Swap the width and the height of the photo, to suit the shape of the model";
+            let mut swap = false;
+            egui::Area::new(egui::Id::unique("photo_swap"))
+                .order(egui::Order::Middle)
+                .pivot(egui::Align2::RIGHT_BOTTOM)
+                .fixed_pos(egui::pos2(frame.right(), frame.top() - 4.0))
+                .constrain_to(rect)
+                .show(ui.ctx(), |ui| {
+                    ui::glass_group(ui, |ui| {
+                        swap = ui.add(ui::ghost(label, false)).on_hover_text(tip).clicked();
+                    });
+                });
+            if swap {
+                std::mem::swap(&mut self.photo.width, &mut self.photo.height);
+            }
+        }
     }
 
     /// Starts a new render of the view in the frame (the Render button).
@@ -3704,6 +3777,26 @@ impl App {
             self.fit_view();
         }
         self.explode_seen = explode;
+        // In the Render tab, the center of the view and the fit use the
+        // frame of the photo.
+        let photo = self.tab_view() == TabView::Photo;
+        let size = (self.photo.width, self.photo.height);
+        if photo {
+            self.cam.clear = frame_clear(rect, size);
+            if !self.photo_seen {
+                self.enter_photo();
+            } else if size != self.photo_size_seen {
+                // A frame with another shape shows the full model again.
+                let (w, h) = self.photo_size_seen;
+                if size.0 * h != size.1 * w {
+                    self.fit_view();
+                } else {
+                    self.fit_if_cut();
+                }
+            }
+        }
+        self.photo_seen = photo;
+        self.photo_size_seen = size;
 
         // Camera input.
         if resp.dragged() || (resp.hovered() && ui.input(|i| i.smooth_scroll_delta.y != 0.0)) {
@@ -3823,10 +3916,10 @@ impl App {
         let corner = self.view_corner(ui, rect);
         let section = self.section_menu(ui, rect, corner);
         let left = self.display_bar(ui, rect);
-        // The next frame keeps a fitted model clear of these controls. The
-        // photo has no controls on it: its frame uses the full view.
-        self.cam.clear = if self.tab_view() == TabView::Photo {
-            Clear::ALL
+        // The next frame keeps a fitted model clear of these controls. In
+        // the Render tab, the clear area is the frame of the photo.
+        self.cam.clear = if photo {
+            frame_clear(rect, size)
         } else {
             clear_area(rect, self.view_block, left)
         };
@@ -5213,6 +5306,33 @@ fn mtime(p: &std::path::Path) -> Option<SystemTime> {
 }
 
 /// The largest rectangle with the image's aspect ratio inside the view, with a margin.
+/// The frame of the photo as the clear area of the 3D view `view`: a fit
+/// shows the model in the frame.
+fn frame_clear(view: egui::Rect, size: (usize, usize)) -> Clear {
+    let frame = photo_frame(view, size);
+    let all = view.size().max(Vec2::splat(1.0));
+    Clear {
+        center: (frame.center() - view.center()) / all,
+        size: frame.size() / all,
+    }
+}
+
+/// The name of the frame that suits a model with the size `extent` on
+/// the screen better than the frame of `size`: `Portrait` for a model
+/// that is higher than wide in a wide frame, `Landscape` for the reverse.
+/// `None` when the frame suits the model, or when the model is almost
+/// square.
+fn swap_offer(extent: Vec2, size: (usize, usize)) -> Option<&'static str> {
+    const CLEAR: f32 = 1.5;
+    if size.0 > size.1 && extent.y > extent.x * CLEAR {
+        Some("Portrait")
+    } else if size.1 > size.0 && extent.x > extent.y * CLEAR {
+        Some("Landscape")
+    } else {
+        None
+    }
+}
+
 fn photo_frame(view: egui::Rect, size: (usize, usize)) -> egui::Rect {
     let area = view.shrink(28.0);
     let aspect = size.0 as f32 / size.1.max(1) as f32;

@@ -56,3 +56,12 @@ The photo shows the model, not the print plate of the [Optimize](Optimize) tab.
 ---
 
 **For technical readers.** The render is a path tracer. It runs on the GPU (a compute shader on Vulkan, Metal or DirectX 12) when the graphics driver is not a software renderer. If not, it uses all CPU cores. The bar at the bottom of the tab shows `GPU` or `CPU` below the sample count. If the GPU stops during a render, the render continues on the CPU. To select one, set the environment variable `CGEOCAD_RENDER` to `gpu` or `cpu` before you start CgeoCAD. One sample is one pass over all pixels of the image. `cgeocad photo` makes a photo in a terminal. It uses the CPU, or the GPU when `CGEOCAD_RENDER` is `gpu`. See [Command line](Command-line).
+
+
+## The model in the frame
+
+The frame in the 3D view shows the area of the photo. When the **Render** tab opens and a part of the model is outside the frame, CgeoCAD fits the model in the frame. **Fit** (`F`) does the same.
+
+When the model is much higher than wide and the frame is wide, the button **Portrait** shows at the top right of the frame. It swaps the width and the height of the photo and fits the model again. For a wide model in a high frame, the button is **Landscape**.
+
+A model that names its parts starts with **Each part** and without **Print layer lines**, when it has no stored settings: its parts are not one piece of plastic.

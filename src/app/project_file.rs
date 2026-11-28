@@ -272,6 +272,11 @@ impl App {
             }
         };
         let saved = state::load(&state_key);
+        // A model without stored settings: the Render tab selects the
+        // photo settings when it opens.
+        if how != Shown::Selected {
+            self.photo_first = saved.is_none();
+        }
         self.def_place = DefPlace::new(place_file, key);
         self.params = params::parse(&src);
         self.mtime = mtime(&scad);
