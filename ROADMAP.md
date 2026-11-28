@@ -4,7 +4,7 @@ This page lists the work that comes next for users of CgeoCAD. It has no dates. 
 
 ## Projects
 
-- **Place and turn in the window.** The window shows the objects of a project at their places, and you select them with a click. Next: place and turn each object with the mouse, with number fields and snap. Today a place changes in the project file or with the MCP tool `place_object`.
+- **Place and turn in the window.** The window shows the objects of a project at their places, and you select them with a click. The **Object** card of the Model tab has number fields for the place and the turn. Next: place and turn each object with the mouse, with snap.
 - **The parts list of the full project in the window.** Today the window shows the parts list of the selected object, and the command line makes the list of the full project (`cgeocad parts-list room.cgeocad`).
 
 ## Plugins

@@ -50,7 +50,7 @@ const STEPS: [Step; 14] = [
             "The Objects list shows the OpenSCAD models, the STL and 3MF meshes and the boxes of the project. Click an object to select it. The 3D view shows it, with its parameters and its parts.",
             "Show all shows all objects of the scene at their places. Then a click in the 3D view also selects an object, and the camera stays where it is.",
             "A project with two or more scenes has a Scene list in the project card. A scene shows some of the objects and can give them other values.",
-            "Add object adds a .scad, STL or 3MF file. Add box adds a box. A new object goes at the right of the other objects.",
+            "Add object adds a .scad, STL or 3MF file. Add box adds a box. A new object goes at the right of the other objects. The Object card of the Model tab at the right has its name, its place, its turn and its material.",
             "A .scad file that you open alone shows its parameters first. It is in an unsaved project: File > Save project writes it as a .cgeocad file.",
             "Your changes stay in a working copy until you save. A dot before the project name in the menu bar tells that the project has changes. File > Discard changes goes back to the file.",
             "File > Examples opens an example project with the model that you select.",

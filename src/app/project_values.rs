@@ -13,7 +13,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 /// Changes of the same values in this time are one undo step.
-const JOIN: Duration = Duration::from_secs(1);
+pub(super) const JOIN: Duration = Duration::from_secs(1);
 
 /// The names of the values that differ between `old` and `new`, in name
 /// order.
@@ -142,6 +142,8 @@ impl App {
             Ok(()) => {
                 self.work_at = Some(now);
                 self.value_step = Some((now, self.object.clone(), keys));
+                // A step of a place does not take a later change of a place.
+                self.place_step = None;
             }
             Err(e) => self.toast = Some((format!("{e:#}"), Instant::now())),
         }

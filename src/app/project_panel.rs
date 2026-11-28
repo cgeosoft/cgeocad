@@ -30,13 +30,8 @@ fn number(x: f64) -> String {
 }
 
 /// A size for the user, for example `100 × 40 × 2.5`.
-fn three(v: [f64; 3]) -> String {
+pub(super) fn three(v: [f64; 3]) -> String {
     format!("{} × {} × {}", number(v[0]), number(v[1]), number(v[2]))
-}
-
-/// A point or three angles for the user, for example `800, 0, 0`.
-fn coords(v: [f64; 3]) -> String {
-    format!("{}, {}, {}", number(v[0]), number(v[1]), number(v[2]))
 }
 
 /// One row of the Objects list: the id, the name and the kind.
@@ -320,8 +315,9 @@ impl App {
         }
     }
 
-    /// The card of a selected `mesh` or `box` object: its kind, its file,
-    /// its size, its material and its place.
+    /// The card of a selected `mesh` or `box` object: its kind, its file
+    /// and its size. Its name, its place and its material are fields of
+    /// the Object card at the right (`object_fields.rs`).
     pub(super) fn object_card(&mut self, ui: &mut egui::Ui) {
         let Some(o) = (self.project.as_ref()).and_then(|s| s.project().object(&self.object)) else {
             return;
@@ -343,9 +339,6 @@ impl App {
                 )),
             ),
         };
-        let at = coords(o.place.at);
-        let turn = coords(o.place.turn);
-        let material = o.material.clone().unwrap_or_else(|| "None".into());
         let label = o.label().to_string();
         ui::card(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 4.0;
@@ -366,9 +359,6 @@ impl App {
                 let v = [v.x as f64, v.y as f64, v.z as f64];
                 text_field(ui, "Size", &format!("{} mm", three(v)));
             }
-            text_field(ui, "Material", &material);
-            text_field(ui, "Place", &format!("{at} mm"));
-            text_field(ui, "Turn", &format!("{turn}°"));
         });
     }
 

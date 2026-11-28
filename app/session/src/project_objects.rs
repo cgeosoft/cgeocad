@@ -188,6 +188,32 @@ impl ProjectSession {
         Ok(place)
     }
 
+    /// Moves or turns the object `id` as `place_object` does, with an undo
+    /// step that can take more changes. With `join`, the change becomes a
+    /// part of the last step when that step is open (`apply_joined`). The
+    /// window joins the changes of one place while a number field moves.
+    pub fn place_object_joined(
+        &mut self,
+        id: &str,
+        at: Option<[f64; 3]>,
+        turn: Option<[f64; 3]>,
+        join: bool,
+    ) -> Result<Place> {
+        let o = (self.project.object(id))
+            .with_context(|| format!("the project has no object `{id}`"))?;
+        let mut place = o.place;
+        if let Some(a) = at {
+            place.at = a;
+        }
+        if let Some(t) = turn {
+            place.turn = t;
+        }
+        if place != o.place {
+            self.apply_joined(Op::SetPlace { id: id.into(), place }, join)?;
+        }
+        Ok(place)
+    }
+
     /// The objects and the scenes as JSON, for MCP: the active scene, the
     /// scenes with the objects that they show, and for each object its id,
     /// name, type, file or size, set, values, material, place and whether

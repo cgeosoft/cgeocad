@@ -1,4 +1,5 @@
-//! The Model tab at the right: the selected part of the selected object.
+//! The Model tab at the right: the selected object of a project
+//! (`object_fields.rs`) and its selected part.
 //!
 //! - The Part card: the name, the size and the volume of the part, and its
 //!   settings: Printable, Opacity, its color and the focus.
@@ -22,9 +23,11 @@ enum Act {
 }
 
 impl App {
-    /// The Model tab: the selected part, then the cards of its unit.
+    /// The Model tab: the selected object of a project, its selected part,
+    /// then the cards of the unit of the part.
     pub(super) fn model_panel(&mut self, ui: &mut egui::Ui) {
         ui::scroll(ui, ui::PANEL_PAD, |ui| {
+            self.object_fields_card(ui);
             self.part_card(ui);
             self.marks_cards(ui);
         });

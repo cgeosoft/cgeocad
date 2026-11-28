@@ -110,7 +110,10 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/app/project_actions.rs` | New project, Add object, Add box, Remove, the scene switch, the project of an example |
 | `src/app/scene_view.rs` | The other objects of the scene in the 3D view with Show all: their build on another thread, their place in the frame of the selected object, the click that selects an object, the floor grid, the fit to all objects, the place of a new object |
 | `src/app/view_cube.rs` | The controls at the top right of the 3D view: the view cube with the axes, Reset, the views, Fit and Section |
-| `src/app/part_card.rs` | The Model tab: the card of the selected part, then the Unit card and the cards of the plugins |
+| `src/app/part_card.rs` | The Model tab: the Object card, the card of the selected part, then the Unit card and the cards of the plugins |
+| `src/app/object_fields.rs` | The Object card of the Model tab: the fields for the name, the place, the turn and the material of the selected object |
+| `src/app/undo.rs` | Undo and Redo on the undo stack of the session, the Edit menu and the message with an Undo button |
+| `src/app/plugin_notices.rs` | The include notice for the plugins of a project, in the left panel and in the 3D view, and the card with the offers of plugins |
 | `src/app/fold.rs` | The header of a side panel: the name of the tab, and the button that opens or closes all cards of the tab |
 | `src/app/select.rs` | Select a part in the 3D view, part menu, focus, color window of one part |
 | `src/app/tour.rs` | Welcome tour |

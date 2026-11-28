@@ -31,6 +31,7 @@ mod fold;
 mod left_tabs;
 mod marks_job;
 mod marks_ui;
+mod object_fields;
 mod optimize_tab;
 mod part_card;
 mod plugin_mcp;
@@ -431,6 +432,13 @@ pub struct App {
     /// object and the names of the values. A change of the same values
     /// in a short time joins its undo step (`store_values`).
     value_step: Option<(Instant, String, Vec<String>)>,
+    /// The last change of a place that went to the project: its time and
+    /// its object. A change of the same place in a short time joins its
+    /// undo step (`object_fields.rs`).
+    place_step: Option<(Instant, String)>,
+    /// The text of the name field of the Object card while it has the
+    /// focus, with the id of its object.
+    name_edit: Option<(String, String)>,
     /// The text of the message that has the Undo button (`undo.rs`).
     undo_offer: Option<String>,
     /// A click on the Undo button of a message: the undo runs at the
@@ -649,6 +657,8 @@ impl App {
             work_at: None,
             work_offer: None,
             value_step: None,
+            place_step: None,
+            name_edit: None,
             undo_offer: None,
             undo_wanted: false,
             listed_in: None,

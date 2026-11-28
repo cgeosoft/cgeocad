@@ -23,6 +23,11 @@ mkdir -p "$models" "$XDG_CONFIG_HOME/cgeocad" "$out"
 # The models and the project files of all example projects in one folder.
 cp examples/*/*.scad examples/*/*.stl examples/*/*.cgeocad "$models/"
 cp -r examples/desk/lib "$models/"
+# The storage room includes the plugins of its models, as after a click on
+# Include all, so that the rack and the cabinet build in its pictures.
+sed -i -e 's/^  rack\.scad:$/&\n    plugins: { slotted-angle: 0.1.0 }/' \
+    -e 's/^  cabinet\.scad:$/&\n    plugins: { cabinet: 0.1.0 }/' \
+    "$models/storage-room.cgeocad"
 # The tour must not cover the app in its own screenshots.
 touch "$XDG_CONFIG_HOME/cgeocad/tour_seen"
 echo 'theme = dark' > "$XDG_CONFIG_HOME/cgeocad/config"

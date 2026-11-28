@@ -109,7 +109,7 @@ fn store_tab(ctx: &egui::Context, single: bool, tab: LeftTab) {
 }
 
 /// One row of data: the name at the left, the value wraps at the right.
-fn field(ui: &mut egui::Ui, key: &str, add: impl FnOnce(&mut egui::Ui)) {
+pub(super) fn field(ui: &mut egui::Ui, key: &str, add: impl FnOnce(&mut egui::Ui)) {
     ui.horizontal_top(|ui| {
         let size = egui::vec2(KEY_WIDTH, 18.0);
         let ltr = egui::Layout::left_to_right(egui::Align::Center);

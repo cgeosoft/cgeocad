@@ -26,7 +26,16 @@ The **Project** tab (the folder icon at the left edge) has three parts:
 
 - **The project card**: the name of the project and the state of its file. Point to the **i** icon to see the file, the number of objects and the scenes. A project with two or more scenes has a **Scene** list. **Save project** shows when the project has changes that are not saved.
 - **Objects**: **Show all**, then one row for each object of the scene, with its name and its kind (OpenSCAD, Mesh or Box). **Not built** tells that the object did not build. Point to the row to see why. **Add object…** adds a `.scad`, STL or 3MF file. **Add box** adds a box of 100 x 100 x 100 mm. **Remove** removes the selected object from the project. No file changes.
-- **The selected object**: the title, the description and the data of a model, or the size, the material and the place of a mesh or a box.
+- **The selected object**: the title, the description and the data of a model, or the file and the size of a mesh or a box.
+
+The **Object** card of the **Model** tab at the right has fields for the selected object:
+
+- **Name**: type a name and press Tab or Enter.
+- **Place (mm)**: the move of the object from the origin of the project, in x, y and z. Drag a field to the left or to the right, or click it two times and type a number.
+- **Turn (degrees)**: the turn about x, then y, then z.
+- **Material**: a material of the project file, or **None**.
+
+With **Show all** on, you see the other objects move relative to the selected object while you change its place. Each change is one step of **Edit > Undo**. A model that you open alone has no **Object** card.
 
 A new object goes 100 mm to the right (+X) of the other objects, at their front edge (the least Y). After its first build, CgeoCAD moves it so that its own bounds start at that point. A model that goes below the floor (Z = 0) goes up to it. When no other object is built, the new object goes to the origin of the scene. To change its place, change `place` in the project file (see [Project file](Project-file#places)), or let an [AI assistant](AI-assistant) move it with `place_object`.
 

@@ -60,7 +60,7 @@ If you have no model, start with an example. **File > Examples > Gear** is a goo
 
 | Area | Position | Content |
 |---|---|---|
-| Menu bar | Top | All commands: **File**, **Model**, **View**, **Plugins** and **Help**. At the right, the name of the project. A dot before it tells that the project has changes that are not saved |
+| Menu bar | Top | All commands: **File**, **Edit**, **Model**, **View**, **Plugins** and **Help**. At the right, the name of the project. A dot before it tells that the project has changes that are not saved |
 | Tab strip | Left edge | An icon for each tab of the left panel: **Project**, **Parameters**, **Parts list** and **Checks** |
 | Left panel | Left | The cards of the tab that you selected in the strip at the left edge |
 | 3D view | Middle | The selected object. With **Show all** on, also the other objects of the scene at their places, in the color of their material, else gray |
@@ -83,7 +83,7 @@ The **Parts list** in the **Parts** tab and the **Checks** tab show data only fo
 
 The three tabs of CgeoCAD at the right edge change what the 3D view shows:
 
-- **Model** (a cube): the model, and the **Part** card of the [part](Parts#select-a-part) that you selected in the 3D view.
+- **Model** (a cube): the model. In a project, the **Object** card has the name, the place, the turn and the material of the selected object (see [Projects](Projects)). The **Part** card shows the [part](Parts#select-a-part) that you selected in the 3D view.
 - **Optimize** (a print nozzle): the parts on the bed of your printer, and the print layers. Press `O`. See [Optimize](Optimize).
 - **Render** (a camera): a [photo](Render) of the part. Press `R`.
 
