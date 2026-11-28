@@ -32,6 +32,7 @@ mod fold;
 mod left_tabs;
 mod marks_job;
 mod marks_ui;
+mod measure;
 mod object_fields;
 mod open_file;
 mod optimize_tab;
@@ -146,7 +147,7 @@ const VIEWS: [(&str, f32, f32); 4] = [
 
 const REPO: &str = "https://github.com/cgeosoft/cgeocad";
 
-const SHORTCUTS: [(&str, &str); 24] = [
+const SHORTCUTS: [(&str, &str); 25] = [
     ("Ctrl+Shift+N", "New project"),
     ("Ctrl+N", "New model"),
     ("Ctrl+O", "Open a file"),
@@ -163,6 +164,7 @@ const SHORTCUTS: [(&str, &str); 24] = [
     ("F, double click", "Fit the selected object"),
     ("W", "Wireframe"),
     ("E", "Explode the parts"),
+    ("M", "Measure the distance between two points"),
     ("O", "Model or Optimize tab"),
     ("R", "Model or Render tab"),
     ("Up, Down, PgUp, PgDn", "Change the slice layer"),
@@ -541,6 +543,8 @@ pub struct App {
     view_block: egui::Rect,
     /// The state of Explode in the last frame, to fit when it goes on.
     explode_seen: bool,
+    /// The measure tool of the 3D view (`measure.rs`).
+    measure: measure::Measure,
     /// The place of the pointer at the last zoom with the wheel, and the
     /// point of the model below it.
     zoom_at: Option<(egui::Pos2, Vec3)>,
@@ -814,6 +818,7 @@ impl App {
             view_rect: egui::Rect::NOTHING,
             view_block: egui::Rect::NOTHING,
             explode_seen: false,
+            measure: Default::default(),
             zoom_at: None,
             photo_seen: false,
             photo_size_seen: (0, 0),
@@ -3814,10 +3819,34 @@ impl App {
                         {
                             self.wireframe = !self.wireframe;
                         }
-                        if ui.add(ui::ghost("Grid", self.grid)).clicked() {
+                        if ui
+                            .add(ui::ghost("Grid", self.grid))
+                            .on_hover_text("The cells are 10 mm. Each fifth line is brighter: 50 mm")
+                            .clicked()
+                        {
                             self.grid = !self.grid;
                         }
+                        // The size of a cell, so that the grid is a scale.
+                        if self.grid && !render {
+                            ui.label(ui::dim("10 mm").size(12.0))
+                                .on_hover_text("The size of one cell of the grid");
+                        }
                     });
+                    // The measure tool works on the parts of the Model tab.
+                    if self.can_measure() {
+                        ui::glass_group(ui, |ui| {
+                            if ui
+                                .add(ui::ghost("Measure", self.measure.on))
+                                .on_hover_text(
+                                    "Measure the distance between two points: click two points \
+                                     of the model. A click near a corner takes the corner (M)",
+                                )
+                                .clicked()
+                            {
+                                self.measure.toggle();
+                            }
+                        });
+                    }
                 });
             })
             .response
@@ -3912,8 +3941,12 @@ impl App {
             let plate = self.plate_mesh().0.and_then(|a| a.bounds(&[]));
             (self.view3d.section).set_bounds(section::Space::Plate, plate);
         }
-        self.select_input(&resp, rect);
-        if resp.double_clicked() {
+        // With the measure tool on, a click sets a point and does not
+        // select a part.
+        if !self.measure_input(&resp, rect) {
+            self.select_input(&resp, rect);
+        }
+        if resp.double_clicked() && !self.measure.on {
             self.fit();
         }
         self.update_selection();
@@ -4056,6 +4089,9 @@ impl App {
             }
         }
 
+        // The points and the distance of the measure tool.
+        self.measure_paint(ui, rect);
+
         // Toast, centred above the bars at the bottom.
         let toast = if self.export_rx.is_some() {
             Some("Exporting…".to_string())
@@ -4187,6 +4223,15 @@ impl App {
         });
         if ctx.input(|i| i.key_pressed(egui::Key::E)) {
             self.toggle_explode();
+        }
+        let plain = |key| {
+            ctx.input(|i| {
+                let m = i.modifiers;
+                i.key_pressed(key) && !m.command && !m.ctrl && !m.alt
+            })
+        };
+        if plain(egui::Key::M) && self.can_measure() {
+            self.measure.toggle();
         }
         // O and R open their tab, and the same key goes back to the Model
         // tab. Ctrl+O (open a file) is used above.

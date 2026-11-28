@@ -41,6 +41,7 @@ The keys do nothing while a text field has the focus. Point to a tab in the stri
 | `F5` | Build now |
 | `W` | Wireframe on or off |
 | `E` | Explode the parts, on or off |
+| `M` | The measure tool of the 3D view, on or off. Esc also ends it |
 | `O` | Open the Optimize tab. Press again to go back to the Model tab. |
 | `R` | Open the Render tab. Press again to go back to the Model tab. |
 | Up / Down | In the Optimize tab: the next or the previous layer |

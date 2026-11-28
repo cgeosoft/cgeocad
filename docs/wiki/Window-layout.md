@@ -60,7 +60,7 @@ A card for the thing that the user selected in the 3D view goes to the **Model**
 |---|---|
 | The view cube and the reset of the view | Top right |
 | **Top**, **Front**, **Right**, **Fit** and **Section** | Below the view cube |
-| **Iso**, **Wire** and **Grid** | Bottom left |
+| **Iso**, **Wire**, **Grid** with the size of a cell, and **Measure** | Bottom left |
 | A message, for example "Removed Crate" with **Undo** | Bottom center |
 | A notice that the view cannot show the model, for example a plugin that the model needs | Center |
 

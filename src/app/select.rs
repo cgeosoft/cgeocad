@@ -401,6 +401,11 @@ impl App {
         {
             return;
         }
+        // Esc first ends the measure tool.
+        if self.measure.on {
+            self.measure.stop();
+            return;
+        }
         self.view3d.sel.select(None);
         if self.view3d.sel.focus.is_some() {
             self.leave_focus();
