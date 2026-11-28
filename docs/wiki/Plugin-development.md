@@ -29,6 +29,8 @@ The crate of the plugin depends only on `cgeocad-plugin-api` and on other crates
 
 ## Tabs of a plugin
 
+[Window layout](Window-layout#where-a-plugin-puts-its-things) tells the place of each thing of a plugin in the window.
+
 Each `[[tabs]]` table of `plugin.toml` adds a tab to the tab strip at the right edge of the window. The tab shows an icon and its title. Keep the title short: one word of about 10 letters fits below the icon. A small window shows only the icon, and the tooltip shows the title.
 
 ```toml

@@ -48,4 +48,5 @@
 - [Project file](Project-file)
 - [How CgeoCAD finds the parts](How-CgeoCAD-finds-the-parts)
 - [OpenSCAD engine and files](OpenSCAD-engine-and-files)
+- [Window layout](Window-layout)
 - [Build from source](Build-from-source)

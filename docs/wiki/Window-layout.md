@@ -1,0 +1,142 @@
+# Window layout
+
+*Advanced topic. This page is for developers of CgeoCAD and of plugins.*
+
+This page has the rules of the window layout: what is at the left, what is at the right, what is in the 3D view, and where a plugin puts its things. The user page of the window is [First steps](First-steps#the-window).
+
+A change of the layout starts here. Do the steps in this sequence:
+
+1. Change this page.
+2. Change the code.
+3. Change the tour (`src/app/tour.rs`), the user pages and the tour pictures (`scripts/tour-shots.sh`).
+
+A user finds a command at the place where it was the last time. Thus move a thing only when a rule of this page tells that it is at the wrong place.
+
+## The areas
+
+| Area | Position | What it has |
+|---|---|---|
+| Menu bar | Top, 34 points | The menus **File**, **Edit**, **Model**, **View**, **Plugins** and **Help**. At the right, the name of the project and its save state |
+| Left tab strip | Left edge | The tabs **Project**, **Parameters**, **Parts** and **Checks**. At the bottom, the gear of the **Settings** |
+| Left panel | Left | The cards of the open tab of the left strip |
+| 3D view | Middle | The model, and the controls of the view |
+| Right panel | Right | The cards of the open tab of the right strip |
+| Right tab strip | Right edge | The tabs **Model**, **Optimize** and **Render**, then the tabs of the plugins. At the bottom, the **Console** |
+| Status bar | Bottom, 28 points | At the left, the name and the version of the app. At the right, the state of the build and the problems of the mesh |
+
+## What goes where
+
+### The left panel: what the project has
+
+The tabs at the left show the project and the selected object. They are the input of the work.
+
+| Tab | Content |
+|---|---|
+| **Project** | The project card with the save state, the **Objects** list, the description and the details of the selected object |
+| **Parameters** | The **Object** list, the parameter sets and the values of the selected object. The offers of plugins |
+| **Parts** | **Part colors**, **Explode** and the **Parts list** of the selected object |
+| **Checks** | The warnings and the notes of the selected object |
+
+A list of the things of an object goes to the left. For this reason the Parts list and the Checks are at the left, and not in the **Model** tab at the right.
+
+### The right panel: what you do with the object
+
+The tabs of the app at the right change what the 3D view shows. The tabs of the plugins show what a plugin makes from the model.
+
+| Tab | Content |
+|---|---|
+| **Model** | The cards of the selection: **Object**, **Part** and **Unit**, then the cards of the plugins |
+| **Optimize** | The parts on the plate of the printer, the print fixes and the export for the print |
+| **Render** | The photo of the object |
+| Tabs of plugins | The plans and the lists of a plugin, for example **Beams**, **Sheets** and **Prices** |
+| **Console** | The output of OpenSCAD |
+
+A card for the thing that the user selected in the 3D view goes to the **Model** tab.
+
+### The 3D view: only the controls of the view
+
+| Control | Position |
+|---|---|
+| The view cube and the reset of the view | Top right |
+| **Top**, **Front**, **Right**, **Fit** and **Section** | Below the view cube |
+| **Iso**, **Wire** and **Grid** | Bottom left |
+| A message, for example "Removed Crate" with **Undo** | Bottom center |
+| A notice that the view cannot show the model, for example a plugin that the model needs | Center |
+
+A command that changes the project or the model does not go into the 3D view. The buttons in the view are text buttons in a group (`ui::ghost`). All other buttons of the window have a filled shape.
+
+### The bar at the bottom of a tab: the main action
+
+The main action of a tab is in a bar at the bottom of the tab. The bar does not scroll and does not close.
+
+| Tab | Bar |
+|---|---|
+| **Parameters** | The size of the model, **Auto build**, **Build** and **Export 3MF** |
+| **Optimize** | **Export 3MF** |
+| **Render** | **Render** and **Save PNG** |
+
+### Windows
+
+| Kind | Use | Example |
+|---|---|---|
+| The full window | The settings. The gear of the left strip opens them: the left panel has the sections, the other area has the page | **Settings** |
+| A question in the center | A question that needs an answer before the work continues | **Discard changes**, **Unsaved changes** |
+| A window of its own | A large drawing of a plugin | **Beam cutting plan**, **Sheet plan** |
+| A window in the app | A table that is too wide for its panel | **Show full table** |
+
+## Where a plugin puts its things
+
+| Thing | Place |
+|---|---|
+| A tab | The right tab strip, below the tabs of the app |
+| A card for the selection | The **Model** tab, below the **Unit** card |
+| A large drawing | A window of its own |
+| Its commands | Its menu in the **Plugins** menu |
+| Its settings | **Settings > Plugins** |
+| Templates and examples | The start page |
+| The offer of a plugin that the model can use | The card **Plugins for this model** in the **Parameters** tab |
+| The question to include a plugin | A notice above the tabs of the left panel. In the 3D view too, when the model does not build without the plugin |
+
+A plugin does not add a tab at the left, a control in the 3D view or an item in the status bar. See [Plugin development](Plugin-development).
+
+## Sizes
+
+| Thing | Size in points |
+|---|---|
+| Left panel | 340 at the start, from 320 to 560 |
+| Right panel | 320 at the start, from 320 to 480 |
+| A side panel in a narrow window | At most 40 % of the width of the window, but not less than 320 |
+| Tab strip | 72 with the names of the tabs, 48 with the icons only |
+| 3D view with both panels open | At least 360. In a narrower window, the right panel hides by itself |
+| 3D view that shows the names **Top**, **Front** and **Right** | At least 330 |
+
+A narrow window first shows only the icons in the tab strips. Then the right panel hides.
+
+## Rules for the content of a panel
+
+1. One card for each topic. A card has a header that closes and opens it. An **i** icon after the name tells what the card does.
+2. All content fits in a panel of 320 points. A panel gets wider when the content of its tab is wider, and the 3D view then gets narrower. The panel gets its width back only when the user opens another tab.
+3. A text that can be long ends with "…" when it does not fit, and the pointer shows the full text. Such texts are the names that the user gives and the names from a file.
+4. A change of a state does not move the cards below. Keep the line of the state and its button in each state, as the project card does.
+5. A state shows as text. A dot or a color alone is not sufficient.
+6. Each action has a button with a filled shape (`ui::secondary`). The accent color is for the main action (`ui::primary`). Red is for an action that loses work (`ui::danger`).
+7. A command that loses work asks first, or its message has **Undo**.
+8. A table shows its columns in the width of the panel. See [Plugins](Plugins#the-tables-of-a-plugin-tab).
+
+## Test a change with a person
+
+Before a change of the layout, give these five tasks to a person who does not know the app. Do not help.
+
+1. Change a value of a model and export the model.
+2. Prepare one part for a print and export it.
+3. Make a storage rack and open its cutting plan.
+4. Add a second object to a project.
+5. Set a price of a part.
+
+For each task, write down:
+
+- the first place where the person looks,
+- each place where the person stops for more than some seconds,
+- each question of the person.
+
+Change the layout only where two or more persons stop at the same place, or where a rule of this page tells it.

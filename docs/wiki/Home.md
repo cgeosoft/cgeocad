@@ -48,6 +48,7 @@ These pages are for technical readers. You do not need them for the usual work.
 | Write a model that works well in CgeoCAD | [Write models for CgeoCAD](Write-models-for-CgeoCAD) |
 | How CgeoCAD divides a model into parts | [How CgeoCAD finds the parts](How-CgeoCAD-finds-the-parts) |
 | The OpenSCAD program, its backends and the settings folder | [OpenSCAD engine and files](OpenSCAD-engine-and-files) |
+| Know the rules of the window layout, before you change it or write a plugin | [Window layout](Window-layout) |
 | Build CgeoCAD from the source code, tests and releases | [Build from source](Build-from-source) |
 
 CgeoCAD has the MIT license. The source code is at <https://github.com/cgeosoft/cgeocad>. The website is <https://cad.cgeosoft.com>.

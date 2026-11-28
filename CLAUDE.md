@@ -50,7 +50,7 @@ cargo check --target aarch64-apple-darwin --no-default-features   # without the 
 2. Keep clippy clean. Make a release tag only with `scripts/release-check.sh`: the GitHub workflow stops without its result lines.
 3. Linux (Debian) comes first. Check Windows and macOS with the `cargo check` commands.
 4. Do not send mouse or key input to the user's desktop. Use the `gui-test` skill.
-5. When a major feature or its UI changes, update the steps in `src/app/tour.rs` and the pages in `docs/wiki/`.
+5. When a major feature or its UI changes, update the steps in `src/app/tour.rs` and the pages in `docs/wiki/`. For a change of the window layout, change `docs/wiki/Window-layout.md` first.
 6. Then run `scripts/tour-shots.sh`. Build again after it.
 7. Keep `Depends` in `scripts/package-deb.sh` in sync with new runtime libraries.
 8. The repo is public (MIT). Do not commit secrets, personal paths or host names.
