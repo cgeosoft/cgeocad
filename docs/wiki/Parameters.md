@@ -41,6 +41,8 @@ While **Auto build** is off, the status bar shows "Parameters changed. Press F5.
 
 ## Go back to the initial values
 
+**Edit > Undo** (Ctrl+Z) takes the last change of a value back. See [Projects](Projects#undo-and-redo).
+
 - An orange dot marks a value that you changed.
 - The arrow next to the value sets this one value back.
 - The header of a group shows how many values you changed in it, for example "2 edited".

@@ -55,6 +55,7 @@ mod state;
 mod tabs;
 mod thumb;
 mod tour;
+mod undo;
 mod view_cube;
 mod view3d;
 
@@ -65,14 +66,16 @@ const AUTOSAVE: Duration = Duration::from_millis(600);
 #[derive(PartialEq, Clone, Copy)]
 enum Menu {
     File,
+    Edit,
     Model,
     View,
     Plugins,
     Help,
 }
 
-const MENUS: [(Menu, &str); 5] = [
+const MENUS: [(Menu, &str); 6] = [
     (Menu::File, "File"),
+    (Menu::Edit, "Edit"),
     (Menu::Model, "Model"),
     (Menu::View, "View"),
     (Menu::Plugins, "Plugins"),
@@ -89,15 +92,17 @@ const VIEWS: [(&str, f32, f32); 4] = [
 
 const REPO: &str = "https://github.com/cgeosoft/cgeocad";
 
-const SHORTCUTS: [(&str, &str); 21] = [
+const SHORTCUTS: [(&str, &str); 23] = [
     ("Ctrl+Shift+N", "New project"),
     ("Ctrl+N", "New model"),
     ("Ctrl+O", "Open a file"),
     ("Ctrl+S", "Save project"),
     ("Ctrl+Shift+S", "Save project as"),
+    ("Ctrl+Z", "Undo"),
+    ("Ctrl+Shift+Z, Ctrl+Y", "Redo"),
     ("Ctrl+,", "Settings"),
     ("Ctrl+Q", "Quit"),
-    ("Alt+F, M, V, H", "Open a menu"),
+    ("Alt+F, E, M, V, H", "Open a menu"),
     ("F11", "Full screen"),
     ("F5", "Build now"),
     ("F, double click", "Fit the selected object"),
@@ -422,6 +427,15 @@ pub struct App {
     /// The working copy of the project with changes that are not in its
     /// file, while the window offers it.
     work_offer: Option<PathBuf>,
+    /// The last change of values that went to the project: its time, its
+    /// object and the names of the values. A change of the same values
+    /// in a short time joins its undo step (`store_values`).
+    value_step: Option<(Instant, String, Vec<String>)>,
+    /// The text of the message that has the Undo button (`undo.rs`).
+    undo_offer: Option<String>,
+    /// A click on the Undo button of a message: the undo runs at the
+    /// start of the next frame.
+    undo_wanted: bool,
     /// The project in the folder of the model that lists it, while its
     /// notice shows.
     listed_in: Option<PathBuf>,
@@ -634,6 +648,9 @@ impl App {
             object: String::new(),
             work_at: None,
             work_offer: None,
+            value_step: None,
+            undo_offer: None,
+            undo_wanted: false,
             listed_in: None,
             temp_scad: None,
             scene: scene_view::Scene::default(),
@@ -1447,6 +1464,7 @@ impl App {
                 ui::dark_scope(ui, |ui| {
                     ui::menu_frame(ui, |ui| match menu {
                         Menu::File => self.file_menu(ui),
+                        Menu::Edit => self.edit_menu(ui),
                         Menu::Model => self.model_menu(ui),
                         Menu::View => self.view_menu(ui),
                         Menu::Plugins => self.plugins_menu(ui),
@@ -2554,8 +2572,13 @@ impl App {
             }
         }
 
+        let mut loaded = None;
         if let Some(choice) = pick {
             self.flush_autosave();
+            loaded = Some(match &choice {
+                Some(n) => format!("Loaded set {n}"),
+                None => "Loaded the model defaults".to_string(),
+            });
             match &choice {
                 None => {
                     for p in &mut self.params {
@@ -2588,6 +2611,8 @@ impl App {
         }
         if let Some(m) = msg {
             self.toast = Some((m, Instant::now()));
+        } else if let Some(text) = loaded {
+            self.offer_undo(text);
         }
     }
 
@@ -3604,12 +3629,18 @@ impl App {
         let toast = if self.export_rx.is_some() {
             Some("Exporting…".to_string())
         } else {
+            let offer = self.undo_offer.as_deref();
             self.toast
                 .as_ref()
-                .filter(|(_, at)| at.elapsed() < Duration::from_secs(4))
+                .filter(|(m, at)| at.elapsed() < undo::toast_life(m, offer))
                 .map(|(m, _)| m.clone())
         };
-        if let Some(msg) = toast {
+        if let Some(msg) = toast.as_ref().filter(|m| self.undo_offered(m)) {
+            // A message with an Undo button.
+            let at = egui::pos2(rect.center().x, left.top() - 8.0);
+            self.undo_toast(ui.ctx(), at, msg);
+            ui.ctx().request_repaint_after(Duration::from_millis(200));
+        } else if let Some(msg) = toast {
             let bottom = left.top() - 8.0;
             ui::pill(
                 &painter,
@@ -3672,6 +3703,7 @@ impl App {
         }
         for (key, menu) in [
             (egui::Key::F, Menu::File),
+            (egui::Key::E, Menu::Edit),
             (egui::Key::M, Menu::Model),
             (egui::Key::V, Menu::View),
             (egui::Key::H, Menu::Help),
@@ -3684,8 +3716,23 @@ impl App {
                 };
             }
         }
+        if std::mem::take(&mut self.undo_wanted) {
+            self.undo();
+        }
+        // A text field has its own undo.
         if ctx.egui_wants_keyboard_input() {
             return;
+        }
+        // Ctrl+Shift+Z first: the match of a key ignores a Shift that is
+        // not in the modifiers.
+        let redo = ctx.input_mut(|i| {
+            i.consume_key(save_as, egui::Key::Z)
+                || i.consume_key(egui::Modifiers::COMMAND, egui::Key::Y)
+        });
+        if redo {
+            self.redo();
+        } else if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Z)) {
+            self.undo();
         }
         self.select_escape(ctx);
         let (f5, f, w, up, down, pgup, pgdn) = ctx.input(|i| {

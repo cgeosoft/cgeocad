@@ -14,6 +14,8 @@ pub struct History {
     undo: Vec<Op>,
     redo: Vec<Op>,
     limit: usize,
+    /// True while the last step can take more changes (`apply_joined`).
+    open: bool,
 }
 
 impl Default for History {
@@ -29,6 +31,7 @@ impl History {
             undo: Vec::new(),
             redo: Vec::new(),
             limit: limit.max(1),
+            open: false,
         }
     }
 
@@ -41,11 +44,30 @@ impl History {
             self.undo.remove(0);
         }
         self.redo.clear();
+        self.open = false;
+        Ok(p)
+    }
+
+    /// Applies `op` as `apply` does, and leaves the step open for more
+    /// changes. With `join`, when the last step is open, `op` becomes a
+    /// part of it: one undo takes both changes back. The caller joins
+    /// only changes of the same values, for example the values of one
+    /// slider while it moves: the inverse of the first change must take
+    /// back the later ones too. Each other change closes the step.
+    pub fn apply_joined(&mut self, project: &Project, op: Op, join: bool) -> Result<Project> {
+        if join && self.open && !self.undo.is_empty() {
+            let (p, _) = op.apply(project).map_err(|e| anyhow::anyhow!("{e}"))?;
+            self.redo.clear();
+            return Ok(p);
+        }
+        let p = self.apply(project, op)?;
+        self.open = true;
         Ok(p)
     }
 
     /// The project before the last change, or `None`.
     pub fn undo(&mut self, project: &Project) -> Option<Project> {
+        self.open = false;
         let op = self.undo.pop()?;
         match op.apply(project) {
             Ok((p, back)) => {
@@ -62,6 +84,7 @@ impl History {
 
     /// The project after the last undone change, or `None`.
     pub fn redo(&mut self, project: &Project) -> Option<Project> {
+        self.open = false;
         let op = self.redo.pop()?;
         match op.apply(project) {
             Ok((p, back)) => {
@@ -95,5 +118,6 @@ impl History {
     pub fn clear(&mut self) {
         self.undo.clear();
         self.redo.clear();
+        self.open = false;
     }
 }

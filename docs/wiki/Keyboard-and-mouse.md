@@ -54,10 +54,13 @@ The keys do nothing while a text field has the focus. Point to a tab icon in the
 | Ctrl+O | Open a file |
 | Ctrl+S | Save the project |
 | Ctrl+Shift+S | Save the project to a new file |
+| Ctrl+Z | Undo the last change of the project |
+| Ctrl+Shift+Z or Ctrl+Y | Redo the change that the last undo took back |
 | Ctrl+, | Settings |
 | Ctrl+Q | Quit |
 | F11 | Full screen, on or off |
 | Alt+F | Open the File menu |
+| Alt+E | Open the Edit menu |
 | Alt+M | Open the Model menu |
 | Alt+V | Open the View menu |
 | Alt+H | Open the Help menu |
@@ -79,6 +82,7 @@ The window uses the window keys of your desktop. On GNOME, `Super+Left` and `Sup
 | Menu | Commands |
 |---|---|
 | **File** | New project…, New model…, Open…, Add object…, Save project, Save project as…, Discard changes, Examples, Recent, Clear list, Settings, Quit |
+| **Edit** | Undo, Redo |
 | **Model** | Build now, Auto build, Export STL (binary), Export 3MF, Export STEP (AP214, faceted). For a model with named parts, also the multicolor 3MF exports. |
 | **View** | Model, Optimize, Render, Fit, Iso, Top, Front, Right, Wireframe, Grid, Shadow, Explode, All objects, OpenSCAD console, Full screen |
 | **Plugins** | A menu for each plugin of the selected model, with its tabs, windows, documents and actions. Plugin settings |

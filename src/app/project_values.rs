@@ -10,7 +10,43 @@ use crate::{params, presets};
 use cgeocad_scene::Values;
 use cgeocad_scene::ops::Op;
 use std::path::PathBuf;
-use std::time::Instant;
+use std::time::{Duration, Instant};
+
+/// Changes of the same values in this time are one undo step.
+const JOIN: Duration = Duration::from_secs(1);
+
+/// The names of the values that differ between `old` and `new`, in name
+/// order.
+fn changed_keys(old: &Values, new: &Values) -> Vec<String> {
+    let mut out: Vec<String> = (new.iter())
+        .filter(|(k, v)| old.get(*k) != Some(*v))
+        .map(|(k, _)| k.clone())
+        .collect();
+    out.extend(old.keys().filter(|k| !new.contains_key(*k)).cloned());
+    out.sort();
+    out
+}
+
+/// True when a change of the values `keys` of `object` joins the undo
+/// step of `last`: the same values of the same object, a short time
+/// after it. A change of the set is always a step of its own.
+fn joins(
+    last: Option<&(Instant, String, Vec<String>)>,
+    object: &str,
+    keys: &[String],
+    now: Instant,
+) -> bool {
+    let Some((at, last_object, last_keys)) = last else {
+        return false;
+    };
+    now.duration_since(*at) < JOIN
+        && last_object == object
+        && last_keys == keys
+        && !keys.iter().any(|k| k == SET_KEY)
+}
+
+/// The name of a change of the set in the list of changed values.
+const SET_KEY: &str = "set";
 
 impl App {
     /// Applies the set `name` of the data of the model to the parameters.
@@ -46,7 +82,9 @@ impl App {
     /// that is the same goes out. A key for a parameter that the file does
     /// not have stays. A key that the active scene sets for the object goes
     /// to the scene (`scene_values`). The open of a project does not call
-    /// this, so that the open changes nothing.
+    /// this, so that the open changes nothing. A change of the same values
+    /// a short time after the last one joins its undo step, so that the
+    /// move of a slider is one step.
     pub(super) fn store_values(&mut self) {
         let mut base = self.params.clone();
         for p in &mut base {
@@ -61,11 +99,13 @@ impl App {
             return;
         };
         let mut ops = Vec::new();
+        let mut keys: Vec<String> = Vec::new();
         let mut values: Values = o.values.clone();
         for (p, b) in self.params.iter().zip(&base) {
             let v = definition::json_of(&p.value);
             if let Some(old) = scene_values.get(&p.name) {
                 if *old != v {
+                    keys.push(format!("scene/{}", p.name));
                     ops.push(Op::SetSceneValue {
                         id: s.scene_id().to_string(),
                         object: self.object.clone(),
@@ -80,12 +120,14 @@ impl App {
             }
         }
         if o.set != self.active_set {
+            keys.push(SET_KEY.to_string());
             ops.push(Op::SetObjectSet {
                 id: self.object.clone(),
                 set: self.active_set.clone(),
             });
         }
         if o.values != values {
+            keys.extend(changed_keys(&o.values, &values));
             ops.push(Op::SetValues {
                 id: self.object.clone(),
                 values,
@@ -94,8 +136,13 @@ impl App {
         if ops.is_empty() {
             return;
         }
-        match s.apply(Op::Batch(ops)) {
-            Ok(()) => self.work_at = Some(Instant::now()),
+        let now = Instant::now();
+        let join = joins(self.value_step.as_ref(), &self.object, &keys, now);
+        match s.apply_joined(Op::Batch(ops), join) {
+            Ok(()) => {
+                self.work_at = Some(now);
+                self.value_step = Some((now, self.object.clone(), keys));
+            }
             Err(e) => self.toast = Some((format!("{e:#}"), Instant::now())),
         }
     }
@@ -150,3 +197,7 @@ impl App {
         }
     }
 }
+
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/app/project_values.rs"]
+mod tests;

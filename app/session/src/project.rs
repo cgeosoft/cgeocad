@@ -265,6 +265,17 @@ impl ProjectSession {
         Ok(())
     }
 
+    /// Applies a change of values as an undo step that can take more
+    /// changes. With `join`, the change becomes a part of the last step
+    /// when that step came from this function and no other change came
+    /// after it (`History::apply_joined`). The window joins the changes
+    /// of one value while a slider moves.
+    pub fn apply_joined(&mut self, op: Op, join: bool) -> Result<()> {
+        let project = self.history.apply_joined(&self.project, op, join)?;
+        self.set_project(project);
+        Ok(())
+    }
+
     /// Undoes the last change. False when there is nothing to undo.
     pub fn undo(&mut self) -> bool {
         match self.history.undo(&self.project) {

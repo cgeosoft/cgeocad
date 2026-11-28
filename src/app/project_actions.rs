@@ -131,7 +131,7 @@ impl App {
             Ok(()) => {
                 self.work_at = Some(Instant::now());
                 self.show_again();
-                self.toast = Some((format!("Removed {label}"), Instant::now()));
+                self.offer_undo(format!("Removed {label}"));
             }
             Err(e) => self.toast = Some((format!("{e:#}"), Instant::now())),
         }

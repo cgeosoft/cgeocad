@@ -311,8 +311,8 @@ impl App {
     }
 
     /// The Undo button of the Prices tab: it writes back the text of the
-    /// price book before the last accepted change. CgeoCAD has no undo for
-    /// other changes yet.
+    /// price book before the last accepted change. The price books are not
+    /// in the project, so Edit > Undo does not change them.
     fn price_undo_row(&mut self, ui: &mut egui::Ui) {
         let Some(store) = self.plugins.store.clone() else {
             return;

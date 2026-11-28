@@ -18,7 +18,7 @@ use crate::assembly::Assembly;
 use crate::definition::DefPlace;
 use crate::telemetry::{self, Event};
 use crate::{params, recent};
-use cgeocad_scene::{EXTENSION, Source};
+use cgeocad_scene::{EXTENSION, Source, Values};
 use cgeocad_session::project::ProjectSession;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -251,36 +251,7 @@ impl App {
         // The plugins read the source of `file` in `load_def`.
         self.file = Some(scad.clone());
         self.load_def();
-        self.active_set = None;
-        self.set_edited = false;
-        self.confirm_delete = false;
-        self.new_set = None;
-        self.autosave_at = None;
-        match set {
-            Some(name) if self.sets.contains(&name) => {
-                if let Err(e) = self.apply_named_set(&name) {
-                    self.toast = Some((e, Instant::now()));
-                }
-                self.active_set = Some(name);
-            }
-            Some(name) => {
-                self.toast = Some((
-                    format!("The model has no set {name}. The values are the defaults"),
-                    Instant::now(),
-                ));
-            }
-            None if made => self.autoload_set(&scad),
-            None => {}
-        }
-        // The values of the scene win over the values of the object.
-        let scene_values = self.scene_values();
-        let mut skipped = self.apply_values(&values);
-        skipped.extend(self.apply_values(&scene_values));
-        if !skipped.is_empty() {
-            self.toast = Some((format!("Skipped: {}", skipped.join(", ")), Instant::now()));
-        }
-        self.set_edited =
-            self.active_set.is_some() && !(values.is_empty() && scene_values.is_empty());
+        self.take_values(set, &values, made.then_some(scad.as_path()));
         self.reset_model_view();
         if let Some(st) = saved.as_ref().filter(|_| how != Shown::Selected) {
             self.restore_panels(st);
@@ -299,6 +270,65 @@ impl App {
             self.store_values();
         }
         self.model_opened();
+    }
+
+    /// Gives the parameters the set `set` and the values `values` of the
+    /// selected object, and the values of the scene. The parameters have
+    /// their defaults before the call. `autoload` is the `.scad` file of a
+    /// new temporary project: without a set, it loads the set of 0.9.
+    fn take_values(&mut self, set: Option<String>, values: &Values, autoload: Option<&Path>) {
+        self.active_set = None;
+        self.set_edited = false;
+        self.confirm_delete = false;
+        self.new_set = None;
+        self.autosave_at = None;
+        match set {
+            Some(name) if self.sets.contains(&name) => {
+                if let Err(e) = self.apply_named_set(&name) {
+                    self.toast = Some((e, Instant::now()));
+                }
+                self.active_set = Some(name);
+            }
+            Some(name) => {
+                self.toast = Some((
+                    format!("The model has no set {name}. The values are the defaults"),
+                    Instant::now(),
+                ));
+            }
+            None => {
+                if let Some(scad) = autoload {
+                    self.autoload_set(scad);
+                }
+            }
+        }
+        // The values of the scene win over the values of the object.
+        let scene_values = self.scene_values();
+        let mut skipped = self.apply_values(values);
+        skipped.extend(self.apply_values(&scene_values));
+        if !skipped.is_empty() {
+            self.toast = Some((format!("Skipped: {}", skipped.join(", ")), Instant::now()));
+        }
+        self.set_edited =
+            self.active_set.is_some() && !(values.is_empty() && scene_values.is_empty());
+    }
+
+    /// Shows the set and the values of the selected `scad` object again
+    /// after the project changed, for example after Undo: the data of the
+    /// model, the parameters and a new build. The view, the selection and
+    /// the tabs stay as they are.
+    pub(super) fn show_values_again(&mut self) {
+        let Some(s) = &self.project else { return };
+        let Some(o) = s.project().object(&self.object) else {
+            return;
+        };
+        let (set, values) = (o.set.clone(), o.values.clone());
+        self.load_def();
+        for p in &mut self.params {
+            p.value = p.default.clone();
+        }
+        self.take_values(set, &values, None);
+        self.dirty_since = None;
+        self.start_render();
     }
 
     /// Shows a `mesh` or `box` object, or no object. The 3D view shows the

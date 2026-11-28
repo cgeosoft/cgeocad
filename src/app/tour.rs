@@ -186,7 +186,7 @@ const STEPS: [Step; 14] = [
             "File > Settings sets the theme, auto save of sets, the OpenSCAD binary, the default \
              print area and your privacy choices.",
             "CgeoCAD needs an OpenSCAD development snapshot with the Manifold backend.",
-            "Help > About and shortcuts lists all keys. The console icon at the bottom of the tab strip shows the messages of OpenSCAD.",
+            "Edit > Undo (Ctrl+Z) takes the last change of the project back. Help > About and shortcuts lists all keys. The console icon at the bottom of the tab strip shows the messages of OpenSCAD.",
             "The CLI exports, slices and makes photos without the window. Run cgeocad --help.",
             "Help > Welcome tour shows this tour again.",
         ],

@@ -57,6 +57,18 @@ CgeoCAD does not change the project file until you save. It keeps each change in
 - **File > Discard changes** opens the project as its file has it.
 - After a crash, the next open of the project asks: **Restore** the changes, or **Discard** them.
 
+## Undo and redo
+
+**Edit > Undo** (Ctrl+Z) takes the last change of the project back. **Edit > Redo** (Ctrl+Shift+Z) does it again. A change is, for example:
+
+- an object that you added or removed,
+- a new value of a parameter, or another parameter set of an object,
+- a plugin that you included, a value of a unit, or a saved set of a model.
+
+The values of one parameter that you change in a short time are one step. Thus one undo takes back the full move of a slider. The messages "Removed …" and "Loaded set …" have an **Undo** button. CgeoCAD keeps the last 200 steps until you open another project, discard the changes or close the window.
+
+Undo does not change the price books, the part colors and the values of the Optimize tab. A text field has its own undo while you type in it.
+
 ## A model alone
 
 A `.scad` file that you open alone is in an unsaved project with one object. The window shows the model first: the panel at the left opens on the **Parameters** tab, and the menu bar shows the name of the file, for example `gear.scad`. CgeoCAD keeps this project in the settings folder. Your values and sets stay for the next open of the same file. Nothing is written next to the model.
