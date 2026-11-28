@@ -63,7 +63,7 @@ If you have no model, start with an example. **File > Examples > Gear** is a goo
 | Area | Position | Content |
 |---|---|---|
 | Menu bar | Top | All commands: **File**, **Edit**, **Model**, **View**, **Plugins** and **Help**. At the right, the name of the project. A dot before it tells that the project has changes that are not saved |
-| Tab strip | Left edge | An icon with its name for each tab of the left panel: **Project**, **Parameters**, **Parts** and **Checks** |
+| Tab strip | Left edge | An icon with its name for each tab of the left panel: **Project**, **Parameters**, **Parts** and **Checks**. At its bottom, **Settings** (a gear) opens the [settings](Settings) in the full window |
 | Left panel | Left | The cards of the tab that you selected in the strip at the left edge |
 | 3D view | Middle | The selected object. With **Show all** on, also the other objects of the scene at their places, in the color of their material, else gray |
 | Sidebar | Right | The cards of the tab that you selected in the strip at the right edge |

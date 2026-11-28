@@ -183,7 +183,7 @@ const STEPS: [Step; 14] = [
         title: "Settings and shortcuts",
         intro: "You are ready to start.",
         points: &[
-            "File > Settings sets the theme, auto save of sets, the OpenSCAD binary, the default \
+            "The gear at the bottom of the left tab strip, or File > Settings, opens the settings in the full window: the theme, auto save of sets, the OpenSCAD binary, the default \
              print area and your privacy choices.",
             "CgeoCAD needs an OpenSCAD development snapshot with the Manifold backend.",
             "Edit > Undo (Ctrl+Z) takes the last change of the project back. Help > About and shortcuts lists all keys. The Console tab at the bottom of the tab strip shows the messages of OpenSCAD.",

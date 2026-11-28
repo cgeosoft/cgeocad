@@ -291,10 +291,11 @@ mcp set_params '{"values":{"sides":5,"twist":240,"taper":0.8}}'
 mcp set_view '{"mode":"model","view":"iso","fit":true}'
 shot 8-agent
 
-# Settings on the MCP server page (the fifth page in the list).
+# The Settings view on the MCP server section (the fifth one in the list of
+# the panel at the left).
 xdotool key ctrl+comma
 sleep 1
-xdotool mousemove 340 359 sleep 0.5 click 1
+xdotool mousemove 240 258 sleep 0.5 click 1
 shot 9-connect
 xdotool key Escape
 sleep 0.5

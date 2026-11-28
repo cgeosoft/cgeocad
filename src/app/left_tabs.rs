@@ -150,7 +150,11 @@ impl App {
         let open = open_tab(ui.ctx(), single);
         let warnings = cgeocad_session::marked::warnings(&self.shown_checks());
         ui.spacing_mut().item_spacing.y = 6.0;
-        for t in TABS {
+        // The Settings tab is at the bottom of the strip, also without a
+        // project. While the Settings view shows, no other tab is on.
+        let settings = self.settings_shown;
+        let tabs: &[LeftTab] = if self.project.is_some() { &TABS } else { &[] };
+        for &t in tabs {
             let name = match t {
                 LeftTab::Checks if warnings > 0 => {
                     let n = super::plural_of(warnings, "warning", "warnings");
@@ -159,7 +163,8 @@ impl App {
                 _ => t.label().to_string(),
             };
             let label = self.strip_names.then_some(t.label());
-            let r = ui::left_strip_tab(ui, t.icon(), &name, label, t == open);
+            let on = t == open && !settings;
+            let r = ui::left_strip_tab(ui, t.icon(), &name, label, on);
             if t == LeftTab::Checks && warnings > 0 {
                 // A dot at the top right tells that the model has warnings.
                 let at = r.rect.right_top() + egui::vec2(-8.0, 8.0);
@@ -177,8 +182,21 @@ impl App {
             if r.clicked() {
                 store_tab(ui.ctx(), single, t);
                 self.params_dock.set_open(true);
+                // A tab leaves the Settings view.
+                self.settings_leave = settings;
             }
         }
+        ui.with_layout(egui::Layout::bottom_up(egui::Align::Center), |ui| {
+            let label = self.strip_names.then_some("Settings");
+            let gear = ui::left_strip_tab(ui, ui::Icon::Gear, "Settings (Ctrl+,)", label, settings);
+            if gear.clicked() {
+                if settings {
+                    self.settings_leave = true;
+                } else {
+                    self.open_settings();
+                }
+            }
+        });
     }
 
     /// The content of the panel at the left: the header with the name of

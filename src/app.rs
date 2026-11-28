@@ -61,6 +61,11 @@ mod undo;
 mod view_cube;
 mod view3d;
 
+/// The width of the list of sections of the Settings view, and the most
+/// width of its pages.
+const SETTINGS_NAV: f32 = 340.0;
+const SETTINGS_PAGE: f32 = 760.0;
+
 /// The least width of the 3D view with both side panels open. In a
 /// narrower window, the panel at the right hides by itself.
 const VIEW_MIN: f32 = 360.0;
@@ -491,6 +496,11 @@ pub struct App {
     new_model_ask: bool,
     /// What the file of the running export has, for the message after it.
     export_what: Option<&'static str>,
+    /// True while the Settings view draws the tab strip: its gear is on.
+    settings_shown: bool,
+    /// A click on a tab of the strip, or on the gear again, while the
+    /// Settings view shows: the view closes.
+    settings_leave: bool,
     /// The text of the message that has the Undo button (`undo.rs`).
     undo_offer: Option<String>,
     /// A click on the Undo button of a message: the undo runs at the
@@ -710,6 +720,8 @@ impl App {
             work_offer: None,
             value_step: None,
             strip_names: false,
+            settings_shown: false,
+            settings_leave: false,
             export_what: None,
             new_model_ask: false,
             place_step: None,
@@ -1840,7 +1852,7 @@ impl App {
         }
     }
 
-    fn open_settings(&mut self) {
+    pub(super) fn open_settings(&mut self) {
         self.cfg_edit = Some(self.cfg.clone());
         self.privacy = PrivacyEdit::current();
     }
@@ -3832,6 +3844,11 @@ impl App {
         if std::mem::take(&mut self.undo_wanted) {
             self.undo();
         }
+        // The keys of the 3D view and of the tabs do nothing while the
+        // Settings view fills the window.
+        if self.cfg_edit.is_some() {
+            return;
+        }
         // A text field has its own undo.
         if ctx.egui_wants_keyboard_input() {
             return;
@@ -3908,26 +3925,14 @@ impl App {
 }
 
 impl App {
-    fn settings_window(&mut self, ctx: &egui::Context) {
-        let Some(mut edit) = self.cfg_edit.take() else {
-            return;
-        };
-        let mut close = ctx.input(|i| i.key_pressed(egui::Key::Escape));
-        let mut save = false;
-        let dirty = edit != self.cfg || self.privacy.dirty();
-        let running = self.server.is_some();
-        let line = egui::Stroke::new(1.0_f32, ui::c().line);
-        let frame = egui::Frame::NONE
-            .fill(ui::c().panel)
-            .corner_radius(14)
-            .stroke(line);
-        // A fixed size keeps the buttons in place when the page changes.
-        let screen = ctx.content_rect().size();
-        let width = (screen.x - 44.0).clamp(456.0, 640.0);
-        let height = (screen.y - 170.0).clamp(160.0, 360.0);
-        let probe = settings_probe(ctx, &edit);
+    /// The pages of the Settings view: the page, its name, and the color of
+    /// a state dot.
+    fn settings_pages(
+        &self,
+        probe: &Option<openscad::Probe>,
+    ) -> Vec<(SettingsPage, &'static str, Option<Color32>)> {
         let missing = probe.as_ref().is_some_and(|p| !p.manifold);
-        let mut page = self.settings_page;
+        let running = self.server.is_some();
         let mut pages = vec![
             (SettingsPage::Appearance, "Appearance", None),
             (SettingsPage::Sets, "Parameter sets", None),
@@ -3944,77 +3949,140 @@ impl App {
         if crate::telemetry::available() {
             pages.push((SettingsPage::Privacy, "Privacy", None));
         }
-        egui::Modal::new(egui::Id::unique("settings"))
-            .frame(frame)
-            .show(ctx, |ui| {
-                const PAD: i8 = ui::PANEL_PAD;
-                const NAV_W: f32 = 164.0;
-                // The page list is a column with its own background, from
-                // the top to the bottom of the window. Its size is known
-                // only at the end, so the background is set there.
-                let nav_bg = ui.painter().add(egui::Shape::Noop);
-                let ltr = egui::Layout::left_to_right(egui::Align::Center);
-                let rtl = egui::Layout::right_to_left(egui::Align::Center);
-                let down = egui::Layout::top_down(egui::Align::Min);
-                let gap = ui.spacing().item_spacing.x;
-                ui.horizontal_top(|ui| {
-                    // No gap between the columns. The columns get it back.
-                    ui.spacing_mut().item_spacing.x = 0.0;
-                    ui.vertical(|ui| {
-                        ui.spacing_mut().item_spacing.x = gap;
-                        ui.set_width(NAV_W);
+        pages
+    }
+
+    /// The Settings view. It fills the window below the menu bar: the tab
+    /// strip at the left edge with the gear at its bottom, the sections in
+    /// the panel at the left, and the page of the open section in the rest
+    /// of the window. The gear of the strip, File > Settings and Ctrl+,
+    /// open it. The gear again, another tab of the strip, Close and Esc
+    /// leave it. The changes of the app settings wait for Save.
+    fn settings_view(&mut self, root: &mut egui::Ui) {
+        let ctx = &root.ctx().clone();
+        let Some(mut edit) = self.cfg_edit.take() else {
+            return;
+        };
+        let mut close = ctx.input(|i| i.key_pressed(egui::Key::Escape));
+        let mut save = false;
+        let dirty = edit != self.cfg || self.privacy.dirty();
+        let running = self.server.is_some();
+        let line = egui::Stroke::new(1.0_f32, ui::c().line);
+        let probe = settings_probe(ctx, &edit);
+        let pages = self.settings_pages(&probe);
+        let mut page = self.settings_page;
+        const PAD: i8 = ui::PANEL_PAD;
+
+        // The tab strip, as in the window of a project. Its gear is on.
+        let size = ctx.content_rect().size();
+        let tabs = self.tabs().len().max(4) + 1;
+        self.strip_names = self.cfg.tab_names
+            && ui::strip_names_fit(size, SETTINGS_NAV, VIEW_MIN, 34.0 + 28.0, tabs);
+        self.settings_shown = true;
+        let strip = egui::Panel::left("left_strip")
+            .resizable(false)
+            .exact_size(ui::strip_width(self.strip_names))
+            .frame(
+                egui::Frame::NONE
+                    .fill(ui::c().bg)
+                    .inner_margin(egui::Margin::symmetric(ui::STRIP_PAD, 10)),
+            )
+            .show_separator_line(false)
+            .show(root, |ui| self.left_strip(ui))
+            .response
+            .rect;
+        self.settings_shown = false;
+        ctx.layer_painter(egui::LayerId::background())
+            .vline(strip.right() - 0.5, strip.y_range(), line);
+        // A tab of the strip, or the gear again, leaves the view.
+        close |= std::mem::take(&mut self.settings_leave);
+
+        // The sections, in the place of the panel at the left.
+        let nav = egui::Panel::left("settings_nav")
+            .resizable(false)
+            .exact_size(SETTINGS_NAV)
+            .frame(egui::Frame::NONE.fill(ui::c().panel).inner_margin(egui::Margin {
+                left: PAD,
+                right: PAD,
+                top: PAD,
+                bottom: PAD,
+            }))
+            .show_separator_line(false)
+            .show(root, |ui| {
+                ui::panel_header(ui, "Settings", None);
+                ui.spacing_mut().item_spacing.y = 2.0;
+                for &(value, label, dot) in &pages {
+                    if ui::nav_item(ui, label, page == value, dot).clicked() {
+                        page = value;
+                    }
+                }
+            })
+            .response
+            .rect;
+        ctx.layer_painter(egui::LayerId::background())
+            .vline(nav.right() - 0.5, nav.y_range(), line);
+
+        // The page, in the rest of the window. The bar at its bottom has
+        // Save and Close.
+        let title = pages.iter().find(|p| p.0 == page).map_or("", |p| p.1);
+        let rtl = egui::Layout::right_to_left(egui::Align::Center);
+        let ltr = egui::Layout::left_to_right(egui::Align::Center);
+        egui::CentralPanel::default()
+            .frame(egui::Frame::NONE.fill(ui::c().panel))
+            .show(root, |ui| {
+                let bar = egui::Panel::bottom("settings_bar")
+                    .frame(
                         egui::Frame::NONE
-                            .inner_margin(egui::Margin {
-                                left: 12,
-                                right: 12,
-                                top: PAD,
-                                bottom: PAD,
-                            })
-                            .show(ui, |ui| {
-                                ui.set_width(ui.available_width());
-                                let row = Vec2::new(ui.available_width(), 28.0);
-                                ui.allocate_ui_with_layout(row, ltr, |ui| {
-                                    // The same indent as the labels of the list.
-                                    ui.add_space(10.0);
-                                    ui.heading("Settings");
+                            .fill(ui::c().card)
+                            .inner_margin(egui::Margin::symmetric(PAD, 12)),
+                    )
+                    .show_separator_line(false)
+                    .show(ui, |ui| {
+                        // The buttons end at the right edge of the pages.
+                        let row = Vec2::new(ui.available_width().min(SETTINGS_PAGE), 34.0);
+                        ui.allocate_ui_with_layout(row, rtl, |ui| {
+                            ui.spacing_mut().button_padding = Vec2::new(16.0, 7.0);
+                            save = ui
+                                .add_enabled(dirty, ui::primary("Save"))
+                                .on_disabled_hover_text("No changes")
+                                .clicked();
+                            let leave = if dirty { "Cancel" } else { "Close" };
+                            close |= ui
+                                .add(ui::secondary(leave))
+                                .on_hover_text("Leave the settings (Esc)")
+                                .clicked();
+                            if dirty {
+                                ui.with_layout(ltr, |ui| {
+                                    ui.label(ui::dim("Unsaved changes").size(12.5))
                                 });
-                                ui.add_space(10.0);
-                                ui.spacing_mut().item_spacing.y = 2.0;
-                                for &(value, label, dot) in &pages {
-                                    if ui::nav_item(ui, label, page == value, dot).clicked() {
-                                        page = value;
-                                    }
-                                }
-                            });
-                    });
-                    let title = pages.iter().find(|p| p.0 == page).map_or("", |p| p.1);
-                    ui.vertical(|ui| {
-                        ui.spacing_mut().item_spacing.x = gap;
-                        ui.set_width(width - NAV_W);
-                        ui.add_space(f32::from(PAD));
+                            }
+                        });
+                    })
+                    .response
+                    .rect;
+                ui.painter().hline(bar.x_range(), bar.top(), line);
+                egui::CentralPanel::default()
+                    .frame(egui::Frame::NONE.inner_margin(egui::Margin {
+                        left: 0,
+                        right: 0,
+                        top: PAD,
+                        bottom: 0,
+                    }))
+                    .show(ui, |ui| {
                         egui::Frame::NONE
                             .inner_margin(egui::Margin::symmetric(PAD, 0))
                             .show(ui, |ui| {
-                                let row = Vec2::new(ui.available_width(), 28.0);
-                                ui.allocate_ui_with_layout(row, ltr, |ui| {
-                                    ui.heading(title);
-                                    ui.with_layout(rtl, |ui| {
-                                        let x = RichText::new("×").size(20.0).color(ui::c().dim);
-                                        close |= ui
-                                            .add(egui::Button::new(x).frame(false))
-                                            .on_hover_text("Close (Esc)")
-                                            .clicked();
-                                    });
-                                });
+                                ui::panel_header(ui, title, None);
                             });
-                        ui.add_space(10.0);
-                        // The page goes to the edge of the window, so that
-                        // its scroll bar is in the margin and not on the card.
-                        let body = Vec2::new(ui.available_width(), height);
-                        ui.allocate_ui_with_layout(body, down, |ui| {
-                            ui.set_min_height(height);
-                            ui.spacing_mut().scroll.bar_outer_margin = ui::BAR_INSET;
-                            ui::scroll(ui, PAD, |ui| match page {
+                        ui.spacing_mut().scroll.bar_outer_margin = ui::BAR_INSET;
+                        ui::scroll(ui, PAD, |ui| {
+                            // The cards have a width that is easy to read
+                            // in a wide window.
+                            let width = ui.available_width().min(SETTINGS_PAGE);
+                            let down = egui::Layout::top_down(egui::Align::Min);
+                            ui.allocate_ui_with_layout(Vec2::new(width, 0.0), down, |ui| {
+                            ui.set_width(width);
+                            match page {
                                 SettingsPage::Appearance => {
                                     ui::card(ui, |ui| theme_row(ui, &mut edit));
                                 }
@@ -4039,44 +4107,10 @@ impl App {
                                 SettingsPage::Privacy => {
                                     ui::card(ui, |ui| privacy_settings(ui, &mut self.privacy));
                                 }
+                            }
                             });
                         });
-                        egui::Frame::NONE
-                            .inner_margin(egui::Margin {
-                                left: PAD,
-                                right: PAD,
-                                top: 0,
-                                bottom: PAD,
-                            })
-                            .show(ui, |ui| {
-                                let row = Vec2::new(ui.available_width(), 34.0);
-                                ui.allocate_ui_with_layout(row, rtl, |ui| {
-                                    ui.spacing_mut().button_padding = Vec2::new(16.0, 7.0);
-                                    save = ui
-                                        .add_enabled(dirty, ui::primary("Save"))
-                                        .on_disabled_hover_text("No changes")
-                                        .clicked();
-                                    close |= ui.add(ui::secondary("Cancel")).clicked();
-                                    if dirty {
-                                        ui.with_layout(ltr, |ui| {
-                                            ui.label(ui::dim("Unsaved changes").size(12.5))
-                                        });
-                                    }
-                                });
-                            });
                     });
-                });
-                let r = ui.min_rect();
-                let nav = egui::Rect::from_min_max(r.min, egui::pos2(r.left() + NAV_W, r.bottom()));
-                let round = egui::CornerRadius {
-                    nw: 13,
-                    sw: 13,
-                    ne: 0,
-                    se: 0,
-                };
-                ui.painter()
-                    .set(nav_bg, egui::Shape::rect_filled(nav, round, ui::c().bg));
-                ui.painter().vline(nav.right(), nav.y_range(), line);
             });
         self.settings_page = page;
         if save {
@@ -4096,6 +4130,9 @@ impl App {
                 self.check_openscad();
                 self.start_render();
             }
+            // The view stays open with the saved values.
+            self.cfg_edit = Some(self.cfg.clone());
+            self.privacy = PrivacyEdit::current();
         } else if !close {
             self.cfg_edit = Some(edit);
         }
@@ -4430,7 +4467,6 @@ impl eframe::App for App {
                     .stroke(egui::Stroke::new(1.0_f32, ui::dark().line)),
             )
             .show(root, |ui| ui::dark_scope(ui, |ui| self.menu_bar(ui)));
-        self.settings_window(ctx);
         self.work_notice(ctx);
         self.new_model_window(ctx);
         self.new_set_dialog(ctx);
@@ -4466,8 +4502,32 @@ impl eframe::App for App {
             ctx.layer_painter(egui::LayerId::background())
                 .vline(x, rect.y_range(), line);
         };
-        // Without a project, the start page fills the window.
+        // The Settings view fills the window, with or without a project.
+        if self.cfg_edit.is_some() {
+            self.settings_view(root);
+            self.menu_popup(ctx);
+            self.update_notice(ctx);
+            return;
+        }
+        // Without a project, the start page fills the window at the right
+        // of the tab strip. The strip then has only the Settings tab.
         if self.project.is_none() {
+            self.strip_names = self.cfg.tab_names
+                && ui::strip_names_fit(ctx.content_rect().size(), 0.0, VIEW_MIN, 62.0, 5);
+            let strip = egui::Panel::left("left_strip")
+                .resizable(false)
+                .exact_size(ui::strip_width(self.strip_names))
+                .frame(
+                    egui::Frame::NONE
+                        .fill(ui::c().bg)
+                        .inner_margin(egui::Margin::symmetric(ui::STRIP_PAD, 10)),
+                )
+                .show_separator_line(false)
+                .show(root, |ui| self.left_strip(ui))
+                .response
+                .rect;
+            ctx.layer_painter(egui::LayerId::background())
+                .vline(strip.right() - 0.5, strip.y_range(), line);
             egui::CentralPanel::default()
                 .frame(egui::Frame::NONE)
                 .show(root, |ui| self.start_page(ui));

@@ -1,8 +1,8 @@
 # Settings
 
-Open the settings with **File > Settings** or Ctrl+, (Ctrl and the comma key).
+Open the settings with the **Settings** tab (a gear) at the bottom of the tab strip at the left edge, with **File > Settings**, or with Ctrl+, (Ctrl and the comma key).
 
-The window has one page for each topic. The list of pages is at the left. Change what you want, then click **Save**. **Cancel** or Esc closes the window without a change.
+The settings fill the window. The panel at the left lists the sections, and the rest of the window shows the page of the section that you select. Change what you want, then click **Save** in the bar at the bottom. The settings stay open after a save. To leave them, click **Close**, press Esc, click the gear again, or click another tab of the strip. With changes that are not saved, **Cancel** and Esc leave the settings without a change.
 
 ![The menu and the settings](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/assets/tour/10-menu.jpg)
 
