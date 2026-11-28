@@ -86,15 +86,18 @@ const VIEWS: [(&str, f32, f32); 4] = [
 
 const REPO: &str = "https://github.com/cgeosoft/cgeocad";
 
-const SHORTCUTS: [(&str, &str); 18] = [
+const SHORTCUTS: [(&str, &str); 21] = [
+    ("Ctrl+Shift+N", "New project"),
     ("Ctrl+N", "New model"),
     ("Ctrl+O", "Open a file"),
+    ("Ctrl+S", "Save project"),
+    ("Ctrl+Shift+S", "Save project as"),
     ("Ctrl+,", "Settings"),
     ("Ctrl+Q", "Quit"),
     ("Alt+F, M, V, H", "Open a menu"),
     ("F11", "Full screen"),
     ("F5", "Build now"),
-    ("F, double click", "Fit the model"),
+    ("F, double click", "Fit the selected object"),
     ("W", "Wireframe"),
     ("E", "Explode the parts"),
     ("O", "Model or Optimize tab"),
@@ -102,7 +105,7 @@ const SHORTCUTS: [(&str, &str); 18] = [
     ("Up, Down, PgUp, PgDn", "Change the slice layer"),
     ("Left drag", "Orbit"),
     ("Right drag, Shift + left drag", "Pan"),
-    ("Click", "Select a part"),
+    ("Click", "Select a part, or another object"),
     ("Right click", "Part menu: focus, color"),
     ("Esc", "Clear the selection and the focus"),
 ];

@@ -252,10 +252,13 @@ impl App {
         if !self.scene.fit_all || self.scene.key.is_none() || self.scene.job.is_some() {
             return;
         }
-        if self.fit_pending || self.job.is_some() {
+        // The build of the selected object must end first. When it failed,
+        // its own fit does not come, and this fit is the only one.
+        if self.job.is_some() {
             return;
         }
         self.scene.fit_all = false;
+        self.fit_pending = false;
         if let Some(b) = self.scene.bounds {
             let all = union(self.view_bounds(), b);
             self.cam.fit(&all);

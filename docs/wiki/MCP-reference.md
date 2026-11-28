@@ -38,19 +38,21 @@ Version 0.8 had the name CoCAD and the command `cocad mcp`. That command does no
 
 The client starts `cgeocad mcp`. This process has no window. It sends each tool call to the open window, and you see the changes there. `open_model` and `new_model` start the app when it is not running.
 
+The window shows a [project](Projects): the objects of the active scene. The parameter, set, part, unit, export and photo tools work on the selected object. A `.scad` file that is open alone is a project with one object.
+
 ## Tools
 
 | Tool | Action |
 |---|---|
-| `get_state` | Loaded file, build status, last error, mesh data, changed parameters, parameter sets, the [model definition](Model-definition) (file, title, description, problems), tab, parts and reference parts, part colors, explode, section cut, the copies on the plate of the Optimize tab (`plate_copies`), end of the OpenSCAD log |
+| `get_state` | Loaded file, build status, last error, mesh data, changed parameters, parameter sets, the data of the model (project file, title, description, problems), the project (`project`: file, title, unsaved, changed, the selected object, the objects, the scene, the other objects that the view shows and the objects that did not build), tab, parts and reference parts, part colors, explode, section cut, the copies on the plate of the Optimize tab (`plate_copies`), end of the OpenSCAD log |
 | `get_params` | All Customizer parameters with type, value, default, limits and options |
 | `get_source` | Source of the `.scad` file |
 | `view_model` | Render an image and return it to the client |
-| `open_model` | Open a `.scad` file |
+| `open_model` | Open a `.scad` file or a `.cgeocad` project. `object` selects an object of the project |
 | `new_model` | Write a new `.scad` file and open it. Without `source`, the file gets a box with four parameters |
 | `set_params`, `reset_params` | Change parameters or reset them, then build |
 | `build` | Build the model: run OpenSCAD again. The name before 0.7, `render`, also works. |
-| `load_parameter_set`, `save_parameter_set` | Load or save a parameter set. The sets are in `<model>.yml`. |
+| `load_parameter_set`, `save_parameter_set` | Load or save a parameter set of the selected object. The sets are in the [data of the model](Project-file#models) in the project. |
 | `get_optimize` | The print preparation of the Optimize tab: the state and the result |
 | `set_optimize` | Change the print preparation of the Optimize tab |
 | `export_model` | Write the plate as STL or 3MF, or the model as STEP. With `slicer`, write a multicolor 3MF |
@@ -62,13 +64,19 @@ The client starts `cgeocad mcp`. This process has no window. It sends each tool 
 | `get_parts_list` | Get the [parts list](Parts-list) of the model: `{ "rows": [ { "key", "label", "size", "qty", "make", "facts" } ] }` |
 | `get_checks` | Get the checks of the model: `{ "findings": [ { "level", "code", "text", "facts" } ] }` |
 | `get_units` | Get the [units](Units) of the model: `{ "units": [ { "id", "fact", "fields": [ { "key", "type", "default", "value" } ] } ] }` |
-| `set_unit` | Set one value of a unit: `{ "unit", "key", "value" }`. The value goes to the `.yml` file and the model builds again. `null` removes the value |
+| `set_unit` | Set one value of a unit: `{ "unit", "key", "value" }`. The value goes to the data of the model in the project and the model builds again. `null` removes the value |
 | `list_plugins` | List the [plugins](Plugins): id, name, version, library, if the model includes it, tabs and documents |
 | `list_actions` | List the actions of the plugins that the model includes: `{ "actions": [ { "plugin", "id", "title", "read_only" } ] }` |
 | `run_action` | Run an action of an included plugin: `{ "plugin", "action", "input" }`. Gives its JSON answer. For example `cut_plan` of `slotted-angle` |
 | `get_price_items` | Get the items to [price](Prices): key, description, size, needed amount, unit, currency, state and the preferred shops. `filter`: `missing` (default), `old` or `all` |
 | `propose_prices` | Propose prices for many items in one call: `{ "offers": [ { "item", "price", "currency", "pack_amount", "unit", "shop", "date", "product", "link" } ] }`. `link` is optional |
 | `set_preferred_shops` | Set the shops of the user: `{ "shops": [ { "name", "town" } ] }` |
+| `list_objects` | List the objects of the project: id, name, type (`scad`, `mesh` or `box`), file or size, set, values, material, place and `shown`. Also the scenes, the active scene, the selected object and the objects that did not build (`not_built`) |
+| `add_object` | Add a `.scad`, `.stl` or `.3mf` file (`file`, an absolute path) or a box (`box`: width, depth, height in mm) to the active scene. Optional: `id`, `name`, `at`, `turn`, `set`, `values`, `material`, `select` (default `true`) |
+| `set_object` | Change `name`, `set`, `material` (a text, or `null` to remove it) or `values` (`null` removes a value) of the object `id`. `select: true` shows it in the window |
+| `place_object` | Move or turn the object `id`: `at` in mm, `turn` in degrees about x, then y, then z. A missing field stays |
+| `remove_object` | Remove the object `id` from the project and its scenes. No file changes |
+| `set_scene` | Show the scene `id` |
 
 ## Prompts
 
@@ -82,6 +90,15 @@ The server has the prompts capability. The prompt `fill_prices` (title "Fill pri
 - `set_params` builds the model by default. With `"build": false`, the app follows its **Auto build** switch. The name before 0.7, `render`, also works.
 - Calls wait for the build, for at most 45 seconds. Then they return the state with status `building`, or an error.
 - The status of `get_state` is one of `ready`, `building`, `needs build`, `failed`, `no model`, `idle` and `no openscad with manifold`.
+
+### Objects
+
+- The object tools change the project as the window does: the changes go to the working copy, and **File > Save project** in the window writes the project file. Each change is one undo step of the session.
+- `add_object`, `set_object` and `set_scene` wait for the build of the selected object and of the other objects of the scene, and return the objects as `list_objects` does. `"wait": false` returns at once.
+- `set_object` checks the set against the data of the model, each value against the parameters of the `.scad` file, and the material against the materials of the project. A mesh or a box has no set and no values. One bad item rejects the whole call.
+- A wrong set, value or material in `add_object` gives an error, and the object is not added.
+- `at` and `turn` are 3 numbers. The turn is done first, then the move. See [Project file](Project-file#places).
+- `place_object` needs no build. The camera of the window does not move: an object at another place can be outside the view. `set_view` with `fit` shows the selected object.
 
 ### Optimize
 

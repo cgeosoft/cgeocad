@@ -104,7 +104,7 @@ cgeocad plugin dev plugins/slotted-angle rack.scad --wasm FILE    # and the anal
 
 `cgeocad plugin dev FOLDER` reads a plugin folder with the layout of a package. The first call counts the files. Each later call tells the files that changed since the call before, and the findings of the SCAD check as warnings. A dev plugin has no signature check, because you chose the folder.
 
-With a model file, the command runs the analysis of the plugin on the model one time and writes the rows and findings as JSON. The code is the module of `--wasm FILE` (for example the output of `scripts/build-plugins.sh`) or `FOLDER/plugin.wasm`. Without a module, the builtin code of the plugin id runs with the SCAD library and data of the folder. The model does not need to include the plugin: the command includes it for this run only and writes nothing to its `.yml`.
+With a model file, the command runs the analysis of the plugin on the model one time and writes the rows and findings as JSON. The code is the module of `--wasm FILE` (for example the output of `scripts/build-plugins.sh`) or `FOLDER/plugin.wasm`. Without a module, the builtin code of the plugin id runs with the SCAD library and data of the folder. The model does not need to include the plugin: the command includes it for this run only and writes nothing to the project.
 
 A reload in the window after each change comes later.
 

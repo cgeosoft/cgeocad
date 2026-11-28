@@ -1,18 +1,83 @@
 # Projects
 
-*Draft. Projects work in the command line now. The window cannot open a project yet.*
-
-A project puts many objects into one room. For example: a steel rack, a drawer cabinet, a crate and a printed knob. Each object has its own place. One parts list counts the parts of all objects.
+A project puts many objects into one room. For example: a steel rack, a drawer cabinet, a crate and a printed knob. Each object has its own place. The window shows all objects at their places, and the command line makes one parts list for all objects.
 
 ## What a project holds
 
 - **Objects.** An object is an OpenSCAD model, a mesh file (STL or 3MF) or a simple box. Each object has a place: a move in mm and a turn in degrees.
 - **Values.** Two objects can use the same model with different values. For example, a narrow and a wide shelf from one file.
+- **The data of the models.** The title, the part names, the [parameter sets](Parameter-sets), the [units](Units) and the [plugins](Plugins) of each model.
 - **Scenes.** A scene is a list of the objects that you see. A scene can also change values. For example, the same rack with one bay and with two bays.
 - **Materials.** A material gives an object its color and surface.
-- **Plugins.** The project lists the plugins that its models use.
 
 The project is one file that ends in `.cgeocad`, in the folder of its models. The [Project file](Project-file) page tells the format.
+
+## Open a project
+
+Use **File > Open…** (Ctrl+O) and select a `.cgeocad` file, or select it in the recent list. In a terminal, `cgeocad room.cgeocad` opens the window with the project, and `cgeocad room.cgeocad --scene wide` opens it in the scene `wide`.
+
+The 3D view shows the objects of the active scene at their places. After the open, the view shows all objects one time. The menu bar shows the name of the project at the right. The next open shows the same scene and the same selected object again.
+
+## The Project tab
+
+![The Project tab with the Objects list](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/assets/tour/14-project.jpg)
+
+The **Project** tab (the folder icon at the left edge) has three parts:
+
+- **The project card**: the name of the project and the state of its file. Point to the **i** icon to see the file, the number of objects and the scenes. A project with two or more scenes has a **Scene** list. **Save project** shows when the project has changes that are not saved.
+- **Objects**: one row for each object of the scene, with its name and its kind (OpenSCAD, Mesh or Box). **Not built** tells that the object did not build. Point to the row to see why. **Add object…** adds a `.scad`, STL or 3MF file. **Add box** adds a box of 100 x 100 x 100 mm. **Remove** removes the selected object from the project. No file changes.
+- **The selected object**: the title, the description and the data of a model, or the size, the material and the place of a mesh or a box.
+
+A new object goes to the origin of the scene. To change its place, change `place` in the project file (see [Project file](Project-file#places)), or let an [AI assistant](AI-assistant) move it with `place_object`.
+
+## Select an object
+
+Click an object in the 3D view, or click its row in the **Objects** list. In the **Parameters** tab, the **Object** list at the top does the same. The view does not move.
+
+The selected object shows in its own colors. Its parameters, its sets, its parts, the **Parts list**, the **Checks**, the **Optimize** tab and the **Render** tab are for the selected object. A mesh or a box has no parameters. **Fit** (`F` or a double click) shows the selected object.
+
+The other objects build in the background. A change of a value builds only the object that has the value. A new place needs no build.
+
+## Scenes
+
+A scene shows some of the objects and can give them other values. Select the scene in the **Scene** list of the project card. The selected object stays when the new scene shows it.
+
+A value that the scene gives the selected object shows in its parameters. When you change that value, the change goes to the scene, not to the object.
+
+## Save a project
+
+CgeoCAD does not change the project file until you save. It keeps each change in a working copy in the [settings folder](OpenSCAD-engine-and-files).
+
+- **File > Save project** (Ctrl+S) writes the project file.
+- **File > Save project as…** (Ctrl+Shift+S) writes the project to a new file.
+- **File > Discard changes** opens the project as its file has it.
+- After a crash, the next open of the project asks: **Restore** the changes, or **Discard** them.
+
+## A model alone
+
+A `.scad` file that you open alone is in an unsaved project with one object. The menu bar shows **Unsaved project:** and the name of the model. CgeoCAD keeps this project in the settings folder. Your values and sets stay for the next open of the same file. Nothing is written next to the model.
+
+- **File > Save project** writes the project as a `.cgeocad` file. The folder and the name of the model are the default.
+- When a project in the folder of the model lists it, the unsaved project starts with the data of that project, for example its sets. A notice names the project and has **Open project**.
+- **Add object…** adds more objects to the unsaved project too.
+
+## Make your own project
+
+In the window:
+
+1. Use **File > New project…** (Ctrl+Shift+N). Type a name and select a folder.
+2. Click **Add object…** in the **Project** tab for each model, or **Add box**.
+3. Use **File > Save project**.
+
+In a terminal:
+
+```bash
+cgeocad project new garage.cgeocad --title Garage
+cgeocad project add garage.cgeocad shelf.scad --at 0,0,0
+cgeocad project add garage.cgeocad box:400x300x250 --id crate --at 1500,50,0
+```
+
+Each `project add` adds one object and shows it in the first scene. The [Command line](Command-line#projects) page has all options.
 
 ## Try the examples
 
@@ -24,9 +89,11 @@ CgeoCAD has three example projects. Each project is a folder with a `.cgeocad` f
 | Workbench (`workbench/workbench.cgeocad`) | A bench top with a bracket, a gear, a knob, a box with a reference screw and a cube with an open face |
 | Storage room (`storage-room/storage-room.cgeocad`) | A steel rack, a drawer cabinet, a crate, a knob from an STL file and a wall shelf |
 
-**File > Examples** shows the models of each project. When you open an example, CgeoCAD writes the three project folders to the `examples` folder of the [settings folder](OpenSCAD-engine-and-files). The folder `examples/` of the source has the same projects.
+**File > Examples** shows the models of each project. A click opens the project and selects the model. CgeoCAD writes the three project folders to the `examples` folder of the [settings folder](OpenSCAD-engine-and-files). The folder `examples/` of the source has the same projects.
 
-Open a terminal in the folder `storage-room`:
+The rack and the cabinet of the Storage room use plugins. They show **Not built** until you select them and click **Include** in the notice of the plugin.
+
+In a terminal, in the folder `storage-room`:
 
 ```bash
 cgeocad project check storage-room.cgeocad
@@ -40,19 +107,9 @@ cgeocad export storage-room.cgeocad -o room.glb --include-plugins
 - `checks` gives the checks of all objects. The example has two scenes that show the rack with different parts, so you get a warning: the two forms of one object do not use the same parts.
 - `export ... -o room.glb` writes the room as a 3D file that many viewers can open.
 
-## Make your own project
-
-```bash
-cgeocad project new garage.cgeocad --title Garage
-cgeocad project add garage.cgeocad shelf.scad --at 0,0,0
-cgeocad project add garage.cgeocad box:400x300x250 --id crate --at 1500,50,0
-```
-
-Each `project add` adds one object and shows it in the first scene. The [Command line](Command-line#projects) page has all options.
-
 ## Plugins
 
-Plugins run code. A project can come from another person. Thus CgeoCAD does not include the plugins of a project by itself. Add `--include-plugins` to the command when you trust the file.
+Plugins run code. A project can come from another person. Thus CgeoCAD does not include the plugins of a project by itself. In the window, click **Include** in the notice of a model. In the command line, add `--include-plugins` to the command when you trust the file.
 
 ## Share a project
 

@@ -37,7 +37,7 @@ An AI assistant gets the full list with values and examples from the MCP tool `l
 
 The tab **Beams** shows how many raw beams to buy and how to cut them:
 
-- **Length**, **First round hole** and **Saw kerf** of the raw beam. A change is saved in the `.yml` file of the model.
+- **Length**, **First round hole** and **Saw kerf** of the raw beam. A change is saved in the data of the model in the project file.
 - **To buy**: the number of raw beams. **Steel**, **In pieces** and **Waste** tell how much of the steel you use.
 - **Pieces**: each angle length with its number. Click a row: CgeoCAD selects these angles in the 3D view. Click an angle in the 3D view: its row shows in the selection color.
 
@@ -51,7 +51,7 @@ Click **Save PDF** to save the beam cut list. The PDF prints at 1:1 where it fit
 
 ## Change a bay
 
-A rack has a unit for each bay. Click an angle of the rack in the 3D view. The **Unit** card shows its values, for example **Levels**. A change goes to `units:` in the `.yml` file, and the model builds again. The `.scad` file does not change. See [Units](Units).
+A rack has a unit for each bay. Click an angle of the rack in the 3D view. The **Unit** card shows its values, for example **Levels**. A change goes to `units:` in the data of the model in the project file, and the model builds again. The `.scad` file does not change. See [Units](Units).
 
 ## Checks
 

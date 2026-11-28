@@ -493,14 +493,14 @@ cgeocad_slotted_angle_frame(width, depth, height,
     <section class="section pl-band" id="files">
       <div class="container">
         <div class="reveal">
-          <p class="label">Definition files <span class="pill pill-wip">Work in progress</span></p>
+          <p class="label">Definition files <span class="pill pill-accent" data-since="0.10.0">Next release</span></p>
           <h2 class="big-title">The .scad file holds the code.<br><em>The project file holds the rest.</em></h2>
-          <p class="lede">The model definition <code class="inline">&lt;model&gt;.yml</code> goes away. Its data moves into a <code class="inline">models:</code> block of the project file <code class="inline">&lt;name&gt;.cgeocad</code>: the title, the parts, the sets, the plugins, the units and the settings of each <code class="inline">.scad</code> file. This change comes before the work of 0.10, so that all plugins write to the project file.</p>
+          <p class="lede">The model definition <code class="inline">&lt;model&gt;.yml</code> goes away in the next release. Its data is in a <code class="inline">models:</code> block of the project file <code class="inline">&lt;name&gt;.cgeocad</code>: the title, the parts, the sets, the plugins, the units and the settings of each <code class="inline">.scad</code> file. This change comes before the plugin work, so that all plugins write to the project file.</p>
         </div>
 
         <div class="pl-split pl-files">
           <div class="card code-card reveal">
-            <p class="code-title mono">storage-room.cgeocad (draft, the app does not read <span class="c">models:</span> yet)</p>
+            <p class="code-title mono">storage-room.cgeocad</p>
             <pre><span class="c"># yaml-language-server: $schema=https://cad.cgeosoft.com/schema/project-1.json</span>
 cgeocad_project: 1
 title: Storage room
@@ -540,12 +540,12 @@ objects:
           </div>
           <div class="card legal-table pl-compare reveal">
             <table>
-              <thead><tr><th></th><th>Version 0.9</th><th>Next, before 0.10</th></tr></thead>
+              <thead><tr><th></th><th>Version 0.9</th><th>Next release</th></tr></thead>
               <tbody>
                 <tr><td>Model data</td><td><span class="mono">&lt;model&gt;.yml</span> next to each <span class="mono">.scad</span> file</td><td>One entry in <span class="mono">models:</span> of the project file</td></tr>
                 <tr><td>A <span class="mono">.scad</span> opened alone</td><td>Sets, units and plugins go to <span class="mono">&lt;model&gt;.yml</span></td><td>A temporary project in the settings folder. Nothing is written next to the <span class="mono">.scad</span> file</td></tr>
                 <tr><td>Save</td><td>Each change writes the <span class="mono">.yml</span> file</td><td><b>File &gt; Save project</b> writes the <span class="mono">.cgeocad</span> file. The autosave writes a working copy</td></tr>
-                <tr><td>Window</td><td>One model</td><td>Project title, project card, Objects list, and the parameters of the selected object</td></tr>
+                <tr><td>Window</td><td>One model</td><td>Project title, project card, Objects list, the parameters of the selected object, and all objects of the scene in the 3D view</td></tr>
                 <tr><td>Old files</td><td>-</td><td>CgeoCAD does not read <span class="mono">&lt;model&gt;.yml</span> or the <span class="mono">.json</span> sets of OpenSCAD. It deletes no file. The release notes tell how to copy the keys under <span class="mono">models:</span></td></tr>
               </tbody>
             </table>
@@ -556,7 +556,7 @@ objects:
           <table>
             <thead><tr><th>File</th><th>Format</th><th>State</th><th>Schema</th></tr></thead>
             <tbody>
-              <tr><td class="mono">&lt;name&gt;.cgeocad</td><td>Project file, version 1</td><td><span class="pill pill-wip">In work</span> The new block <span class="mono">models</span>. A file of 0.9 reads without a change, so the version stays 1</td><td><a class="mono" href="/schema/project-1.json">project-1.json</a></td></tr>
+              <tr><td class="mono">&lt;name&gt;.cgeocad</td><td>Project file, version 1</td><td><span class="pill pill-accent" data-since="0.10.0">Next release</span> The new block <span class="mono">models</span>. A file of 0.9 reads without a change, so the version stays 1</td><td><a class="mono" href="/schema/project-1.json">project-1.json</a></td></tr>
               <tr><td class="mono">&lt;name&gt;.cgeocad.lock</td><td>Lock file, version 1</td><td><span class="pill pill-wip">Draft</span> CgeoCAD writes it: the exact version and the SHA-256 of each plugin</td><td>-</td></tr>
               <tr><td class="mono">index-1.json</td><td>Plugin index, version 1</td><td><span class="pill pill-wip">Draft</span> A local file or folder today. On the web in 0.10</td><td><a class="mono" href="/schema/plugin-index-1.json">plugin-index-1.json</a></td></tr>
               <tr><td class="mono">&lt;model&gt;.yml</td><td>Model definition, version 1</td><td><span class="pill pill-old">Going away</span> Only version 0.9 reads it</td><td><a class="mono" href="/schema/model-1.json">model-1.json</a> stays online</td></tr>
@@ -601,12 +601,7 @@ objects:
         <div class="card pl-open reveal">
           <h3>Open work</h3>
           <ul>
-            <li><span class="pill pill-wip">Before 0.10</span><span>The block <span class="mono">models</span> in the reader, the writer and <span class="mono">project-1.json</span>.</span></li>
-            <li><span class="pill pill-wip">Before 0.10</span><span>A <span class="mono">.scad</span> opened alone becomes a temporary project. After a crash, the next open gets the values back. A project in the same folder that lists the file gives its entry, and a notice offers to open that project.</span></li>
-            <li><span class="pill pill-wip">Before 0.10</span><span>The window opens projects: New project and Open project on the start page, the project card, the Objects list, Save project.</span></li>
-            <li><span class="pill pill-wip">Before 0.10</span><span>All objects of the scene in the 3D view, each at its place. A click selects an object.</span></li>
-            <li><span class="pill pill-wip">Before 0.10</span><span>Tools for AI assistants: <span class="mono">list_objects</span>, <span class="mono">add_object</span>, <span class="mono">set_object</span>, <span class="mono">place_object</span>, <span class="mono">remove_object</span>, <span class="mono">set_scene</span>.</span></li>
-            <li><span class="pill pill-wip">Before 0.10</span><span>The example projects get <span class="mono">models</span> blocks, and their <span class="mono">.yml</span> files go away.</span></li>
+            <li><span class="pill pill-ok">Ready</span><span>For the next release: the block <span class="mono">models</span>, temporary projects for a <span class="mono">.scad</span> opened alone, the project window with the Objects list and the scenes, all objects of the scene in the 3D view, the MCP tools for objects, and the example projects without <span class="mono">.yml</span> files.</span></li>
             <li><span class="pill pill-wip">0.10</span><span>A plugin preview opens the templates of a plugin in a temporary model. Nothing is saved.</span></li>
             <li><span class="pill pill-wip">0.11</span><span>Place and turn the objects with the mouse, with number fields and snap.</span></li>
             <li><span class="pill pill-wip">0.11</span><span>The plugin <span class="mono">slotted-angle</span> gets the name <span class="mono">frames</span>. The manifest maps the old names, so old files keep their parts.</span></li>

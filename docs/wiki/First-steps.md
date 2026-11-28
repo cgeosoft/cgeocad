@@ -1,6 +1,6 @@
 # First steps
 
-This page shows how to start a model, how to open a model and how to look at it.
+This page shows how to start a project or a model, how to open it and how to look at it.
 
 ## The welcome tour
 
@@ -12,35 +12,43 @@ To see the tour again, use **Help > Welcome tour**.
 
 ![The start page](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/assets/tour/1-welcome.jpg)
 
-When no model is open, the window shows the start page. The start page has:
+When no project is open, the window shows the start page. The start page has:
 
+- **New project…**: make an empty project file. See [Projects](Projects).
 - **New model…**: make a new model.
-- **Open model…**: open a `.scad` file.
+- **Open…**: open a project (`.cgeocad`) or a model (`.scad`).
 - **Work with an agent**: the state of the MCP server, and the steps to connect an AI assistant. See [AI assistant](AI-assistant).
 - A card with two tabs:
-  - **Recent**: the last 8 models that you opened. Each row shows a picture of the model, its title and its description. A model with no title shows its file name. A model with no description shows its folder.
+  - **Recent**: the last 8 projects and models that you opened. Each row shows a picture, the title and a second line. A project names its objects. A model shows its description. Without a title, the row shows the file name.
   - **Examples**: the sample models, each with a picture, in three example projects: Desk, Workbench and Storage room.
 
-The title and the description come from the `title` and `description` fields of the [model definition](Model-definition), the `.yml` file next to the model. The picture is the Iso view of the model. CgeoCAD makes it again when the model opens (after the first build) and when it closes, so the picture shows your last values.
+The title and the description of a model come from its data in the project file (see [Project file](Project-file#models)). The picture is the Iso view of the object that shows. CgeoCAD makes it again when the object builds the first time and when the project closes, so the picture shows your last values.
 
-When you have no recent models, for example at the first start, the card shows **Examples**. Otherwise it shows **Recent**.
+When you have nothing in the recent list, for example at the first start, the card shows **Examples**. Otherwise it shows **Recent**.
+
+## Make a new project
+
+1. Press Ctrl+Shift+N, or click **New project…** on the start page, or use **File > New project…**.
+2. Type a file name and select a folder.
+3. CgeoCAD writes an empty project and opens it.
+4. Click **Add object…** in the **Project** tab to add a `.scad`, STL or 3MF file, or **Add box** for a box.
 
 ## Make a new model
 
 1. Press Ctrl+N, or click **New model…** on the start page, or use **File > New model…**.
 2. Type a file name and select a folder.
-3. CgeoCAD writes the file and opens it.
+3. CgeoCAD writes the file and opens it in an unsaved project.
 
 The new model is a box with four parameters: width, depth, height and corner radius. Change the file in a text editor, or let an AI assistant write it. CgeoCAD builds the model again when the file changes on disk.
 
-## Open a model
+## Open a project or a model
 
-A model is a file with the extension `.scad`. You can open it in four ways:
+A project is a file with the extension `.cgeocad`. A model is a file with the extension `.scad`. A model that you open alone is in an unsaved project with one object (see [Projects](Projects#a-model-alone)). You can open a file in four ways:
 
 - Press Ctrl+O, or use **File > Open…**, and select the file.
-- Drop the file on the CgeoCAD window.
-- Select a model in the list of recent models. The **File** menu shows the last 10 models. The **Recent** tab of the start page shows the last 8 models.
-- Use **File > Examples**, or the **Examples** tab of the start page, to open a sample model.
+- Drop the file on the CgeoCAD window. A dropped STL or 3MF file goes into the open project.
+- Select a file in the recent list. The **File** menu shows the last 10. The **Recent** tab of the start page shows the last 8.
+- Use **File > Examples**, or the **Examples** tab of the start page. CgeoCAD opens the example project and selects the model.
 
 If you have no model, start with an example. **File > Examples > Gear** is a good first model. **File > Examples > Desk dock** shows the print preparation. See [Prepare a model for printing](Prepare-a-model-for-printing).
 
@@ -52,10 +60,10 @@ If you have no model, start with an example. **File > Examples > Gear** is a goo
 
 | Area | Position | Content |
 |---|---|---|
-| Menu bar | Top | All commands: **File**, **Model**, **View** and **Help** |
+| Menu bar | Top | All commands: **File**, **Model**, **View** and **Help**. At the right, the name of the project. A dot before it tells that the project has changes that are not saved |
 | Tab strip | Left edge | An icon for each tab of the left panel: **Project**, **Parameters**, **Parts list** and **Checks** |
 | Left panel | Left | The cards of the tab that you selected in the strip at the left edge |
-| 3D view | Middle | The model |
+| 3D view | Middle | The objects of the scene. The selected object shows in its colors, the other objects in the color of their material, else gray |
 | Sidebar | Right | The cards of the tab that you selected in the strip at the right edge |
 | Tab strip | Right edge | An icon for each tab: **Model**, **Optimize**, **Render**, the tabs of the [plugins](Plugins), and the **OpenSCAD console** at the bottom |
 | Status bar | Bottom | The CgeoCAD version and the state of the build. Point to the state to see the OpenSCAD version. |
@@ -64,10 +72,10 @@ Each side panel has a handle at the middle of its edge at the 3D view. Drag the 
 
 The tabs show only an icon. Point to an icon to see the name of the tab and its key.
 
-The tabs of the left panel show the data of the model:
+The tabs of the left panel show the project and the selected object:
 
-- **Project** (a folder): the name, the description and all information about the model: for example the author, the license, the model file and the number of parameters and sets.
-- **Parameters** (three sliders): the parameter sets and the values that you can change. See [Change the parameters](Parameters). This tab is open when you start CgeoCAD for the first time.
+- **Project** (a folder): the name of the project, the **Objects** list and the data of the selected object: for example its title, description, author, license, file and the number of parameters and sets. See [Projects](Projects).
+- **Parameters** (three sliders): the parameter sets and the values of the selected object that you can change. In a project with two or more objects, the **Object** list at the top selects the object. See [Change the parameters](Parameters). This tab is open when you start CgeoCAD for the first time.
 - **Parts list** (a list): the parts to buy, cut, print and own. See [Parts list](Parts-list).
 - **Checks** (a check mark in a circle): the warnings and notes of the model. A red dot on the icon tells that the model has warnings. See [Parts list](Parts-list#checks).
 
@@ -91,12 +99,13 @@ Each tab has cards. Click the header of a card to close it or to open it. Some c
 | Drag with the right or the middle button | Moves to the side |
 | Hold Shift and drag with the left button | Moves to the side |
 | Turn the mouse wheel | Moves nearer or farther |
-| Double click, or press `F` | Shows the full model |
+| Double click, or press `F` | Shows the full selected object |
+| Click another object | Selects it. The view does not move |
 
 The buttons at the bottom right of the 3D view:
 
 - **Top**, **Front** and **Right** set a fixed direction. **View > Iso** in the menu goes back to the start direction.
-- **Fit** shows the full model.
+- **Fit** shows the full selected object.
 - **Section** opens a menu that cuts the model. See [Section](Parts#section).
 
 The buttons at the bottom left of the 3D view turn a display on or off:
@@ -125,7 +134,7 @@ The bar at the bottom of the right panel shows the data of the tab: in the **Mod
 
 ## When the model file changes
 
-If you or another program change the `.scad` file on disk, CgeoCAD loads the model again. The values that you changed in CgeoCAD stay.
+If you or another program change the `.scad` file of the selected object on disk, CgeoCAD loads the model again. The values that you changed in CgeoCAD stay.
 
 ## Next step
 

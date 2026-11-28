@@ -12,7 +12,7 @@ The plugin has no modules. It reads the sheet parts of the model: the parts of `
 - One line for each material: the number of sheets, their size and the waste.
 - **Parts**: each part with a letter, its size, its material and its number. Click a row to select the part in the 3D view.
 
-A change of a setting is saved in the `.yml` file of the model.
+A change of a setting is saved in the data of the model in the project file.
 
 ## The sheet plan
 

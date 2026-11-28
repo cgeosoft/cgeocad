@@ -14,7 +14,7 @@ The top of the **Parameters** panel has one box for the sets:
 - The **gear button** at the end, with **New set…** and **Delete**.
 - Below them, the description of the selected set, when the set has one.
 
-The sets of a model are in its definition file: `box.yml` next to `box.scad`. The file also holds the title, the description and the part names of the model. See [Model definition](Model-definition).
+The sets of a model are in its project file, with the title, the description and the part names of the model. A model that you open alone is in an unsaved project. See [Projects](Projects) and [Project file](Project-file#models).
 
 ## Usual tasks
 
@@ -32,11 +32,10 @@ If no set is selected, the disk button asks for a name and makes a new set.
 
 ## What CgeoCAD remembers
 
-- When you open a model, CgeoCAD loads the set that you used last for that model. If there is no record, it loads the first set of the file.
-- If **Model defaults** was your last selection, the values stay at the defaults of the model.
-- CgeoCAD also remembers your last parameter values for each model. With **Model defaults**, it loads these values. With a set, it loads them only if you did not save your changes to the set. The set then shows as edited.
-- CgeoCAD also remembers the settings of the right panel for each model: the tab (Model, Optimize or Render), auto build, the Optimize values, the print settings, the photo settings, part colors and explode.
-- A model without a definition file gets one at the first save of a set.
+- Each object of a project keeps its set and the values that you changed. They are in the project, so the next open shows them again. A model that you open alone keeps them in its unsaved project.
+- The first time that you open a model alone, CgeoCAD loads the first set of the model. When version 0.9 used another set last, it loads that set and your last values of 0.9.
+- If **Model defaults** is selected, the values are the defaults of the model and your changes.
+- CgeoCAD also remembers the settings of the right panel for each project: the tab (Model, Optimize or Render), auto build, the Optimize values, the print settings, the photo settings, part colors and explode.
 
 ## Auto save
 
@@ -51,11 +50,11 @@ Auto save is off by default. With **Model defaults** selected, it saves nothing.
 
 ## Descriptions
 
-When you select a set that has a description, an **info box** below the list shows it. CgeoCAD only shows this text. To add it, edit the definition file in a text editor (see below).
+When you select a set that has a description, an **info box** below the list shows it. CgeoCAD only shows this text. To add it, edit the project file in a text editor (see below).
 
 ## When the file changes on disk
 
-If another program changes the definition file, the list of sets updates. The active set gets the new values, unless you have changes in it that are not saved.
+If another program changes the data of the model in the project, the list of sets updates. The active set gets the new values, unless you have changes in it that are not saved.
 
 ## The examples
 
@@ -63,21 +62,25 @@ Each example in **File > Examples** has some sets. Select them to see how the va
 
 ---
 
-**For technical readers.** The sets are the `sets` block of the [model definition](Model-definition):
+**For technical readers.** The sets are the `sets` key of the entry of the model in `models` of the [project file](Project-file#models):
 
 ```yaml
-sets:
-  Big:
-    description: For the workshop. Prints in 6 hours.
-    values:
-      width: 80
-      shape: round
-      offset: [0, 5]
-      lid: true
+models:
+  box.scad:
+    sets:
+      Big:
+        description: For the workshop. Prints in 6 hours.
+        values:
+          width: 80
+          shape: round
+          offset: [0, 5]
+          lid: true
 ```
 
 - A parameter that is not in the set keeps the default of the model.
 - When CgeoCAD saves a set, it writes all parameters of the model to the set. The description of the set stays.
-- CgeoCAD writes only the `sets` block again. The other blocks of the file and their comments stay as they are. Comments in the `sets` block are lost.
-- The [command line](Command-line) uses the same sets with `-P`. `cgeocad sets model.scad --json` writes the sets in the format of the OpenSCAD Customizer, for `openscad -p`.
-- A model without a `.yml` file can have a `.json` file in the format of the OpenSCAD Customizer (from version 0.7 or OpenSCAD). CgeoCAD reads its sets and its text. The first save writes the `.yml` file with all of it. The `.json` file stays as it is.
+- CgeoCAD writes only the `sets` key of the entry again. The other keys, the other entries and their comments stay as they are. Comments in the `sets` key are lost.
+- The sets go to the working copy of the project. **File > Save project** writes them to the project file.
+- The selected set of an object is `set` of the object, and its changed values are `values` of the object.
+- The [command line](Command-line) uses the same sets with `-P`. `cgeocad sets model.scad` lists them.
+- CgeoCAD does not read the `.yml` files of version 0.9 or the `.json` files of the OpenSCAD Customizer. See [Model data of version 0.9](Project-file#model-data-of-version-09).

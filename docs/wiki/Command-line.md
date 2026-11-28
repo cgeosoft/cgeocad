@@ -7,19 +7,21 @@ The `cgeocad` program also works in a terminal, without the window. Use it to ex
 ## Open the window
 
 ```bash
-cgeocad model.scad              # open in the Model tab
+cgeocad model.scad              # open in the Model tab, in its unsaved project
 cgeocad --optimize model.scad   # open in the Optimize tab
 cgeocad --render model.scad     # open in the Render tab
+cgeocad room.cgeocad            # open a project
+cgeocad room.cgeocad --scene wide   # open a project in the scene "wide"
 ```
 
-The names before 0.7, `--slice` and `--photo`, also work.
+The names before 0.7, `--slice` and `--photo`, also work. `--scene` needs a project file. See [Projects](Projects).
 
 ## Commands without the window
 
 | Command | Action |
 |---|---|
-| `cgeocad params FILE.scad` | List the Customizer parameters. A part list shows the part names of the [model definition](Model-definition). |
-| `cgeocad sets FILE.scad` | List the [parameter sets](Parameter-sets) of `FILE.yml`. With `--json`, write them in the format of the OpenSCAD Customizer, for `openscad -p`. |
+| `cgeocad params FILE.scad` | List the Customizer parameters. A part list shows the part names of the [data of the model](Project-file#models). |
+| `cgeocad sets FILE.scad [-p PROJECT]` | List the [parameter sets](Parameter-sets) of the model, with their descriptions. |
 | `cgeocad export FILE.scad -o OUT` | Build and write `OUT`. The extension sets the format: `.stl`, `.3mf` or `.step`. STL and 3MF get the print plate, STEP gets the model as built. |
 | `cgeocad slice FILE.scad` | Slice the plate and show the estimates |
 | `cgeocad photo FILE.scad -o OUT.png` | Make a path traced photo from the iso view. It uses all CPU cores, not the GPU. |
@@ -44,8 +46,8 @@ The names before 0.7, `--slice` and `--photo`, also work.
 ```bash
 cgeocad params model.scad
 cgeocad export model.scad -o model.3mf -D width=80 -D 'shape="square"'
-cgeocad export model.scad -o big.stl -P big           # saved set 'big' from model.yml
-cgeocad sets model.scad --json > sets.json            # the sets for openscad -p sets.json -P big
+cgeocad export model.scad -o big.stl -P big           # the saved set 'big' of the model
+cgeocad export model.scad -o big.stl -P big -p room.cgeocad   # the set 'big' of the project room
 cgeocad export model.scad -o box.3mf --chamfer --teardrops --bridges=stepped --brim
 cgeocad export model.scad -o box.stl --bed 250x210x220
 cgeocad export model.scad -o lid.stl --part Lid --orient auto
@@ -65,7 +67,7 @@ cgeocad photo model.scad -o model.png --size 1600x1200 --samples 256 --color eb6
 | Option | Action |
 |---|---|
 | `-P SET` | Apply a saved [parameter set](Parameter-sets) |
-| `-p FILE` | Read the sets from `FILE`: a [model definition](Model-definition) (`.yml`) or a `.json` file of the OpenSCAD Customizer. Without `-p`, the command uses `<model>.yml`, else `<model>.json`. |
+| `-p PROJECT` | Read the data of the model (the sets, the units and the plugins) from the project file `PROJECT`. The project must list the model. Without `-p`, the command uses the unsaved project of the model (see [Projects](Projects#a-model-alone)), else the project in the folder of the model that lists it. |
 | `-D name=value` | Set one parameter. You can use it more than once. These values apply after the set. |
 
 ## Print options of `export` and `slice`
@@ -133,7 +135,7 @@ A 3MF plate has one object for each print part and one build item for each copy.
 
 ## Projects
 
-A project is a `.cgeocad` file with many objects. See [Projects](Projects) and [Project file](Project-file). The window cannot open a project yet: `cgeocad FILE.cgeocad` shows a message.
+A project is a `.cgeocad` file with many objects. See [Projects](Projects) and [Project file](Project-file). `cgeocad FILE.cgeocad` opens it in the window.
 
 ```bash
 cgeocad project new room.cgeocad --title "Storage room"
@@ -149,7 +151,7 @@ cgeocad export room.cgeocad -o room.zip
 | Command | Action |
 |---|---|
 | `project new FILE.cgeocad [--title T]` | Writes a new empty project with one scene `main`. The file must not exist. |
-| `project add FILE.cgeocad SOURCE` | Adds an object and shows it in the first scene. `SOURCE` is a `.scad`, `.stl` or `.3mf` file, or `box:WxDxH` in mm. The path in the project file is relative to the project file. |
+| `project add FILE.cgeocad SOURCE` | Adds an object and shows it in the first scene. `SOURCE` is a `.scad`, `.stl` or `.3mf` file, or `box:WxDxH` in mm. The path in the project file is relative to the project file. A `.scad` file that the project has no data for gets the data of its unsaved project, else of a project in its folder that lists it. |
 | `project check FILE.cgeocad` | Reads the project, finds the files of the objects and checks the plugins and the lock file. It builds nothing. The exit code is 1 when a file does not read, a file of an object is missing, a plugin is not available or the lock file does not fit. |
 | `parts-list FILE.cgeocad` | The parts list of the visible objects of the scene: equal rows of all objects are joined. Markdown, or CSV with `--csv`. |
 | `checks FILE.cgeocad` | The checks of all visible objects, the findings of the plugins, and a warning when two scenes show one object with different parts. The exit code is 1 when a check is a warning. |
@@ -164,7 +166,7 @@ Options of `project add`:
 | `--name N` | The name that CgeoCAD shows. |
 | `--at x,y,z` | The place in mm. |
 | `--turn x,y,z` | The turn in degrees about x, then y, then z. |
-| `--set NAME` | A parameter set of the model definition. |
+| `--set NAME` | A parameter set of the model. |
 | `--material M` | A material of the project. |
 | `-D name=value` | A parameter value of a `.scad` object. CgeoCAD checks it against the parameter. |
 

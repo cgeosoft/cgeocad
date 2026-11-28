@@ -19,7 +19,8 @@ The model file needs only the assembled model. The **Optimize** tab does the pri
 | Feature | Wiki page |
 |---|---|
 | Sliders, lists and switches for the Customizer parameters | [Change the parameters](https://github.com/cgeosoft/cgeocad/wiki/Parameters) |
-| Named sets of values in a `.yml` file next to the model, with the title and the part names | [Parameter sets](https://github.com/cgeosoft/cgeocad/wiki/Parameter-sets) |
+| Projects: many models, mesh files and boxes at their places, with scenes, in one `.cgeocad` file | [Projects](https://github.com/cgeosoft/cgeocad/wiki/Projects) |
+| Named sets of values, with the title and the part names of the model, in the project file | [Parameter sets](https://github.com/cgeosoft/cgeocad/wiki/Parameter-sets) |
 | Part colors, select, focus, explode, section cut, and `%` reference parts that are not printed | [Parts](https://github.com/cgeosoft/cgeocad/wiki/Parts) |
 | A print plate for your printer: same parts with copies, custom orientation, print fixes, a print check and a split with flat, pin or dovetail joints | [Optimize](https://github.com/cgeosoft/cgeocad/wiki/Optimize) |
 | Print layers of the plate with a time, length and weight estimate | [Optimize](https://github.com/cgeosoft/cgeocad/wiki/Optimize#layers) |
@@ -43,9 +44,10 @@ The steps for each system are on the [Install](https://github.com/cgeosoft/cgeoc
 
 ```bash
 cgeocad model.scad
+cgeocad room.cgeocad
 ```
 
-You can also press Ctrl+O, drop a file on the window, or open a sample model with **File > Examples**. At the first start, a welcome tour shows the main features. See [First steps](https://github.com/cgeosoft/cgeocad/wiki/First-steps).
+You can also press Ctrl+O, drop a file on the window, or open an example project with **File > Examples**. At the first start, a welcome tour shows the main features. See [First steps](https://github.com/cgeosoft/cgeocad/wiki/First-steps).
 
 ## Privacy
 

@@ -28,24 +28,27 @@ Short meanings of the words that these pages use.
 | **Mesh** | The surface of a 3D model, made of many small triangles. |
 | **Mouse ear** | A thin disk of one layer on a corner of a part. It holds the corner on the bed. You cut it off after the print. |
 | **Model** | In CgeoCAD: a `.scad` file and the shape that it describes. |
-| **Model definition** | The `.yml` file next to a model. It holds the title, the part names and the parameter sets. See [Model definition](Model-definition). |
+| **Model data** | The title, the part names, the parameter sets, the units and the plugins of a model. They are in the project file. See [Project file](Project-file#models). |
+| **Object** | One item of a project: an OpenSCAD model, a mesh file (STL or 3MF) or a box, at its place. See [Projects](Projects). |
 | **Open edge** | A place where the surface of a mesh has a hole. A mesh with open edges is not a closed solid. |
 | **OpenSCAD** | A free program in which you describe a 3D shape with text. CgeoCAD uses it to calculate the shape. |
 | **Optimize** | The tab of CgeoCAD that prepares the parts for the printer: the plate, orientation, print fixes, check and layers. |
 | **Overhang** | A face that points down and is steeper than the overhang limit. It needs support. |
 | **Parameter** | A value of the model that you can change, such as a width. |
-| **Parameter set** | A named group of parameter values that you can save and load. The sets are in the model definition. |
+| **Parameter set** | A named group of parameter values that you can save and load. The sets are in the data of the model in the project file. |
 | **Part** | One separate solid of a model, for example the lid of a box. |
 | **Path tracer** | A method to make a picture that calculates how light moves in a scene. It gives soft shadows and real reflections. |
 | **Plate** | The print parts on the bed, with their positions. CgeoCAD has one plate. When the parts need more room than the bed, your slicer arranges them on its plates. |
 | **Print area** | The width, depth and height that your printer can print, in mm. |
 | **Print fix** | A change of the shape that helps the printer: teardrop holes, hole size, bridges, bed chamfer, brim or mouse ears. |
 | **Print part** | One row of the Plate card: a part, parts that overlap and join, or a piece of a split part. Parts with the same shape are one print part with a count. |
+| **Project** | A `.cgeocad` file with objects, their places, the data of their models and scenes. A model that you open alone is in an unsaved project. See [Projects](Projects). |
 | **Reference part** | A part with the `%` mark in the model, for example a screw. CgeoCAD shows it in gray and never prints or exports it. |
 | **Render** | To make a picture. The **Render** tab of CgeoCAD makes a photo of the part. |
 | **Sacrificial layer** | One of the thin layers that close a hole above a bridge, so that the bridge is a full layer. You drill the hole open after the print. |
 | **Sample** | One pass of the photo render over the image. More samples give a cleaner image. |
 | **`.scad` file** | A model file of OpenSCAD. It is a text file. |
+| **Scene** | A list of the objects of a project that the window shows. A scene can give the objects other values. |
 | **Section** | A cut through the model that shows the inside. |
 | **Shadow** | View > Shadow: the shadow of one sun light on the parts and on the floor of the 3D view. It is off at the start. |
 | **Skin** | The solid layers at the top and the bottom of a printed part. |

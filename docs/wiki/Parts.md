@@ -15,7 +15,7 @@ While CgeoCAD looks for the parts, the card shows "Finding the parts…" or "Bui
 ## Part colors
 
 - Turn on **Part colors** to show each part in a different color.
-- A model can give its parts their colors in its [model definition](Model-definition#parts). The 3D view shows these parts in their colors, also with **Part colors** off. The other parts are orange. With **Part colors** on, they each get a different color.
+- A model can give its parts their colors in its [data in the project file](Project-file#parts). The 3D view shows these parts in their colors, also with **Part colors** off. The other parts are orange. With **Part colors** on, they each get a different color.
 - Click **Colors…** to see the list of all parts with their volumes. Click a color to change it. **Reset** gives the part its default color again.
 - A color change turns on **Part colors**.
 - The colors stay when the model builds again. When you open a different model, CgeoCAD clears them.
@@ -131,4 +131,4 @@ When you change the tab, all of these stay.
 
 ---
 
-**For technical readers.** CgeoCAD finds the parts from the part list of the [model definition](Model-definition), from the module calls of the model, or from the solids of the mesh. A part that is not closed can show no cut face or a wrong cut face. See [How CgeoCAD finds the parts](How-CgeoCAD-finds-the-parts).
+**For technical readers.** CgeoCAD finds the parts from the part list of the [data of the model](Project-file#parts), from the module calls of the model, or from the solids of the mesh. A part that is not closed can show no cut face or a wrong cut face. See [How CgeoCAD finds the parts](How-CgeoCAD-finds-the-parts).

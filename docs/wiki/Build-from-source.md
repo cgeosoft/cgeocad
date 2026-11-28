@@ -77,7 +77,7 @@ Each folder of `examples/` is a [project](Projects): a `.cgeocad` file and its m
 | `demo-box.scad` | Every Customizer widget type, text, hull |
 | `desk-dock.scad` | The showcase of the Optimize tab: a part too large for the bed, horizontal holes, counterbores with holes above, blind holes, a thin foot, three same parts in a tilted rotation, `%` reference parts |
 | `honeycomb-tray.scad` | Many holes per layer, thin webs, `include <lib/hex.scad>` |
-| `lid-box.scad` | A `part` list with names and colors in `lid-box.yml`: a box, a lid and a knob that touch |
+| `lid-box.scad` | A `part` list with names and colors in its entry of `desk.cgeocad`: a box, a lid and a knob that touch |
 | `multicolor-badge.scad` | SVG inlays, one part for each color in touching solids |
 | `part-selector.scad` | A `part` selector list: each value builds on its own, and the parts get the labels as names |
 | `vase.scad` | linear_extrude with twist and scale, sloped walls, 450 layers |
@@ -102,14 +102,20 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/cli_gpu.rs` | `cgeocad gpu-test` |
 | `src/app.rs` | egui application: panels, camera, jobs |
 | `src/app/tabs.rs` | The tab registry: each tab of the tab strip with its id, label, icon, key and owner. The tab names of `models.json`, the CLI and the MCP tools |
-| `src/app/remote.rs` | MCP tools inside the window |
+| `src/app/remote.rs` | MCP tools inside the window. `remote/objects.rs`: the object tools (`list_objects`, `add_object`, `set_object`, `place_object`, `remove_object`, `set_scene`) |
+| `src/app/project_file.rs` | The project of the window: the open of a `.scad` file (its unsaved project) or a `.cgeocad` file, the selected object, the scene and the object that show at the open |
+| `src/app/project_values.rs` | The set and the values of the selected object in the project, and the autosave to the work file |
+| `src/app/project_menu.rs` | Save project, Save project as, Discard changes, the notice of a listing project, the offer of a working copy |
+| `src/app/project_panel.rs` | The project card, the Objects list, the card of a mesh or a box, the object picker of the Parameters tab, the project name of the menu bar |
+| `src/app/project_actions.rs` | New project, Add object, Add box, Remove, the scene switch, the project of an example |
+| `src/app/scene_view.rs` | The other objects of the scene in the 3D view: their build on another thread, their place in the frame of the selected object, the click that selects an object, the floor grid, the fit to all objects |
 | `src/app/select.rs` | Select a part in the 3D view, part menu, focus, color window of one part |
 | `src/app/tour.rs` | Welcome tour |
-| `src/app/start.rs` | Start page when no model is open, new model and its template |
-| `src/app/thumb.rs` | Model thumbnails: drawn when a model opens and closes, start page cache of thumbnails, titles and descriptions |
+| `src/app/start.rs` | Start page when no project is open, new model and its template |
+| `src/app/thumb.rs` | Thumbnails of the recent list: drawn when an object builds the first time and when a project closes, start page cache of thumbnails, titles and descriptions |
 | `src/app/optimize_tab.rs` | The Optimize tab: cards, plate view, pipeline runs in the background, plate export, MCP Optimize state |
 | `src/app/marks_job.rs` | The build job of the window: a model with marks shows its parts from the tree, the union build of the whole model follows |
-| `src/app/left_tabs.rs` | The tab strip at the left edge and the tabs of the left panel: Project, Parameters, Parts list and Checks. The Project tab |
+| `src/app/left_tabs.rs` | The tab strip at the left edge and the tabs of the left panel: Project, Parameters, Parts list and Checks. The Project tab and the cards of a model |
 | `src/app/marks_ui.rs` | The Unit card, the Parts list and Checks tabs, the offer of the `use` line of the CgeoCAD library |
 | `src/marks.rs` | Models with marks: the parts of the 3D view from the facts, the parts of the print plate |
 | `src/cli_marks.rs` | `cgeocad parts-list` and `cgeocad checks` |
@@ -117,9 +123,9 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/app/fix_info.rs` | The info window of each print fix: text and the pictures in `assets/fixes/` |
 | `src/mcp.rs` | MCP server, tool list, window listener |
 | `src/app/view3d.rs` | 3D view options for the parts: part colors, explode, Parts and Explode cards, part colors window |
-| `src/app/state.rs` | State of each model: right panel settings and last parameter values. `cgeocad-store` writes them to `models.json` |
+| `src/app/state.rs` | State of the window for each project: the right panel settings, the scene and the selected object. `cgeocad-store` writes them to `models.json` |
 | `src/app/section.rs` | Section cut: planes on X, Y and Z in model or bed coordinates, the Section menu of the 3D view, MCP section state |
-| `src/render.rs` | The 3D view on `sys-gpu`: one mesh and one instance for each part with its own color, offset and transparency, the section cut with cut faces, the grid and the overlay of tubes and lines. `render/screen.rs`: the `wgpu` setup of the window, the own texture of the 3D view, the renderer of the thumbnails |
+| `src/render.rs` | The 3D view on `sys-gpu`: one mesh and one instance for each part with its own color, offset and transparency, the meshes of the other objects of the scene, the section cut with cut faces, the grid and the overlay of tubes and lines. `render/screen.rs`: the `wgpu` setup of the window, the own texture of the 3D view, the renderer of the thumbnails |
 | `src/assembly.rs` | Parts of the 3D view: shells, named parts, part palette, moved mesh for the photo |
 | `src/csg_split.rs` | Module split: parses the CSG tree, finds the module calls and renders each one |
 | `src/ui.rs` | Dark and light palettes and widgets |
@@ -135,14 +141,14 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/pathtrace/gpu.rs` | GPU path tracer: the compute shader of `sys-gpu` (`PathTracer`) on a thread for each job, bands of rows, CPU fallback when the GPU stops |
 | `sys-gpu/` | `cgeocad-sys-gpu`: the `wgpu` renderer (own texture, meshes and instances, lines as quads, section caps, overlay, shadow, picking) and the path tracer as a WGSL compute shader |
 | `libs/geom/` | `cgeocad-geom`: indexed mesh, STL reader, checks, moves of a mesh, sections |
-| `libs/params/` | `cgeocad-params`: Customizer parameter parser, part list, multicolor part list and colors, model definition `<model>.yml` (text, part names and colors, parameter sets, the OpenSCAD `.json` format of older models), apply a parameter set |
+| `libs/params/` | `cgeocad-params`: Customizer parameter parser, part list, multicolor part list and colors, the data of a model (`parse_entry` of an entry of `models`: text, part names and colors, parameter sets, units, plugins, settings, and the writers of an entry), apply a parameter set |
 | `libs/model-tree/` | `cgeocad-model-tree`: reads the marks of the CgeoCAD library in the CSG tree: facts, shapes, copies, the rest, units, findings. The doc blocks of a SCAD library |
 | `libs/parts-list/` | `cgeocad-parts-list`: the rows of the parts list, join, groups, totals, CSV, Markdown and JSON |
 | `libs/export/` | `cgeocad-export`: STL, 3MF, multicolor 3MF and STEP writers, the face colors of a multicolor model |
 | `integrations/openscad/` | `cgeocad-openscad`: finds and runs `openscad`, reads the STL, exports the CSG tree, builds `.csg` pieces and the parts of a multicolor model. The CgeoCAD library on the library path of each run (`library.rs`), the shape cache (`shapes.rs`) |
-| `app/session/` | `cgeocad-session`: the use cases without egui that the window, the CLI and the MCP server share: the build from the tree, the parts list, the checks, the units, the library, and projects (`project*.rs`: objects, builds, undo, save, plugins, results over all objects, GLB and package) |
+| `app/session/` | `cgeocad-session`: the use cases without egui that the window, the CLI and the MCP server share: the build from the tree, the parts list, the checks, the units, the library, and projects (`project*.rs`: objects and their changes, builds, the builder of the scene of the window, undo, save, working copy, plugins, results over all objects, GLB and package) |
 | `scad/cgeocad/core.scad` | The CgeoCAD library. The binary embeds it |
-| `integrations/store/` | `cgeocad-store`: the settings folder: settings file, `models.json`, recent models, thumbnails (`thumbs/`), last parameter sets. Reads and writes `<model>.yml` |
+| `integrations/store/` | `cgeocad-store`: the settings folder: settings file, `models.json`, recent models, thumbnails (`thumbs/`), the last sets of 0.9, the unsaved projects and the working copies (`temp_projects.rs`). Reads and writes the data of a model in a project file (`definition.rs`) |
 | `integrations/http/` | `cgeocad-http`: HTTP client, release list of GitHub, optional analytics and error reports (PostHog, `telemetry.rs`, `telemetry/consent.rs`, `telemetry/report.rs`) |
 | `suite/` | The private test suite (git submodule, its own Cargo workspace). Empty in a public clone |
 | `examples/` | The example projects: a folder with a `.cgeocad` file and its models for each. The binary embeds all their files. |

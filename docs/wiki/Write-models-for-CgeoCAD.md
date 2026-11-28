@@ -2,7 +2,7 @@
 
 *Advanced topic. This page is for persons who write OpenSCAD models.*
 
-CgeoCAD shows a model as OpenSCAD makes it. A few comments in the `.scad` file tell CgeoCAD which values the user can change. The [model definition](Model-definition), a `.yml` file next to the model, holds the rest: the title, the part names and the parameter sets. The `.scad` file holds only OpenSCAD code.
+CgeoCAD shows a model as OpenSCAD makes it. A few comments in the `.scad` file tell CgeoCAD which values the user can change. The [project file](Project-file#models) holds the rest: the title, the part names and the parameter sets of the model, in its entry in `models`. The `.scad` file holds only OpenSCAD code.
 
 ## One view: the assembled model
 
@@ -51,7 +51,7 @@ module assembly() {
 assembly();
 ```
 
-`desk-dock.yml` gives the parts the names "Base plate", "Stand" and "Cable clip".
+The entry of `desk-dock.scad` in `desk.cgeocad` gives the parts the names "Base plate", "Stand" and "Cable clip".
 
 See [Prepare a model for printing](Prepare-a-model-for-printing) for the print preparation of this model.
 
@@ -107,7 +107,7 @@ For the rules and the limits, see [How CgeoCAD finds the parts](How-CgeoCAD-find
 
 ## Names for the parts
 
-Without more information, the parts have the names "Part 1", "Part 2" and so on. To give them names, add a `part` parameter that selects one part, and list the parts in the [model definition](Model-definition#parts). Many OpenSCAD models select a part this way, and it works in OpenSCAD too:
+Without more information, the parts have the names "Part 1", "Part 2" and so on. To give them names, add a `part` parameter that selects one part, and list the parts in the [data of the model](Project-file#parts). Many OpenSCAD models select a part this way, and it works in OpenSCAD too:
 
 ```openscad
 part = "all"; // [all, box, lid, feet]
@@ -118,16 +118,18 @@ if (part == "all" || part == "feet") feet();
 if (part == "all") %coin();
 ```
 
-In `model.yml`:
+In the project file:
 
 ```yaml
-parts:
-  - id: box
-    name: Box
-  - id: lid
-    name: Lid
-  - id: feet
-    name: Foot
+models:
+  model.scad:
+    parts:
+      - id: box
+        name: Box
+      - id: lid
+        name: Lid
+      - id: feet
+        name: Foot
 ```
 
 Rules:
@@ -135,9 +137,9 @@ Rules:
 - The first value is `all`. It shows the assembled model: all parts in their place of use, and the `%` parts.
 - Each other value shows only that part, in its place of use. Do not turn the part to a print position. The [Optimize](Optimize) tab does that.
 - Do not show the `%` parts for the other values.
-- The `name` in the definition is the name of the part. Without `parts` in the definition, CgeoCAD uses the labels of the dropdown list (`// [all:All, box:Box]`), else the values.
-- `color` in the definition gives the part a color in the 3D view, for example `color: "#4e8fd6"`. See [Model definition](Model-definition#parts).
-- `part_parameter` in the definition sets another name for the parameter.
+- The `name` in the entry is the name of the part. Without `parts` in the entry, CgeoCAD uses the labels of the dropdown list (`// [all:All, box:Box]`), else the values.
+- `color` in the entry gives the part a color in the 3D view, for example `color: "#4e8fd6"`. See [Project file](Project-file#parts).
+- `part_parameter` in the entry sets another name for the parameter.
 - One value can give more than one solid, for example four feet. The parts then have the names "Foot 1", "Foot 2" and so on.
 - Parts of one value that touch, for example the segments of a board, stay separate when each one is a module call. A `for` loop of module calls also works:
 
@@ -146,7 +148,7 @@ module show(name) if (part == "all" || part == name) children();
 
 show("segments") for (i = [0 : 3]) segment(i);
 ```
-- Without `parts` in the definition, the dropdown list must have two or more values other than `all`.
+- Without `parts` in the entry, the dropdown list must have two or more values other than `all`.
 
 CgeoCAD builds each value in a separate OpenSCAD run. Each solid is a separate print part. The names stay when the model builds again, so the selection, the focus and the part colors stay too. For the details, see [How CgeoCAD finds the parts](How-CgeoCAD-finds-the-parts#method-2-the-part-list).
 
@@ -180,17 +182,19 @@ module show(name, col) {
 }
 ```
 
-In the definition, set `multicolor: true` and give each part its filament color:
+In the entry of the model in the project file, set `multicolor: true` and give each part its filament color:
 
 ```yaml
-multicolor: true
-parts:
-  - id: plate
-    name: Plate
-    color: white
-  - id: star
-    name: Star
-    color: red
+models:
+  badge.scad:
+    multicolor: true
+    parts:
+      - id: plate
+        name: Plate
+        color: white
+      - id: star
+        name: Star
+        color: red
 ```
 
 Rules:

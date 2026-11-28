@@ -22,7 +22,7 @@ Click a part of the cabinet in the 3D view. The **Cabinet** card shows below the
 - **Drawer 1 open**, **Drawer 2 open** and more: open or close one drawer in the model.
 - **Open all** and **Close all**.
 
-Each change goes to `units:` in the `.yml` file, and the model builds again. The `.scad` file does not change.
+Each change goes to `units:` in the data of the model in the project file, and the model builds again. The `.scad` file does not change.
 
 ## Checks
 

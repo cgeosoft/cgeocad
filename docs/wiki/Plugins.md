@@ -29,28 +29,30 @@ A plugin works only for a model that includes it. A model without plugins looks 
 
 1. Open a model that uses a plugin, for example a file with `use <cgeocad/slotted-angle.scad>`.
 2. The **Model** tab shows a notice: "This model uses Slotted angle 0.1. Include it?"
-3. Click **Include**. CgeoCAD writes the plugin and its version to `plugins:` in the `.yml` file of the model, and builds the model again.
+3. Click **Include**. CgeoCAD writes the plugin and its version to `plugins:` in the data of the model in the project file, and builds the model again.
 
-CgeoCAD never includes a plugin when it opens a file. A file from another person can use a plugin, but only your click includes it. **Not now** hides the notice until you open the model again.
+CgeoCAD never includes a plugin when it opens a `.scad` file. A file from another person can use a plugin, but only your click includes it. **Not now** hides the notice until you open the model again. A project file keeps the plugins that a click included for its models: the 3D view then builds all objects of the scene with them.
 
 Some plugins have no modules. CgeoCAD offers them when the model can use them:
 
 - **Sheet cutting**, for a model with sheet parts.
 - **Price list**, for a model with a plugin and parts to buy.
 
-The `.yml` file then has a block like this:
+The entry of the model in the project file then has a block like this (see [Project file](Project-file#models)):
 
 ```yaml
-plugins:
-  slotted-angle: 0.1.0
-  price-list: 0.1.0
+models:
+  rack.scad:
+    plugins:
+      slotted-angle: 0.1.0
+      price-list: 0.1.0
 ```
 
-To remove a plugin, delete its line from the `.yml` file.
+To remove a plugin, delete its line from the project file.
 
 ## New model from a template
 
-The start page has the card **New from a template**. Click a template, for example **New: Storage rack**, and select a file name. CgeoCAD writes the template to this file, includes its plugin and opens the model.
+The start page has the card **New from a template**. Click a template, for example **New: Storage rack**, and select a file name. CgeoCAD writes the template to this file, includes its plugin in the unsaved project of the model and opens it.
 
 An **Example** row opens an example of a plugin. It opens without the plugin, so that you see the include notice.
 
@@ -65,7 +67,7 @@ The menu **Furniture** shows when the model includes a plugin with windows, docu
 ## Settings of a plugin
 
 - **File > Settings > Plugins** has the settings of each plugin for all your models. A change is saved at once.
-- A tab of a plugin can change a setting for this model only. CgeoCAD writes it to `settings:` in the `.yml` file. The value of the model wins over the value of the Settings window.
+- A tab of a plugin can change a setting for this model only. CgeoCAD writes it to `settings:` in the data of the model in the project file. The value of the model wins over the value of the Settings window.
 
 ## Installed plugins
 
@@ -78,7 +80,7 @@ cgeocad plugin install slotted-angle --index FOLDER --key store.pub
 - `FOLDER` has the packages and the index `index-1.json`. `store.pub` is the public key of the store.
 - CgeoCAD checks the SHA-256 and the signature of the package, the contract version and the SCAD library. A changed byte stops the install.
 - The plugin goes to the plugin folder of CgeoCAD: `~/.local/share/cgeocad/plugins` on Linux, `~/Library/Application Support/cgeocad/plugins` on macOS, `%APPDATA%\cgeocad\data\plugins` on Windows. More than one version can be there.
-- An install changes no model. A model keeps the version in its `.yml` file, also when a newer version is installed.
+- An install changes no model. A model keeps the version in the project file, also when a newer version is installed.
 
 To use an installed version for one model:
 
@@ -87,7 +89,7 @@ cgeocad plugin update slotted-angle room.scad          # the newest version that
 cgeocad plugin update slotted-angle room.scad --back   # one version back
 ```
 
-CgeoCAD writes the version to `plugins:` in the `.yml` file of this model only. Other models keep their version. A project lists a range of versions, for example `slotted-angle: "^0.2"`, and its lock file keeps the exact version. See [Project file](Project-file).
+CgeoCAD writes the version to `plugins:` in the data of this model only. Other models keep their version. A project lists a range of versions, for example `slotted-angle: "^0.2"`, and its lock file keeps the exact version. See [Project file](Project-file).
 
 `cgeocad plugin list room.scad` shows all versions and the version that the model uses. `cgeocad plugin remove slotted-angle 0.2.0` removes a version.
 

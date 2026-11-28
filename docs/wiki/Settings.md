@@ -50,7 +50,7 @@ For this check, GitHub sees your IP address and the app version. Turn off **Chec
 
 ## Plugins
 
-The settings of each [plugin](Plugins) for all your models, for example the length of a raw beam or the saw kerf. A change is saved at once, without **Save**. A model can have its own values in its `.yml` file: they win.
+The settings of each [plugin](Plugins) for all your models, for example the length of a raw beam or the saw kerf. A change is saved at once, without **Save**. A model can have its own values in the project file: they win.
 
 ## Privacy
 

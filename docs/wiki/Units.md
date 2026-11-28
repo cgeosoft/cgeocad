@@ -13,15 +13,15 @@ A moment after the change, the model builds again.
 
 ## Where CgeoCAD keeps the values
 
-CgeoCAD writes the values into the [model definition](Model-definition#units), the file `<model>.yml` next to the model. The `.scad` file of the model does not change. It keeps its own values as the defaults.
+CgeoCAD writes the values into the [data of the model](Project-file#units) in the project file. The `.scad` file of the model does not change. It keeps its own values as the defaults.
 
-**Defaults** in the **Unit** card removes the values of the unit from the `.yml` file. The model then uses its defaults again.
+**Defaults** in the **Unit** card removes the values of the unit from the project. The model then uses its defaults again.
 
 ## Notes about the values
 
 The **Checks** tab (see [Parts list](Parts-list#checks)) shows a note when CgeoCAD does not use a value:
 
-- The `.yml` file has a value for a unit that the model does not have any more. The value stays in the file.
+- The project has a value for a unit that the model does not have any more. The value stays in the file.
 - A value has the wrong type, for example a text for a number.
 - A value is out of the limits of the unit.
 

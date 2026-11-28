@@ -4,6 +4,7 @@
 
 - [Install](Install)
 - [First steps](First-steps)
+- [Projects](Projects)
 - [Change the parameters](Parameters)
 - [Parameter sets](Parameter-sets)
 
@@ -29,10 +30,6 @@
 - [Export](Export)
 - [Multicolor prints](Multicolor-prints)
 
-**Projects**
-
-- [Projects](Projects)
-
 **More**
 
 - [AI assistant](AI-assistant)
@@ -48,7 +45,6 @@
 - [MCP reference](MCP-reference)
 - [Write models for CgeoCAD](Write-models-for-CgeoCAD)
 - [Library](Library)
-- [Model definition](Model-definition)
 - [Project file](Project-file)
 - [How CgeoCAD finds the parts](How-CgeoCAD-finds-the-parts)
 - [OpenSCAD engine and files](OpenSCAD-engine-and-files)

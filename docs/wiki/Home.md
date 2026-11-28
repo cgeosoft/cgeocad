@@ -20,6 +20,7 @@ You do not need to write code to use CgeoCAD. A model file (`.scad`) contains th
 
 | Task | Page |
 |---|---|
+| Put many models, mesh files and boxes into one project, each at its place | [Projects](Projects) |
 | Keep sets of values, for example "small" and "big" | [Parameter sets](Parameter-sets) |
 | See the separate parts of a model, color them, move them apart, cut them open | [Parts](Parts) |
 | Write an STL, 3MF or STEP file | [Export](Export) |

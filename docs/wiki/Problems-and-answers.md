@@ -55,11 +55,14 @@ That is correct. The part colors are for the view and the photo only. For a file
 **The disk button is orange.**
 The selected set has changes that are not saved. Click the button to save them.
 
-**The model has no `.yml` file.**
-CgeoCAD writes the [model definition](Model-definition) at the first save of a set.
+**My sets of version 0.9 are gone.**
+Version 0.9 kept them in a `.yml` file next to the model. This version does not read it. Copy its keys into the project file: see [Model data of version 0.9](Project-file#model-data-of-version-09). The `.yml` file stays on the disk.
 
-**A message names the `.yml` file.**
-The [model definition](Model-definition) has a problem, for example an unknown key or a part without an `id`. The message and the top of the OpenSCAD output tell what is wrong. CgeoCAD does not use that entry.
+**A message names the data of the model.**
+The data of the model in the project file has a problem, for example an unknown key or a part without an `id`. The message and the top of the OpenSCAD output tell what is wrong. CgeoCAD does not use that item. See [Project file](Project-file#problems-in-an-entry).
+
+**My changes are not in the project file.**
+CgeoCAD writes changes to a working copy. Use **File > Save project** (Ctrl+S). See [Projects](Projects#save-a-project).
 
 **Auto save does not save.**
 With **Model defaults** selected, auto save saves nothing. Select a set, or make a new one.
