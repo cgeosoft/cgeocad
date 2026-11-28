@@ -11,7 +11,15 @@ CgeoCAD builds the models with the **Manifold** backend of OpenSCAD. The develop
 
 The download page is <https://openscad.org/downloads.html#snapshots>.
 
-### Debian and Ubuntu
+### Linux, without a terminal
+
+1. Open the OpenSCAD download page. In **Development Snapshots**, download the AppImage file for Linux.
+2. Allow the file to run as a program. Your file manager has this permission in the properties of the file.
+3. Install CgeoCAD and start it (see below). The notice **CgeoCAD did not find OpenSCAD** shows. Click **Select the program…** and select the file.
+
+When the notice then shows **The file does not run as a program**, give the file the permission again, or use the package below.
+
+### Debian and Ubuntu, with a terminal
 
 1. Add the OpenSCAD repository on `download.opensuse.org` (`home:/t-paul`) to the package sources. On Debian 13, the source line is:
 
@@ -60,20 +68,30 @@ Look at the bottom of the window. Point to **Ready** or **No file** at the right
 
 ## If CgeoCAD does not find OpenSCAD with Manifold
 
-When CgeoCAD finds no OpenSCAD with the Manifold backend, it shows the notice **CgeoCAD needs OpenSCAD with Manifold** at the start. CgeoCAD does not build a model until it finds a development snapshot. The notice shows:
+When CgeoCAD finds no OpenSCAD with the Manifold backend, it shows a notice at the start. CgeoCAD does not build a model until it finds a development snapshot. The title of the notice tells the problem:
 
-- **Found**: the OpenSCAD version that CgeoCAD found, or "not found".
+| Title | Problem |
+|---|---|
+| **CgeoCAD did not find OpenSCAD** | No OpenSCAD program is at the usual places |
+| **CgeoCAD cannot run OpenSCAD** | The file of the settings is there, but it does not run as a program |
+| **CgeoCAD needs OpenSCAD with Manifold** | The program is a release without the Manifold backend, for example 2021.01 |
+
+The status bar shows the same problem: "Not built: OpenSCAD not found", "Not built: OpenSCAD does not run" or "Not built: OpenSCAD has no Manifold".
+
+The notice shows:
+
+- **Found**: the OpenSCAD version that CgeoCAD found, **Not found**, or **The file does not run as a program**.
 - **Binary**: the program that CgeoCAD tried.
-- **Steps**: the install steps for your system, the same as in step 1. Click **Copy** to copy a command.
+- The ways to get a snapshot for your system, the same as in step 1. On Linux, the first way needs no terminal. Click **Copy** to copy a command.
 - A link to the development snapshots on the OpenSCAD download page.
 
-After you install a snapshot, click **Check again**.
+The buttons of the notice:
 
-If you installed the snapshot in a different folder:
+- **Check again**: use it after you install a snapshot.
+- **Select the program…**: select the OpenSCAD program, or its AppImage file, in a file window. CgeoCAD saves it as the **Binary** of the settings and checks it at once.
+- **OpenSCAD settings**: open the **OpenSCAD** page of the settings, for the binary and its arguments.
 
-1. Click **OpenSCAD settings** in the notice, or open **File > Settings** and select the **OpenSCAD** page.
-2. Click **Browse** and select the OpenSCAD program.
-3. Click **Save**.
+When the variable `OPENSCAD` of your system is set, it wins over the program of the settings. The notice then tells it, and **Select the program…** is off.
 
 ## Updates
 

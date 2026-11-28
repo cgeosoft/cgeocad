@@ -150,49 +150,108 @@ fn candidates() -> Vec<String> {
 /// The download page of the development snapshots.
 pub const SNAPSHOTS_URL: &str = "https://openscad.org/downloads.html#snapshots";
 
-/// The steps to install an OpenSCAD development snapshot on this system.
-/// Each step has a text and an optional line to copy.
-pub fn install_steps() -> Vec<(&'static str, Option<&'static str>)> {
+/// One way to get an OpenSCAD development snapshot: a title and its steps.
+/// A step has a text and an optional line to copy.
+pub struct InstallWay {
+    pub title: &'static str,
+    pub steps: Vec<(&'static str, Option<&'static str>)>,
+}
+
+/// The ways to get an OpenSCAD development snapshot on this system. The
+/// first way needs no terminal.
+pub fn install_ways() -> Vec<InstallWay> {
     if cfg!(windows) {
-        vec![
-            (
-                "Download a development snapshot for Windows from the OpenSCAD download page.",
-                None,
-            ),
-            (
-                "Install it. CgeoCAD looks in C:\\Program Files\\OpenSCAD (Nightly) and \
-                 C:\\Program Files\\OpenSCAD.",
-                None,
-            ),
-            ("Click Check again.", None),
-        ]
+        vec![InstallWay {
+            title: "Install a development snapshot",
+            steps: vec![
+                (
+                    "Download a development snapshot for Windows from the OpenSCAD download page.",
+                    None,
+                ),
+                (
+                    "Install it. CgeoCAD looks in C:\\Program Files\\OpenSCAD (Nightly) and \
+                     C:\\Program Files\\OpenSCAD.",
+                    None,
+                ),
+                ("Click Check again.", None),
+            ],
+        }]
     } else if cfg!(target_os = "macos") {
-        vec![
-            (
-                "Download a development snapshot for macOS from the OpenSCAD download page.",
-                None,
-            ),
-            ("Install it in the Applications folder.", None),
-            ("Click Check again.", None),
-        ]
+        vec![InstallWay {
+            title: "Install a development snapshot",
+            steps: vec![
+                (
+                    "Download a development snapshot for macOS from the OpenSCAD download page.",
+                    None,
+                ),
+                ("Install it in the Applications folder.", None),
+                ("Click Check again.", None),
+            ],
+        }]
     } else {
         vec![
-            (
-                "Debian and Ubuntu: add the OpenSCAD repository on download.opensuse.org \
-                 (home:/t-paul). On Debian 13, the source line is below. Other releases use \
-                 another folder name.",
-                Some("deb https://download.opensuse.org/repositories/home:/t-paul/Debian_13/ ./"),
-            ),
-            (
-                "Add the signing key of the repository, as the OpenSCAD download page shows.",
-                None,
-            ),
-            (
-                "Install the package openscad-nightly.",
-                Some("sudo apt update && sudo apt install openscad-nightly"),
-            ),
-            ("Click Check again.", None),
+            InstallWay {
+                title: "Without a terminal: the AppImage file",
+                steps: vec![
+                    (
+                        "Open the OpenSCAD download page. In Development Snapshots, download \
+                         the AppImage file for Linux.",
+                        None,
+                    ),
+                    (
+                        "Allow the file to run as a program. Your file manager has this \
+                         permission in the properties of the file.",
+                        None,
+                    ),
+                    ("Click Select the program and select the file.", None),
+                ],
+            },
+            InstallWay {
+                title: "With a terminal: the package for Debian and Ubuntu",
+                steps: vec![
+                    (
+                        "Add the OpenSCAD repository on download.opensuse.org (home:/t-paul). \
+                         On Debian 13, the source line is below. Other releases use another \
+                         folder name.",
+                        Some(
+                            "deb https://download.opensuse.org/repositories/home:/t-paul/Debian_13/ ./",
+                        ),
+                    ),
+                    (
+                        "Add the signing key of the repository, as the OpenSCAD download page \
+                         shows.",
+                        None,
+                    ),
+                    (
+                        "Install the package openscad-nightly.",
+                        Some("sudo apt update && sudo apt install openscad-nightly"),
+                    ),
+                    ("Click Check again.", None),
+                ],
+            },
         ]
+    }
+}
+
+/// What the probe of `binary` found, for the user: the version, or why
+/// there is none. `is_file` tells if `binary` is a file on this computer.
+pub fn found_text(probe: &Probe, is_file: bool) -> String {
+    match (probe.version.as_str(), is_file) {
+        ("not found", true) => "The file does not run as a program".to_string(),
+        ("not found", false) => "Not found".to_string(),
+        (version, _) => version.to_string(),
+    }
+}
+
+/// The short reason why CgeoCAD does not build with this probe, for the
+/// status bar. `None` when the binary has the Manifold backend. `is_file`
+/// tells if the binary is a file on this computer.
+pub fn short_problem(probe: &Probe, is_file: bool) -> Option<&'static str> {
+    match (probe.manifold, probe.version.as_str(), is_file) {
+        (true, _, _) => None,
+        (false, "not found", true) => Some("OpenSCAD does not run"),
+        (false, "not found", false) => Some("OpenSCAD not found"),
+        (false, _, _) => Some("OpenSCAD has no Manifold"),
     }
 }
 
@@ -212,6 +271,15 @@ pub fn problem(binary: &str, probe: &Probe) -> Option<String> {
     })
 }
 
+/// A step of `install_ways` for the command line, which has no buttons.
+pub fn cli_step(step: &str) -> String {
+    step.replace("Click Check again.", "Run the command again.")
+        .replace(
+            "Click Select the program and select the file.",
+            "Set $OPENSCAD to the path of the file. Then run the command again.",
+        )
+}
+
 /// An error when the OpenSCAD binary of `cfg` has no Manifold backend. The
 /// command line and `cgeocad mcp` stop with it.
 pub fn check(cfg: &Config) -> Result<()> {
@@ -222,11 +290,13 @@ pub fn check(cfg: &Config) -> Result<()> {
     let mut text = format!(
         "{problem}\nCgeoCAD needs an OpenSCAD development snapshot with the Manifold backend.\n"
     );
-    for (i, (step, line)) in install_steps().iter().enumerate() {
-        let step = step.replace("Click Check again.", "Run the command again.");
-        text.push_str(&format!("{}. {step}\n", i + 1));
-        if let Some(line) = line {
-            text.push_str(&format!("   {line}\n"));
+    for way in install_ways() {
+        text.push_str(&format!("{}\n", way.title));
+        for (i, (step, line)) in way.steps.iter().enumerate() {
+            text.push_str(&format!("{}. {}\n", i + 1, cli_step(step)));
+            if let Some(line) = line {
+                text.push_str(&format!("   {line}\n"));
+            }
         }
     }
     text.push_str(&format!(

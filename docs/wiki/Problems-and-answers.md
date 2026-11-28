@@ -2,8 +2,11 @@
 
 ## Start and install
 
-**At the start, CgeoCAD shows "CgeoCAD needs OpenSCAD with Manifold".**
-CgeoCAD did not find an OpenSCAD development snapshot. The release 2021.01 and the `openscad` package of Debian 13 do not work with CgeoCAD. Install a development snapshot with the steps in the notice, then click **Check again**. If the snapshot is in an unusual place, click **OpenSCAD settings** and select the program. See [Install](Install#if-cgeocad-does-not-find-openscad-with-manifold).
+**At the start, CgeoCAD shows "CgeoCAD did not find OpenSCAD" or "CgeoCAD needs OpenSCAD with Manifold".**
+CgeoCAD did not find an OpenSCAD development snapshot. The release 2021.01 and the `openscad` package of Debian 13 do not work with CgeoCAD. Install a development snapshot with the steps in the notice, then click **Check again**. If the snapshot is in an unusual place, or if it is an AppImage file, click **Select the program…** and select it. See [Install](Install#if-cgeocad-does-not-find-openscad-with-manifold).
+
+**The status bar shows "Not built: OpenSCAD not found" or "Not built: OpenSCAD does not run".**
+CgeoCAD found no OpenSCAD program, or the file of the settings does not run as a program. The notice at the start has the steps and the button **Select the program…**. See [Install](Install#if-cgeocad-does-not-find-openscad-with-manifold).
 
 **The status bar shows "Not built: OpenSCAD has no Manifold".**
 The OpenSCAD program in **File > Settings > OpenSCAD** has no Manifold backend. Select a development snapshot, or clear the **Binary** field so that CgeoCAD finds the program itself.

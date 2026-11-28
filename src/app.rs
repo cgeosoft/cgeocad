@@ -1949,17 +1949,26 @@ impl App {
         if self.cfg_edit.is_some() {
             return;
         }
-        let (mut settings, mut again) = (false, false);
+        let (mut settings, mut again, mut pick) = (false, false, false);
+        let missing = probe.version == "not found";
+        let is_file = Path::new(&binary).is_file();
+        // The variable of the system wins over the program of the settings.
+        let from_env = std::env::var("OPENSCAD").is_ok_and(|b| !b.is_empty());
         let frame = egui::Frame::NONE
             .fill(ui::c().panel)
             .corner_radius(14)
             .inner_margin(egui::Margin::same(18))
             .stroke(egui::Stroke::new(1.0_f32, ui::c().line));
+        let room = (ctx.content_rect().height() - 330.0).max(120.0);
         egui::Modal::new(egui::Id::unique("openscad_notice"))
             .frame(frame)
             .show(ctx, |ui| {
                 ui.set_width(520.0);
-                ui.heading("CgeoCAD needs OpenSCAD with Manifold");
+                ui.heading(match (missing, is_file) {
+                    (true, true) => "CgeoCAD cannot run OpenSCAD",
+                    (true, false) => "CgeoCAD did not find OpenSCAD",
+                    (false, _) => "CgeoCAD needs OpenSCAD with Manifold",
+                });
                 ui.add_space(6.0);
                 ui.label(
                     "CgeoCAD builds the models with the Manifold backend of OpenSCAD. The \
@@ -1967,39 +1976,29 @@ impl App {
                      2021.01 does not. CgeoCAD does not build a model until it finds a snapshot.",
                 );
                 ui.add_space(8.0);
-                let found = if probe.version == "not found" {
-                    "not found".to_string()
-                } else {
-                    probe.version.clone()
-                };
-                info_row(ui, "Found", &found);
+                info_row(ui, "Found", &openscad::found_text(&probe, is_file));
                 info_row(ui, "Binary", &binary);
+                if from_env {
+                    ui.label(ui::dim(
+                        "The variable $OPENSCAD of your system sets this binary. Remove the \
+                         variable to select another program here.",
+                    ));
+                }
                 ui.add_space(8.0);
-                ui::section(ui, "Steps");
-                for (i, (step, line)) in openscad::install_steps().into_iter().enumerate() {
-                    ui.add(egui::Label::new(format!("{}. {step}", i + 1)).wrap());
-                    if let Some(line) = line {
-                        ui.horizontal(|ui| {
-                            ui.add_space(16.0);
-                            ui.add(
-                                egui::Label::new(
-                                    RichText::new(line)
-                                        .monospace()
-                                        .size(12.0)
-                                        .color(ui::c().dim),
-                                )
-                                .wrap(),
-                            );
-                            if ui
-                                .add(ui::secondary("Copy"))
-                                .on_hover_text("Copy this line")
-                                .clicked()
-                            {
-                                ui.ctx().copy_text(line.to_string());
+                // The ways to get a snapshot. The first one needs no terminal.
+                egui::ScrollArea::vertical()
+                    .max_height(room)
+                    .show(ui, |ui| {
+                        ui::bar_room(ui, |ui| {
+                            for way in openscad::install_ways() {
+                                ui::section(ui, way.title);
+                                for (i, (step, line)) in way.steps.into_iter().enumerate() {
+                                    install_step(ui, i + 1, step, line);
+                                }
+                                ui.add_space(6.0);
                             }
                         });
-                    }
-                }
+                    });
                 ui.add_space(4.0);
                 ui.hyperlink_to(
                     "OpenSCAD downloads: development snapshots",
@@ -2011,15 +2010,28 @@ impl App {
                 ui.allocate_ui_with_layout(row, rtl, |ui| {
                     ui.spacing_mut().button_padding = Vec2::new(16.0, 7.0);
                     again = ui.add(ui::primary("Check again")).clicked();
+                    pick = ui
+                        .add_enabled(!from_env, ui::secondary("Select the program…"))
+                        .on_hover_text("Select the OpenSCAD program or its AppImage file")
+                        .on_disabled_hover_text("The variable $OPENSCAD sets the binary")
+                        .clicked();
                     settings = ui
                         .add(ui::secondary("OpenSCAD settings"))
-                        .on_hover_text("Select the OpenSCAD binary")
+                        .on_hover_text("Set the binary and its arguments")
                         .clicked();
                 });
             });
         if settings {
             self.open_settings();
             self.settings_page = SettingsPage::OpenScad;
+        }
+        if pick && let Some(p) = rfd::FileDialog::new().pick_file() {
+            // The selected program is the binary of the settings from now on.
+            self.cfg.binary = p.display().to_string();
+            if let Err(e) = self.cfg.save() {
+                self.toast = Some((format!("Cannot save settings: {e}"), Instant::now()));
+            }
+            again = true;
         }
         if again {
             self.check_openscad();
@@ -2972,10 +2984,12 @@ impl App {
                         self.side_dock.set_open(true);
                     }
                     None
-                } else if self.no_manifold.is_some() {
-                    Some(ui.label(
-                        small("Not built: OpenSCAD has no Manifold".into()).color(ui::c().danger),
-                    ))
+                } else if let Some((binary, probe)) = &self.no_manifold {
+                    // The reason: the binary is not there, it does not run,
+                    // or it is an old release.
+                    let is_file = Path::new(binary).is_file();
+                    let why = openscad::short_problem(probe, is_file).unwrap_or_default();
+                    Some(ui.label(small(format!("Not built: {why}")).color(ui::c().danger)))
                 } else if self.dirty_since.is_some() && !self.auto_render {
                     Some(ui.label(small("Parameters changed. Press F5.".into()).color(ui::ACCENT)))
                 } else if self.file.is_some() || self.mesh.is_some() {
@@ -4293,6 +4307,25 @@ fn editor_settings(ui: &mut egui::Ui, edit: &mut AppSettings) {
 }
 
 /// The OpenSCAD page of the Settings window.
+/// One step of a way to get OpenSCAD: its number and text, and the line to
+/// copy when it has one.
+fn install_step(ui: &mut egui::Ui, number: usize, step: &str, line: Option<&str>) {
+    ui.add(egui::Label::new(format!("{number}. {step}")).wrap());
+    let Some(line) = line else { return };
+    ui.horizontal(|ui| {
+        ui.add_space(16.0);
+        let text = RichText::new(line).monospace().size(12.0).color(ui::c().dim);
+        ui.add(egui::Label::new(text).wrap());
+        if ui
+            .add(ui::secondary("Copy"))
+            .on_hover_text("Copy this line")
+            .clicked()
+        {
+            ui.ctx().copy_text(line.to_string());
+        }
+    });
+}
+
 fn openscad_settings(ui: &mut egui::Ui, edit: &mut AppSettings, probe: &Option<openscad::Probe>) {
     match probe {
         None => card_header(
