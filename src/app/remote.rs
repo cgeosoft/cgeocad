@@ -6,6 +6,9 @@
 
 use super::*;
 use crate::mcp::{Request, base64};
+use objects::OBJECTS_WHEN_DONE;
+
+mod objects;
 use serde_json::{Map, Value as Json, json};
 use std::sync::mpsc::Sender;
 
@@ -123,7 +126,7 @@ impl App {
                 continue;
             }
             let Request { tool, args, reply } = p.req;
-            let out = if busy && tool != STATE_WHEN_DONE {
+            let out = if busy && tool != STATE_WHEN_DONE && tool != OBJECTS_WHEN_DONE {
                 Err("The app is still busy. Call get_state and try again later.".into())
             } else {
                 self.exec(&tool, &args, &reply)
@@ -157,6 +160,8 @@ impl App {
             OPTIMIZE_WHEN_DONE | "get_optimize" => self.rendering() || self.optimize_waits(),
             // The plate needs the parts.
             "export_model" => self.rendering() || self.parts_job.is_some(),
+            // The selected object and the other objects of the scene.
+            OBJECTS_WHEN_DONE => self.objects_busy(),
             STATE_WHEN_DONE | "save_photo" | "view_model" | "slice" | UNITS_WHEN_DONE
             | "get_parts_list" | "get_checks" | "get_units" | "set_unit" => self.rendering(),
             t if crate::mcp_plugins::is_plugin_tool(t) => self.rendering(),
@@ -228,6 +233,9 @@ impl App {
                 | "slice"
                 | "get_optimize"
                 | "set_optimize"
+                | "add_object"
+                | "set_object"
+                | "set_scene"
         );
         if builds && let Some((binary, probe)) = &self.no_manifold {
             let problem = openscad::problem(binary, probe).unwrap_or_default();
@@ -315,6 +323,8 @@ impl App {
                 self.marks_json(tool).map(Some)
             }
             "set_unit" => self.set_unit_tool(args, reply),
+            "list_objects" | OBJECTS_WHEN_DONE => self.objects_json().map(Some),
+            t if objects::TOOLS.contains(&t) => self.object_tool(t, args, reply),
             t if crate::mcp_plugins::is_plugin_tool(t) => self.plugin_tool(t, args).map(Some),
             _ => Err(format!("Unknown tool {tool}.")),
         }

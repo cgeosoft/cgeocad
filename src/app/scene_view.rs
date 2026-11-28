@@ -335,6 +335,18 @@ impl App {
         ids
     }
 
+    /// True when the meshes of the other objects are for the project, the
+    /// scene and the selection of now.
+    pub(super) fn scene_ready(&self) -> bool {
+        if self.scene.job.is_some() {
+            return false;
+        }
+        let Some(s) = &self.project else { return true };
+        self.scene.key.as_ref().is_some_and(|k| {
+            k.project == *s.project() && k.scene == s.scene_id() && k.skip == self.object
+        })
+    }
+
     /// True while the other objects build.
     pub(super) fn scene_busy(&self) -> bool {
         self.scene.job.is_some()

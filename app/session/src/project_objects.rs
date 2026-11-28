@@ -1,12 +1,27 @@
-//! Add and remove the objects of a project. Each change is one undo step.
-//! The window and `cgeocad project add` call these functions.
+//! Add, change, place and remove the objects of a project. Each change is
+//! one undo step. The window, its MCP tools and `cgeocad project add` call
+//! these functions.
 
 use crate::project::ProjectSession;
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
+use cgeocad_params::definition::parse_entry;
+use cgeocad_params::params;
 use cgeocad_scene::ops::Op;
-use cgeocad_scene::{Object, Source};
-use serde_json::Value as Json;
+use cgeocad_scene::{Object, Place, Source, Values};
+use serde_json::{Value as Json, json};
 use std::path::Path;
+
+/// A change of the data of an object (`change_object`). `None` keeps a
+/// field. For the name, the set and the material, `Some(None)` removes it.
+#[derive(Clone, Debug, Default)]
+pub struct ObjectChange {
+    pub name: Option<Option<String>>,
+    pub set: Option<Option<String>>,
+    pub material: Option<Option<String>>,
+    /// The parameter values to set. `null` removes a value, so that the set
+    /// or the default of the model wins.
+    pub values: Values,
+}
 
 impl ProjectSession {
     /// The source of an object for the file `path`: a `scad` object for a
@@ -92,5 +107,133 @@ impl ProjectSession {
     /// same file and for undo.
     pub fn remove_object(&mut self, id: &str) -> Result<()> {
         self.apply(Op::RemoveObject { id: id.to_string() })
+    }
+
+    /// Changes the name, the set, the material or the values of the object
+    /// `id` as one undo step. The set must be in the data of the model, and
+    /// each value must fit a parameter of the `.scad` file. A `mesh` or
+    /// `box` object has no set and no values.
+    pub fn change_object(&mut self, id: &str, c: ObjectChange) -> Result<()> {
+        let o = (self.project.object(id).cloned())
+            .with_context(|| format!("the project has no object `{id}`"))?;
+        let scad = match &o.source {
+            Source::Scad { file } => Some(file.clone()),
+            _ => None,
+        };
+        if scad.is_none() && (c.set.as_ref().is_some_and(Option::is_some) || !c.values.is_empty())
+        {
+            bail!("the object `{id}` is a {} object: it has no set and no values", o.source.type_name());
+        }
+        let mut ops = Vec::new();
+        if let Some(name) = c.name {
+            ops.push(Op::RenameObject { id: id.into(), name });
+        }
+        if let Some(set) = c.set {
+            if let (Some(name), Some(file)) = (&set, &scad) {
+                let entry = self.project.model(file).cloned().unwrap_or_default();
+                if parse_entry(&entry).set(name).is_none() {
+                    bail!("the model {file} has no set `{name}`");
+                }
+            }
+            ops.push(Op::SetObjectSet { id: id.into(), set });
+        }
+        if let Some(material) = c.material {
+            ops.push(Op::SetObjectMaterial { id: id.into(), material });
+        }
+        if let (false, Some(file)) = (c.values.is_empty(), &scad) {
+            let path = self.path_of(file);
+            let src = std::fs::read_to_string(&path)
+                .with_context(|| format!("cannot read {}", path.display()))?;
+            let list = params::parse(&src);
+            for (key, value) in &c.values {
+                if !value.is_null() {
+                    let p = (list.iter().find(|p| p.name == *key))
+                        .with_context(|| format!("the model {file} has no parameter `{key}`"))?;
+                    params::from_json(p, value)
+                        .map_err(|e| anyhow::anyhow!("the value of `{key}`: {e}"))?;
+                }
+                ops.push(Op::SetValue {
+                    id: id.into(),
+                    key: key.clone(),
+                    value: (!value.is_null()).then(|| value.clone()),
+                });
+            }
+        }
+        if ops.is_empty() {
+            return Ok(());
+        }
+        self.apply(Op::Batch(ops))
+    }
+
+    /// Moves or turns the object `id`: `at` in mm, `turn` in degrees about
+    /// x, then y, then z. `None` keeps a field. Gives the new place.
+    pub fn place_object(
+        &mut self,
+        id: &str,
+        at: Option<[f64; 3]>,
+        turn: Option<[f64; 3]>,
+    ) -> Result<Place> {
+        let o = (self.project.object(id))
+            .with_context(|| format!("the project has no object `{id}`"))?;
+        let mut place = o.place;
+        if let Some(a) = at {
+            place.at = a;
+        }
+        if let Some(t) = turn {
+            place.turn = t;
+        }
+        if place != o.place {
+            self.apply(Op::SetPlace { id: id.into(), place })?;
+        }
+        Ok(place)
+    }
+
+    /// The objects and the scenes as JSON, for MCP: the active scene, the
+    /// scenes with the objects that they show, and for each object its id,
+    /// name, type, file or size, set, values, material, place and whether
+    /// the active scene shows it.
+    pub fn objects_json(&self) -> Json {
+        let shown: Vec<String> = self.objects().into_iter().map(|v| v.id).collect();
+        let objects: Vec<Json> = (self.project.objects.iter())
+            .map(|o| {
+                let mut v = json!({
+                    "id": o.id,
+                    "name": o.label(),
+                    "type": o.source.type_name(),
+                    "set": o.set,
+                    "values": o.values,
+                    "material": o.material,
+                    "place": { "at": o.place.at, "turn": o.place.turn },
+                    "shown": shown.contains(&o.id),
+                });
+                match &o.source {
+                    Source::Box { size } => v["size"] = json!(size),
+                    s => v["file"] = json!(s.file()),
+                }
+                if !o.units.is_empty() {
+                    v["units"] = Json::Object(o.units.clone());
+                }
+                if !o.settings.is_empty() {
+                    v["settings"] = Json::Object(o.settings.clone());
+                }
+                v
+            })
+            .collect();
+        let scenes: Vec<Json> = (self.project.scenes.iter())
+            .map(|s| {
+                json!({
+                    "id": s.id,
+                    "name": s.name.clone().unwrap_or_else(|| s.id.clone()),
+                    "show": s.show,
+                    "values": s.values,
+                })
+            })
+            .collect();
+        json!({
+            "title": self.project.title,
+            "scene": self.scene_id(),
+            "scenes": scenes,
+            "objects": objects,
+        })
     }
 }

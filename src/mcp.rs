@@ -26,7 +26,9 @@ const MAX_LINE: u64 = 1 << 20;
 /// on waits sooner, see `remote::WAIT`.
 const CALL_TIMEOUT: Duration = Duration::from_secs(70);
 
-const INSTRUCTIONS: &str = "CgeoCAD shows one OpenSCAD model in a desktop window. \
+const INSTRUCTIONS: &str = "CgeoCAD shows a project of OpenSCAD models in a desktop window. \
+The window shows the objects of the active scene. The parameter tools work on the selected object. \
+list_objects lists the objects. add_object, set_object, place_object, remove_object and set_scene change the project. \
 Start with get_state, then get_params to see the Customizer parameters and their limits. \
 Use get_source to read the model code. Use view_model to see the model as an image. \
 set_params changes values in the window and waits for the build (the OpenSCAD run). \
@@ -298,7 +300,8 @@ pub(crate) fn tools() -> Json {
 
     let wait = json!({ "type": "boolean", "description": "Wait for the build. Default: true." });
     let mut list = old_tools(photo, wait.clone());
-    list.extend(marks_tools(wait));
+    list.extend(marks_tools(wait.clone()));
+    list.extend(object_tools(wait));
     list.extend(crate::mcp_plugins::tools());
     Json::Array(list)
 }
@@ -348,6 +351,103 @@ fn marks_tools(wait: Json) -> Vec<Json> {
                     "wait": wait,
                 },
                 "required": ["unit", "key", "value"],
+            }),
+        ),
+    ]
+}
+
+/// The tools of the objects of a project.
+fn object_tools(wait: Json) -> Vec<Json> {
+    let xyz = |what: &str| json!({ "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": what });
+    let at = xyz("The move in mm: x, y, z");
+    let turn = xyz("The turn in degrees about x, then y, then z");
+    let id = json!({ "type": "string", "description": "The object id" });
+    let values = json!({ "type": "object", "description": "Parameter names and values. null removes a value, so that the set or the default wins" });
+    let text_or_null = |what: &str| json!({ "type": ["string", "null"], "description": what });
+    let select = json!({ "type": "boolean", "description": "Show the object in the window with its parameters" });
+    vec![
+        tool(
+            "list_objects",
+            "List the objects of the project in the window: id, name, type (scad, mesh or box), file or size, set, values, material, place and whether the active scene shows it. Also the scenes with their objects and values, the active scene, the selected object and the objects that did not build. A .scad file that is open alone is a project with one object.",
+            true,
+            false,
+            no_args(),
+        ),
+        tool(
+            "add_object",
+            "Add an object to the project in the window: a .scad, .stl or .3mf file, or a box. It goes into the active scene, at the origin or at its place. The change goes to the working copy of the project; File > Save project in the window writes the project file. Returns the objects after the build.",
+            false,
+            false,
+            json!({
+                "type": "object",
+                "properties": {
+                    "file": { "type": "string", "description": "Absolute path of a .scad, .stl or .3mf file" },
+                    "box": xyz("A box instead of a file: width, depth and height in mm"),
+                    "id": { "type": "string", "description": "The id. Default: from the name or the file name" },
+                    "name": { "type": "string", "description": "The name that the window shows" },
+                    "at": at.clone(),
+                    "turn": turn.clone(),
+                    "set": { "type": "string", "description": "A parameter set of the model" },
+                    "values": values.clone(),
+                    "material": { "type": "string", "description": "A material of the project" },
+                    "select": select.clone(),
+                    "wait": wait.clone(),
+                },
+            }),
+        ),
+        tool(
+            "set_object",
+            "Change the name, the parameter set, the values or the material of an object, or select it so that the window shows its parameters. The object builds again. Returns the objects after the build.",
+            false,
+            false,
+            json!({
+                "type": "object",
+                "properties": {
+                    "id": id.clone(),
+                    "name": text_or_null("The name. null: the id"),
+                    "set": text_or_null("A parameter set of the model. null: the defaults"),
+                    "values": values,
+                    "material": text_or_null("A material of the project. null: none"),
+                    "select": select,
+                    "wait": wait.clone(),
+                },
+                "required": ["id"],
+            }),
+        ),
+        tool(
+            "place_object",
+            "Move or turn an object. A missing field stays. A new place needs no build. Returns the objects.",
+            false,
+            false,
+            json!({
+                "type": "object",
+                "properties": { "id": id.clone(), "at": at, "turn": turn },
+                "required": ["id"],
+            }),
+        ),
+        tool(
+            "remove_object",
+            "Remove an object from the project and from its scenes. No file changes. Until File > Save project, Discard changes in the window brings it back. Returns the objects.",
+            false,
+            true,
+            json!({
+                "type": "object",
+                "properties": { "id": id },
+                "required": ["id"],
+            }),
+        ),
+        tool(
+            "set_scene",
+            "Show a scene of the project: its objects and the values that it gives them. The selected object stays when the scene shows it. Returns the objects after the build.",
+            false,
+            false,
+            json!({
+                "type": "object",
+                "properties": {
+                    "id": { "type": "string", "description": "The scene id" },
+                    "wait": wait,
+                },
+                "required": ["id"],
             }),
         ),
     ]

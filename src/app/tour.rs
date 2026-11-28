@@ -165,6 +165,7 @@ const STEPS: [Step; 14] = [
             "The agent reads the model, its parameters and its source.",
             "It changes values, builds the model, and gets the result as an image.",
             "It slices, exports, and saves photos and parameter sets.",
+            "It lists, adds, places and changes the objects of a project, and shows a scene.",
             "A message in the view names each change.",
             "It cannot delete a file or a parameter set.",
         ],
