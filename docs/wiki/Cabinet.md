@@ -8,9 +8,9 @@ In a steel frame, the drawers, trays and cases bring their own carcass. It stand
 
 On the start page, the card **New from a template** has:
 
-- **New: Drawer cabinet**: a wood cabinet with drawers.
-- **New: Wardrobe**: a wardrobe with doors and shelves.
-- **New: Drawers in a steel frame**: a slotted angle frame with drawers in it. It uses two plugins. The model shows a notice to include the second one.
+- **Drawer cabinet**: a wood cabinet with drawers.
+- **Wardrobe**: a wardrobe with doors and shelves.
+- **Drawers in a steel frame**: a slotted angle frame with drawers in it. It uses two plugins. The model shows a notice to include the second one.
 
 ## The Cabinet card
 

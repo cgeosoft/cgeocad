@@ -16,6 +16,8 @@ macro_rules! file {
 /// file is `<folder>/<folder>.cgeocad`. Paths are relative to `examples/`.
 pub struct Project {
     pub title: &'static str,
+    /// The project file, relative to `examples/`.
+    pub file: &'static str,
     /// Menu label and model file. The label is the title in the entry of
     /// the model in the project file. Models that must fail (`// expect: error`) are not here.
     pub models: &'static [(&'static str, &'static str)],
@@ -25,6 +27,7 @@ pub struct Project {
 pub const PROJECTS: [Project; 3] = [
     Project {
         title: "Desk",
+        file: "desk/desk.cgeocad",
         models: &[
             ("Demo box", "desk/demo-box.scad"),
             ("Desk dock", "desk/desk-dock.scad"),
@@ -37,6 +40,7 @@ pub const PROJECTS: [Project; 3] = [
     },
     Project {
         title: "Workbench",
+        file: "workbench/workbench.cgeocad",
         models: &[
             ("Bracket", "workbench/bracket.scad"),
             ("Gear", "workbench/gear.scad"),
@@ -47,6 +51,7 @@ pub const PROJECTS: [Project; 3] = [
     },
     Project {
         title: "Storage room",
+        file: "storage-room/storage-room.cgeocad",
         models: &[
             ("Drawer cabinet", "storage-room/cabinet.scad"),
             ("Steel rack", "storage-room/rack.scad"),
@@ -145,6 +150,34 @@ const THUMBS: [(&str, &[u8]); 15] = [
         include_bytes!("../assets/examples/wall-shelf.png"),
     ),
 ];
+
+/// The line of a project for a list: the number of its objects and their
+/// names.
+pub fn objects_line(names: &[&str]) -> String {
+    match names.len() {
+        0 => "A project without objects".to_string(),
+        1 => format!("A project with one object: {}", names[0]),
+        n => format!("A project with {n} objects: {}", names.join(", ")),
+    }
+}
+
+impl Project {
+    /// The line of this example project for the start page, from the
+    /// project file in the binary.
+    pub fn line(&self) -> String {
+        let text = (FILES.iter())
+            .find(|(path, _)| *path == self.file)
+            .map(|(_, bytes)| String::from_utf8_lossy(bytes).into_owned())
+            .unwrap_or_default();
+        match cgeocad_scene::parse(&text) {
+            Ok(loaded) => {
+                let names: Vec<&str> = loaded.project.objects.iter().map(|o| o.label()).collect();
+                objects_line(&names)
+            }
+            Err(_) => String::new(),
+        }
+    }
+}
 
 /// The built-in thumbnail of the example `file`.
 pub fn thumb(file: &str) -> Option<&'static [u8]> {

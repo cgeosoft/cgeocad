@@ -64,7 +64,7 @@ To remove a plugin, delete its line from the project file.
 
 ## New model from a template
 
-The start page has the card **New from a template**. Click a template, for example **New: Storage rack**, and select a file name. CgeoCAD writes the template to this file, includes its plugin in the unsaved project of the model and opens it.
+The start page has the card **New from a template**. Click a template, for example **Storage rack**, and select a file name. CgeoCAD writes the template to this file, includes its plugin in the unsaved project of the model and opens it.
 
 In an open project, the menu of **Add object…** in the **Project** tab has the same templates. A template then goes into the project as a new object, with its plugin.
 

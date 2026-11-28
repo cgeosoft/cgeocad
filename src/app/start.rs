@@ -306,6 +306,8 @@ impl App {
         });
         let mut pick = None;
         let mut example = None;
+        let mut plugin_example = None;
+        let plugin_examples = self.plugin_examples();
         ui::card(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
             if ui::segmented(
@@ -323,8 +325,9 @@ impl App {
             let rows = self.recent.len().clamp(1, RECENT_MAX) as f32;
             let examples: f32 = examples::PROJECTS
                 .iter()
-                .map(|p| HEADER_ROW + p.models.len().div_ceil(2) as f32 * EXAMPLE_ROW)
-                .sum();
+                .map(|p| PROJECT_ROW + p.models.len().div_ceil(2) as f32 * EXAMPLE_ROW)
+                .sum::<f32>()
+                + plugin_examples.len() as f32 * PROJECT_ROW;
             ui.set_min_height(
                 ui.cursor().top() - ui.max_rect().top() + (rows * RECENT_ROW).max(examples),
             );
@@ -346,7 +349,11 @@ impl App {
                 StartTab::Examples => {
                     let w = (ui.available_width() - 4.0) / 2.0;
                     for project in &examples::PROJECTS {
-                        ui::menu_header(ui, project.title);
+                        // The row of the project opens the project. The
+                        // rows below it open the project at one model.
+                        if project_row(ui, project.title, &project.line()) {
+                            example = Some(project.file);
+                        }
                         for pair in project.models.chunks(2) {
                             ui.horizontal(|ui| {
                                 ui.spacing_mut().item_spacing.x = 4.0;
@@ -363,6 +370,13 @@ impl App {
                             });
                         }
                     }
+                    // The examples of the plugins: one model each.
+                    for t in &plugin_examples {
+                        let line = format!("An example model of the {} plugin", t.plugin_name);
+                        if project_row(ui, &t.title, &line) {
+                            plugin_example = Some(t.clone());
+                        }
+                    }
                 }
             }
         });
@@ -371,6 +385,9 @@ impl App {
         }
         if let Some(file) = example {
             self.open_example(file);
+        }
+        if let Some(t) = plugin_example {
+            self.new_from_template(&t);
         }
     }
 }
@@ -385,7 +402,27 @@ pub(super) enum StartTab {
 /// Row heights of the two tabs, and of the title of an example project.
 const RECENT_ROW: f32 = 56.0;
 const EXAMPLE_ROW: f32 = 48.0;
-const HEADER_ROW: f32 = 26.0;
+const PROJECT_ROW: f32 = 44.0;
+
+/// The row of an example project in the Examples tab: its title and a
+/// second line with its objects. A click opens the project.
+fn project_row(ui: &mut egui::Ui, title: &str, line: &str) -> bool {
+    let (rect, resp) =
+        ui.allocate_exact_size(vec2(ui.available_width(), PROJECT_ROW), Sense::click());
+    if resp.hovered() {
+        ui.painter().rect_filled(rect, 8.0, ui::c().input);
+    }
+    let x = rect.left() + 8.0;
+    let max = rect.width() - 16.0;
+    let name = one_line(ui, title, FontId::proportional(14.5), max);
+    let second = one_line(ui, line, FontId::proportional(12.5), max);
+    let p = ui.painter();
+    p.galley(egui::pos2(x, rect.center().y - 1.0 - name.size().y), name, ui::c().text);
+    p.galley(egui::pos2(x, rect.center().y + 1.0), second, ui::c().dim);
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+        .on_hover_text(line)
+        .clicked()
+}
 
 /// The thumbnail of a model in a square at the left of `row`, or an empty
 /// square when the model has none yet. Returns the right edge of the square.

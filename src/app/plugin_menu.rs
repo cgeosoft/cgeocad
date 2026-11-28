@@ -151,12 +151,14 @@ impl App {
         r
     }
 
-    /// The card of the start page with the templates and the examples of the
-    /// plugins. A template is copied to a file that the user picks, with its
-    /// plugin included. An example opens without an include: the model then
-    /// shows the include notice.
+    /// The card of the start page with the templates of the plugins. A
+    /// template is copied to a file that the user picks, with its plugin
+    /// included. The examples of the plugins are in the Examples tab
+    /// (`plugin_examples`).
     pub(super) fn plugin_start_card(&mut self, ui: &mut egui::Ui) {
-        let list = self.plugins.host.templates(false);
+        let list: Vec<TemplateFile> = (self.plugins.host.templates(false).into_iter())
+            .filter(|t| !t.example)
+            .collect();
         if list.is_empty() {
             return;
         }
@@ -166,12 +168,13 @@ impl App {
             ui::section(ui, "New from a template");
             ui.add_space(2.0);
             for t in &list {
-                let kind = if t.example { "Example" } else { "New" };
-                let text = format!("{kind}: {}", t.title);
                 // A row of a list: it shows a hover state and a hand, so
                 // that it reads as a thing to click.
-                let r = super::marks_ui::list_row(ui, false, true, &text, &t.plugin_name)
-                    .on_hover_text(format!("{} plugin", t.plugin_name));
+                let r = super::marks_ui::list_row(ui, false, true, &t.title, &t.plugin_name)
+                    .on_hover_text(format!(
+                        "Write a new model from this template of the {} plugin",
+                        t.plugin_name
+                    ));
                 if r.clicked() {
                     pick = Some(t.clone());
                 }
@@ -183,7 +186,16 @@ impl App {
         }
     }
 
-    fn new_from_template(&mut self, t: &TemplateFile) {
+    /// The examples of the plugins, for the Examples tab of the start page.
+    /// An example opens without an include: the model then shows the
+    /// include notice.
+    pub(super) fn plugin_examples(&self) -> Vec<TemplateFile> {
+        (self.plugins.host.templates(false).into_iter())
+            .filter(|t| t.example)
+            .collect()
+    }
+
+    pub(super) fn new_from_template(&mut self, t: &TemplateFile) {
         let name = new_file_name(Some(t));
         let r = if t.example {
             write_example(t, &name)

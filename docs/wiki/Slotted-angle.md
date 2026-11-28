@@ -4,11 +4,11 @@ The plugin **Slotted angle** makes frames, racks and shelves from slotted steel 
 
 ## Start with a template
 
-1. On the start page, click **New: Storage rack** in the card **New from a template**.
+1. On the start page, click **Storage rack** in the card **New from a template**.
 2. Select a file name. CgeoCAD writes the model and opens it, with the plugin included.
 3. Change **Bays**, **Height** or **Levels** in the parameters at the left.
 
-The other templates are **Storage wall**, **Workbench** and **Trolley**. The row **Example: Storage room** opens a rack along two walls of a room.
+The other templates are **Storage wall**, **Workbench** and **Trolley**. In the **Examples** tab of the start page, the last row **Storage room** (an example model of the Slotted angle plugin) opens a rack along two walls of a room.
 
 A size is in units of 76.2 mm (4 hole steps). A frame of 7 x 7 x 3 units is 578.9 x 578.9 x 274.1 mm. In the templates, the **Parameters** tab shows this outside size of the frame at the left of each size value, for example "578.9 mm" for a bay width of 7. Panels, plates and a base add to it: the bar at the bottom of the tab shows the full size of the model.
 
