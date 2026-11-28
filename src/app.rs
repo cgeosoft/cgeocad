@@ -301,6 +301,9 @@ struct Camera {
     aspect: f32,
     /// The area of the view that is clear of the controls.
     clear: Clear,
+    /// The point that the camera turns around, after a zoom to a point:
+    /// the point of the zoom. `None`: the camera turns around its target.
+    pivot: Option<Vec3>,
 }
 
 impl Camera {
@@ -357,8 +360,58 @@ impl Camera {
         shift * proj * Mat4::look_at_rh(eye, self.target, Vec3::Z)
     }
 
+    /// The directions of the view: to the right, up and forward.
+    fn basis(&self) -> (Vec3, Vec3, Vec3) {
+        let fwd = (self.target - self.eye()).normalize();
+        let right = fwd.cross(Vec3::Z).normalize_or_zero();
+        (right, right.cross(fwd), fwd)
+    }
+
+    /// Zooms by the factor `k` to the point `p`: below 1 the camera comes
+    /// nearer. The point stays at its place in the view, and the camera
+    /// then turns around it.
+    fn zoom_to(&mut self, p: Vec3, k: f32) {
+        let k = (self.dist * k).clamp(0.5, 20_000.0) / self.dist;
+        self.target = p + (self.target - p) * k;
+        self.dist *= k;
+        self.pivot = Some(p);
+    }
+
+    /// Turns the camera by the angles `yaw` and `pitch`. After a zoom to a
+    /// point, it turns around that point: the point stays at its place in
+    /// the view. Else it turns around the target.
+    fn orbit(&mut self, yaw: f32, pitch: f32) {
+        const UP: f32 = 1.5697;
+        let Some(q) = self.pivot else {
+            self.yaw += yaw;
+            self.pitch = (self.pitch + pitch).clamp(-UP, UP);
+            return;
+        };
+        // The place of the point in the frame of the camera stays.
+        let (r, u, f) = self.basis();
+        let o = q - self.eye();
+        let (a, b, c) = (o.dot(r), o.dot(u), o.dot(f));
+        self.yaw += yaw;
+        self.pitch = (self.pitch + pitch).clamp(-UP, UP);
+        let (r, u, f) = self.basis();
+        let eye = q - (r * a + u * b + f * c);
+        self.target = eye + f * self.dist;
+    }
+
+    /// The point of the ray from `origin` along `dir` on the plane through
+    /// the target that faces the camera.
+    fn on_target_plane(&self, origin: Vec3, dir: Vec3) -> Vec3 {
+        let (_, _, fwd) = self.basis();
+        let along = dir.dot(fwd);
+        if along.abs() < 1e-6 {
+            return self.target;
+        }
+        origin + dir * ((self.target - origin).dot(fwd) / along)
+    }
+
     /// Shows all of `b` in the clear area of the view.
     fn fit(&mut self, b: &Bounds) {
+        self.pivot = None;
         self.target = b.center();
         let r = (b.size().length() * 0.5).max(1.0);
         self.dist = r * Self::fit_scale_in(self.aspect, self.clear.size);
@@ -488,6 +541,9 @@ pub struct App {
     view_block: egui::Rect,
     /// The state of Explode in the last frame, to fit when it goes on.
     explode_seen: bool,
+    /// The place of the pointer at the last zoom with the wheel, and the
+    /// point of the model below it.
+    zoom_at: Option<(egui::Pos2, Vec3)>,
     /// True when the Render tab showed in the last frame, and the size of
     /// the photo then: the view fits the model when the tab opens and when
     /// the frame changes.
@@ -758,6 +814,7 @@ impl App {
             view_rect: egui::Rect::NOTHING,
             view_block: egui::Rect::NOTHING,
             explode_seen: false,
+            zoom_at: None,
             photo_seen: false,
             photo_size_seen: (0, 0),
             photo_first: false,
@@ -781,6 +838,7 @@ impl App {
                 ortho: false,
                 aspect: Camera::ASPECT,
                 clear: Clear::ALL,
+                pivot: None,
             },
             wireframe: false,
             grid: true,
@@ -3810,10 +3868,14 @@ impl App {
         if resp.dragged() || (resp.hovered() && ui.input(|i| i.smooth_scroll_delta.y != 0.0)) {
             self.no_fit_all();
         }
+        // After a turn or a move of the camera, another point is below the
+        // pointer.
+        if resp.dragged() {
+            self.zoom_at = None;
+        }
         if resp.dragged_by(egui::PointerButton::Primary) && !ui.input(|i| i.modifiers.shift) {
             let d = resp.drag_delta();
-            self.cam.yaw -= d.x * 0.008;
-            self.cam.pitch = (self.cam.pitch + d.y * 0.008).clamp(-1.5697, 1.5697);
+            self.cam.orbit(-d.x * 0.008, d.y * 0.008);
         } else if resp.dragged_by(egui::PointerButton::Secondary)
             || resp.dragged_by(egui::PointerButton::Middle)
             || (resp.dragged_by(egui::PointerButton::Primary) && ui.input(|i| i.modifiers.shift))
@@ -3823,7 +3885,22 @@ impl App {
         if resp.hovered() {
             let scroll = ui.input(|i| i.smooth_scroll_delta.y);
             if scroll != 0.0 {
-                self.cam.dist = (self.cam.dist * (-scroll * 0.0015).exp()).clamp(0.5, 20_000.0);
+                // The wheel zooms to the point below the pointer.
+                let k = (-scroll * 0.0015).exp();
+                match resp.hover_pos() {
+                    Some(pos) => {
+                        // The search for the point runs one time for each
+                        // place of the pointer: the point stays there
+                        // while the wheel turns.
+                        let p = match self.zoom_at {
+                            Some((at, p)) if at.distance(pos) < 3.0 => p,
+                            _ => self.point_under(rect, pos),
+                        };
+                        self.zoom_at = Some((pos, p));
+                        self.cam.zoom_to(p, k);
+                    }
+                    None => self.cam.dist = (self.cam.dist * k).clamp(0.5, 20_000.0),
+                }
             }
         }
         // The Optimize tab shows the plate on the bed.

@@ -113,7 +113,7 @@ The **Model** menu also has the export commands. See [Export](Export).
 | Drag with the left mouse button | Turns around the model |
 | Drag with the right or the middle button | Moves to the side |
 | Hold Shift and drag with the left button | Moves to the side |
-| Turn the mouse wheel | Moves nearer or farther |
+| Turn the mouse wheel | Moves nearer or farther. The point below the pointer stays at its place, so point to the detail that you want to see |
 | Double click, or press `F` | Shows the full selected object |
 | Click another object, with **Show all** on | Selects it. The view does not move |
 

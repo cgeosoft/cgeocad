@@ -6,10 +6,10 @@
 
 | Input | Action |
 |---|---|
-| Left drag | Turn the view around the model (orbit) |
+| Left drag | Turn the view around the model (orbit). After a zoom with the wheel, the view turns around the point of the zoom, until the next **Fit** |
 | Right drag or middle drag | Move the view to the side (pan) |
 | Shift + left drag | Move the view to the side (pan) |
-| Wheel | Move nearer or farther (zoom) |
+| Wheel | Move nearer or farther (zoom). The point of the model below the pointer stays at its place |
 | Double click | Fit the selected object in the view, or the part in focus |
 | Click on a part | Select the part. In the Optimize tab, select the print part. With **Select face** on for the selected part, a click on that part puts the clicked face on the bed. |
 | Click on another object | In the Model tab: select that object of the project. The view does not move. See [Projects](Projects#select-an-object). |

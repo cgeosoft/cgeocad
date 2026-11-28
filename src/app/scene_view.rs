@@ -405,6 +405,8 @@ impl App {
             return;
         };
         let (target, yaw, dist) = cam;
+        // The point of the last zoom was in the frame of the other object.
+        self.cam.pivot = None;
         self.cam.target = new.inverse().transform_point3(old.transform_point3(target));
         self.cam.yaw = yaw + a - b;
         self.cam.dist = dist;

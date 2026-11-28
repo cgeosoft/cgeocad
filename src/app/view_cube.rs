@@ -322,8 +322,7 @@ impl App {
         if resp.dragged() {
             self.no_fit_all();
             let d = resp.drag_delta();
-            self.cam.yaw -= d.x * 0.008;
-            self.cam.pitch = (self.cam.pitch + d.y * 0.008).clamp(-UP, UP);
+            self.cam.orbit(-d.x * 0.008, d.y * 0.008);
         } else if resp.clicked()
             && let Some(h) = resp.interact_pointer_pos().and_then(|p| hit(&proj, p))
         {

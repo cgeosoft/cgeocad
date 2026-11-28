@@ -200,6 +200,32 @@ impl App {
             .map(|(i, _)| i)
     }
 
+    /// The point of the model below the point `pos` of the 3D view `rect`.
+    /// Where the view shows no part, it is the point at the distance of
+    /// the camera target.
+    pub(super) fn point_under(&self, rect: Rect, pos: Pos2) -> Vec3 {
+        let aspect = rect.width() / rect.height().max(1.0);
+        let ndc = glam::Vec2::new(
+            (pos.x - rect.left()) / rect.width().max(1.0) * 2.0 - 1.0,
+            1.0 - (pos.y - rect.top()) / rect.height().max(1.0) * 2.0,
+        );
+        let (origin, dir) = self.cam.ray(aspect, ndc);
+        // The parts of the model show only in the Model tab and the Render
+        // tab: the Optimize tab shows the plate.
+        let hit = (self.assembly.as_ref())
+            .filter(|_| self.tab_view() != super::TabView::Plate)
+            .and_then(|a| {
+                let styles = self.part_styles();
+                let offsets: Vec<Vec3> = styles.iter().map(|s| s.offset).collect();
+                let alpha: Vec<f32> = styles.iter().map(|s| s.alpha).collect();
+                a.pick(origin, dir, &offsets, &self.view3d.clip_planes(), &alpha)
+            });
+        match hit {
+            Some((_, t)) => origin + dir * t,
+            None => self.cam.on_target_plane(origin, dir),
+        }
+    }
+
     fn part_name(&self, i: usize) -> Option<String> {
         Some(self.assembly.as_ref()?.parts.get(i)?.name.clone())
     }
@@ -337,6 +363,7 @@ impl App {
         let Some(b) = self.focus_bounds() else {
             return;
         };
+        self.cam.pivot = None;
         self.cam.target = b.center();
         if !self.cam.sees(&b, aspect) {
             self.cam.fit(&b);
@@ -351,6 +378,7 @@ impl App {
         sel.focus = None;
         sel.focus_at = None;
         if let Some(b) = self.view_bounds() {
+            self.cam.pivot = None;
             self.cam.target = b.center();
         }
     }
