@@ -21,4 +21,5 @@ materials:
   - material: osb
     grain: length
     sizes: [[2500, 1250], [2440, 1220]]
-    thicknesses: [9, 12, 15, 18, 22]
+    # 8 mm is the default of the shelves and panels of the slotted angle library.
+    thicknesses: [8, 9, 12, 15, 18, 22]

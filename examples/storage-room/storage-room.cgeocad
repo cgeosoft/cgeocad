@@ -19,8 +19,8 @@ models:
     title: Steel rack
     description: >-
       A storage rack of slotted angle with shelves and a back panel. It uses the
-      slotted angle plugin: click Include in the notice to build it. The Beams tab
-      then shows the raw beams to buy and the cuts.
+      slotted angle plugin. The Beams tab shows the raw beams to buy and the
+      cuts.
     author: cgeosoft
     license: MIT
     url: https://github.com/cgeosoft/cgeocad/blob/main/examples/storage-room/rack.scad
@@ -40,8 +40,7 @@ models:
   cabinet.scad:
     title: Drawer cabinet
     description: >-
-      A wood cabinet with drawers on roller slides. It uses the cabinet plugin:
-      click Include in the notice to build it.
+      A wood cabinet with drawers on roller slides. It uses the cabinet plugin.
     author: cgeosoft
     license: MIT
     url: https://github.com/cgeosoft/cgeocad/blob/main/examples/storage-room/cabinet.scad

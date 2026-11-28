@@ -98,12 +98,14 @@ pub fn sheets(r: &Report, selected: Option<usize>) -> Widget {
             )),
         ));
     }
+    // A plan without sheets has no waste: not a negative zero.
+    let positive = |v: f64, least: f64| if v.abs() < least { 0.0 } else { v };
     card.push(row(
         "Waste",
         shown(format!(
             "{:.2} m2 ({:.1} %)",
-            r.plan.waste_area / 1e6,
-            r.plan.waste_percent
+            positive(r.plan.waste_area / 1e6, 0.005),
+            positive(r.plan.waste_percent, 0.05)
         )),
     ));
     card.push(row("Cuts", shown(r.plan.cut_count.to_string())));
