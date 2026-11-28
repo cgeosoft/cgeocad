@@ -18,6 +18,8 @@
 //! (`plugin_notices.rs`).
 //!
 //! The open tab persists with the egui memory, as the width of the panel.
+//! A model that is open alone keeps its own open tab, and starts on the
+//! Parameters tab. A project starts on the Project tab.
 
 use super::{App, humanize};
 use crate::ui;
@@ -73,25 +75,37 @@ impl LeftTab {
     }
 }
 
-fn memory_id() -> egui::Id {
-    egui::Id::unique("left-tab")
+/// The place of the open tab in the egui memory. A model that is open
+/// alone (`single`) has its own place, so that it opens on its own tab.
+fn memory_id(single: bool) -> egui::Id {
+    egui::Id::unique(if single { "left-tab-single" } else { "left-tab" })
 }
 
-/// The open tab. The Project tab when no tab is stored.
-fn open_tab(ctx: &egui::Context) -> LeftTab {
-    let name = ctx.data_mut(|d| d.get_persisted::<String>(memory_id()));
+/// The tab when no tab is stored: Parameters for a model that is open
+/// alone, the Project tab for a project.
+fn default_tab(single: bool) -> LeftTab {
+    if single {
+        LeftTab::Params
+    } else {
+        LeftTab::Project
+    }
+}
+
+/// The open tab. `single` is true for a model that is open alone.
+fn open_tab(ctx: &egui::Context, single: bool) -> LeftTab {
+    let name = ctx.data_mut(|d| d.get_persisted::<String>(memory_id(single)));
     (TABS.into_iter())
         .find(|t| name.as_deref() == Some(t.name()))
-        .unwrap_or(LeftTab::Project)
+        .unwrap_or_else(|| default_tab(single))
 }
 
 /// The name of the open tab.
-pub(super) fn open_tab_name(ctx: &egui::Context) -> &'static str {
-    open_tab(ctx).name()
+pub(super) fn open_tab_name(ctx: &egui::Context, single: bool) -> &'static str {
+    open_tab(ctx, single).name()
 }
 
-fn store_tab(ctx: &egui::Context, tab: LeftTab) {
-    ctx.data_mut(|d| d.insert_persisted(memory_id(), tab.name().to_string()));
+fn store_tab(ctx: &egui::Context, single: bool, tab: LeftTab) {
+    ctx.data_mut(|d| d.insert_persisted(memory_id(single), tab.name().to_string()));
 }
 
 /// One row of data: the name at the left, the value wraps at the right.
@@ -132,7 +146,8 @@ impl App {
     /// The strip at the left edge of the window. A click on a tab opens it
     /// and shows the panel when it is hidden.
     pub(super) fn left_strip(&mut self, ui: &mut egui::Ui) {
-        let open = open_tab(ui.ctx());
+        let single = self.single_model();
+        let open = open_tab(ui.ctx(), single);
         let warnings = cgeocad_session::marked::warnings(&self.shown_checks());
         ui.spacing_mut().item_spacing.y = 6.0;
         for t in TABS {
@@ -159,7 +174,7 @@ impl App {
                 p.circle_filled(at, 3.5, ui::ACCENT);
             }
             if r.clicked() {
-                store_tab(ui.ctx(), t);
+                store_tab(ui.ctx(), single, t);
                 self.params_dock.set_open(true);
             }
         }
@@ -170,7 +185,7 @@ impl App {
     pub(super) fn left_panel(&mut self, ui: &mut egui::Ui) {
         // The handle of the panel is at its right edge.
         ui.spacing_mut().scroll.bar_outer_margin = ui::BAR_INSET;
-        let tab = open_tab(ui.ctx());
+        let tab = open_tab(ui.ctx(), self.single_model());
         // The bar of the build at the bottom of the Parameters tab, before
         // the tab, so that the tab gets the height above it. It goes to the
         // edges of the panel.
@@ -276,3 +291,7 @@ impl App {
         });
     }
 }
+
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/app/left_tabs.rs"]
+mod tests;

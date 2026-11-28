@@ -4297,7 +4297,7 @@ impl eframe::App for App {
         // hide the panels (`dock`), not the edges.
         let area = root.available_rect_before_wrap();
         let params_range = range(560.0);
-        self.params_dock.tab(left_tabs::open_tab_name(ctx));
+        self.params_dock.tab(left_tabs::open_tab_name(ctx, self.single_model()));
         let (w, mut open) = self.params_dock.state(ctx, &params_range);
         let params = egui::Panel::left("params")
             .resizable(false)

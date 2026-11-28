@@ -57,16 +57,35 @@ fn rows(s: &ProjectSession) -> Vec<Row> {
         .collect()
 }
 
+/// The name of a temporary project of the model `scad` with `objects`
+/// objects: the file name for a model that is open alone, else
+/// `Unsaved project: <stem>`.
+fn temp_name(scad: &Path, objects: usize) -> String {
+    if objects == 1 {
+        return (scad.file_name().unwrap_or_default())
+            .to_string_lossy()
+            .into_owned();
+    }
+    let stem = scad.file_stem().unwrap_or_default().to_string_lossy();
+    format!("Unsaved project: {stem}")
+}
+
 impl App {
+    /// True for a model that is open alone: a temporary project with one
+    /// object. The window then shows the model first, not the project.
+    pub(super) fn single_model(&self) -> bool {
+        (self.project.as_ref()).is_some_and(|s| s.is_temp() && s.project().objects.len() == 1)
+    }
+
     /// The name of the open project for the menu bar and the title bar: its
-    /// title, else the name of its file. A temporary project gives
-    /// `Unsaved project: <name of the .scad file>`.
+    /// title, else the name of its file. A model that is open alone gives
+    /// the name of its `.scad` file. A temporary project with more objects
+    /// gives `Unsaved project: <name of the .scad file>`.
     pub(super) fn project_name(&self) -> Option<String> {
         let s = self.project.as_ref()?;
         if s.is_temp() {
-            let scad = self.temp_scad.as_ref().and_then(|f| f.file_stem());
-            let stem = scad.unwrap_or_default().to_string_lossy();
-            return Some(format!("Unsaved project: {stem}"));
+            let scad = self.temp_scad.as_deref().unwrap_or(Path::new(""));
+            return Some(temp_name(scad, s.project().objects.len()));
         }
         let title = s.project().title.as_deref().map(str::trim);
         if let Some(t) = title.filter(|t| !t.is_empty()) {
@@ -132,7 +151,10 @@ impl App {
         let scene_list = s.scenes();
         let scene_now = s.scene_id().to_string();
         let mut pick_scene = None;
-        let state = if temp {
+        let single = self.single_model();
+        let state = if single {
+            "A model that is open alone. CgeoCAD keeps its values and its sets.".to_string()
+        } else if temp {
             "Not saved as a project file. File > Save project writes one.".to_string()
         } else if changed {
             "Unsaved changes. Save project writes them to the file.".to_string()
@@ -190,10 +212,17 @@ impl App {
             }
             if temp || changed {
                 ui.add_space(2.0);
-                save = ui
-                    .add(ui::ghost("Save project", false))
-                    .on_hover_text("Ctrl+S")
-                    .clicked();
+                // A model alone is complete without a project file: the
+                // project is an option.
+                let (label, tip) = if single {
+                    (
+                        "Save as project…",
+                        "Write a project file, to add objects and scenes (Ctrl+S)",
+                    )
+                } else {
+                    ("Save project", "Ctrl+S")
+                };
+                save = ui.add(ui::ghost(label, false)).on_hover_text(tip).clicked();
             }
         });
         if save {
@@ -389,3 +418,7 @@ impl App {
         ui::card(ui, |ui| ui.add(egui::Label::new(ui::dim(text)).wrap()));
     }
 }
+
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/app/project_panel.rs"]
+mod tests;

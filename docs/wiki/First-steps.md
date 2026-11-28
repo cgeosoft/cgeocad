@@ -74,8 +74,8 @@ The tabs show only an icon. Point to an icon to see the name of the tab and its 
 
 The tabs of the left panel show the project and the selected object:
 
-- **Project** (a folder): the name of the project, the **Objects** list and the data of the selected object: for example its title, description, author, license, file and the number of parameters and sets. See [Projects](Projects). This tab is open when you start CgeoCAD for the first time.
-- **Parameters** (three sliders): the offers of plugins, the parameter sets and the values of the selected object that you can change. In a project with two or more objects, the **Object** list at the top selects the object. The bar at the bottom has the size of the model, **Auto build** and **Build**. See [Change the parameters](Parameters).
+- **Project** (a folder): the name of the project, the **Objects** list and the data of the selected object: for example its title, description, author, license, file and the number of parameters and sets. See [Projects](Projects). A project opens on this tab the first time.
+- **Parameters** (three sliders): the offers of plugins, the parameter sets and the values of the selected object that you can change. A model that you open alone opens on this tab the first time. In a project with two or more objects, the **Object** list at the top selects the object. The bar at the bottom has the size of the model, **Auto build** and **Build**. See [Change the parameters](Parameters).
 - **Parts** (a list): **Part colors** and **Explode** for all parts of the object, then the parts to buy, cut, print and own. See [Parts](Parts) and [Parts list](Parts-list).
 - **Checks** (a check mark in a circle): the warnings and notes of the model. A red dot on the icon tells that the model has warnings. See [Parts list](Parts-list#checks).
 

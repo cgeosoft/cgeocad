@@ -59,11 +59,11 @@ CgeoCAD does not change the project file until you save. It keeps each change in
 
 ## A model alone
 
-A `.scad` file that you open alone is in an unsaved project with one object. The menu bar shows **Unsaved project:** and the name of the model. CgeoCAD keeps this project in the settings folder. Your values and sets stay for the next open of the same file. Nothing is written next to the model.
+A `.scad` file that you open alone is in an unsaved project with one object. The window shows the model first: the panel at the left opens on the **Parameters** tab, and the menu bar shows the name of the file, for example `gear.scad`. CgeoCAD keeps this project in the settings folder. Your values and sets stay for the next open of the same file. Nothing is written next to the model.
 
-- **File > Save project** writes the project as a `.cgeocad` file. The folder and the name of the model are the default.
+- **File > Save project**, or **Save as project…** in the **Project** tab, writes the project as a `.cgeocad` file. The folder and the name of the model are the default. You need a project file only to add objects and scenes, or to give the project to another person.
 - When a project in the folder of the model lists it, the unsaved project starts with the data of that project, for example its sets. A notice names the project and has **Open project**.
-- **Add object…** adds more objects to the unsaved project too.
+- **Add object…** adds more objects to the unsaved project too. The menu bar then shows **Unsaved project:** and the name of the model.
 
 ## Make your own project
 
