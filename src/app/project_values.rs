@@ -145,7 +145,7 @@ impl App {
                 // A step of a place does not take a later change of a place.
                 self.place_step = None;
             }
-            Err(e) => self.toast = Some((format!("{e:#}"), Instant::now())),
+            Err(e) => self.fail(format!("{e:#}")),
         }
     }
 

@@ -45,7 +45,7 @@ impl App {
         let cam = (self.cam.target, self.cam.yaw, self.cam.dist);
         let Some(s) = &mut self.project else { return };
         if let Err(e) = s.set_scene(id) {
-            self.toast = Some((format!("{e:#}"), Instant::now()));
+            self.fail(format!("{e:#}"));
             return;
         }
         if !s.objects().iter().any(|v| v.id == self.object) {
@@ -224,7 +224,7 @@ impl App {
         let Some(s) = &self.project else { return };
         match s.source_for(path) {
             Ok(source) => self.add_object(source, None),
-            Err(e) => self.toast = Some((format!("{e:#}"), Instant::now())),
+            Err(e) => self.fail(format!("{e:#}")),
         }
     }
 
@@ -247,7 +247,7 @@ impl App {
                 let text = format!("Added {}", self.object_label());
                 self.toast = Some((text, Instant::now()));
             }
-            Err(e) => self.toast = Some((format!("{e:#}"), Instant::now())),
+            Err(e) => self.fail(format!("{e:#}")),
         }
     }
 
@@ -263,7 +263,7 @@ impl App {
                 self.show_again();
                 self.offer_undo(format!("Removed {label}"));
             }
-            Err(e) => self.toast = Some((format!("{e:#}"), Instant::now())),
+            Err(e) => self.fail(format!("{e:#}")),
         }
     }
 

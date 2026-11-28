@@ -306,7 +306,7 @@ impl App {
         let Some(s) = &mut self.project else { return };
         match s.place_object(&id, Some(at), None) {
             Ok(_) => self.work_at = Some(Instant::now()),
-            Err(e) => self.toast = Some((format!("{e:#}"), Instant::now())),
+            Err(e) => self.fail(format!("{e:#}")),
         }
     }
 

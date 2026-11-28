@@ -163,7 +163,12 @@ impl App {
         let Some(file) = self.file.clone().or_else(|| self.recent_key()) else {
             return;
         };
-        let command = folder_command(&file, os());
+        self.show_file(&file);
+    }
+
+    /// Shows `file` in the file manager.
+    pub(super) fn show_file(&mut self, file: &Path) {
+        let command = folder_command(file, os());
         if let Err(e) = start(&command) {
             let text = format!("Cannot start the file manager ({}): {e}", command[0]);
             self.toast = Some((text, Instant::now()));

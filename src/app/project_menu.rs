@@ -166,7 +166,7 @@ impl App {
                 self.show_again();
                 self.toast = Some(("Discarded the changes".into(), Instant::now()));
             }
-            Err(e) => self.toast = Some((format!("{e:#}"), Instant::now())),
+            Err(e) => self.fail(format!("{e:#}")),
         }
     }
 
@@ -264,7 +264,7 @@ impl App {
         let done = if restore { s.restore_work() } else { s.discard() };
         match done {
             Ok(()) => self.show_again(),
-            Err(e) => self.toast = Some((format!("{e:#}"), Instant::now())),
+            Err(e) => self.fail(format!("{e:#}")),
         }
     }
 }

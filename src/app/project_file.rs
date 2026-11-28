@@ -113,7 +113,7 @@ impl App {
         };
         if let Some(id) = scene {
             if let Err(e) = s.set_scene(id) {
-                self.toast = Some((format!("{e:#}"), Instant::now()));
+                self.fail(format!("{e:#}"));
             }
         } else if let Some(id) = last_of("scene") {
             let _ = s.set_scene(&id);
@@ -317,7 +317,7 @@ impl App {
         match set {
             Some(name) if self.sets.contains(&name) => {
                 if let Err(e) = self.apply_named_set(&name) {
-                    self.toast = Some((e, Instant::now()));
+                    self.fail(e);
                 }
                 self.active_set = Some(name);
             }

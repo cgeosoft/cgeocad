@@ -61,7 +61,7 @@ A card for the thing that the user selected in the 3D view goes to the **Model**
 | The view cube and the reset of the view | Top right |
 | **Top**, **Front**, **Right**, **Fit** and **Section** | Below the view cube |
 | **Iso**, **Wire**, **Grid** with the size of a cell, and **Measure** | Bottom left |
-| A message, for example "Removed Crate" with **Undo** | Bottom center |
+| A message, for example "Removed Crate" with **Undo**. A plain message goes away after 4 seconds, a message with a button after 8 seconds. A failure is red and stays until the user closes it, as a message with a note does | Bottom center |
 | A notice that the view cannot show the model, for example a plugin that the model needs | Center |
 
 The center of the 3D view is the center of its free area: the area below the controls at the top right, or at the left of them, whichever shows a fitted model larger. **Fit** shows the model in this area, and the camera turns around its center. A new control at an edge of the view must be in the areas that the fit keeps clear (`clear_area` in `src/app.rs`).

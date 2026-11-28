@@ -38,7 +38,7 @@ impl App {
                         }
                         self.plugins.panels.refresh();
                     }
-                    Err(e) => self.toast = Some((format!("{e}"), Instant::now())),
+                    Err(e) => self.fail(format!("{e}")),
                 }
             }
             Request::Select { facts } => self.select_facts(&facts),

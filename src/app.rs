@@ -33,6 +33,7 @@ mod left_tabs;
 mod marks_job;
 mod marks_ui;
 mod measure;
+mod message;
 mod object_fields;
 mod open_file;
 mod optimize_tab;
@@ -642,6 +643,13 @@ pub struct App {
     settings_leave: bool,
     /// The text of the message that has the Undo button (`undo.rs`).
     undo_offer: Option<String>,
+    /// The message that tells a failure (`message.rs`).
+    failure: Option<String>,
+    /// The message that stays until the user closes it.
+    kept: Option<String>,
+    /// The message of the last export, with its first file: the message
+    /// has Show in folder.
+    export_shown: Option<(String, PathBuf)>,
     /// The list of recent files before Clear list, while its message has
     /// the Undo button.
     recent_undo: Option<Vec<PathBuf>>,
@@ -882,6 +890,9 @@ impl App {
             place_step: None,
             name_edit: None,
             undo_offer: None,
+            failure: None,
+            kept: None,
+            export_shown: None,
             recent_undo: None,
             discard_ask: false,
             work_discard_ask: false,
@@ -1103,7 +1114,7 @@ impl App {
             }
             Ok(_) => format!("Loaded set {name}"),
             Err(e) => {
-                self.toast = Some((e, Instant::now()));
+                self.fail(e);
                 return;
             }
         };
@@ -1418,37 +1429,42 @@ impl App {
             && let Ok(r) = rx.try_recv()
         {
             self.export_rx = None;
-            self.toast = Some((
-                match r {
-                    Ok((paths, note)) => {
-                        if let Some(format) = paths.first().and_then(|p| Format::from_path(p)) {
-                            telemetry::event(Event::ModelExported { format });
-                        }
-                        // The message has the name of the file, not its
-                        // path: a long path does not fit in the view.
-                        let what = self.export_what.take();
-                        let name = |p: &PathBuf| {
-                            (p.file_name().unwrap_or_default())
-                                .to_string_lossy()
-                                .into_owned()
-                        };
-                        let saved = match paths.as_slice() {
-                            [] => "Nothing saved".to_string(),
-                            [p] => match what {
-                                Some(w) => format!("Saved {}: {w}", name(p)),
-                                None => format!("Saved {}", name(p)),
-                            },
-                            [p, ..] => format!("Saved {} files: {} …", paths.len(), name(p)),
-                        };
-                        match note {
-                            Some(n) => format!("{saved}. {n}"),
-                            None => saved,
-                        }
+            match r {
+                Ok((paths, note)) => {
+                    if let Some(format) = paths.first().and_then(|p| Format::from_path(p)) {
+                        telemetry::event(Event::ModelExported { format });
                     }
-                    Err(e) => format!("Export failed: {e}"),
-                },
-                Instant::now(),
-            ));
+                    // The message has the name of the file, not its
+                    // path: a long path does not fit in the view.
+                    let what = self.export_what.take();
+                    let name = |p: &PathBuf| {
+                        (p.file_name().unwrap_or_default())
+                            .to_string_lossy()
+                            .into_owned()
+                    };
+                    let saved = match paths.as_slice() {
+                        [] => "Nothing saved".to_string(),
+                        [p] => match what {
+                            Some(w) => format!("Saved {}: {w}", name(p)),
+                            None => format!("Saved {}", name(p)),
+                        },
+                        [p, ..] => format!("Saved {} files: {} …", paths.len(), name(p)),
+                    };
+                    // The message has Show in folder for the first file. A
+                    // note stays until the user closes it.
+                    let text = match &note {
+                        Some(n) => format!("{saved}. {n}"),
+                        None => saved,
+                    };
+                    self.export_shown = paths.first().map(|p| (text.clone(), p.clone()));
+                    if note.is_some() {
+                        self.keep_message(text);
+                    } else {
+                        self.toast = Some((text, Instant::now()));
+                    }
+                }
+                Err(e) => self.fail(format!("Export failed: {e}")),
+            }
         }
 
         // Watch the file for outside edits.
@@ -3003,7 +3019,7 @@ impl App {
                     self.toast = Some((format!("Saved {name}"), Instant::now()));
                     self.set_active(Some(name));
                 }
-                Err(e) => self.toast = Some((e, Instant::now())),
+                Err(e) => self.fail(e),
             }
         } else if !cancel {
             self.new_set = Some(name);
@@ -3051,7 +3067,7 @@ impl App {
                     self.set_active(None);
                 }
                 Err(e) => {
-                    self.toast = Some((e, Instant::now()));
+                    self.fail(e);
                     self.confirm_delete = false;
                 }
             }
@@ -4092,32 +4108,34 @@ impl App {
         // The points and the distance of the measure tool.
         self.measure_paint(ui, rect);
 
-        // Toast, centred above the bars at the bottom.
-        let toast = if self.export_rx.is_some() {
-            Some("Exporting…".to_string())
-        } else {
-            let offer = self.undo_offer.as_deref();
-            self.toast
-                .as_ref()
-                .filter(|(m, at)| at.elapsed() < undo::toast_life(m, offer))
-                .map(|(m, _)| m.clone())
-        };
-        if let Some(msg) = toast.as_ref().filter(|m| self.undo_offered(m)) {
-            // A message with an Undo button.
-            let at = egui::pos2(rect.center().x, left.top() - 8.0);
-            self.undo_toast(ui.ctx(), at, msg);
-            ui.ctx().request_repaint_after(Duration::from_millis(200));
-        } else if let Some(msg) = toast {
-            let bottom = left.top() - 8.0;
+        // The message, centred above the bars at the bottom.
+        let at = egui::pos2(rect.center().x, left.top() - 8.0);
+        if self.export_rx.is_some() {
             ui::pill(
                 &painter,
-                egui::pos2(rect.center().x, bottom),
+                at,
                 egui::Align2::CENTER_BOTTOM,
-                &msg,
+                "Exporting…",
                 font,
                 ui::c().text,
                 ui::glass(),
             );
+            ui.ctx().request_repaint_after(Duration::from_millis(200));
+        } else if let Some(m) = self.shown_message() {
+            if m.failure || m.stays || m.undo || m.folder.is_some() {
+                // A message with a button, or in the danger color.
+                self.message_box(ui.ctx(), at, &m);
+            } else {
+                ui::pill(
+                    &painter,
+                    at,
+                    egui::Align2::CENTER_BOTTOM,
+                    &m.text,
+                    font,
+                    ui::c().text,
+                    ui::glass(),
+                );
+            }
             ui.ctx().request_repaint_after(Duration::from_millis(200));
         }
         self.part_menu(ui.ctx(), rect);

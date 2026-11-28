@@ -27,6 +27,8 @@ You do not have to open the **Optimize** tab before an export from the **Model**
 
 CgeoCAD has one plate. When the parts need more room than the bed, the file still contains all of them. Your slicer arranges them on its plates.
 
+After an export, a message in the 3D view names the file and tells what it has. **Show in folder** in the message shows the file in your file manager. A message with a note, for example about a part that is too large, stays until you close it with **×**. A failure shows in red and also stays until you close it.
+
 A part that is too large for the print area is also in the STL or the 3MF file, but your printer cannot print it. The message after the export names each part that is too large. [Split](Optimize#split-a-part-that-is-too-large) it in the **Optimize** tab, or set a larger print area. When no part is on the plate, **Export 3MF** and **STL: the plate** are not available. Hold the mouse on **Export 3MF** to see the reason. **STEP** still works.
 
 For a print in more than one color, see [Multicolor prints](Multicolor-prints).

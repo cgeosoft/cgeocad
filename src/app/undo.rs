@@ -5,27 +5,12 @@
 //!
 //! The values of one parameter that change in a short time are one step,
 //! for example while a slider moves (`store_values`). The message after
-//! Remove and after a load of a set has an Undo button.
+//! Remove and after a load of a set has an Undo button (`message.rs`).
 
 use super::App;
 use crate::ui;
-use eframe::egui::{self, RichText};
-use std::time::{Duration, Instant};
-
-/// The time that a message without Undo shows.
-const TOAST: Duration = Duration::from_secs(4);
-/// The time that a message with Undo shows.
-const UNDO_TOAST: Duration = Duration::from_secs(8);
-
-/// The time that the message `text` shows: longer when it is the message
-/// `offer` that has the Undo button.
-pub(super) fn toast_life(text: &str, offer: Option<&str>) -> Duration {
-    if offer == Some(text) {
-        UNDO_TOAST
-    } else {
-        TOAST
-    }
-}
+use eframe::egui;
+use std::time::Instant;
 
 impl App {
     pub(super) fn can_undo(&self) -> bool {
@@ -142,36 +127,4 @@ impl App {
             self.redo();
         }
     }
-
-    /// The message `text` with an Undo button, above `at`. The click
-    /// takes effect at the start of the next frame (`shortcuts`).
-    pub(super) fn undo_toast(&mut self, ctx: &egui::Context, at: egui::Pos2, text: &str) {
-        egui::Area::new(egui::Id::unique("undo_toast"))
-            .order(egui::Order::Middle)
-            .pivot(egui::Align2::CENTER_BOTTOM)
-            .fixed_pos(at)
-            .show(ctx, |ui| {
-                egui::Frame::NONE
-                    .fill(ui::glass())
-                    .corner_radius(10)
-                    .inner_margin(egui::Margin::symmetric(14, 5))
-                    .show(ui, |ui| {
-                        ui.horizontal(|ui| {
-                            ui.spacing_mut().item_spacing.x = 10.0;
-                            ui.label(RichText::new(text).size(13.5));
-                            if ui
-                                .add(ui::ghost("Undo", true))
-                                .on_hover_text("Ctrl+Z")
-                                .clicked()
-                            {
-                                self.undo_wanted = true;
-                            }
-                        });
-                    });
-            });
-    }
 }
-
-#[cfg(all(test, feature = "suite"))]
-#[path = "../../suite/inline/src/app/undo.rs"]
-mod tests;

@@ -171,7 +171,7 @@ impl App {
         let Some(s) = &mut self.project else { return };
         match s.change_object(&id, change) {
             Ok(()) => self.work_at = Some(Instant::now()),
-            Err(e) => self.toast = Some((format!("{e:#}"), Instant::now())),
+            Err(e) => self.fail(format!("{e:#}")),
         }
     }
 
@@ -190,7 +190,7 @@ impl App {
                 // A step of values does not take a later change of values.
                 self.value_step = None;
             }
-            Err(e) => self.toast = Some((format!("{e:#}"), Instant::now())),
+            Err(e) => self.fail(format!("{e:#}")),
         }
     }
 }
