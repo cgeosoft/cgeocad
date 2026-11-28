@@ -26,7 +26,7 @@ The [photo](Render) also uses the part colors when **Part colors** is on. In the
 
 ## Select a part
 
-Click a part in the 3D view, or a row of the [Parts list](Parts-list), to select it. The part shows brighter, with an orange edge. The **Part** card of the **Model** tab at the right shows its name, size and volume, and its settings: **Printable**, **Opacity**, **Color** and **Focus**. With no part selected, the card tells how to select one.
+Click a part in the 3D view, or a row of the [Parts list](Parts-list), to select it. The part gets a white outline with a dark border along its edges, and it shows a little brighter. Its color does not change, so you see the selection on a part of any color. The **Part** card of the **Model** tab at the right shows its name, size and volume, and its settings: **Printable**, **Opacity**, **Color** and **Focus**. With no part selected, the card tells how to select one.
 
 When a part is selected, the view buttons (**Iso**, **Top**, **Front**, **Right**) turn the view around the center of that part. The distance stays. It increases only when the part does not fit.
 

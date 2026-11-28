@@ -200,6 +200,9 @@ pub(crate) struct Pipelines {
     pub line_over: wgpu::RenderPipeline,
     pub line_front: wgpu::RenderPipeline,
     pub edge: wgpu::RenderPipeline,
+    /// The edges without the depth test: the hidden edges of a selected
+    /// instance.
+    pub edge_over: wgpu::RenderPipeline,
     pub path: wgpu::RenderPipeline,
     pub path_clear: wgpu::RenderPipeline,
     pub gradient: wgpu::RenderPipeline,
@@ -365,6 +368,11 @@ impl Pipelines {
             line_over: pipeline(gpu, line("line over", "vs_seg", &[], no_depth), samples),
             line_front: pipeline(gpu, line("line front", "vs_seg", &[], test_only), samples),
             edge: pipeline(gpu, line("edge", "vs_edge", &inst_bufs, DEPTH), samples),
+            edge_over: pipeline(
+                gpu,
+                line("edge over", "vs_edge", &inst_bufs, no_depth),
+                samples,
+            ),
             path: pipeline(
                 gpu,
                 Spec {

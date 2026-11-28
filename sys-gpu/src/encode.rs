@@ -85,6 +85,23 @@ impl Renderer {
                 .push((inst.mesh.0 as usize, opaque_len + n as u32));
         }
 
+        // The selected instances that show: (mesh index, slot).
+        let mut selected: Vec<(usize, u32)> = Vec::new();
+        for &(mesh, a, b) in &layout.runs {
+            for slot in a..b {
+                let inst = &self.instances[layout.slots[slot as usize] as usize];
+                if inst.flags.has(crate::Flags::SELECTED) {
+                    selected.push((mesh.0 as usize, slot));
+                }
+            }
+        }
+        for (n, &(_, k)) in clear.iter().enumerate() {
+            let inst = &self.instances[k];
+            if inst.flags.has(crate::Flags::SELECTED) {
+                selected.push((inst.mesh.0 as usize, opaque_len + n as u32));
+            }
+        }
+
         // The cut faces.
         let groups = if need_caps {
             caps::groups(&placed, planes)
@@ -224,6 +241,17 @@ impl Renderer {
             alpha: 0.6,
             ..DrawParams::plain(0)
         });
+        // The outline of the selected instances: white lines with a dark
+        // border show on a part of any color. The hidden edges are faint.
+        let outline = |color: [f32; 4], width: f32| DrawParams {
+            mode: 2,
+            color,
+            color2: [width, 0.0, 0.0, 0.0],
+            ..DrawParams::plain(np)
+        };
+        let select_hidden = self.slots.push(outline([1.0, 1.0, 1.0, 0.2], 1.5));
+        let select_border = self.slots.push(outline([0.0, 0.0, 0.0, 0.55], 4.5));
+        let select_line = self.slots.push(outline([1.0, 1.0, 1.0, 1.0], 2.0));
         let cap_slots: Vec<(u32, u32)> = groups
             .iter()
             .map(|g| {
@@ -460,6 +488,26 @@ impl Renderer {
                     pass.set_vertex_buffer(0, m.vertices.slice(..));
                     pass.draw(0..m.count, slot..slot + 1);
                     draws += 1;
+                }
+            }
+
+            // The outline of the selected instances, over all the meshes.
+            if frame.show_mesh && !selected.is_empty() {
+                pass.set_vertex_buffer(0, self.inst_buf.buf.slice(..));
+                let steps = [
+                    (&p.edge_over, select_hidden),
+                    (&p.edge, select_border),
+                    (&p.edge, select_line),
+                ];
+                for (pipe, slot) in steps {
+                    pass.set_pipeline(pipe);
+                    pass.set_bind_group(1, &self.slots.bind, &[slot]);
+                    for &(mesh, at) in &selected {
+                        let m = self.meshes[mesh].as_ref().unwrap();
+                        pass.set_bind_group(2, &m.outline.bind, &[]);
+                        pass.draw(0..m.outline.len * SEG_VERTICES, at..at + 1);
+                        draws += 1;
+                    }
                 }
             }
         }

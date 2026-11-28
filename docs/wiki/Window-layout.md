@@ -66,6 +66,8 @@ A card for the thing that the user selected in the 3D view goes to the **Model**
 
 The center of the 3D view is the center of its free area: the area below the controls at the top right, or at the left of them, whichever shows a fitted model larger. **Fit** shows the model in this area, and the camera turns around its center. A new control at an edge of the view must be in the areas that the fit keeps clear (`clear_area` in `src/app.rs`).
 
+A selected part has a white outline with a dark border. The outline does not use a part color or the accent color, so it shows on each part.
+
 A command that changes the project or the model does not go into the 3D view. The buttons in the view are text buttons in a group (`ui::ghost`). All other buttons of the window have a filled shape.
 
 ### The bar at the bottom of a tab: the main action

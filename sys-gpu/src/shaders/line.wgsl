@@ -91,8 +91,16 @@ fn vs_edge(@builtin(vertex_index) vi: u32, i: Inst) -> Out {
     let wa = m * vec4<f32>(s.a.xyz, 1.0);
     let wb = m * vec4<f32>(s.b.xyz, 1.0);
     var o: Out;
-    o.clip = corner(g.view_proj * wa, g.view_proj * wb, s.a.w, vi % 6u);
-    o.color = s.color;
+    var width = s.a.w;
+    var color = s.color;
+    // The outline of a selected instance has the color and the width of the
+    // draw, not of the wireframe.
+    if (d.mode == 2u) {
+        width = d.color2.x;
+        color = d.color;
+    }
+    o.clip = corner(g.view_proj * wa, g.view_proj * wb, width, vi % 6u);
+    o.color = color;
     let t = f32((vi % 6u) == 2u || (vi % 6u) == 3u || (vi % 6u) == 5u);
     o.world = mix(wa.xyz, wb.xyz, t);
     o.shift = i.shift;

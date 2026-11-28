@@ -24,7 +24,6 @@ struct Out {
 };
 
 const PURPLE: vec3<f32> = vec3<f32>(0.55, 0.18, 0.62);
-const ACCENT: vec3<f32> = vec3<f32>(1.0, 0.576, 0.0);
 
 @vertex
 fn vs_mesh(@location(0) pos: vec3<f32>, @location(1) nrm: vec3<f32>, i: Inst) -> Out {
@@ -79,9 +78,10 @@ fn fs_mesh(in: Out, @builtin(front_facing) ff: bool) -> @location(0) vec4<f32> {
     let spec = pow(max(dot(n, normalize(key + v)), 0.0), 48.0) * 0.3 * sun;
     let edge = 1.0 - max(dot(n, v), 0.0);
     let rim = pow(edge, 3.0) * 0.18;
-    var c = base * diff * (1.0 + 0.25 * hl) + vec3<f32>(spec) + rim * vec3<f32>(1.0, 0.85, 0.7);
-    // The selection: an accent rim around the part.
-    c += hl * pow(edge, 2.0) * ACCENT * 0.9;
+    var c = base * diff * (1.0 + 0.1 * hl) + vec3<f32>(spec) + rim * vec3<f32>(1.0, 0.85, 0.7);
+    // The selection: a white rim around the part. The outline of the part
+    // (`vs_edge` with mode 2) is the main mark: the color of the part stays.
+    c += hl * pow(edge, 2.0) * vec3<f32>(0.45);
     return vec4<f32>(pow(max(c, vec3<f32>(0.0)), vec3<f32>(0.95)), a);
 }
 

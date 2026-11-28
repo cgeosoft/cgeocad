@@ -48,7 +48,7 @@ pub use context::{AdapterInfo, Gpu, GpuError, adapter_names, block_on};
 pub use grid::{AXIS_X, AXIS_Y, AXIS_Z, Theme, axes, bed_grid, bounds_box, floor_grid};
 pub use instance::{Flags, Instance};
 pub use lines::Segment;
-pub use mesh::{MeshData, MeshId};
+pub use mesh::{MeshData, MeshId, feature_edges};
 pub use overlay::{Line, Overlay, OverlayItem, OverlayStep, Tube};
 pub use pick::Hit;
 pub use renderer::{Background, Frame, FrameInfo, LabelSpot, Renderer, Section, ShadowOptions};

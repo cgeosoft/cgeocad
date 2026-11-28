@@ -213,7 +213,7 @@ sleep 2
 mcp set_view '{"part_colors":true,"all_objects":false,"view":"iso","fit":true}'
 sleep 1
 xdotool mousemove 36 179 sleep 1 mousemove 36 181 sleep 1 mousedown 1 sleep 0.2 mouseup 1
-xdotool mousemove 643 353 sleep 0.3 click 1
+xdotool mousemove 680 390 sleep 0.3 click 1
 xdotool mousemove 600 $((height - 20))
 shot 11-marks 2
 quit
