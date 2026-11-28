@@ -411,6 +411,7 @@ fn old_tools(photo: Json, wait: Json) -> Vec<Json> {
                 "type": "object",
                 "properties": {
                     "path": { "type": "string", "description": "Absolute path of the .scad or .cgeocad file" },
+                    "object": { "type": "string", "description": "The id of the object of the project to show. Default: the first OpenSCAD object of the active scene" },
                     "wait": wait,
                 },
                 "required": ["path"],

@@ -1,5 +1,5 @@
-//! Start page: shows when no model is open. It replaces the side panels and
-//! the 3D view, which have nothing to show without a model.
+//! Start page: shows when no project is open. It replaces the side panels
+//! and the 3D view, which have nothing to show without a project.
 
 use super::{App, SettingsPage, thumb, tour};
 use crate::{examples, ui};
@@ -50,7 +50,7 @@ pub fn write_new(path: &Path, source: Option<&str>) -> std::io::Result<PathBuf> 
     Ok(path)
 }
 
-/// Most recent models on the start page.
+/// Most recent projects and models on the start page.
 const RECENT_MAX: usize = 8;
 /// Width of the two columns and the gap between them.
 const LEFT_W: f32 = 320.0;
@@ -176,10 +176,21 @@ impl App {
             ui.add_space(4.0);
             if action_row(
                 ui,
+                "New project…",
+                "An empty project file",
+                "Ctrl+Shift+N",
+                true,
+            )
+            .clicked()
+            {
+                self.new_project();
+            }
+            if action_row(
+                ui,
                 "New model…",
                 "A small model with parameters",
                 "Ctrl+N",
-                true,
+                false,
             )
             .clicked()
             {
@@ -187,8 +198,8 @@ impl App {
             }
             if action_row(
                 ui,
-                "Open model…",
-                "A .scad file on this computer",
+                "Open…",
+                "A .cgeocad project or a .scad file",
                 "Ctrl+O",
                 false,
             )
@@ -231,9 +242,9 @@ impl App {
         });
     }
 
-    /// Right column: one card with two tabs, recent models and examples.
-    /// Without recent models (often the first start), Examples is the tab
-    /// that shows first.
+    /// Right column: one card with two tabs, recent projects and examples.
+    /// Without recent projects (often the first start), Examples is the
+    /// tab that shows first. An example opens its example project.
     fn start_lists(&mut self, ui: &mut egui::Ui) {
         let mut tab = self.start_tab.unwrap_or(if self.recent.is_empty() {
             StartTab::Examples
@@ -268,7 +279,7 @@ impl App {
                 StartTab::Recent if self.recent.is_empty() => {
                     ui.add_space(6.0);
                     ui.label(ui::dim(
-                        "No recent models yet. The models that you open show here.",
+                        "No recent projects yet. The projects and models that you open show here.",
                     ));
                 }
                 StartTab::Recent => {
@@ -413,7 +424,7 @@ fn action_row(
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
-/// Row for a recent model: the thumbnail, the title and the description.
+/// Row for a recent project: the thumbnail, the title and the description.
 /// Without a title, the row shows the file name. Without a description, it
 /// shows the folder. A missing file cannot be picked.
 fn recent_row(ui: &mut egui::Ui, path: &Path, card: &thumb::Card) -> bool {

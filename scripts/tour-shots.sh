@@ -20,15 +20,19 @@ work=$(mktemp -d)
 models=$work/models
 export XDG_CONFIG_HOME=$work/config XDG_DATA_HOME=$work/data
 mkdir -p "$models" "$XDG_CONFIG_HOME/cgeocad" "$out"
-# The models of all example projects in one folder.
-cp examples/*/*.scad examples/*/*.cgeocad "$models/"
+# The models and the project files of all example projects in one folder.
+cp examples/*/*.scad examples/*/*.stl examples/*/*.cgeocad "$models/"
 cp -r examples/desk/lib "$models/"
 # The tour must not cover the app in its own screenshots.
 touch "$XDG_CONFIG_HOME/cgeocad/tour_seen"
 echo 'theme = dark' > "$XDG_CONFIG_HOME/cgeocad/config"
-for m in vase gear knob honeycomb-tray; do
-    echo "$models/$m.scad"
-done > "$XDG_CONFIG_HOME/cgeocad/recent"
+# The recent list: two projects and two models that were open alone.
+recent() {
+    printf '%s\n' "$models/desk.cgeocad" "$models/workbench.cgeocad" \
+        "$models/knob.scad" "$models/honeycomb-tray.scad" \
+        > "$XDG_CONFIG_HOME/cgeocad/recent"
+}
+recent
 
 xephyr=
 app=
@@ -50,7 +54,10 @@ sleep 1
 # Software Vulkan (lavapipe, package mesa-vulkan-drivers) on the private display.
 export DISPLAY=$disp CGEOCAD_GPU_ADAPTER=${CGEOCAD_GPU_ADAPTER:-llvmpipe}
 
+# Each start opens the project files as they are: the working copies of the
+# changes of an earlier section go away, so that no window offers them.
 start() {
+    rm -f "$XDG_CONFIG_HOME"/cgeocad/temp-projects/*.work.cgeocad
     "$bin" "$@" &
     app=$!
     sleep 2
@@ -72,6 +79,11 @@ mcp() {
         | "$bin" mcp >/dev/null
 }
 
+# object PROJECT ID: shows the object ID of the project PROJECT.
+object() {
+    mcp open_model "{\"path\":\"$models/$1.cgeocad\",\"object\":\"$2\",\"wait\":true}"
+}
+
 # shot NAME [SETTLE_SECONDS]
 shot() {
     sleep "${2:-1}"
@@ -79,28 +91,44 @@ shot() {
     echo "$1.jpg"
 }
 
-# Thumbnails of the recent models: open each model once. The last model gets
-# its thumbnail after its first build.
+# Thumbnails of the recent list: open each entry once. A project gets the
+# thumbnail of the object that shows. The last entry gets its thumbnail after
+# its first build.
 start "$models/honeycomb-tray.scad"
-for m in knob gear vase; do
-    mcp open_model "{\"path\":\"$models/$m.scad\",\"wait\":true}"
-done
+mcp open_model "{\"path\":\"$models/knob.scad\",\"wait\":true}"
+object workbench gear
+object desk vase
 sleep 3
 quit
 # The opens changed the order of the recent list. Write it again.
-for m in vase gear knob honeycomb-tray; do
-    echo "$models/$m.scad"
-done > "$XDG_CONFIG_HOME/cgeocad/recent"
+recent
 
-# Start page: new model, open, agent card, and the Recent tab.
+# Start page: new project, new model, open, and the Recent tab.
 start
 # The pointer must not show a tooltip in the shot.
 xdotool mousemove $((width - 10)) $((height - 60))
 shot 1-welcome
 quit
 
+# Projects: the Project tab (the first icon of the strip at the left edge)
+# with the Objects list of the Storage room and the wall shelf selected.
+start "$models/storage-room.cgeocad"
+object storage-room shelf
+mcp set_view '{"mode":"model","view":"iso","fit":true}'
+xdotool mousemove 24 59 sleep 1 mousemove 24 61 sleep 1 mousedown 1 sleep 0.2 mouseup 1
+xdotool mousemove 600 680
+shot 14-project 2
+# Open the Parameters tab again (the second icon), so that the next shots
+# show it. Then move the pointer off the strip, so that no tooltip shows.
+xdotool mousemove 24 101 sleep 1 mousemove 24 103 sleep 1 mousedown 1 sleep 0.2 mouseup 1
+xdotool mousemove $((width - 10)) $((height - 60))
+sleep 1
+quit
+
 # Customizer: the agent changes values as a user would with the sliders.
-start "$models/gear.scad"
+start "$models/workbench.cgeocad"
+object workbench gear
+mcp set_view '{"mode":"model"}'
 mcp set_params '{"values":{"teeth":18,"gear_module":2.5,"hub_height":10}}'
 mcp set_view '{"view":"iso","fit":true}'
 shot 2-customizer
@@ -116,7 +144,8 @@ quit
 # Export: Export 3MF at the bottom of the Optimize tab, with the menu of
 # the arrow open. The arrow is the narrow button at the right of Export 3MF,
 # at the left of the tab strip (48 pixels).
-start --optimize "$models/lid-box.scad"
+start --optimize "$models/desk.cgeocad"
+object desk lid_box
 mcp set_view '{"view":"iso","fit":true}'
 sleep 3
 xdotool mousemove 565 360 click 4 click 4 click 4
@@ -130,16 +159,18 @@ xdotool mousemove $((width / 2)) $((height / 2))
 quit
 
 # Parts: colors, explode and a section cut. The parts job runs after the render.
-start "$models/lid-box.scad"
+start "$models/desk.cgeocad"
+object desk lid_box
 sleep 2
-mcp set_view '{"part_colors":true,"explode":24,"explode_axis":"z","section":{"y":{"keep":"+"}},"view":"iso","fit":true}'
+mcp set_view '{"mode":"model","part_colors":true,"explode":24,"explode_axis":"z","section":{"y":{"keep":"+"}},"view":"iso","fit":true}'
 shot 5-parts 3
 quit
 
 # A model with marks: the Parts list tab at the left (the third icon of the
 # strip at the left edge). A click on the shelf board selects it, shows the
 # Unit card and marks its row in the Parts list.
-start "$models/wall-shelf.scad"
+start "$models/storage-room.cgeocad"
+object storage-room shelf
 sleep 2
 mcp set_view '{"part_colors":true,"view":"iso","fit":true}'
 sleep 1
@@ -157,7 +188,18 @@ quit
 # project includes the plugin and the price list, as after a click on Include.
 # The project price book has some prices and one proposal of an agent.
 cp plugins/slotted-angle/templates/storage-rack.scad "$models/storage-rack.scad"
-printf 'cgeocad_project: 1\nmodels:\n  storage-rack.scad:\n    plugins: { slotted-angle: 0.1.0, price-list: 0.1.0 }\n' > "$models/storage-rack.cgeocad"
+cat > "$models/storage-rack.cgeocad" <<'YML'
+cgeocad_project: 1
+title: Storage rack
+models:
+  storage-rack.scad:
+    plugins: { slotted-angle: 0.1.0, price-list: 0.1.0 }
+objects:
+  - id: rack
+    name: Storage rack
+    type: scad
+    file: storage-rack.scad
+YML
 cat > "$models/prices.yml" <<'YML'
 cgeocad_prices: 1
 currency: EUR
@@ -191,29 +233,34 @@ items:
         product: Slotted angle 2438 mm
         by: agent
 YML
-start "$models/storage-rack.scad"
-sleep 6
+start "$models/storage-rack.cgeocad"
+# The rack is large: wait for its build, so that the clicks below do not
+# come while the window is busy.
+object storage-rack rack
+sleep 4
 mcp set_view '{"view":"iso","fit":true}'
 # The plugin tabs are icons in the tab strip at the right edge, below the
 # tabs of the app: Beams, then Prices.
 xdotool mousemove $((width - 24)) 190 sleep 1 mousemove $((width - 24)) 195 sleep 1 mousedown 1 sleep 0.2 mouseup 1
 xdotool mousemove 600 680
-shot 12-beams 2
+shot 12-beams 4
 xdotool mousemove $((width - 24)) 232 sleep 1 mousemove $((width - 24)) 237 sleep 1 mousedown 1 sleep 0.2 mouseup 1
 xdotool mousemove 600 680
-shot 13-prices 2
+shot 13-prices 4
 quit
 
 # Optimize tab: the desk dock on the plate, with the print fixes on, the
 # clips flat on the bed (Auto) and the base plate split in two pieces.
-start --optimize "$models/desk-dock.scad"
+# The desk dock is the first OpenSCAD object of the Desk.
+start --optimize "$models/desk.cgeocad"
 mcp set_optimize '{"fixes":{"chamfer":true,"teardrops":true,"bridges":true,"brim":true},"parts":{"Cable clip 1":{"orient":"auto"},"Base plate":{"split":{"joint":"dovetail","cuts":[[0,130]],"clearance":0.2}}}}'
 mcp set_view '{"view":"iso","fit":true}'
 shot 6-slice 3
 
 # Photo render.
 quit
-start --render "$models/gear.scad"
+start --render "$models/workbench.cgeocad"
+object workbench gear
 # The Render tab starts no render by itself: start it as the Render button
 # does. The mode is also set, because the model can have a stored tab.
 mcp set_view '{"mode":"render","render":true}'
@@ -221,9 +268,10 @@ shot 7-photo 60
 quit
 
 # Agent control: the message in the view names the change.
-start "$models/vase.scad"
+start "$models/desk.cgeocad"
+object desk vase
 mcp set_params '{"values":{"sides":5,"twist":240,"taper":0.8}}'
-mcp set_view '{"view":"iso","fit":true}'
+mcp set_view '{"mode":"model","view":"iso","fit":true}'
 shot 8-agent
 
 # Settings on the MCP server page (the fifth page in the list).

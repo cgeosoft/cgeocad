@@ -259,7 +259,16 @@ impl App {
                     return Err(format!("{} is not a file", path.display()));
                 }
                 self.open(path.clone());
-                self.note(format!("opened {}", self.stem()));
+                if let Some(id) = args["object"].as_str() {
+                    let known = (self.project.as_ref())
+                        .is_some_and(|s| s.project().object(id).is_some());
+                    if !known {
+                        return Err(format!("The project has no object {id}."));
+                    }
+                    self.select_object(id);
+                }
+                let name = self.project_name().unwrap_or_else(|| self.stem());
+                self.note(format!("opened {name}"));
                 self.state_after(args, reply)
             }
             "new_model" => {
@@ -430,12 +439,17 @@ impl App {
             })
         };
         let project = self.project.as_ref().map(|s| {
+            let objects: Vec<Json> = (s.objects().into_iter())
+                .map(|v| json!({ "id": v.id, "name": v.label, "type": v.source.type_name() }))
+                .collect();
             json!({
                 "file": s.file(),
+                "title": self.project_name(),
                 "unsaved": s.is_temp(),
                 "changed": !s.is_temp() && s.is_dirty(),
                 "restore_offered": self.work_offer.is_some(),
                 "object": self.object,
+                "objects": objects,
             })
         });
         json!({

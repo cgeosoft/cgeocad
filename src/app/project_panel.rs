@@ -1,0 +1,343 @@
+//! The project in the panel at the left: the project card and the Objects
+//! list of the Project tab, the card of a `mesh` or `box` object, and the
+//! object picker of the Parameters tab. A click on an object shows it
+//! (`select_object` in `project_file.rs`). The actions of the buttons are
+//! in `project_actions.rs`.
+
+use super::App;
+use super::left_tabs::{card_title, text_field};
+use super::marks_ui::list_row;
+use super::project_actions::NEW_BOX;
+use crate::ui;
+use cgeocad_scene::Source;
+use cgeocad_session::project::ProjectSession;
+use eframe::egui::{self, RichText};
+use std::path::Path;
+
+/// The kind of an object for the user.
+fn kind(source: &Source) -> &'static str {
+    match source {
+        Source::Scad { .. } => "OpenSCAD",
+        Source::Mesh { .. } => "Mesh",
+        Source::Box { .. } => "Box",
+    }
+}
+
+/// A number for the user, with at most two decimals.
+fn number(x: f64) -> String {
+    let t = format!("{x:.2}");
+    t.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
+/// A size for the user, for example `100 × 40 × 2.5`.
+fn three(v: [f64; 3]) -> String {
+    format!("{} × {} × {}", number(v[0]), number(v[1]), number(v[2]))
+}
+
+/// A point or three angles for the user, for example `800, 0, 0`.
+fn coords(v: [f64; 3]) -> String {
+    format!("{}, {}, {}", number(v[0]), number(v[1]), number(v[2]))
+}
+
+/// One row of the Objects list: the id, the name and the kind.
+struct Row {
+    id: String,
+    label: String,
+    kind: &'static str,
+}
+
+/// The objects of the active scene.
+fn rows(s: &ProjectSession) -> Vec<Row> {
+    (s.objects().into_iter())
+        .map(|v| Row {
+            kind: kind(&v.source),
+            id: v.id,
+            label: v.label,
+        })
+        .collect()
+}
+
+impl App {
+    /// The name of the open project for the menu bar and the title bar: its
+    /// title, else the name of its file. A temporary project gives
+    /// `Unsaved project: <name of the .scad file>`.
+    pub(super) fn project_name(&self) -> Option<String> {
+        let s = self.project.as_ref()?;
+        if s.is_temp() {
+            let scad = self.temp_scad.as_ref().and_then(|f| f.file_stem());
+            let stem = scad.unwrap_or_default().to_string_lossy();
+            return Some(format!("Unsaved project: {stem}"));
+        }
+        let title = s.project().title.as_deref().map(str::trim);
+        if let Some(t) = title.filter(|t| !t.is_empty()) {
+            return Some(t.to_string());
+        }
+        (s.file().and_then(Path::file_stem)).map(|n| n.to_string_lossy().into_owned())
+    }
+
+    /// The name of the project at the right of the menu bar, in a layout
+    /// from right to left. A dot before it tells that the project has
+    /// changes that are not in its file.
+    pub(super) fn menu_bar_title(&self, ui: &mut egui::Ui) {
+        let Some(name) = self.project_name() else {
+            return;
+        };
+        let place = match (&self.project, &self.temp_scad) {
+            (Some(s), Some(scad)) if s.is_temp() => scad.display().to_string(),
+            (Some(s), _) => s
+                .file()
+                .map(|f| f.display().to_string())
+                .unwrap_or_default(),
+            _ => String::new(),
+        };
+        ui.label(ui::dim(name).size(12.5)).on_hover_text(place);
+        if self.can_discard() {
+            let (r, resp) = ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
+            ui.painter().circle_filled(r.center(), 3.5, ui::ACCENT);
+            resp.on_hover_text("Unsaved changes. Ctrl+S saves them.");
+        }
+    }
+
+    /// The label of the selected object, else its id.
+    pub(super) fn object_label(&self) -> String {
+        (self.project.as_ref())
+            .and_then(|s| s.project().object(&self.object))
+            .map_or_else(|| self.object.clone(), |o| o.label().to_string())
+    }
+
+    /// The card of the project at the top of the Project tab: the name, the
+    /// state of the file, and an info button with the file, the objects
+    /// and the scenes.
+    pub(super) fn project_card(&mut self, ui: &mut egui::Ui) {
+        let Some(s) = &self.project else { return };
+        let name = self.project_name().unwrap_or_default();
+        let temp = s.is_temp();
+        let changed = self.can_discard();
+        let file = if temp {
+            self.temp_scad.clone()
+        } else {
+            s.file().map(Path::to_path_buf)
+        };
+        let scenes: Vec<String> = (s.project().scenes.iter())
+            .map(|c| {
+                let label = c.name.clone().unwrap_or_else(|| c.id.clone());
+                if c.id == s.scene_id() {
+                    format!("{label} (shown)")
+                } else {
+                    label
+                }
+            })
+            .collect();
+        let objects = s.project().objects.len();
+        let state = if temp {
+            "Not saved as a project file. File > Save project writes one.".to_string()
+        } else if changed {
+            "Unsaved changes. Save project writes them to the file.".to_string()
+        } else {
+            (file.as_ref().and_then(|f| f.file_name()))
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned()
+        };
+        let mut save = false;
+        ui::card(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 4.0;
+            ui.horizontal(|ui| {
+                ui.add(egui::Label::new(RichText::new(&name).size(15.0).strong()).truncate());
+                ui::info_button(ui).on_hover_ui(|ui| {
+                    ui.set_max_width(300.0);
+                    ui.spacing_mut().item_spacing.y = 6.0;
+                    let file_text = file.as_ref().map(|f| f.display().to_string());
+                    if temp {
+                        text_field(ui, "Model", file_text.as_deref().unwrap_or_default());
+                        text_field(ui, "Project", "In the settings folder, until you save it");
+                    } else {
+                        text_field(ui, "File", file_text.as_deref().unwrap_or_default());
+                    }
+                    text_field(ui, "Objects", &objects.to_string());
+                    let scenes = if scenes.is_empty() {
+                        "None: all objects show".to_string()
+                    } else {
+                        scenes.join(", ")
+                    };
+                    text_field(ui, "Scenes", &scenes);
+                });
+            });
+            ui.add(egui::Label::new(ui::dim(state).size(12.5)).wrap());
+            if temp || changed {
+                ui.add_space(2.0);
+                save = ui
+                    .add(ui::ghost("Save project", false))
+                    .on_hover_text("Ctrl+S")
+                    .clicked();
+            }
+        });
+        if save {
+            self.save_project();
+        }
+    }
+
+    /// The Objects list: one row for each object of the active scene. A
+    /// click selects the object. Add object adds a file, Add box a box, and
+    /// Remove removes the selected object.
+    pub(super) fn objects_card(&mut self, ui: &mut egui::Ui) {
+        let Some(s) = &self.project else { return };
+        let rows = rows(s);
+        let mut pick = None;
+        let (mut add, mut add_box, mut remove) = (false, false, false);
+        ui::card(ui, |ui| {
+            card_title(
+                ui,
+                "Objects",
+                &rows.len().to_string(),
+                "The objects of the project. Click an object to show it. \
+                 A model shows its parameters in the Parameters tab.",
+            );
+            ui.spacing_mut().item_spacing.y = 2.0;
+            if rows.is_empty() {
+                ui.add(
+                    egui::Label::new(ui::dim(
+                        "The project has no objects. Add a .scad, STL or 3MF file, or a box.",
+                    ))
+                    .wrap(),
+                );
+            }
+            for r in &rows {
+                let on = r.id == self.object;
+                let resp =
+                    list_row(ui, on, true, &r.label, r.kind).on_hover_text(format!("Id: {}", r.id));
+                if resp.clicked() {
+                    pick = Some(r.id.clone());
+                }
+            }
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 4.0;
+                add = ui
+                    .add(ui::ghost("Add object…", false))
+                    .on_hover_text("Add a .scad, STL or 3MF file")
+                    .clicked();
+                add_box = ui
+                    .add(ui::ghost("Add box", false))
+                    .on_hover_text(format!("Add a box of {} mm", three(NEW_BOX)))
+                    .clicked();
+                let rtl = egui::Layout::right_to_left(egui::Align::Center);
+                ui.with_layout(rtl, |ui| {
+                    let label = self.object_label();
+                    remove = ui
+                        .add_enabled(!self.object.is_empty(), ui::ghost("Remove", false))
+                        .on_hover_text(format!("Remove {label} from the project"))
+                        .clicked();
+                });
+            });
+        });
+        if let Some(id) = pick {
+            self.select_object(&id);
+        }
+        if add {
+            self.add_object_file();
+        }
+        if add_box {
+            self.add_object(Source::Box { size: NEW_BOX }, Some("Box"));
+        }
+        if remove {
+            self.remove_object();
+        }
+    }
+
+    /// The card of a selected `mesh` or `box` object: its kind, its file,
+    /// its size, its material and its place.
+    pub(super) fn object_card(&mut self, ui: &mut egui::Ui) {
+        let Some(o) = (self.project.as_ref()).and_then(|s| s.project().object(&self.object)) else {
+            return;
+        };
+        let (title, file, size) = match &o.source {
+            Source::Scad { .. } => return,
+            Source::Mesh { file } => (
+                "A mesh from an STL or 3MF file. It has no parameters.",
+                Some(file.clone()),
+                self.info.as_ref().map(|i| i.bounds.size()),
+            ),
+            Source::Box { size } => (
+                "A box. It has no parameters.",
+                None,
+                Some(glam::Vec3::new(
+                    size[0] as f32,
+                    size[1] as f32,
+                    size[2] as f32,
+                )),
+            ),
+        };
+        let at = coords(o.place.at);
+        let turn = coords(o.place.turn);
+        let material = o.material.clone().unwrap_or_else(|| "None".into());
+        let label = o.label().to_string();
+        ui::card(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 4.0;
+            ui.add(egui::Label::new(RichText::new(&label).size(15.0).strong()).wrap());
+            ui.add(egui::Label::new(ui::dim(title).size(12.5)).wrap());
+        });
+        ui.add_space(4.0);
+        ui::card(ui, |ui| {
+            card_title(ui, "Details", "", "");
+            ui.spacing_mut().item_spacing.y = 8.0;
+            text_field(ui, "Id", &self.object);
+            if let Some(f) = &file {
+                text_field(ui, "File", f);
+            }
+            if let Some(v) = size {
+                let v = [v.x as f64, v.y as f64, v.z as f64];
+                text_field(ui, "Size", &format!("{} mm", three(v)));
+            }
+            text_field(ui, "Material", &material);
+            text_field(ui, "Place", &format!("{at} mm"));
+            text_field(ui, "Turn", &format!("{turn}°"));
+        });
+    }
+
+    /// The object picker above the sets in the Parameters tab, for a
+    /// project with two or more objects in the scene.
+    pub(super) fn object_picker(&mut self, ui: &mut egui::Ui) {
+        let Some(s) = &self.project else { return };
+        let rows = rows(s);
+        if rows.len() < 2 {
+            return;
+        }
+        let label = self.object_label();
+        let mut pick = None;
+        ui.horizontal(|ui| {
+            ui.label(ui::dim("Object"));
+            let width = ui.available_width();
+            egui::ComboBox::from_id_salt(("object", rows.len()))
+                .selected_text(label)
+                .width(width)
+                .show_ui(ui, |ui| {
+                    for r in &rows {
+                        let text = format!("{}  ·  {}", r.label, r.kind);
+                        if ui.selectable_label(r.id == self.object, text).clicked() {
+                            pick = Some(r.id.clone());
+                        }
+                    }
+                })
+                .response
+                .on_hover_text("The object that the window shows");
+        });
+        ui.add_space(4.0);
+        if let Some(id) = pick {
+            self.select_object(&id);
+        }
+    }
+
+    /// The text of the Parameters tab for an object without parameters.
+    pub(super) fn no_params_card(&self, ui: &mut egui::Ui) {
+        let text = if self.object.is_empty() {
+            "The project has no objects. Add one in the Project tab.".to_string()
+        } else {
+            format!(
+                "{} has no parameters. Only an OpenSCAD model has parameters.",
+                self.object_label()
+            )
+        };
+        ui::card(ui, |ui| ui.add(egui::Label::new(ui::dim(text)).wrap()));
+    }
+}

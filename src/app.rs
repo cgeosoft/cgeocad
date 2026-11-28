@@ -39,8 +39,11 @@ mod plugin_requests;
 pub(crate) mod plugin_tabs;
 pub(crate) use plugin_requests::write_document;
 mod plugins;
+mod project_actions;
 mod project_file;
 mod project_menu;
+mod project_panel;
+mod project_values;
 mod remote;
 mod section;
 mod select;
@@ -364,9 +367,13 @@ pub struct App {
     /// The open project: a temporary project of a `.scad` file, or a
     /// project file (`project_file.rs`).
     project: Option<cgeocad_session::project::ProjectSession>,
-    /// The id of the `scad` object that the window shows. `file` is its
-    /// `.scad` file.
+    /// The id of the selected object, which the window shows. For a `scad`
+    /// object, `file` is its `.scad` file. Empty for a project without
+    /// objects.
     object: String,
+    /// The `.scad` file that the open temporary project is for. It names
+    /// the project in the recent list and in the state of the window.
+    temp_scad: Option<PathBuf>,
     /// Time of the last change of the project that the autosave has not
     /// written yet.
     work_at: Option<Instant>,
@@ -576,6 +583,7 @@ impl App {
             work_at: None,
             work_offer: None,
             listed_in: None,
+            temp_scad: None,
             def: definition::Definition::default(),
             def_place: definition::DefPlace::default(),
             def_mtime: None,
@@ -655,15 +663,13 @@ impl App {
         self.slice_for_rev = u64::MAX;
     }
 
-    /// Starts the first build of a model that shows.
+    /// Starts the first build of a model that shows. The open of a project
+    /// sends the event of the open (`open_in`), a selection does not.
     fn model_opened(&mut self) {
         self.slice_rev += 1;
         self.fit_pending = true;
         self.thumb_due = true;
         self.error = None;
-        telemetry::event(Event::ModelOpened {
-            parameters: self.params.len(),
-        });
         self.start_render();
     }
 
@@ -1328,8 +1334,11 @@ impl App {
         }
     }
 
+    /// True when the model of a `scad` object is built and no job runs.
+    /// A `mesh` or `box` object has no export in the window.
     fn can_export(&self) -> bool {
-        self.mesh.is_some()
+        self.file.is_some()
+            && self.mesh.is_some()
             && self.job.is_none()
             && self.union_job.is_none()
             && self.export_rx.is_none()
@@ -1358,11 +1367,7 @@ impl App {
                 }
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if let Some(f) = &self.file {
-                    let name = f.file_name().unwrap_or_default().to_string_lossy();
-                    ui.label(ui::dim(name.into_owned()).monospace().size(12.0))
-                        .on_hover_text(f.display().to_string());
-                }
+                self.menu_bar_title(ui);
             });
         });
     }
@@ -1443,14 +1448,22 @@ impl App {
             .rect
     }
 
+    /// Opens the example project of the model `file` and shows the object
+    /// of that model.
     fn open_example(&mut self, file: &str) {
         match examples::extract(file) {
-            Ok(path) => self.open(path),
+            Ok(path) => match Self::example_project(&path) {
+                Some(project) => self.open_with(project, None, Some(&path)),
+                None => self.open(path),
+            },
             Err(e) => self.error = Some(format!("cannot write the examples: {e}")),
         }
     }
 
     fn file_menu(&mut self, ui: &mut egui::Ui) {
+        if ui::menu_item(ui, "New project…", "Ctrl+Shift+N", true, false).clicked() {
+            self.new_project();
+        }
         if ui::menu_item(ui, "New model…", "Ctrl+N", true, false).clicked() {
             self.new_model();
         }
@@ -1458,6 +1471,13 @@ impl App {
             self.pick_file();
         }
         let has = self.project.is_some();
+        if ui::menu_item(ui, "Add object…", "", has, false)
+            .on_hover_text("Add a .scad, STL or 3MF file to the project")
+            .clicked()
+        {
+            self.add_object_file();
+        }
+        ui::menu_separator(ui);
         if ui::menu_item(ui, "Save project", "Ctrl+S", has, false).clicked() {
             self.save_project();
         }
@@ -1475,13 +1495,13 @@ impl App {
         if examples.hovered() {
             self.examples_row = Some(examples.rect);
         }
-        ui::menu_header(ui, "Recent models");
+        ui::menu_header(ui, "Recent");
         if self.recent.is_empty() {
-            ui::menu_item(ui, "No recent models", "", false, false);
+            ui::menu_item(ui, "No recent projects", "", false, false);
         }
-        // The list is newest first, so the first entry is the open model.
+        // The list is newest first, so the first entry is the open project.
         for (i, path) in self.recent.clone().into_iter().enumerate() {
-            if recent_row(ui, &path, i == 0 && self.file.is_some()) {
+            if recent_row(ui, &path, i == 0 && self.project.is_some()) {
                 self.open(path);
             }
         }
@@ -2237,16 +2257,22 @@ impl App {
         }
     }
 
-    /// The rows above the parameter groups: the parameter sets. False when
-    /// no model is open.
+    /// The rows above the parameter groups: the object of a project with
+    /// two or more objects, and the parameter sets. False when no model
+    /// shows.
     fn param_head(&mut self, ui: &mut egui::Ui) -> bool {
-        if self.file.is_none() {
+        if self.project.is_none() {
             ui::card(ui, |ui| {
                 ui.label("Open a .scad file, or drop one on the window.");
                 if ui.add(ui::primary("Open file")).clicked() {
                     self.pick_file();
                 }
             });
+            return false;
+        }
+        self.object_picker(ui);
+        if self.file.is_none() {
+            self.no_params_card(ui);
             return false;
         }
         self.listed_notice(ui);
@@ -2688,7 +2714,7 @@ impl App {
                     ))
                 } else if self.dirty_since.is_some() && !self.auto_render {
                     Some(ui.label(small("Parameters changed. Press F5.".into()).color(ui::ACCENT)))
-                } else if self.file.is_some() {
+                } else if self.file.is_some() || self.mesh.is_some() {
                     let t = self
                         .last_time
                         .map(|t| format!("Ready  ·  {:.2} s", t.as_secs_f32()))
@@ -3557,9 +3583,17 @@ impl App {
     }
 
     fn shortcuts(&mut self, ctx: &egui::Context) {
+        // A dropped `.scad` or `.cgeocad` file opens. A dropped STL or 3MF
+        // file goes into the open project as an object.
         if let Some(p) = ctx.input(|i| i.raw.dropped_files.first().map(|f| f.path().to_path_buf()))
         {
-            self.open(p);
+            let mesh = (p.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()))
+                .is_some_and(|e| e == "stl" || e == "3mf");
+            if mesh && self.project.is_some() {
+                self.add_file(&p);
+            } else {
+                self.open(p);
+            }
         }
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Q)) {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -3581,6 +3615,11 @@ impl App {
         }
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::S)) {
             self.save_project();
+        }
+        // Ctrl+Shift+N first: the match of a key ignores a Shift that is
+        // not in the modifiers.
+        if ctx.input_mut(|i| i.consume_key(save_as, egui::Key::N)) {
+            self.new_project();
         }
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::N)) {
             self.new_model();
@@ -4148,11 +4187,9 @@ impl eframe::App for App {
         self.send_thumbs(ctx);
         self.update.poll(ctx, self.cfg.update_check);
         self.shortcuts(ctx);
-        let title = match &self.file {
-            Some(f) => format!(
-                "CgeoCAD · {}",
-                f.file_name().unwrap_or_default().to_string_lossy()
-            ),
+        let title = match self.project_name() {
+            Some(n) if self.can_discard() => format!("CgeoCAD · {n} *"),
+            Some(n) => format!("CgeoCAD · {n}"),
             None => "CgeoCAD".into(),
         };
         if title != self.title {
@@ -4206,8 +4243,8 @@ impl eframe::App for App {
             ctx.layer_painter(egui::LayerId::background())
                 .vline(x, rect.y_range(), line);
         };
-        // Without a model, the start page fills the window.
-        if self.file.is_none() {
+        // Without a project, the start page fills the window.
+        if self.project.is_none() {
             egui::CentralPanel::default()
                 .frame(egui::Frame::NONE)
                 .show(root, |ui| self.start_page(ui));

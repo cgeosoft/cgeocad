@@ -31,7 +31,13 @@ pub(super) struct UnitEdit {
 
 /// One row of the Parts list: the text on the left, the size on the right.
 /// A selected row has the selection color.
-fn list_row(ui: &mut egui::Ui, on: bool, click: bool, text: &str, size: &str) -> egui::Response {
+pub(super) fn list_row(
+    ui: &mut egui::Ui,
+    on: bool,
+    click: bool,
+    text: &str,
+    size: &str,
+) -> egui::Response {
     let w = ui.available_width();
     let sense = if click {
         egui::Sense::click()

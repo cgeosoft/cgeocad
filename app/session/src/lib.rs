@@ -32,6 +32,7 @@ pub mod project;
 pub mod project_build;
 pub mod project_check;
 pub mod project_export;
+pub mod project_objects;
 pub mod project_plugins;
 pub mod project_results;
 pub mod project_save;

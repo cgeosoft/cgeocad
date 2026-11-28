@@ -27,16 +27,16 @@ macro_rules! shot {
 }
 
 /// The step that also shows how to connect an MCP client.
-const CONNECT: usize = 11;
+const CONNECT: usize = 12;
 
-const STEPS: [Step; 13] = [
+const STEPS: [Step; 14] = [
     Step {
         title: "Welcome to CgeoCAD",
         intro: "View and change OpenSCAD models. OpenSCAD does the geometry in the background.",
         points: &[
-            "The start page makes a new model, opens a .scad file or opens a sample model.",
-            "Press Ctrl+N for a new model and Ctrl+O to open a file. You can also drop a file on the window.",
-            "The start page and the File menu list your recent models.",
+            "The start page makes a new project or a new model, opens a project or a .scad file, or opens an example project.",
+            "Press Ctrl+Shift+N for a new project, Ctrl+N for a new model and Ctrl+O to open a file. You can also drop a .scad file on the window.",
+            "The start page and the File menu list your recent projects.",
             "When the file changes on disk, the model reloads and keeps your values.",
             "Left drag orbits. Right drag pans. The wheel zooms.",
             "The icons at the left and the right edge open the tabs. Point to an icon to see its name.",
@@ -44,10 +44,22 @@ const STEPS: [Step; 13] = [
         image: shot!("1-welcome"),
     },
     Step {
+        title: "Projects and objects",
+        intro: "A project file (.cgeocad) keeps your models, their sets and their values. The Project tab, the folder icon at the left edge, shows the project.",
+        points: &[
+            "The Objects list shows the OpenSCAD models, the STL and 3MF meshes and the boxes of the project. Click an object to show it.",
+            "Add object adds a .scad, STL or 3MF file. Add box adds a box.",
+            "A .scad file that you open alone is in an unsaved project. File > Save project writes it as a .cgeocad file.",
+            "Your changes stay in a working copy until you save. A dot before the project name in the menu bar tells that the project has changes. File > Discard changes goes back to the file.",
+            "File > Examples opens an example project with the model that you select.",
+        ],
+        image: shot!("14-project"),
+    },
+    Step {
         title: "Change the parameters",
         intro: "The Parameters tab at the left shows the Customizer parameters of the model.",
         points: &[
-            "The Project tab, the folder icon above it, shows the title, the description and the data of the model.",
+            "In a project with two or more objects, the Object list at the top selects the object.",
             "Sliders, dropdowns, switches, text and vectors are in collapsible groups.",
             "A parameter with a description comment shows the description as its label.",
             "The model builds again when you change a value.",
@@ -62,7 +74,7 @@ const STEPS: [Step; 13] = [
         points: &[
             "Select a set to load it. Model defaults resets all values.",
             "The disk button saves to the selected set. The gear menu at the end makes a new set.",
-            "The set that you used last loads when you open the model.",
+            "The project keeps the set and the values of each object.",
             "The sets are in the project file, with the title and the part names of the model.",
         ],
         image: shot!("3-sets"),

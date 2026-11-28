@@ -9,7 +9,6 @@
 use crate::{openscad, params};
 use anyhow::{Context, Result, bail};
 use cgeocad_model_tree::Level;
-use cgeocad_scene::ops::Op;
 use cgeocad_scene::{Object, Place, Source};
 use cgeocad_session::marked::level_name;
 use cgeocad_session::project::ProjectSession;
@@ -251,20 +250,7 @@ fn cmd_add(args: &[String]) -> Result<()> {
         let (k, v) = define_value(scad.as_deref(), d)?;
         object.values.insert(k, v);
     }
-    let before: Vec<String> = s.project().objects.iter().map(|o| o.id.clone()).collect();
-    s.apply(Op::AddObject {
-        index: None,
-        object: Box::new(object),
-    })?;
-    let new_id = (s.project().objects.iter())
-        .map(|o| o.id.clone())
-        .find(|i| !before.contains(i))
-        .context("the object was not added")?;
-    if let Some(scene) = s.project().scenes.first().cloned() {
-        let mut show = scene.show.clone();
-        show.push(new_id.clone());
-        s.apply(Op::SetSceneShow { id: scene.id, show })?;
-    }
+    let new_id = s.add_object(object)?;
     s.save()?;
     eprintln!("added the object {new_id} to {file}");
     Ok(())

@@ -13,6 +13,17 @@ use eframe::egui::{self, RichText, Vec2};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
+/// `path` with `.cgeocad` at the end when it is missing.
+pub(super) fn project_path(path: &Path) -> PathBuf {
+    if is_project(path) {
+        path.to_path_buf()
+    } else {
+        let mut p = path.as_os_str().to_owned();
+        p.push(format!(".{EXTENSION}"));
+        PathBuf::from(p)
+    }
+}
+
 impl App {
     /// True when a real project has changes that are not in its file. A
     /// temporary project has no file to go back to.
@@ -45,7 +56,7 @@ impl App {
     /// project, and its name.
     pub(super) fn save_project_as(&mut self) {
         let Some(s) = &self.project else { return };
-        let (dir, stem) = match (s.is_temp(), s.file(), &self.file) {
+        let (dir, stem) = match (s.is_temp(), s.file(), &self.temp_scad) {
             (false, Some(f), _) => (f.parent().map(Path::to_path_buf), f.file_stem()),
             (_, _, Some(scad)) => (scad.parent().map(Path::to_path_buf), scad.file_stem()),
             _ => (None, None),
@@ -66,13 +77,7 @@ impl App {
     /// Writes the project to `path` (`.cgeocad` is added when it is
     /// missing) and makes it the open project.
     pub(super) fn save_project_to(&mut self, path: &Path) {
-        let path = if is_project(path) {
-            path.to_path_buf()
-        } else {
-            let mut p = path.as_os_str().to_owned();
-            p.push(format!(".{EXTENSION}"));
-            PathBuf::from(p)
-        };
+        let path = project_path(path);
         self.flush_autosave();
         self.work_at = None;
         let Some(s) = &mut self.project else { return };
@@ -101,7 +106,7 @@ impl App {
         let Some(s) = &mut self.project else { return };
         match s.discard() {
             Ok(()) => {
-                self.show_object(false);
+                self.show_again();
                 self.toast = Some(("Discarded the changes".into(), Instant::now()));
             }
             Err(e) => self.toast = Some((format!("{e:#}"), Instant::now())),
@@ -174,7 +179,7 @@ impl App {
         let Some(s) = &mut self.project else { return };
         let done = if restore { s.restore_work() } else { s.discard() };
         match done {
-            Ok(()) => self.show_object(false),
+            Ok(()) => self.show_again(),
             Err(e) => self.toast = Some((format!("{e:#}"), Instant::now())),
         }
     }

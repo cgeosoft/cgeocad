@@ -3,7 +3,9 @@
 //! has the style of the tab strip at the right edge: the tabs show only an
 //! icon, and the tooltip gives the name.
 //!
-//! - Project: the title, the description and the data of the model.
+//! - Project: the project card, the Objects list, and the title, the
+//!   description and the data of the model of the selected object
+//!   (`project_panel.rs`).
 //! - Parameters: the parameter sets and the Customizer parameters.
 //! - Parts list and Checks: the parts and the checks of a model with marks
 //!   (`marks_ui.rs`).
@@ -113,7 +115,7 @@ fn field(ui: &mut egui::Ui, key: &str, add: impl FnOnce(&mut egui::Ui)) {
     });
 }
 
-fn text_field(ui: &mut egui::Ui, key: &str, value: &str) {
+pub(super) fn text_field(ui: &mut egui::Ui, key: &str, value: &str) {
     field(ui, key, |ui| {
         if value.starts_with("https://") || value.starts_with("http://") {
             ui.hyperlink_to(value, value);
@@ -165,10 +167,26 @@ impl App {
         }
     }
 
-    /// The Project tab: the name and the description of the model, then
-    /// all fields of its definition, its files and its counts. Without a
-    /// title, the name is the file name.
+    /// The Project tab: the project card and the Objects list, then the
+    /// selected object. A model shows its name and description, all fields
+    /// of its data, its files and its counts. Without a title, the name is
+    /// the file name.
     fn project_tab(&mut self, ui: &mut egui::Ui) {
+        ui::scroll(ui, ui::PANEL_PAD, |ui| {
+            self.project_card(ui);
+            ui.add_space(4.0);
+            self.objects_card(ui);
+            ui.add_space(4.0);
+            if self.file.is_some() {
+                self.model_cards(ui);
+            } else {
+                self.object_card(ui);
+            }
+        });
+    }
+
+    /// The cards of the model of the selected `scad` object.
+    fn model_cards(&mut self, ui: &mut egui::Ui) {
         let Some(file) = self.file.clone() else {
             return;
         };
@@ -182,37 +200,36 @@ impl App {
                 format!("{title} {version}")
             })
             .collect();
-        ui::scroll(ui, ui::PANEL_PAD, |ui| {
-            ui::card(ui, |ui| {
-                ui.spacing_mut().item_spacing.y = 4.0;
-                ui.add(egui::Label::new(RichText::new(&name).size(15.0).strong()).wrap());
-                match &meta.description {
-                    Some(d) => {
-                        let d = RichText::new(d).size(12.5).color(ui::c().dim);
-                        ui.add(egui::Label::new(d).wrap())
+        ui::card(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 4.0;
+            ui.add(egui::Label::new(RichText::new(&name).size(15.0).strong()).wrap());
+            match &meta.description {
+                Some(d) => {
+                    let d = RichText::new(d).size(12.5).color(ui::c().dim);
+                    ui.add(egui::Label::new(d).wrap())
+                }
+                None => ui.label(ui::dim("The model has no description.")),
+            };
+        });
+        ui.add_space(4.0);
+        ui::card(ui, |ui| {
+            card_title(ui, "Details", "", "");
+            ui.spacing_mut().item_spacing.y = 8.0;
+            for (k, v) in &meta.other {
+                text_field(ui, &humanize(k), v);
+            }
+            text_field(ui, "Object", &self.object);
+            text_field(ui, "File", &file.display().to_string());
+            text_field(ui, "Data", &self.data_label());
+            text_field(ui, "Parameters", &self.params.len().to_string());
+            text_field(ui, "Sets", &self.sets.len().to_string());
+            if !plugins.is_empty() {
+                field(ui, "Plugins", |ui| {
+                    for p in &plugins {
+                        ui.add(egui::Label::new(p).wrap());
                     }
-                    None => ui.label(ui::dim("The model has no description.")),
-                };
-            });
-            ui.add_space(4.0);
-            ui::card(ui, |ui| {
-                card_title(ui, "Details", "", "");
-                ui.spacing_mut().item_spacing.y = 8.0;
-                for (k, v) in &meta.other {
-                    text_field(ui, &humanize(k), v);
-                }
-                text_field(ui, "File", &file.display().to_string());
-                text_field(ui, "Data", &self.data_label());
-                text_field(ui, "Parameters", &self.params.len().to_string());
-                text_field(ui, "Sets", &self.sets.len().to_string());
-                if !plugins.is_empty() {
-                    field(ui, "Plugins", |ui| {
-                        for p in &plugins {
-                            ui.add(egui::Label::new(p).wrap());
-                        }
-                    });
-                }
-            });
+                });
+            }
         });
     }
 }

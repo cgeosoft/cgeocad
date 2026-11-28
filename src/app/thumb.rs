@@ -243,8 +243,17 @@ impl StartCache {
             if e.def_key.as_ref() != Some(&key) {
                 let text = std::fs::read_to_string(scad).unwrap_or_default();
                 let project = cgeocad_scene::parse(&text).ok().map(|l| l.project);
+                // A project has no description: the line names its objects.
+                e.description = project.as_ref().map(|p| {
+                    let n = p.objects.len();
+                    let names: Vec<&str> = p.objects.iter().map(|o| o.label()).collect();
+                    match n {
+                        0 => "A project without objects".to_string(),
+                        1 => format!("A project with one object: {}", names[0]),
+                        _ => format!("A project with {n} objects: {}", names.join(", ")),
+                    }
+                });
                 e.title = project.and_then(|p| p.title);
-                e.description = None;
                 e.def_key = Some(key);
             }
             return;
