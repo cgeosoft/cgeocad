@@ -276,7 +276,7 @@ impl App {
                             ui.label(egui::RichText::new(format!("WARNING: {n}")).monospace());
                         }
                         let text = if self.log.is_empty() {
-                            "No OpenSCAD output yet."
+                            "No OpenSCAD output yet. The output of a build shows here."
                         } else {
                             &self.log
                         };

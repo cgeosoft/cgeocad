@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Makes the screenshots of the welcome tour in assets/tour/.
+# Makes the screenshots of the welcome tour and of the wiki pages in
+# assets/tour/. The tour shows an area of some of them (src/app/tour_steps.rs).
 # Runs the app on a private display with private settings, and drives it through
 # MCP and xdotool. The window of the user is not touched.
 # Needs Xephyr, xdotool, ImageMagick, OpenSCAD and mesa-vulkan-drivers.

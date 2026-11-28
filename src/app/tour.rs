@@ -1,7 +1,13 @@
-//! Welcome tour: a modal wizard that shows the main features, one step at a
-//! time. It opens by itself at the first start. Help > Welcome tour opens it
-//! again. The screenshots are in `assets/tour/` (see `scripts/tour-shots.sh`).
+//! Welcome tour: a modal wizard with a small number of steps. At the first
+//! step the user selects a way: print a part, or design furniture. Each way
+//! has four steps, and the two ways end at the same last step. The tour
+//! opens by itself at the first start. Help > Welcome tour opens it again.
+//!
+//! The screenshots are in `assets/tour/` (see `scripts/tour-shots.sh`). Each
+//! step shows only the area of the window that it tells about, so that the
+//! text in the picture is large enough to read.
 
+use super::tour_steps::{CONNECT, MORE, Step, WELCOME, Way};
 use super::{App, card_header};
 use crate::ui;
 use eframe::egui::{self, RichText, Vec2};
@@ -13,190 +19,14 @@ use zune_jpeg::JpegDecoder;
 const TEXT_WIDTH: f32 = 300.0;
 const MARGIN: f32 = 18.0;
 
-struct Step {
-    title: &'static str,
-    intro: &'static str,
-    points: &'static [&'static str],
-    image: &'static [u8],
-}
-
-macro_rules! shot {
-    ($name:literal) => {
-        include_bytes!(concat!("../../assets/tour/", $name, ".jpg"))
-    };
-}
-
-/// The step that also shows how to connect an MCP client.
-const CONNECT: usize = 12;
-
-const STEPS: [Step; 14] = [
-    Step {
-        title: "Welcome to CgeoCAD",
-        intro: "View and change OpenSCAD models. OpenSCAD does the geometry in the background.",
-        points: &[
-            "The start page makes a new project or a new model, opens a project or a .scad file, or opens an example project.",
-            "Press Ctrl+Shift+N for a new project, Ctrl+N for a new model and Ctrl+O to open a file. You can also drop a .scad file on the window.",
-            "The start page and the File menu list your recent projects.",
-            "When the file changes on disk, the model reloads and keeps your values.",
-            "Left drag orbits. Right drag pans. The wheel zooms. The view cube at the top right turns with the view: click a face or a corner to look at it. Reset gives the start view.",
-            "The tab strips at the left and the right edge open the tabs. A small window shows only their icons: point to an icon to see its name. The button in the header of a panel closes or opens all its cards.",
-        ],
-        image: shot!("1-welcome"),
-    },
-    Step {
-        title: "Projects and objects",
-        intro: "A project file (.cgeocad) keeps your models, their sets and their values. The Project tab at the left edge shows the project.",
-        points: &[
-            "The Objects list shows the OpenSCAD models, the STL and 3MF meshes and the boxes of the project. Click an object to select it. The 3D view shows it, with its parameters and its parts.",
-            "Show all shows all objects of the scene at their places. Then a click in the 3D view also selects an object, and the camera stays where it is.",
-            "A project with two or more scenes has a Scene list in the project card. A scene shows some of the objects and can give them other values.",
-            "Add object adds a file, a box, a new model or a model from a template of a plugin. A new object goes at the right of the other objects. The Object card of the Model tab at the right has its name, its place, its turn and its material.",
-            "A .scad file that you open alone shows its parameters first. It is in an unsaved project: File > Save project writes it as a .cgeocad file.",
-            "Your changes stay in a working copy until you save. The menu bar tells the state next to the project name: Saved, or Changes not in the file. File > Discard changes… goes back to the file. It asks first.",
-            "File > Examples opens an example project with the model that you select.",
-        ],
-        image: shot!("14-project"),
-    },
-    Step {
-        title: "Change the parameters",
-        intro: "The Parameters tab at the left shows the Customizer parameters of the model.",
-        points: &[
-            "In a project with two or more objects, the Object list at the top selects the object.",
-            "Sliders, dropdowns, switches, text and vectors are in collapsible groups.",
-            "A parameter with a description comment shows the description as its label.",
-            "The model builds again when you change a value. Auto build, Build and Export 3MF are at the bottom of this tab.",
-            "Offers of plugins that the model can use show at the top.",
-            "A dot marks a changed value. The arrow sets it back.",
-            "A label after a group title names the plugin that uses the values of the group.",
-        ],
-        image: shot!("2-customizer"),
-    },
-    Step {
-        title: "Save parameter sets",
-        intro: "Keep named sets of values for one model.",
-        points: &[
-            "Select a set to load it. Model defaults resets all values.",
-            "The disk button saves to the selected set. The gear menu at the end makes a new set.",
-            "The project keeps the set and the values of each object.",
-            "The sets are in the project file, with the title and the part names of the model.",
-        ],
-        image: shot!("3-sets"),
-    },
-    Step {
-        title: "Check and export",
-        intro: "The bar at the bottom of the Parameters tab shows the mesh data and has Export 3MF. The Optimize tab has the same button.",
-        points: &[
-            "Check the size, volume, triangles and open edges.",
-            "Back faces show in purple. Press W for the wireframe.",
-            "Export 3MF writes the print plate. The arrow opens a menu: STL of the plate, STL of the model as built and STEP of the model as built. Each name tells what the file has.",
-            "A model with a multicolor part list shows each part in its color and exports a multicolor 3MF.",
-            "The Model menu has the export commands in all tabs.",
-        ],
-        image: shot!("4-export"),
-    },
-    Step {
-        title: "See the parts",
-        intro: "CgeoCAD finds the parts of the model. The Parts tab at the left colors them and moves them apart. The Model tab at the right shows the selected part.",
-        points: &[
-            "Part colors gives each part a different color. Colors… sets your own colors.",
-            "Explode moves the parts apart. Press E.",
-            "Section, at the top right of the 3D view, cuts the view on the X, Y and Z axes. The cut stays in all tabs.",
-            "Click a part to select it. The Part card of the Model tab shows its size, Printable, Opacity, its color and Focus.",
-        ],
-        image: shot!("5-parts"),
-    },
-    Step {
-        title: "Parts list and units",
-        intro: "A model can name its parts with the CgeoCAD library. The Parts tab and the Checks tab at the left then show its parts list and its checks.",
-        points: &[
-            "The Parts list has the groups Buy, Cut, Print and Own. Click a row to select its parts in the 3D view.",
-            "The Checks tab shows the warnings and notes of the model. A red dot on its icon tells that the model has warnings. Click a check to see its parts.",
-            "Click a part of a unit to open the Unit card in the Model tab. A change goes to the data of the model, not to the code.",
-            "Only the Print parts go to the plate of the Optimize tab. Open File > Examples > Wall shelf to try it.",
-        ],
-        image: shot!("11-marks"),
-    },
-    Step {
-        title: "Plugins: the Beams tab",
-        intro: "A plugin adds furniture modules, tabs and windows. The start page has templates, for example New: Storage rack.",
-        points: &[
-            "A model that uses a plugin shows a notice above the tabs at the left, and in the 3D view when it does not build. Include writes the plugin to the data of the model. A project asks one time for the plugins of all its models. Opening a file never includes a plugin.",
-            "The plugin tabs are below the tabs of CgeoCAD in the strip at the right edge. They stay when you select another object of the project. The Beams tab of the slotted angle plugin shows the raw beams to buy, the waste and the pieces.",
-            "Click a piece row to select its angles in the 3D view. Cutting plan opens a window with the cuts. Save PDF prints it at 1:1.",
-            "Click an angle of a bay to change its levels in the Unit card. The model builds again.",
-            "The Plugins menu has a menu for each plugin of the model, with its tabs, windows and documents.",
-        ],
-        image: shot!("12-beams"),
-    },
-    Step {
-        title: "Prices",
-        intro: "The Prices tab of the price list plugin gives the prices of the parts to buy and the totals.",
-        points: &[
-            "Each item has a state: set, proposed, old or missing. A missing price does not count as 0.",
-            "A long text in a table ends with \"…\": point to the row to read it. Show full table opens all columns in a window.",
-            "An AI agent can find prices with MCP and propose them. You accept them here. A typed or locked price stays.",
-            "The prices are in prices.yml files on your computer. CgeoCAD sends no prices or parts lists to a shop.",
-        ],
-        image: shot!("13-prices"),
-    },
-    Step {
-        title: "Optimize for the printer",
-        intro: "The Optimize tab puts the parts on the bed of your printer. Press O to open it.",
-        points: &[
-            "All parts go on one plate. Same parts show as one row with a count. Your slicer arranges the parts on its plates.",
-            "CgeoCAD puts each part on its best face. You can also click the face that goes on the bed.",
-            "Turn on print fixes: teardrop holes, hole size, bridges, bed chamfer, brims and mouse ears. The info button of a fix tells what it does and why.",
-            "A part that is too large has a split button. Change the split later and click Apply. The Check card lists the problems.",
-            "Layers, in the Layers card, shows the slice of the plate. Export 3MF at the bottom writes the plate.",
-        ],
-        image: shot!("6-slice"),
-    },
-    Step {
-        title: "Render a photo",
-        intro: "The Render tab path-traces the current view on the GPU, or on all CPU cores. Press R to open it.",
-        points: &[
-            "Click Render at the bottom. The image gets cleaner with each sample.",
-            "Material sets one color for the model or a color for each part, and the finish.",
-            "Save PNG writes the image at its full size. A change of the view stops the render.",
-        ],
-        image: shot!("7-photo"),
-    },
-    Step {
-        title: "Let an agent change the model",
-        intro: "An AI agent can work with the open window through MCP. You see each change live.",
-        points: &[
-            "The agent reads the model, its parameters and its source.",
-            "It changes values, builds the model, and gets the result as an image.",
-            "It slices, exports, and saves photos and parameter sets.",
-            "It lists, adds, places and changes the objects of a project, and shows a scene.",
-            "A message in the view names each change.",
-            "It cannot delete a file or a parameter set.",
-        ],
-        image: shot!("8-agent"),
-    },
-    Step {
-        title: "Connect an agent",
-        intro: "Add CgeoCAD to your MCP client. The tool calls go to the open window.",
-        points: &[],
-        image: shot!("9-connect"),
-    },
-    Step {
-        title: "Settings and shortcuts",
-        intro: "You are ready to start.",
-        points: &[
-            "The gear at the bottom of the left tab strip, or File > Settings, opens the settings in the full window: the theme, auto save of sets, the OpenSCAD binary, the default \
-             print area and your privacy choices.",
-            "CgeoCAD needs an OpenSCAD development snapshot with the Manifold backend.",
-            "Edit > Undo (Ctrl+Z) takes the last change of the project back. Help > About and shortcuts lists all keys. The Console tab at the bottom of the tab strip shows the messages of OpenSCAD.",
-            "The CLI exports, slices and makes photos without the window. Run cgeocad --help.",
-            "Help > Welcome tour shows this tour again.",
-        ],
-        image: shot!("10-menu"),
-    },
-];
-
 pub struct Tour {
-    step: usize,
+    way: Way,
+    /// The page: 0 is the welcome page, then the steps of the way, then the
+    /// last page.
+    page: usize,
+    /// True while the page that shows how to connect an MCP client shows.
+    connect: bool,
+    /// The texture of a screenshot, with the address of its bytes.
     image: Option<(usize, egui::TextureHandle)>,
     /// This program, for the MCP client config.
     binary: String,
@@ -207,31 +37,83 @@ pub struct Tour {
 impl Tour {
     pub fn new() -> Tour {
         Tour {
-            step: 0,
+            way: Way::Print,
+            page: 0,
+            connect: false,
             image: None,
             binary: binary_path(std::env::current_exe().ok()),
             copied: None,
         }
     }
 
-    /// The tour at the step that shows how to connect an MCP client.
+    /// The tour at the page that shows how to connect an MCP client. Back
+    /// goes to the last page of the tour.
     pub fn connect() -> Tour {
-        Tour {
-            step: CONNECT,
-            ..Tour::new()
+        let mut tour = Tour::new();
+        tour.page = tour.way.pages() - 1;
+        tour.connect = true;
+        tour
+    }
+
+    fn last(&self) -> usize {
+        self.way.pages() - 1
+    }
+
+    /// The step of the page that shows.
+    fn step(&self) -> &'static Step {
+        let steps = self.way.steps();
+        match self.page {
+            _ if self.connect => &CONNECT,
+            0 => &WELCOME,
+            n if n <= steps.len() => &steps[n - 1],
+            _ => &MORE,
+        }
+    }
+
+    /// The title of the page `n`, for the dots.
+    fn title(&self, n: usize) -> &'static str {
+        let steps = self.way.steps();
+        match n {
+            0 => WELCOME.title,
+            n if n <= steps.len() => steps[n - 1].title,
+            _ => MORE.title,
+        }
+    }
+
+    /// Goes to the page `n` of the way. The connect page closes.
+    fn go(&mut self, n: usize) {
+        self.page = n.min(self.last());
+        self.connect = false;
+        self.copied = None;
+    }
+
+    /// Starts the steps of `way`.
+    fn start(&mut self, way: Way) {
+        self.way = way;
+        self.go(1);
+    }
+
+    /// The page before this one. From the connect page it is the last page.
+    fn back(&mut self) {
+        if self.connect {
+            self.go(self.last());
+        } else {
+            self.go(self.page.saturating_sub(1));
         }
     }
 
     fn texture(&mut self, ctx: &egui::Context) -> Option<egui::TextureHandle> {
-        if self.image.as_ref().is_none_or(|(s, _)| *s != self.step) {
-            let (size, rgb) = decode(STEPS[self.step].image).ok()?;
+        let image = self.step().image;
+        let key = image.as_ptr() as usize;
+        if self.image.as_ref().is_none_or(|(k, _)| *k != key) {
+            let (size, rgb) = decode(image).ok()?;
             let options = egui::TextureOptions {
                 mipmap_mode: Some(egui::TextureFilter::Linear),
                 ..egui::TextureOptions::LINEAR
             };
             let image = egui::ColorImage::from_rgb(size, &rgb);
             let tex = ctx.load_texture("tour", image, options);
-            self.image = Some((self.step, tex));
+            self.image = Some((key, tex));
         }
         self.image.as_ref().map(|(_, t)| t.clone())
     }
@@ -282,23 +164,23 @@ impl App {
         let Some(tour) = &mut self.tour else {
             return;
         };
-        let last = STEPS.len() - 1;
-        let mut step = tour.step;
+        let last = tour.last();
         let mut close = false;
         let focused = ctx.memory(|m| m.focused().is_some());
+        let (mut back, mut next) = (false, false);
         ctx.input(|i| {
             close |= i.key_pressed(egui::Key::Escape);
-            if i.key_pressed(egui::Key::ArrowLeft) {
-                step = step.saturating_sub(1);
-            }
-            if i.key_pressed(egui::Key::ArrowRight) {
-                step = (step + 1).min(last);
-            }
+            back |= i.key_pressed(egui::Key::ArrowLeft);
+            next |= i.key_pressed(egui::Key::ArrowRight);
             if i.key_pressed(egui::Key::Enter) && !focused {
-                close |= step == last;
-                step = (step + 1).min(last);
+                close |= tour.page == last;
+                next = true;
             }
         });
+        // What a click in the window asks for.
+        let mut page = None;
+        let mut way = None;
+        let mut connect = false;
         let texture = tour.texture(ctx);
 
         let screen = ctx.content_rect().size();
@@ -310,7 +192,7 @@ impl App {
             .corner_radius(14)
             .inner_margin(egui::Margin::same(MARGIN as i8))
             .stroke(egui::Stroke::new(1.0_f32, ui::c().line));
-        let current = &STEPS[tour.step];
+        let current = tour.step();
         egui::Modal::new(egui::Id::unique("tour"))
             .frame(frame)
             .show(ctx, |ui| {
@@ -323,8 +205,10 @@ impl App {
                             .add(egui::Button::new(x).frame(false))
                             .on_hover_text("Close (Esc)")
                             .clicked();
-                        let count = format!("Step {} of {}", tour.step + 1, STEPS.len());
-                        ui.label(ui::dim(count).size(12.5));
+                        if !tour.connect {
+                            let count = format!("Step {} of {}", tour.page + 1, last + 1);
+                            ui.label(ui::dim(count).size(12.5));
+                        }
                     });
                 });
                 ui.add_space(12.0);
@@ -335,6 +219,7 @@ impl App {
                         let fit = Vec2::new(16.0, 10.0) * (image_width / 16.0).min(height / 10.0);
                         let rect = egui::Rect::from_center_size(rect.center(), fit);
                         let image = egui::Image::new(tex)
+                            .uv(crop_uv(current.crop, tex.size()))
                             .fit_to_exact_size(fit)
                             .corner_radius(8);
                         ui.put(rect, image);
@@ -343,7 +228,7 @@ impl App {
                     ui.vertical(|ui| {
                         ui.set_width(TEXT_WIDTH);
                         egui::ScrollArea::vertical()
-                            .id_salt(tour.step)
+                            .id_salt((tour.way.name(), tour.page, tour.connect))
                             .max_height(height)
                             .auto_shrink([false, false])
                             .show(ui, |ui| {
@@ -351,11 +236,25 @@ impl App {
                                     ui.spacing_mut().item_spacing.y = 8.0;
                                     ui.label(current.intro);
                                     ui.add_space(4.0);
+                                    // The choice of the way is the main thing of the welcome
+                                    // page: it comes before the points.
+                                    if tour.page == 0 && !tour.connect {
+                                        way = ways(ui);
+                                        ui.add_space(4.0);
+                                    }
                                     for point in current.points {
                                         bullet(ui, point);
                                     }
-                                    if tour.step == CONNECT {
-                                        connect(ui, running, &tour.binary, &mut tour.copied);
+                                    if tour.connect {
+                                        connect_text(ui, running, &tour.binary, &mut tour.copied);
+                                    } else if tour.page == last {
+                                        ui.add_space(4.0);
+                                        let other = tour.way.other();
+                                        let label = format!("Tour: {}", other.name());
+                                        if ui.add(ui::secondary(&label)).clicked() {
+                                            way = Some(other);
+                                        }
+                                        connect = ui.add(ui::secondary("Connect an agent")).clicked();
                                     }
                                 });
                             });
@@ -366,37 +265,93 @@ impl App {
                 let rtl = egui::Layout::right_to_left(egui::Align::Center);
                 ui.allocate_ui_with_layout(row, rtl, |ui| {
                     ui.spacing_mut().button_padding = Vec2::new(16.0, 7.0);
-                    if tour.step == last {
+                    let end = tour.page == last || tour.connect;
+                    // The welcome page has no Next: its two buttons start a way.
+                    if end {
                         close |= ui.add(ui::primary("Done")).clicked();
-                    } else if ui.add(ui::primary("Next")).clicked() {
-                        step = tour.step + 1;
+                    } else if tour.page > 0 {
+                        next |= ui.add(ui::primary("Next")).clicked();
                     }
-                    if ui
-                        .add_enabled(tour.step > 0, ui::secondary("Back"))
-                        .clicked()
-                    {
-                        step = tour.step - 1;
-                    }
-                    if tour.step != last {
+                    let can_back = tour.page > 0 || tour.connect;
+                    back |= ui.add_enabled(can_back, ui::secondary("Back")).clicked();
+                    if !end {
                         close |= ui.add(ui::secondary("Skip")).clicked();
                     }
                     let ltr = egui::Layout::left_to_right(egui::Align::Center);
                     ui.with_layout(ltr, |ui| {
-                        if let Some(n) = dots(ui, tour.step) {
-                            step = n;
-                        }
+                        page = dots(ui, tour);
                     });
                 });
             });
         if close {
             self.tour = None;
-        } else if let Some(tour) = &mut self.tour {
-            if step != tour.step {
-                tour.copied = None;
-            }
-            tour.step = step;
+            return;
+        }
+        let Some(tour) = &mut self.tour else { return };
+        if let Some(way) = way {
+            tour.start(way);
+        } else if connect {
+            tour.connect = true;
+            tour.copied = None;
+        } else if let Some(n) = page {
+            tour.go(n);
+        } else if back {
+            tour.back();
+        } else if next && !tour.connect {
+            tour.go(tour.page + 1);
         }
     }
+}
+
+/// The part of a texture of `size` that shows the area `crop`, as UV
+/// coordinates from 0 to 1.
+fn crop_uv(crop: [u16; 4], size: [usize; 2]) -> egui::Rect {
+    let [x, y, w, h] = crop.map(f32::from);
+    let (tw, th) = (size[0] as f32, size[1] as f32);
+    egui::Rect::from_min_max(
+        egui::pos2(x / tw, y / th),
+        egui::pos2((x + w) / tw, (y + h) / th),
+    )
+}
+
+/// The question of the welcome page, with one button for each way. Gives
+/// the way of a click.
+fn ways(ui: &mut egui::Ui) -> Option<Way> {
+    let mut picked = None;
+    ui.label(RichText::new("What do you want to do first?").strong());
+    for way in [Way::Print, Way::Furniture] {
+        let size = Vec2::new(ui.available_width(), 54.0);
+        let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
+        let fill = if resp.hovered() {
+            ui::c().input_hover
+        } else {
+            ui::c().input
+        };
+        let p = ui.painter();
+        p.rect_filled(rect, 8.0, fill);
+        let left = rect.left() + 12.0;
+        p.text(
+            egui::pos2(left, rect.top() + 9.0),
+            egui::Align2::LEFT_TOP,
+            way.name(),
+            egui::FontId::proportional(14.5),
+            ui::ACCENT,
+        );
+        let about = ui::one_line(
+            ui,
+            way.about(),
+            egui::FontId::proportional(12.5),
+            rect.width() - 24.0,
+        );
+        p.galley(egui::pos2(left, rect.top() + 30.0), about, ui::c().dim);
+        let resp = resp
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .on_hover_text(way.about());
+        if resp.clicked() {
+            picked = Some(way);
+        }
+    }
+    picked
 }
 
 fn bullet(ui: &mut egui::Ui, text: &str) {
@@ -408,14 +363,14 @@ fn bullet(ui: &mut egui::Ui, text: &str) {
     });
 }
 
-/// Step indicator. Returns the step of the dot that the user clicked.
-fn dots(ui: &mut egui::Ui, current: usize) -> Option<usize> {
+/// The page indicator. Gives the page of the dot that the user clicked.
+fn dots(ui: &mut egui::Ui, tour: &Tour) -> Option<usize> {
     let mut picked = None;
     ui.spacing_mut().item_spacing.x = 2.0;
-    for (n, step) in STEPS.iter().enumerate() {
+    for n in 0..tour.way.pages() {
         let (rect, response) = ui.allocate_exact_size(Vec2::splat(14.0), egui::Sense::click());
-        let response = response.on_hover_text(step.title);
-        let color = match (n == current, response.hovered()) {
+        let response = response.on_hover_text(tour.title(n));
+        let color = match (n == tour.page && !tour.connect, response.hovered()) {
             (true, _) => ui::ACCENT,
             (false, true) => ui::c().text,
             (false, false) => ui::c().line,
@@ -429,7 +384,7 @@ fn dots(ui: &mut egui::Ui, current: usize) -> Option<usize> {
 }
 
 /// MCP state, and the texts to paste in a client.
-fn connect(ui: &mut egui::Ui, running: bool, binary: &str, copied: &mut Option<String>) {
+fn connect_text(ui: &mut egui::Ui, running: bool, binary: &str, copied: &mut Option<String>) {
     let (color, state) = if running {
         (ui::GOOD, "Running")
     } else {

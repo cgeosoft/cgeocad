@@ -33,7 +33,7 @@ A message in the 3D view names each change that the assistant makes.
 
 The easiest way is the welcome tour, because it shows the text with the correct path for your computer:
 
-1. In CgeoCAD, click **Connect an agent** on the start page. Or open **Help > Welcome tour** and go to the step **Connect an agent**.
+1. In CgeoCAD, click **Connect an agent** on the start page. Or open **Help > Welcome tour**, go to the last step and click **Connect an agent**.
 2. Click **Copy** next to the text for your client.
 3. Put the text in your client, as described below.
 

@@ -58,6 +58,7 @@ mod state;
 mod tabs;
 mod thumb;
 mod tour;
+mod tour_steps;
 mod undo;
 mod view_cube;
 mod view3d;
@@ -2544,8 +2545,12 @@ impl App {
             ui.add_space(4.0);
         }
         if self.params.is_empty() {
+            // The text tells how the file gets a parameter.
             ui::card(ui, |ui| {
-                ui.label(ui::dim("No Customizer parameters in this file."))
+                let text = "This file has no parameters. A value at the top of the file is a \
+                            parameter, for example:\nwidth = 40; // [10:100]\nModel > Edit \
+                            source opens the file.";
+                ui.add(egui::Label::new(ui::dim(text)).wrap())
             });
         }
         true

@@ -30,7 +30,7 @@ Use the full path of the binary when it is not on the `PATH` of the client:
 - Windows: `cgeocad.exe` in the folder where you unpacked the zip, with double backslashes in the JSON.
 - macOS: `CgeoCAD.app/Contents/MacOS/cgeocad` in Applications.
 
-The step **Connect an agent** of the welcome tour shows both texts with the path of the running program.
+The page **Connect an agent** of the welcome tour shows both texts with the path of the running program.
 
 Version 0.8 had the name CoCAD and the command `cocad mcp`. That command does not exist any more: change the command to `cgeocad` and the server name to `cgeocad`.
 

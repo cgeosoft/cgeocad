@@ -119,7 +119,7 @@ Use the export for your slicer. The file for PrusaSlicer does not work in OrcaSl
 **The assistant does not get an answer from CgeoCAD.**
 - Make sure that the CgeoCAD window is not minimized.
 - Make sure that **Allow MCP clients** is on in **File > Settings > MCP server**.
-- If the client cannot find `cgeocad`, use the full path of the program. The welcome tour shows it in the step **Connect an agent**.
+- If the client cannot find `cgeocad`, use the full path of the program. **Connect an agent** on the start page shows it.
 
 **The assistant says that a file exists.**
 The assistant does not replace a file by default. Tell it to overwrite the file, or give a different name.

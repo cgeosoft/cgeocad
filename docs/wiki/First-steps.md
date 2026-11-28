@@ -4,7 +4,12 @@ This page shows how to start a project or a model, how to open it and how to loo
 
 ## The welcome tour
 
-At the first start, a welcome tour shows the main features one step at a time. Click **Next** and **Back**, or press the Right and Left arrow keys. Press Esc to close the tour.
+At the first start, a welcome tour opens. Its first step asks what you want to do first:
+
+- **Print a part**: change the parameters, see the parts, prepare the print and export.
+- **Design furniture**: projects and objects, plugins, the parts list with the checks, and prices.
+
+Each way has four steps. Each step shows the area of the window that it tells about. The last step has more things to try, a button for the other way, and **Connect an agent**. Click **Next** and **Back**, or press the Right and Left arrow keys. Press Esc to close the tour.
 
 To see the tour again, use **Help > Welcome tour**.
 

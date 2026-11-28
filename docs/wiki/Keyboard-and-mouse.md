@@ -76,7 +76,7 @@ The window uses the window keys of your desktop. On GNOME, `Super+Left` and `Sup
 | Key | Action |
 |---|---|
 | Left / Right | Go to the step before or the next step |
-| Enter | Go on. At the last step, close the tour. |
+| Enter | Go on. At the first step, start the way **Print a part**. At the last step, close the tour. |
 | Esc | Close the tour |
 
 ## The menus
