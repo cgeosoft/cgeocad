@@ -6,7 +6,7 @@ Export writes a file that other programs can read: a slicer for your 3D printer,
 
 ## How to export
 
-1. Open the **Optimize** tab. **Export 3MF** is at the bottom of the right panel.
+1. **Export 3MF** is at the bottom of the **Parameters** tab at the left and at the bottom of the **Optimize** tab at the right. Both buttons write the same file.
 2. Hold the mouse on **Export 3MF**. The text tells what the file will contain, for example "Plate: 4 parts, 6 copies. Bed chamfer, 3 teardrops."
 3. Click **Export 3MF** to write the plate as a 3MF file. For a different file, click the arrow at the right of **Export 3MF**. A menu opens above the button. Click an item in the menu.
 4. Select a place and a name for the file. The proposed name is the model name. When a parameter set is active, the set name is added, for example `box-big.stl`. The dialog opens in the folder of your last export. Before your first export, it opens in the folder of the model.

@@ -2053,7 +2053,10 @@ impl App {
     }
 
     /// The bar at the bottom of the Parameters tab: the figures of the
-    /// mesh, then Auto build and Build for a model.
+    /// mesh, then Auto build, Build and Export for a model. With Auto
+    /// build on, the model is always built: Export is the main button and
+    /// Build is a small one. With Auto build off, Build is the wide button
+    /// above Export.
     pub(super) fn model_bar(&mut self, ui: &mut egui::Ui) {
         self.mesh_stats(ui);
         if self.file.is_none() {
@@ -2068,23 +2071,35 @@ impl App {
                 .map(|t| format!("Built in {:.2} s", t.as_secs_f32()))
                 .unwrap_or_default()
         };
+        let auto = self.auto_render;
+        let mut build = false;
         ui.horizontal(|ui| {
             ui.label("Auto build");
             ui::toggle(ui, &mut self.auto_render)
                 .on_hover_text("Build when a parameter changes");
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if auto {
+                    build = ui
+                        .add(ui::ghost("Build", false))
+                        .on_hover_text("Build the model now (F5)")
+                        .clicked();
+                }
                 ui.label(ui::dim(note));
             });
         });
         ui.add_space(4.0);
-        let size = Vec2::new(ui.available_width(), 34.0);
-        if ui
-            .add_sized(size, ui::primary("Build"))
-            .on_hover_text("Build the model now (F5)")
-            .clicked()
-        {
+        if !auto {
+            let size = Vec2::new(ui.available_width(), 34.0);
+            build = ui
+                .add_sized(size, ui::primary("Build"))
+                .on_hover_text("Build the model now (F5)")
+                .clicked();
+            ui.add_space(6.0);
+        }
+        if build {
             self.start_render();
         }
+        self.export_buttons(ui);
     }
 
     /// The figures of the mesh: the size, the volume and the triangles.
@@ -2151,9 +2166,17 @@ impl App {
         ui.add_space(6.0);
     }
 
-    /// The bar at the bottom of the Optimize tab. Export 3MF writes the
-    /// plate; the arrow opens a menu above it with the other exports.
+    /// The bar at the bottom of the Optimize tab: the figures of the plate
+    /// and the export buttons.
     fn export_bar(&mut self, ui: &mut egui::Ui) {
+        self.plate_stats(ui);
+        self.export_buttons(ui);
+    }
+
+    /// The export buttons of the Optimize tab and of the Parameters tab.
+    /// Export 3MF writes the plate; the arrow opens a menu above it with
+    /// the other exports.
+    fn export_buttons(&mut self, ui: &mut egui::Ui) {
         let copies = self.plate_copies();
         let parts_ready = self.parts_job.is_none();
         let can_export = self.can_export();
@@ -2167,7 +2190,6 @@ impl App {
         };
         let multicolor = !crate::parts::names(&self.params).is_empty();
         let summary = self.export_summary();
-        self.plate_stats(ui);
         let mut pick: Option<Format> = None;
         let mut slicer_pick = None;
         ui.scope(|ui| {
@@ -2183,12 +2205,14 @@ impl App {
                 pick = Some(Format::ThreeMf);
             }
             let arrow = arrow.on_hover_text("More exports");
+            // The state of the menu is in the memory of this bar. The popup
+            // memory of egui closes a popup that egui does not draw itself.
             let id = ui.make_persistent_id("export_menu");
             let toggled = arrow.clicked();
-            if toggled {
-                egui::Popup::toggle_id(ui.ctx(), id);
-            }
-            if !egui::Popup::is_id_open(ui.ctx(), id) {
+            let was_open = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(false);
+            let open = was_open != toggled;
+            ui.data_mut(|d| d.insert_temp(id, open));
+            if !open {
                 return;
             }
             // The menu opens above the button group. It is at least 300 px
@@ -2228,7 +2252,7 @@ impl App {
                 && !area.response.contains_pointer();
             let escape = ui.input(|i| i.key_pressed(egui::Key::Escape));
             if pick.is_some() || slicer_pick.is_some() || outside || escape {
-                egui::Popup::close_id(ui.ctx(), id);
+                ui.data_mut(|d| d.insert_temp(id, false));
             }
         });
         if let Some(fmt) = pick {

@@ -93,7 +93,7 @@ Each side panel has a header with the name of the open tab. Each tab has cards. 
 
 The main action of a tab is in a bar at the bottom of the tab. This bar does not close:
 
-- **Parameters** at the left: the size of the model, **Auto build** and **Build**. With **Auto build** on, the model builds when a parameter changes. **Build** (`F5`) builds it now.
+- **Parameters** at the left: the size of the model, **Auto build**, **Build** and **Export 3MF**. With **Auto build** on, the model builds when a parameter changes, and **Build** (`F5`) is a small button at the right. With **Auto build** off, **Build** is the wide button above **Export 3MF**.
 - **Optimize**: **Export 3MF**.
 - **Render**: **Render** and **Save PNG**.
 

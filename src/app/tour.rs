@@ -64,7 +64,7 @@ const STEPS: [Step; 14] = [
             "In a project with two or more objects, the Object list at the top selects the object.",
             "Sliders, dropdowns, switches, text and vectors are in collapsible groups.",
             "A parameter with a description comment shows the description as its label.",
-            "The model builds again when you change a value. Auto build and Build are at the bottom of this tab.",
+            "The model builds again when you change a value. Auto build, Build and Export 3MF are at the bottom of this tab.",
             "Offers of plugins that the model can use show at the top.",
             "A dot marks a changed value. The arrow sets it back.",
             "A label after a group title names the plugin that uses the values of the group.",
@@ -84,7 +84,7 @@ const STEPS: [Step; 14] = [
     },
     Step {
         title: "Check and export",
-        intro: "The bar at the bottom of the Model tab shows the mesh data. Export 3MF is at the bottom of the Optimize tab.",
+        intro: "The bar at the bottom of the Parameters tab shows the mesh data and has Export 3MF. The Optimize tab has the same button.",
         points: &[
             "Check the size, volume, triangles and open edges.",
             "Back faces show in purple. Press W for the wireframe.",

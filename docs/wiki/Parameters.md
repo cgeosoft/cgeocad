@@ -33,9 +33,11 @@ A build of a large model can take a long time. In that case you can stop the aut
 1. Open the **Parameters** tab on the left.
 2. Turn off **Auto build** in the bar at the bottom of the tab.
 3. Change all the values that you want.
-4. Click **Build**, or press `F5`.
+4. Click **Build**, or press `F5`. With **Auto build** off, **Build** is the wide button of the bar.
 
 While **Auto build** is off, the status bar shows "Parameters changed. Press F5." after a change.
+
+**Export 3MF** at the bottom of the tab writes the model for a slicer. The arrow at its right opens a menu with the other files. See [Export](Export).
 
 ## Go back to the initial values
 
