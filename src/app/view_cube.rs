@@ -259,7 +259,7 @@ impl App {
             })
             .response
             .rect;
-        egui::Area::new(egui::Id::unique("view_bar"))
+        let bar = egui::Area::new(egui::Id::unique("view_bar"))
             .order(egui::Order::Middle)
             .pivot(egui::Align2::RIGHT_TOP)
             .fixed_pos(egui::pos2(rect.right() - m, row.bottom() + 4.0))
@@ -273,7 +273,10 @@ impl App {
                 });
             })
             .response
-            .rect
+            .rect;
+        // A fit keeps the model clear of the cube and of the buttons.
+        self.view_block = row.union(bar);
+        bar
     }
 
     /// The views (with `names`), Fit and the Section button.

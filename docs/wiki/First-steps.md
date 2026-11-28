@@ -123,7 +123,7 @@ At the top right of the 3D view:
 
 - The **view cube** turns with the view. The axes **X** (red), **Y** (green) and **Z** (blue) at its lower left turn with it. Click a face of the cube, for example **TOP**, to look at that face. Click a corner to look from that corner. Drag the cube to turn the view.
 - The **Reset** button at the left of the cube gives the start view and shows the full model. With **Show all** on, it shows all objects.
-- Below the cube: **Top**, **Front** and **Right** set a fixed direction. **Fit** shows the full selected object. **Section** opens a menu below the button that cuts the model. See [Section](Parts#section).
+- Below the cube: **Top**, **Front** and **Right** set a fixed direction. **Fit** shows the full selected object in the free area of the view: the object is not behind the cube, the buttons at the top right or the buttons at the bottom. **Section** opens a menu below the button that cuts the model. See [Section](Parts#section).
 
 The buttons at the bottom left of the 3D view turn a display on or off:
 

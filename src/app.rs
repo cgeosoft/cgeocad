@@ -240,6 +240,53 @@ const SWATCHES: [(&str, [u8; 3]); 8] = [
     ("Green", [0x2e, 0x9e, 0x52]),
 ];
 
+/// The area of the 3D view that is clear of the controls: the view cube
+/// with the view buttons at the top right, and the display buttons at the
+/// bottom. The projection has its center at the center of this area, and a
+/// fit uses its size. Thus a fitted model is not behind the controls, and
+/// the camera turns around the middle of the free area.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Clear {
+    /// The center of the area from the center of the view: x to the right
+    /// and y down, as parts of the width and the height of the view.
+    center: Vec2,
+    /// The width and the height of the area, as parts of the view.
+    size: Vec2,
+}
+
+impl Clear {
+    /// The full view.
+    const ALL: Clear = Clear {
+        center: Vec2::ZERO,
+        size: Vec2::ONE,
+    };
+
+    /// The clear area of a view with the aspect `aspect`. The controls
+    /// cover a block of the size `block` at the top right and a band of
+    /// the height `bottom` at the bottom, all as parts of the view. The
+    /// area is below the block or at the left of it: the one that shows a
+    /// fitted model larger.
+    fn of(aspect: f32, block: Vec2, bottom: f32) -> Clear {
+        let block = block.clamp(Vec2::ZERO, Vec2::splat(0.7));
+        let bottom = bottom.clamp(0.0, 0.2);
+        let below = Clear {
+            center: Vec2::new(0.0, (block.y - bottom) * 0.5),
+            size: Vec2::new(1.0, 1.0 - block.y - bottom),
+        };
+        let beside = Clear {
+            center: Vec2::new(-block.x * 0.5, -bottom * 0.5),
+            size: Vec2::new(1.0 - block.x, 1.0 - bottom),
+        };
+        // A fit shows a sphere: the smaller side of the area limits it.
+        let room = |c: &Clear| (c.size.x * aspect.max(0.05)).min(c.size.y);
+        if room(&beside) > room(&below) {
+            beside
+        } else {
+            below
+        }
+    }
+}
+
 struct Camera {
     yaw: f32,
     pitch: f32,
@@ -250,6 +297,8 @@ struct Camera {
     ortho: bool,
     /// The width divided by the height of the 3D view.
     aspect: f32,
+    /// The area of the view that is clear of the controls.
+    clear: Clear,
 }
 
 impl Camera {
@@ -261,8 +310,15 @@ impl Camera {
     /// aspect `aspect`, with a margin: the height or the width, whichever
     /// is less.
     fn fit_scale(aspect: f32) -> f32 {
-        let half_v = Self::FOV * 0.5;
-        let half_h = (aspect.max(0.05) * half_v.tan()).atan();
+        Self::fit_scale_in(aspect, Vec2::ONE)
+    }
+
+    /// `fit_scale` for a sphere that fills only the part `part` of the
+    /// width and the height of the view.
+    fn fit_scale_in(aspect: f32, part: Vec2) -> f32 {
+        let tan = (Self::FOV * 0.5).tan();
+        let half_v = (part.y.max(0.05) * tan).atan();
+        let half_h = (part.x.max(0.05) * aspect.max(0.05) * tan).atan();
         1.1 / half_v.min(half_h).sin()
     }
 
@@ -292,13 +348,18 @@ impl Camera {
         } else {
             Mat4::perspective_rh_gl(Self::FOV, aspect, self.dist * 0.01, self.dist * 50.0)
         };
-        proj * Mat4::look_at_rh(eye, self.target, Vec3::Z)
+        // The target shows at the center of the clear area, not at the
+        // center of the view.
+        let c = self.clear.center;
+        let shift = Mat4::from_translation(Vec3::new(2.0 * c.x, -2.0 * c.y, 0.0));
+        shift * proj * Mat4::look_at_rh(eye, self.target, Vec3::Z)
     }
 
+    /// Shows all of `b` in the clear area of the view.
     fn fit(&mut self, b: &Bounds) {
         self.target = b.center();
         let r = (b.size().length() * 0.5).max(1.0);
-        self.dist = r * Self::fit_scale(self.aspect);
+        self.dist = r * Self::fit_scale_in(self.aspect, self.clear.size);
     }
 
     /// Turns around the center of `b`. The distance stays when it is
@@ -420,6 +481,11 @@ pub struct App {
     show_all: bool,
     /// The 3D view in the last frame.
     view_rect: egui::Rect,
+    /// The area of the view cube and the view buttons at the top right of
+    /// the 3D view, in the last frame.
+    view_block: egui::Rect,
+    /// The state of Explode in the last frame, to fit when it goes on.
+    explode_seen: bool,
     /// A new object, and the point of the world for the corner of its
     /// bounds at the least x and y: its place changes after its first
     /// build (`scene_view.rs`).
@@ -680,6 +746,8 @@ impl App {
             fit_pending: true,
             show_all: false,
             view_rect: egui::Rect::NOTHING,
+            view_block: egui::Rect::NOTHING,
+            explode_seen: false,
             place_new: None,
             tab: start_tab.to_string(),
             settings: Settings::default(),
@@ -699,6 +767,7 @@ impl App {
                 target: Vec3::ZERO,
                 ortho: false,
                 aspect: Camera::ASPECT,
+                clear: Clear::ALL,
             },
             wireframe: false,
             grid: true,
@@ -3621,6 +3690,17 @@ impl App {
         // A new size of the window or of a side panel keeps the model at
         // the same size relative to the view.
         self.cam.set_aspect(rect.width() / rect.height().max(1.0));
+        // When Explode goes on and moves parts out of the view, the view
+        // fits the parts again.
+        let explode = self.view3d.explode;
+        if explode
+            && !self.explode_seen
+            && let Some(b) = self.view_bounds()
+            && !self.cam.sees(&b, self.cam.aspect)
+        {
+            self.fit_view();
+        }
+        self.explode_seen = explode;
 
         // Camera input.
         if resp.dragged() || (resp.hovered() && ui.input(|i| i.smooth_scroll_delta.y != 0.0)) {
@@ -3740,6 +3820,13 @@ impl App {
         let corner = self.view_corner(ui, rect);
         let section = self.section_menu(ui, rect, corner);
         let left = self.display_bar(ui, rect);
+        // The next frame keeps a fitted model clear of these controls. The
+        // photo has no controls on it: its frame uses the full view.
+        self.cam.clear = if self.tab_view() == TabView::Photo {
+            Clear::ALL
+        } else {
+            clear_area(rect, self.view_block, left)
+        };
         if optimize && self.mesh.is_some() {
             self.plate_status(ui, rect);
         }
@@ -4879,6 +4966,23 @@ fn stats(ui: &mut egui::Ui, main: &str, sub: &str) {
 }
 
 /// "1 copy", "3 copies".
+/// The clear area of the 3D view `view`: `block` is the area of the view
+/// cube and the view buttons at the top right, `bar` the area of the
+/// display buttons at the bottom left.
+fn clear_area(view: egui::Rect, block: egui::Rect, bar: egui::Rect) -> Clear {
+    let size = view.size().max(Vec2::splat(1.0));
+    if !block.is_positive() || !bar.is_positive() {
+        return Clear::ALL;
+    }
+    const GAP: f32 = 8.0;
+    let block = Vec2::new(
+        (view.right() - block.left() + GAP) / size.x,
+        (block.bottom() - view.top() + GAP) / size.y,
+    );
+    let bottom = (view.bottom() - bar.top() + GAP) / size.y;
+    Clear::of(size.x / size.y, block, bottom)
+}
+
 fn plural_of(n: usize, one: &str, many: &str) -> String {
     format!("{n} {}", if n == 1 { one } else { many })
 }

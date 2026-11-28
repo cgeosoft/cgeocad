@@ -74,13 +74,13 @@ The same menu has **Change color…**, as **Change…** in the **Part** card. It
 Explode moves the parts away from each other, as in an assembly drawing. The model must have two or more parts. A model with one part has no **Explode** card.
 
 1. Open the **Parts** tab at the left. The **Explode** card is below the **Parts** card.
-2. Turn on **Explode**, or press `E`.
+2. Turn on **Explode**, or press `E`. When the parts then go out of the view, the view fits them again.
 3. Set the **Distance** in mm.
 4. Set the **Direction**: **All** moves the parts away from the center. **X**, **Y** and **Z** move them along one axis only.
 
 A change of the distance or the direction also turns on the explode.
 
-The camera does not move. Press `F` to fit the exploded model in the view.
+The camera moves only when you turn on Explode and the parts go out of the view. After a change of the distance, press `F` to fit the exploded model in the view.
 
 Details:
 

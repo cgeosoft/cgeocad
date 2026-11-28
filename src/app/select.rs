@@ -160,9 +160,11 @@ impl Camera {
         (near, (far - near).normalize_or_zero())
     }
 
-    /// True when all corners of the box are in the view.
-    fn sees(&self, b: &Bounds, aspect: f32) -> bool {
+    /// True when all corners of the box are in the clear area of the view.
+    pub(super) fn sees(&self, b: &Bounds, aspect: f32) -> bool {
         let m = self.matrix(aspect);
+        let center = glam::Vec2::new(2.0 * self.clear.center.x, -2.0 * self.clear.center.y);
+        let half = glam::Vec2::new(self.clear.size.x, self.clear.size.y);
         (0..8).all(|k| {
             let pick = |bit: usize, lo: f32, hi: f32| if k & bit == 0 { lo } else { hi };
             let p = Vec3::new(
@@ -171,7 +173,11 @@ impl Camera {
                 pick(4, b.min.z, b.max.z),
             );
             let c = m * p.extend(1.0);
-            c.w > 0.0 && (c.truncate() / c.w).abs().cmple(Vec3::ONE).all()
+            if c.w <= 0.0 {
+                return false;
+            }
+            let n = c.truncate() / c.w;
+            n.z.abs() <= 1.0 && (n.truncate() - center).abs().cmple(half).all()
         })
     }
 }
