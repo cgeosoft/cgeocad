@@ -88,6 +88,45 @@ const MENUS: [(Menu, &str); 6] = [
     (Menu::Help, "Help"),
 ];
 
+/// The exports of the Model menu and of the export menu of the bars: the
+/// format, and true for the model as built (no plate).
+const EXPORTS: [(Format, bool); 4] = [
+    (Format::ThreeMf, false),
+    (Format::Stl, false),
+    (Format::Stl, true),
+    (Format::Step, true),
+];
+
+/// The label of an export: the format and what the file has.
+fn export_label(fmt: Format, built: bool) -> &'static str {
+    match (fmt, built) {
+        (Format::ThreeMf, _) => "3MF: the plate",
+        (Format::Stl, false) => "STL: the plate",
+        (Format::Stl, true) => "STL: the model as built",
+        (Format::Step, _) => "STEP: the model as built",
+    }
+}
+
+/// What an exported file has, for the message after the export.
+fn export_content(built: bool) -> &'static str {
+    if built {
+        "the model as built"
+    } else {
+        "the plate of the Optimize tab"
+    }
+}
+
+/// The tooltip of an export entry.
+fn export_tip(fmt: Format, built: bool) -> String {
+    let what = if built {
+        "The model as OpenSCAD made it: no plate and no print fixes."
+    } else {
+        "The plate of the Optimize tab: the print parts in print position, with the print \
+         fixes that are on."
+    };
+    format!("{what}\nFormat: {}", fmt.label())
+}
+
 /// Named camera views: label, yaw, pitch.
 const VIEWS: [(&str, f32, f32); 4] = [
     ("Iso", -0.9, 0.55),
@@ -450,6 +489,8 @@ pub struct App {
     /// File > New model waits for the answer: into the project or alone
     /// (`start.rs`).
     new_model_ask: bool,
+    /// What the file of the running export has, for the message after it.
+    export_what: Option<&'static str>,
     /// The text of the message that has the Undo button (`undo.rs`).
     undo_offer: Option<String>,
     /// A click on the Undo button of a message: the undo runs at the
@@ -669,6 +710,7 @@ impl App {
             work_offer: None,
             value_step: None,
             strip_names: false,
+            export_what: None,
             new_model_ask: false,
             place_step: None,
             name_edit: None,
@@ -1209,10 +1251,21 @@ impl App {
                         if let Some(format) = paths.first().and_then(|p| Format::from_path(p)) {
                             telemetry::event(Event::ModelExported { format });
                         }
+                        // The message has the name of the file, not its
+                        // path: a long path does not fit in the view.
+                        let what = self.export_what.take();
+                        let name = |p: &PathBuf| {
+                            (p.file_name().unwrap_or_default())
+                                .to_string_lossy()
+                                .into_owned()
+                        };
                         let saved = match paths.as_slice() {
                             [] => "Nothing saved".to_string(),
-                            [p] => format!("Saved {}", p.display()),
-                            [p, ..] => format!("Saved {} files: {} …", paths.len(), p.display()),
+                            [p] => match what {
+                                Some(w) => format!("Saved {}: {w}", name(p)),
+                                None => format!("Saved {}", name(p)),
+                            },
+                            [p, ..] => format!("Saved {} files: {} …", paths.len(), name(p)),
                         };
                         match note {
                             Some(n) => format!("{saved}. {n}"),
@@ -1338,16 +1391,20 @@ impl App {
         }
     }
 
-    /// Exports STL or 3MF of the plate, or STEP of the model as built. With
-    /// one print part selected in the Plate card, STEP writes only that
-    /// part. When the plate is not ready, the export thread prepares it
-    /// first.
-    fn export(&mut self, fmt: Format) {
+    /// Exports to a file of the format `fmt`. With `built`, the file has
+    /// the model as OpenSCAD made it: no plate, no print fixes. Without
+    /// it, the file has the plate of the Optimize tab. A 3MF file always
+    /// has the plate. With one print part selected in the Plate card, STEP
+    /// writes only that part. When the plate is not ready, the export
+    /// thread prepares it first. The message after the export tells what
+    /// the file has.
+    fn export_as(&mut self, fmt: Format, built: bool) {
         let Some(mesh) = self.mesh.clone() else {
             return;
         };
+        let built = built && fmt != Format::ThreeMf;
         let only = self.opt.state.only.clone();
-        let source = if fmt != Format::Step || only.is_some() {
+        let source = if !built || (fmt == Format::Step && only.is_some()) {
             match self.plate_source() {
                 Ok(s) => Some(s),
                 Err(e) => {
@@ -1369,11 +1426,13 @@ impl App {
             return;
         };
         recent::set_export_dir(&path);
+        self.export_what = Some(export_content(built));
         let meta = self.export_meta();
         let (tx, rx) = channel();
         std::thread::spawn(move || {
             let r = match (fmt, source) {
-                (Format::Step, None) => export::write(&path, &mesh, &meta)
+                // The model as built: STEP, or STL without the plate.
+                (Format::Step | Format::Stl, None) => export::write(&path, &mesh, &meta)
                     .map(|_| (vec![path], None))
                     .map_err(|e| e.to_string()),
                 (Format::Step, Some(src)) => src.outcome().and_then(|o| {
@@ -1649,10 +1708,15 @@ impl App {
         }
         ui::menu_separator(ui);
         let can_export = self.can_export();
-        for fmt in Format::ALL {
-            let label = format!("Export {}", fmt.label());
-            if ui::menu_item(ui, &label, "", can_export, false).clicked() {
-                self.export(fmt);
+        // The same words as the export menu of the bars: each entry tells
+        // what the file has.
+        for (fmt, built) in EXPORTS {
+            let label = format!("Export {}", export_label(fmt, built));
+            if ui::menu_item(ui, &label, "", can_export, false)
+                .on_hover_text(export_tip(fmt, built))
+                .clicked()
+            {
+                self.export_as(fmt, built);
             }
         }
         if !crate::parts::names(&self.params).is_empty() {
@@ -2259,7 +2323,7 @@ impl App {
         };
         let multicolor = !crate::parts::names(&self.params).is_empty();
         let summary = self.export_summary();
-        let mut pick: Option<Format> = None;
+        let mut pick: Option<(Format, bool)> = None;
         let mut slicer_pick = None;
         ui.scope(|ui| {
             let (main, arrow) = ui::split_button(ui, "Export 3MF", plate_ok, can_export);
@@ -2271,7 +2335,7 @@ impl App {
                 main.on_disabled_hover_text(why)
             };
             if main.clicked() {
-                pick = Some(Format::ThreeMf);
+                pick = Some((Format::ThreeMf, false));
             }
             let arrow = arrow.on_hover_text("More exports");
             // The state of the menu is in the memory of this bar. The popup
@@ -2297,13 +2361,19 @@ impl App {
                 .show(ui.ctx(), |ui| {
                     egui::Frame::popup(ui.style()).show(ui, |ui| {
                         ui.set_width(width - 16.0);
-                        if ui::menu_item(ui, "STL: the plate", "", plate_ok, false).clicked() {
-                            pick = Some(Format::Stl);
-                        }
-                        if ui::menu_item(ui, "STEP: the model as built", "", can_export, false)
-                            .clicked()
-                        {
-                            pick = Some(Format::Step);
+                        // The main button writes the 3MF. The menu has the
+                        // other entries of `EXPORTS`.
+                        for (fmt, built) in EXPORTS {
+                            if fmt == Format::ThreeMf {
+                                continue;
+                            }
+                            let ok = if built { can_export } else { plate_ok };
+                            if ui::menu_item(ui, export_label(fmt, built), "", ok, false)
+                                .on_hover_text(export_tip(fmt, built))
+                                .clicked()
+                            {
+                                pick = Some((fmt, built));
+                            }
                         }
                         if multicolor {
                             for slicer in Slicer::ALL {
@@ -2324,8 +2394,8 @@ impl App {
                 ui.data_mut(|d| d.insert_temp(id, false));
             }
         });
-        if let Some(fmt) = pick {
-            self.export(fmt);
+        if let Some((fmt, built)) = pick {
+            self.export_as(fmt, built);
         }
         if let Some(slicer) = slicer_pick {
             self.export_parts(slicer);

@@ -88,7 +88,7 @@ const STEPS: [Step; 14] = [
         points: &[
             "Check the size, volume, triangles and open edges.",
             "Back faces show in purple. Press W for the wireframe.",
-            "Export 3MF writes the print plate. The arrow opens a menu with STL and STEP of the model as built.",
+            "Export 3MF writes the print plate. The arrow opens a menu: STL of the plate, STL of the model as built and STEP of the model as built. Each name tells what the file has.",
             "A model with a multicolor part list shows each part in its color and exports a multicolor 3MF.",
             "The Model menu has the export commands in all tabs.",
         ],
