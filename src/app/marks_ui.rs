@@ -88,6 +88,15 @@ pub(super) fn list_row_cut(
     (resp, cut)
 }
 
+/// What the buttons of the Parts list card ask for.
+#[derive(Clone, Copy)]
+enum ListOutput {
+    /// The list as Markdown to the clipboard.
+    Copy,
+    /// The list as a CSV file.
+    Csv,
+}
+
 /// One line of the Checks tab: a check, and the number of equal checks
 /// that it stands for.
 #[derive(Clone, Debug, PartialEq)]
@@ -247,6 +256,7 @@ impl App {
         let empty = self.no_marks_text();
         let selected = self.selected_fact();
         let mut click = None;
+        let mut output = None;
         ui::scroll(ui, ui::PANEL_PAD, |ui| {
             // The parts of the whole object: their colors and the explode.
             self.parts_card(ui);
@@ -279,11 +289,65 @@ impl App {
                     }
                     ui.add_space(4.0);
                 }
+                // The list as text: for a message, or for a spreadsheet.
+                ui.add_space(2.0);
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 6.0;
+                    let w = (ui.available_width() - 6.0) / 2.0;
+                    let button = |text: &str| ui::secondary(text).min_size(egui::vec2(w, 30.0));
+                    if ui
+                        .add(button("Copy"))
+                        .on_hover_text("Copy the parts list as a Markdown table")
+                        .clicked()
+                    {
+                        output = Some(ListOutput::Copy);
+                    }
+                    if ui
+                        .add(button("Save CSV…"))
+                        .on_hover_text("Write the parts list to a CSV file for a spreadsheet")
+                        .clicked()
+                    {
+                        output = Some(ListOutput::Csv);
+                    }
+                });
             });
         });
         if let Some(f) = click {
             self.select_facts(&f);
         }
+        match (output, &list) {
+            (Some(ListOutput::Copy), Some(l)) => {
+                ui.ctx().copy_text(cgeocad_parts_list::to_markdown(&l.rows, None, ""));
+                let rows = super::plural_of(l.rows.len(), "row", "rows");
+                self.toast = Some((format!("Copied the parts list: {rows}"), Instant::now()));
+            }
+            (Some(ListOutput::Csv), Some(l)) => {
+                let text = cgeocad_parts_list::to_csv(&l.rows);
+                self.save_parts_csv(&text);
+            }
+            _ => {}
+        }
+    }
+
+    /// Asks for a file and writes the parts list as CSV to it.
+    fn save_parts_csv(&mut self, text: &str) {
+        let mut d = rfd::FileDialog::new()
+            .set_title("Save the parts list")
+            .set_file_name(format!("{}-parts.csv", self.stem()))
+            .add_filter("CSV", &["csv"]);
+        if let Some(dir) = self.export_dir() {
+            d = d.set_directory(dir);
+        }
+        let Some(path) = d.save_file() else { return };
+        let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        let message = match std::fs::write(&path, text) {
+            Ok(()) => {
+                crate::recent::set_export_dir(&path);
+                format!("Saved {name}")
+            }
+            Err(e) => format!("Cannot save {name}: {e}"),
+        };
+        self.toast = Some((message, Instant::now()));
     }
 
     /// The Checks tab: the warnings, then the notes.

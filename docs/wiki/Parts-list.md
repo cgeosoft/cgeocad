@@ -45,6 +45,7 @@ Only the parts in the **Print** group, and the parts that the model does not nam
 
 ## Export the parts list
 
+- In the window: **Copy** below the list copies it as a Markdown table, for a message or a note. **Save CSV…** writes a file that a spreadsheet can open, with the columns make, label, size, quantity and key.
 - On the command line: `cgeocad parts-list model.scad` writes the list. Add `--csv` for a table that a spreadsheet can open. See [Command line](Command-line).
 - An AI assistant can read the list with the tool `get_parts_list`. See [AI assistant](AI-assistant).
 
