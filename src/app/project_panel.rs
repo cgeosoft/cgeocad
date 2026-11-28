@@ -53,6 +53,34 @@ fn rows(s: &ProjectSession) -> Vec<Row> {
         .collect()
 }
 
+/// The reason in the row of an object that does not build, and the text
+/// of its tooltip. `plugins` are the names of the plugins that its model
+/// needs, `error` the text of its failed build. `None` when the object has
+/// no error.
+pub(super) fn row_reason(plugins: &[String], error: Option<&str>) -> Option<(String, String)> {
+    let error = error?;
+    match plugins {
+        [] => {
+            let long = format!(
+                "{}\nSelect the object: the 3D view then has Edit source and Show details.",
+                cgeocad_openscad::plain_error(error)
+            );
+            Some((cgeocad_openscad::short_error(error), long))
+        }
+        [one] => Some((
+            format!("Needs {one}"),
+            format!("The model needs the plugin {one}. Click Include all at the top of this tab."),
+        )),
+        many => Some((
+            format!("Needs {} plugins", many.len()),
+            format!(
+                "The model needs the plugins {}. Click Include all at the top of this tab.",
+                crate::app::plugin_notices::names(many)
+            ),
+        )),
+    }
+}
+
 /// The name of a temporary project of the model `scad` with `objects`
 /// objects: the file name for a model that is open alone, else
 /// `Unsaved project: <stem>`.
@@ -250,6 +278,28 @@ impl App {
         }
     }
 
+    /// Why the object `id` does not build: a few words for its row of the
+    /// Objects list, and the text of its tooltip. `None` for an object
+    /// that builds.
+    fn not_built(&self, id: &str) -> Option<(String, String)> {
+        let s = self.project.as_ref()?;
+        let selected = id == self.object;
+        // The error of the scene, or of the build of the selected object:
+        // its text of OpenSCAD is in the console.
+        let failed = selected && self.error.is_some() && self.mesh.is_none();
+        let error = (self.scene.errors.iter())
+            .find(|(o, _)| o == id)
+            .map(|(_, e)| e.clone())
+            .or_else(|| failed.then(|| self.log.clone()));
+        // The plugins that the model of the object needs.
+        let model = (s.project().object(id)).and_then(|o| o.source.file().map(str::to_string));
+        let plugins: Vec<String> = (self.plugins.needs.iter())
+            .filter(|n| Some(&n.model) == model.as_ref())
+            .map(|n| self.plugin_name(&n.plugin))
+            .collect();
+        row_reason(&plugins, error.as_deref())
+    }
+
     /// The Objects list: one row for each object of the active scene. A
     /// click selects the object. Add object adds a file, Add box a box, and
     /// Remove removes the selected object.
@@ -288,12 +338,12 @@ impl App {
             }
             for r in &rows {
                 let on = r.id == self.object;
-                // An object that did not build in the scene says so.
-                let error = (self.scene.errors.iter()).find(|(id, _)| *id == r.id);
-                let kind = if error.is_some() { "Not built" } else { r.kind };
-                let hover = match error {
-                    Some((_, e)) => format!("Id: {}\n{e}", r.id),
-                    None => format!("Id: {}", r.id),
+                // An object that did not build tells the reason in a few
+                // words, and the way to repair it in its tooltip.
+                let reason = self.not_built(&r.id);
+                let (kind, hover) = match &reason {
+                    Some((short, long)) => (short.as_str(), format!("Id: {}\n{long}", r.id)),
+                    None => (r.kind, format!("Id: {}", r.id)),
                 };
                 let resp = list_row(ui, on, true, &r.label, kind).on_hover_text(hover);
                 if resp.clicked() {

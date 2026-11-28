@@ -4101,7 +4101,10 @@ impl App {
                 self.view_plugin_notice(ui.ctx(), rect);
             }
             if let Some(msg) = msg {
-                self.view_error(ui.ctx(), rect, &msg);
+                // With other objects in the view, the notice is at a
+                // corner: it tells about one object only.
+                let others = self.show_all && !self.scene.draw.is_empty();
+                self.view_error(ui.ctx(), rect, &msg, others);
             }
         }
 

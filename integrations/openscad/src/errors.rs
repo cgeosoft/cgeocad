@@ -109,3 +109,41 @@ pub fn plain_error(log: &str) -> String {
     }
     message.to_string()
 }
+
+/// Why the model does not build, in a few words for a row of a list:
+/// `Error in line 3`, `Unknown module` or `No shape`. `Not built` for a
+/// text that is not a known message of OpenSCAD.
+pub fn short_error(log: &str) -> String {
+    let line = main_line(log);
+    let message = (line.strip_prefix("ERROR:"))
+        .or_else(|| line.strip_prefix("WARNING:"))
+        .unwrap_or(line)
+        .trim();
+    let starts = |words: &[&str]| words.iter().any(|w| message.starts_with(w));
+    if message.starts_with("Parser error") {
+        return match place_of(line) {
+            Some(p) => format!("Error in line {}", p.line),
+            None => "Error in the file".to_string(),
+        };
+    }
+    let text = if message.starts_with("Assertion") {
+        "A check failed"
+    } else if message.starts_with("Recursion detected") {
+        "Endless module"
+    } else if message.starts_with("Ignoring unknown module") {
+        "Unknown module"
+    } else if message.starts_with("Ignoring unknown function") {
+        "Unknown function"
+    } else if starts(&["Can't find include file", "Can't open library"]) {
+        "Missing file"
+    } else if starts(&[
+        "Current top level object is empty",
+        "OpenSCAD wrote no geometry",
+        "The model has no 3D geometry",
+    ]) {
+        "No shape"
+    } else {
+        "Not built"
+    };
+    text.to_string()
+}

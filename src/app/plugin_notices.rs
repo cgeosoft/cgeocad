@@ -70,7 +70,7 @@ fn unknown_cards(notices: &[IncludeState]) -> Vec<Card> {
 }
 
 /// `list` as text: "A", "A and B", "A, B and C". Each name shows one time.
-fn names(list: &[String]) -> String {
+pub(super) fn names(list: &[String]) -> String {
     let mut unique: Vec<&str> = Vec::new();
     for n in list {
         if !unique.contains(&n.as_str()) {

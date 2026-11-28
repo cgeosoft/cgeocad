@@ -10,5 +10,5 @@ mod run;
 pub mod shapes;
 
 pub use cgeocad_store::config::Config;
-pub use errors::plain_error;
+pub use errors::{plain_error, short_error};
 pub use run::*;

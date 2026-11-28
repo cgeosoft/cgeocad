@@ -116,15 +116,28 @@ impl App {
         }
     }
 
-    /// In the middle of the empty 3D view `rect`: why the model does not
-    /// show, with the ways to the cause: the source in a text editor and
-    /// the console with the text of OpenSCAD.
-    pub(super) fn view_error(&mut self, ctx: &egui::Context, rect: egui::Rect, text: &str) {
+    /// In the 3D view `rect`: why the model does not show, with the ways
+    /// to the cause: the source in a text editor and the console with the
+    /// text of OpenSCAD. It is in the middle of an empty view. With
+    /// `corner`, the view shows other objects: the notice is at the top
+    /// left, so that it does not cover them.
+    pub(super) fn view_error(
+        &mut self,
+        ctx: &egui::Context,
+        rect: egui::Rect,
+        text: &str,
+        corner: bool,
+    ) {
         let (mut edit, mut console) = (false, false);
+        let (pivot, at) = if corner {
+            (egui::Align2::LEFT_TOP, rect.left_top() + egui::vec2(16.0, 16.0))
+        } else {
+            (egui::Align2::CENTER_CENTER, rect.center())
+        };
         egui::Area::new(egui::Id::unique("view_error"))
             .order(egui::Order::Middle)
-            .pivot(egui::Align2::CENTER_CENTER)
-            .fixed_pos(rect.center())
+            .pivot(pivot)
+            .fixed_pos(at)
             .constrain_to(rect)
             .show(ctx, |ui| {
                 egui::Frame::NONE
@@ -132,7 +145,8 @@ impl App {
                     .corner_radius(10)
                     .inner_margin(egui::Margin::symmetric(16, 12))
                     .show(ui, |ui| {
-                        ui.set_max_width((rect.width() - 64.0).clamp(160.0, 560.0));
+                        let most = if corner { 320.0 } else { 560.0 };
+                        ui.set_max_width((rect.width() - 64.0).clamp(160.0, most));
                         ui.add(egui::Label::new(RichText::new(text).size(15.0)).wrap());
                         ui.add_space(6.0);
                         ui.horizontal(|ui| {

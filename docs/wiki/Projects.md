@@ -25,7 +25,7 @@ The 3D view shows the selected object. With **Show all** on, it shows all object
 The **Project** tab (the folder icon at the left edge) has three parts:
 
 - **The project card**: the name of the project and the state of its file. Point to the **i** icon to see the file, the number of objects and the scenes. A project with two or more scenes has a **Scene** list. **Save project** shows when the project has changes that are not saved.
-- **Objects**: **Show all**, then one row for each object of the scene, with its name and its kind (Model, Mesh or Box). **Not built** tells that the object did not build. Point to the row to see why. **Add object…** opens a menu: **File…** adds a `.scad`, STL or 3MF file, **Box** adds a box, **New model…** writes a new small model and adds it, and each row below **New from a template** writes a model from a template of a [plugin](Plugins) and adds it with its plugin. **Add box** adds a box of 100 x 100 x 100 mm. **Remove** removes the selected object from the project. No file changes.
+- **Objects**: **Show all**, then one row for each object of the scene, with its name and its kind (Model, Mesh or Box). An object that does not build shows the reason in place of its kind, for example **Needs Cabinet** (the model needs a plugin: click **Include all** in the notice at the top of the tab) or **Error in line 3** (the `.scad` file has an error). Point to the row to read the reason in full. Select the object to see **Edit source** and **Show details** in the 3D view: with **Show all** on, this message is at the top left of the view, so that it does not cover the other objects. **Add object…** opens a menu: **File…** adds a `.scad`, STL or 3MF file, **Box** adds a box, **New model…** writes a new small model and adds it, and each row below **New from a template** writes a model from a template of a [plugin](Plugins) and adds it with its plugin. **Add box** adds a box of 100 x 100 x 100 mm. **Remove** removes the selected object from the project. No file changes.
 - **The selected object**: the title, the description and the data of a model, or the file and the size of a mesh or a box.
 
 The **Object** card of the **Model** tab at the right has fields for the selected object:
@@ -128,7 +128,7 @@ CgeoCAD has three example projects. Each project is a folder with a `.cgeocad` f
 
 **File > Examples** shows the models of each project. A click opens the project and selects the model. CgeoCAD writes the three project folders to the `examples` folder of the [settings folder](OpenSCAD-engine-and-files). The folder `examples/` of the source has the same projects.
 
-The rack and the cabinet of the Storage room use plugins. They show **Not built** until you click **Include all** in the notice of the project. See [Plugins](Plugins#include-a-plugin).
+The rack and the cabinet of the Storage room use plugins. Their rows show **Needs Slotted angle** and **Needs Cabinet** until you click **Include all** in the notice of the project. See [Plugins](Plugins#include-a-plugin).
 
 In a terminal, in the folder `storage-room`:
 
