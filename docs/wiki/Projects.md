@@ -25,7 +25,7 @@ The 3D view shows the selected object. With **Show all** on, it shows all object
 The **Project** tab (the folder icon at the left edge) has three parts:
 
 - **The project card**: the name of the project and the state of its file. Point to the **i** icon to see the file, the number of objects and the scenes. A project with two or more scenes has a **Scene** list. **Save project** shows when the project has changes that are not saved.
-- **Objects**: **Show all**, then one row for each object of the scene, with its name and its kind (Model, Mesh or Box). **Not built** tells that the object did not build. Point to the row to see why. **Add object…** adds a `.scad`, STL or 3MF file. **Add box** adds a box of 100 x 100 x 100 mm. **Remove** removes the selected object from the project. No file changes.
+- **Objects**: **Show all**, then one row for each object of the scene, with its name and its kind (Model, Mesh or Box). **Not built** tells that the object did not build. Point to the row to see why. **Add object…** opens a menu: **File…** adds a `.scad`, STL or 3MF file, **Box** adds a box, **New model…** writes a new small model and adds it, and each row below **New from a template** writes a model from a template of a [plugin](Plugins) and adds it with its plugin. **Add box** adds a box of 100 x 100 x 100 mm. **Remove** removes the selected object from the project. No file changes.
 - **The selected object**: the title, the description and the data of a model, or the file and the size of a mesh or a box.
 
 The **Object** card of the **Model** tab at the right has fields for the selected object:
@@ -91,7 +91,7 @@ A `.scad` file that you open alone is in an unsaved project with one object. The
 In the window:
 
 1. Use **File > New project…** (Ctrl+Shift+N). Type a name and select a folder.
-2. Click **Add object…** in the **Project** tab for each model, or **Add box**.
+2. Click **Add object…** in the **Project** tab for each object. Its menu adds a file, a box, a new model or a model from a template.
 3. Use **File > Save project**.
 
 In a terminal:

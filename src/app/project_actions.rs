@@ -1,10 +1,20 @@
 //! The project actions of the window: New project, Add object, Add box,
 //! Remove object, and the project of an example. The Objects list and the
 //! File menu call them (`project_panel.rs`, `app.rs`).
+//!
+//! Add object opens a menu: a file, a box, a new model, or a model from a
+//! template of a plugin. A new model and a model from a template are
+//! written to a file that the user picks, and go into the open project.
+//! File > New model asks, while a project is open, if the model goes into
+//! the project or opens alone.
 
 use super::App;
+use super::plugin_menu::new_file_name;
 use super::project_file::{Shown, first_object};
 use super::project_menu::project_path;
+use crate::ui;
+use cgeocad_plugin_host::TemplateFile;
+use eframe::egui::{self, Vec2};
 use cgeocad_scene::{EXTENSION, Object, Source};
 use cgeocad_session::project::ProjectSession;
 use std::path::{Path, PathBuf};
@@ -12,6 +22,18 @@ use std::time::Instant;
 
 /// The size of a new box object in mm.
 pub(super) const NEW_BOX: [f64; 3] = [100.0, 100.0, 100.0];
+
+/// A choice of the Add object menu.
+pub(super) enum Add {
+    /// A `.scad`, STL or 3MF file that exists.
+    File,
+    /// A box of `NEW_BOX`.
+    Box,
+    /// A new small model.
+    Model,
+    /// A new model from a template of a plugin.
+    Template(Box<TemplateFile>),
+}
 
 impl App {
     /// Shows the scene `id`. The selected object stays when the scene shows
@@ -66,6 +88,114 @@ impl App {
         match s.save() {
             Ok(()) => self.open(path),
             Err(e) => self.error = Some(format!("Cannot write the project: {e:#}")),
+        }
+    }
+
+    /// The menu of the Add object button `button`, below it. Its state is
+    /// in the memory of the panel. Gives the choice of the user.
+    pub(super) fn add_menu(&mut self, ui: &mut egui::Ui, button: &egui::Response) -> Option<Add> {
+        let id = ui.make_persistent_id("add_object_menu");
+        let toggled = button.clicked();
+        let was_open = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(false);
+        let open = was_open != toggled;
+        ui.data_mut(|d| d.insert_temp(id, open));
+        if !open {
+            return None;
+        }
+        let templates: Vec<TemplateFile> = (self.plugins.host.templates(false).into_iter())
+            .filter(|t| !t.example)
+            .collect();
+        let mut pick = None;
+        let area = egui::Area::new(id.with("area"))
+            .kind(egui::UiKind::Popup)
+            .order(egui::Order::Foreground)
+            .fixed_pos(button.rect.left_bottom() + Vec2::new(0.0, 4.0))
+            .constrain(true)
+            .show(ui.ctx(), |ui| {
+                egui::Frame::popup(ui.style()).show(ui, |ui| {
+                    ui.set_width(280.0);
+                    if ui::menu_item(ui, "File…", ".scad, STL, 3MF", true, false).clicked() {
+                        pick = Some(Add::File);
+                    }
+                    if ui::menu_item(ui, "Box", "", true, false).clicked() {
+                        pick = Some(Add::Box);
+                    }
+                    if ui::menu_item(ui, "New model…", "", true, false)
+                        .on_hover_text("Write a small model with parameters and add it")
+                        .clicked()
+                    {
+                        pick = Some(Add::Model);
+                    }
+                    if !templates.is_empty() {
+                        ui::menu_separator(ui);
+                        ui::menu_header(ui, "New from a template");
+                    }
+                    for t in templates {
+                        if ui::menu_item(ui, &t.title, &t.plugin_name, true, false)
+                            .on_hover_text("Write the template to a file and add it with its plugin")
+                            .clicked()
+                        {
+                            pick = Some(Add::Template(Box::new(t)));
+                        }
+                    }
+                });
+            });
+        // A choice, Escape or a click outside the menu closes it.
+        let outside = !toggled
+            && ui.input(|i| i.pointer.any_click())
+            && !area.response.contains_pointer();
+        let escape = ui.input(|i| i.key_pressed(egui::Key::Escape));
+        if pick.is_some() || outside || escape {
+            ui.data_mut(|d| d.insert_temp(id, false));
+        }
+        pick
+    }
+
+    /// Does the choice of the Add object menu.
+    pub(super) fn add_choice(&mut self, choice: Add) {
+        match choice {
+            Add::File => self.add_object_file(),
+            Add::Box => self.add_object(Source::Box { size: NEW_BOX }, Some("Box")),
+            Add::Model => self.new_model_in_project(None),
+            Add::Template(t) => self.new_model_in_project(Some(&t)),
+        }
+    }
+
+    /// Asks for a file name, writes a new model to it and adds the model
+    /// to the open project. With a template `t`, the model has the text of
+    /// the template and includes its plugin, as a template of the start
+    /// page does: the click on the template is the yes of the user.
+    pub(super) fn new_model_in_project(&mut self, t: Option<&TemplateFile>) {
+        let Some(s) = &self.project else { return };
+        let dir = match (s.is_temp(), &self.temp_scad) {
+            (true, Some(scad)) => scad.parent().map(Path::to_path_buf),
+            _ => Some(s.base_dir().to_path_buf()),
+        };
+        let title = match t {
+            Some(t) => format!("New {}", t.title),
+            None => "New model".to_string(),
+        };
+        let mut d = rfd::FileDialog::new()
+            .add_filter("OpenSCAD", &["scad"])
+            .set_file_name(new_file_name(t))
+            .set_title(title);
+        if let Some(dir) = dir {
+            d = d.set_directory(dir);
+        }
+        let Some(path) = d.save_file() else { return };
+        let path = match super::start::write_new(&path, t.map(|t| t.text.as_str())) {
+            Ok(p) => p,
+            Err(e) => {
+                let text = format!("cannot write {}: {e}", path.display());
+                self.toast = Some((text, Instant::now()));
+                return;
+            }
+        };
+        let objects = self.project.as_ref().map_or(0, |s| s.project().objects.len());
+        self.add_file(&path);
+        let added = self.project.as_ref().map_or(0, |s| s.project().objects.len()) > objects;
+        if let (Some(t), true) = (t, added && self.file.as_deref() == Some(path.as_path())) {
+            self.include_plugin(&t.plugin);
         }
     }
 

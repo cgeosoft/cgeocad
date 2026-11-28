@@ -188,10 +188,7 @@ impl App {
     }
 
     fn new_from_template(&mut self, t: &TemplateFile) {
-        let name = Path::new(&t.file)
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_else(|| "model.scad".into());
+        let name = new_file_name(Some(t));
         let r = if t.example {
             write_example(t, &name)
         } else {
@@ -305,6 +302,14 @@ impl App {
     }
 }
 
+/// The name that the file dialog proposes for a new model: the file name
+/// of the template `t`, else `model.scad`.
+pub(super) fn new_file_name(t: Option<&TemplateFile>) -> String {
+    t.and_then(|t| Path::new(&t.file).file_name())
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "model.scad".into())
+}
+
 /// Writes a template to `path`, and includes its plugin in the data of the
 /// model in its temporary project.
 fn write_template(
@@ -345,3 +350,7 @@ fn lower_first(t: &str) -> String {
         None => String::new(),
     }
 }
+
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/app/plugin_menu.rs"]
+mod tests;

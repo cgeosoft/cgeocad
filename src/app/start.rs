@@ -58,8 +58,61 @@ const GAP: f32 = 20.0;
 const RIGHT_W: f32 = 400.0;
 
 impl App {
-    /// Asks for a file name, writes the template and opens the new model.
+    /// File > New model. While a project with more than a model alone is
+    /// open, a window asks first: the new model goes into the project or
+    /// opens alone (`new_model_window`).
     pub(super) fn new_model(&mut self) {
+        if self.project.is_some() && !self.single_model() {
+            self.new_model_ask = true;
+        } else {
+            self.new_model_alone();
+        }
+    }
+
+    /// The window that asks where a new model goes while a project is
+    /// open.
+    pub(super) fn new_model_window(&mut self, ctx: &egui::Context) {
+        if !self.new_model_ask {
+            return;
+        }
+        let name = self.project_name().unwrap_or_default();
+        let (mut alone, mut add, mut cancel) = (false, false, false);
+        egui::Modal::new(egui::Id::unique("new_model_ask"))
+            .frame(Self::dialog_frame())
+            .show(ctx, |ui| {
+                ui.set_width(400.0);
+                ui.heading("New model");
+                ui.add_space(4.0);
+                ui.label(format!(
+                    "The project {name} is open. Add the new model to this project, or \
+                     open it alone?"
+                ));
+                ui.add_space(12.0);
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.spacing_mut().button_padding = Vec2::new(16.0, 7.0);
+                    add = ui.add(ui::primary("Add to this project")).clicked();
+                    alone = ui
+                        .add(ui::ghost("Open alone", false))
+                        .on_hover_text("The project closes. Its changes stay for the next open")
+                        .clicked();
+                    cancel = ui.add(ui::ghost("Cancel", false)).clicked();
+                });
+                cancel |= ui.input(|i| i.key_pressed(egui::Key::Escape));
+            });
+        if !(alone || add || cancel) {
+            return;
+        }
+        self.new_model_ask = false;
+        if add {
+            self.new_model_in_project(None);
+        } else if alone {
+            self.new_model_alone();
+        }
+    }
+
+    /// Asks for a file name, writes the template and opens the new model
+    /// alone.
+    fn new_model_alone(&mut self) {
         let mut d = rfd::FileDialog::new()
             .add_filter("OpenSCAD", &["scad"])
             .set_file_name("model.scad")

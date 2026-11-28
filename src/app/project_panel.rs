@@ -235,7 +235,8 @@ impl App {
         let Some(s) = &self.project else { return };
         let rows = rows(s);
         let mut pick = None;
-        let (mut add, mut add_box, mut remove) = (false, false, false);
+        let mut add = None;
+        let (mut add_box, mut remove) = (false, false);
         let mut show_all = self.show_all;
         ui::card(ui, |ui| {
             let info = "The objects of the project. Click an object to show it. \
@@ -280,10 +281,10 @@ impl App {
             ui.add_space(8.0);
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 4.0;
-                add = ui
+                let button = ui
                     .add(ui::ghost("Add object…", false))
-                    .on_hover_text("Add a .scad, STL or 3MF file")
-                    .clicked();
+                    .on_hover_text("Add a file, a box, a new model or a model from a template");
+                add = self.add_menu(ui, &button);
                 add_box = ui
                     .add(ui::ghost("Add box", false))
                     .on_hover_text(format!("Add a box of {} mm", three(NEW_BOX)))
@@ -304,8 +305,8 @@ impl App {
         if let Some(id) = pick {
             self.select_object(&id);
         }
-        if add {
-            self.add_object_file();
+        if let Some(choice) = add {
+            self.add_choice(choice);
         }
         if add_box {
             self.add_object(Source::Box { size: NEW_BOX }, Some("Box"));

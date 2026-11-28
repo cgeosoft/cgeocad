@@ -446,6 +446,9 @@ pub struct App {
     /// True while the tab strips show the names of their tabs: the setting
     /// is on and the window has the room (`ui::strip_names_fit`).
     strip_names: bool,
+    /// File > New model waits for the answer: into the project or alone
+    /// (`start.rs`).
+    new_model_ask: bool,
     /// The text of the message that has the Undo button (`undo.rs`).
     undo_offer: Option<String>,
     /// A click on the Undo button of a message: the undo runs at the
@@ -665,6 +668,7 @@ impl App {
             work_offer: None,
             value_step: None,
             strip_names: false,
+            new_model_ask: false,
             place_step: None,
             name_edit: None,
             undo_offer: None,
@@ -4332,6 +4336,7 @@ impl eframe::App for App {
             .show(root, |ui| ui::dark_scope(ui, |ui| self.menu_bar(ui)));
         self.settings_window(ctx);
         self.work_notice(ctx);
+        self.new_model_window(ctx);
         self.new_set_dialog(ctx);
         self.delete_set_dialog(ctx);
         self.about_window(ctx);

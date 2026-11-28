@@ -31,13 +31,15 @@ When you have nothing in the recent list, for example at the first start, the ca
 1. Press Ctrl+Shift+N, or click **New project…** on the start page, or use **File > New project…**.
 2. Type a file name and select a folder.
 3. CgeoCAD writes an empty project and opens it.
-4. Click **Add object…** in the **Project** tab to add a `.scad`, STL or 3MF file, or **Add box** for a box.
+4. Click **Add object…** in the **Project** tab. Its menu adds a `.scad`, STL or 3MF file, a box, a new model, or a model from a template.
 
 ## Make a new model
 
 1. Press Ctrl+N, or click **New model…** on the start page, or use **File > New model…**.
 2. Type a file name and select a folder.
 3. CgeoCAD writes the file and opens it in an unsaved project.
+
+While a project is open, **File > New model…** asks first: **Add to this project** adds the new model as an object, **Open alone** opens it in its own unsaved project.
 
 The new model is a box with four parameters: width, depth, height and corner radius. Change the file in a text editor, or let an AI assistant write it. CgeoCAD builds the model again when the file changes on disk.
 
