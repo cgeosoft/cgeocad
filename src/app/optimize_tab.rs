@@ -1717,9 +1717,20 @@ impl App {
         let s = self.settings;
         let note = format!("{:.2} mm, {:.0} %", s.layer_height, s.infill * 100.0);
         ui::card(ui, |ui| {
-            if !self.card_head(ui, "Print settings", &note) {
+            // The exported file does not have these values: the user must
+            // not think that the slicer gets them.
+            let info = "The values that your slicer uses. CgeoCAD uses them for the layer \
+                        preview and the estimate. Layer height, First layer and Line width \
+                        also set the size of the print fixes and the thin wall check.\n\n\
+                        The exported file does not have these values. Set the same values in \
+                        your slicer.";
+            if !self.card_head_info(ui, "Print settings", &note, info) {
                 return;
             }
+            let line = "The exported file does not have these values. Set the same values in \
+                        your slicer.";
+            ui.add(egui::Label::new(ui::dim(line)).wrap());
+            ui.add_space(2.0);
             let s = &mut self.settings;
             setting(
                 ui,

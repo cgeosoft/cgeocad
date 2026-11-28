@@ -207,6 +207,8 @@ A model that you open for the first time gets the default print area of **File >
 
 ### Print settings
 
+These are the values that your slicer uses. CgeoCAD does not write them to the exported file: set the same values in your slicer. CgeoCAD uses them for the layer preview and the estimate. **Layer height**, **First layer** and **Line width** also set the size of the print fixes, for example the height of the bed chamfer and of the brim, and the thin wall check.
+
 | Setting | Default | Meaning |
 |---|---|---|
 | Layer height | 0.2 mm | The thickness of each layer, 0.05 to 0.6 mm |
