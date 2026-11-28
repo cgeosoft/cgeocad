@@ -56,6 +56,7 @@ The keys do nothing while a text field has the focus. Point to a tab in the stri
 | Ctrl+O | Open a file |
 | Ctrl+S | Save the project |
 | Ctrl+Shift+S | Save the project to a new file |
+| Ctrl+W | Close the project and show the start page |
 | Ctrl+Z | Undo the last change of the project |
 | Ctrl+Shift+Z or Ctrl+Y | Redo the change that the last undo took back |
 | Ctrl+, | Settings |
@@ -83,7 +84,7 @@ The window uses the window keys of your desktop. On GNOME, `Super+Left` and `Sup
 
 | Menu | Commands |
 |---|---|
-| **File** | New project…, New model…, Open…, Add object…, Save project, Save project as…, Discard changes…, Examples, Recent, Clear list, Settings, Quit |
+| **File** | New project…, New model…, Open…, Add object…, Save project, Save project as…, Discard changes…, Close project, Examples, Recent, Clear list, Settings, Quit |
 | **Edit** | Undo, Redo |
 | **Model** | Build now, Auto build, Edit source, Show in folder, Export 3MF: the plate, Export STL: the plate, Export STL: the model as built, Export STEP: the model as built. For a model with named parts, also the multicolor 3MF exports. |
 | **View** | Model, Optimize, Render, Fit, Iso, Top, Front, Right, Wireframe, Grid, Shadow, Explode, All objects, OpenSCAD console, Tab names, Full screen |

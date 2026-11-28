@@ -144,12 +144,13 @@ const VIEWS: [(&str, f32, f32); 4] = [
 
 const REPO: &str = "https://github.com/cgeosoft/cgeocad";
 
-const SHORTCUTS: [(&str, &str); 23] = [
+const SHORTCUTS: [(&str, &str); 24] = [
     ("Ctrl+Shift+N", "New project"),
     ("Ctrl+N", "New model"),
     ("Ctrl+O", "Open a file"),
     ("Ctrl+S", "Save project"),
     ("Ctrl+Shift+S", "Save project as"),
+    ("Ctrl+W", "Close the project and show the start page"),
     ("Ctrl+Z", "Undo"),
     ("Ctrl+Shift+Z, Ctrl+Y", "Redo"),
     ("Ctrl+,", "Settings"),
@@ -1679,6 +1680,12 @@ impl App {
             .clicked()
         {
             self.discard_ask = true;
+        }
+        if ui::menu_item(ui, "Close project", "Ctrl+W", has, false)
+            .on_hover_text("Show the start page. Changes that are not saved stay in a working copy")
+            .clicked()
+        {
+            self.close_to_start();
         }
         ui::menu_separator(ui);
         let examples = ui::menu_item(ui, "Examples", "\u{25B6}", true, false);
@@ -3824,6 +3831,9 @@ impl App {
         }
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::O)) {
             self.pick_file();
+        }
+        if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::W)) {
+            self.close_to_start();
         }
         let save_as = egui::Modifiers::COMMAND | egui::Modifiers::SHIFT;
         if ctx.input_mut(|i| i.consume_key(save_as, egui::Key::S)) {

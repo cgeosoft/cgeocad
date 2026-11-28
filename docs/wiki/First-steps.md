@@ -17,7 +17,7 @@ To see the tour again, use **Help > Welcome tour**.
 
 ![The start page](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/assets/tour/1-welcome.jpg)
 
-When no project is open, the window shows the start page. The start page has:
+When no project is open, the window shows the start page. **File > Close project** (Ctrl+W) closes the open project and shows the start page again. The start page has:
 
 - **New project…**: make an empty project file. See [Projects](Projects).
 - **New model…**: make a new model.

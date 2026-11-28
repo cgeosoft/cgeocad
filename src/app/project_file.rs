@@ -176,6 +176,33 @@ impl App {
         self.save_state();
     }
 
+    /// File > Close project: writes the open project and the state of the
+    /// window, then shows the start page. Changes that are not in the
+    /// project file stay in the working copy: the next open of the project
+    /// offers them.
+    pub(super) fn close_to_start(&mut self) {
+        if self.project.is_none() {
+            return;
+        }
+        self.close_project();
+        self.scene_reset();
+        self.project = None;
+        self.object.clear();
+        self.temp_scad = None;
+        self.work_offer = None;
+        self.work_discard_ask = false;
+        self.discard_ask = false;
+        self.listed_in = None;
+        self.place_new = None;
+        self.undo_offer = None;
+        // No object: the parameters, the build, the mesh and the tabs of
+        // the plugins go away.
+        self.show_mesh(None, Shown::Selected);
+        self.mesh = None;
+        self.set_assembly(None);
+        self.show_log = false;
+    }
+
     /// The path of the open project for the recent list, the state of the
     /// window and the thumbnail: the `.scad` file of a temporary project,
     /// else the project file.

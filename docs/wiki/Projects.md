@@ -75,6 +75,7 @@ Point to the state to see what you can do.
 - **File > Save project** (Ctrl+S) writes the project file.
 - **File > Save project as…** (Ctrl+Shift+S) writes the project to a new file.
 - **File > Discard changes…** opens the project as its file has it. CgeoCAD asks first, because all changes since the last save go away and **Undo** cannot bring them back.
+- **File > Close project** (Ctrl+W) closes the project and shows the start page, with the templates and the examples. Changes that are not in the file stay in the working copy: the next open of the project asks if you want them back.
 - After a crash, the next open of the project tells how old the changes are and asks: **Restore** them, or **Discard…** them. **Discard…** asks one more time before the changes go away.
 
 ## Undo and redo
