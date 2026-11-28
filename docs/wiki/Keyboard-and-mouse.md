@@ -29,6 +29,8 @@ The panel at the left and the panel at the right each have a handle at the middl
 
 A hidden panel keeps its handle at the edge of its tab strip. Click a tab in the strip to show the panel again. CgeoCAD keeps the widths and the hidden panels when you close it.
 
+In a narrow window, for example on half of the screen, the two panels leave too little room for the 3D view. CgeoCAD then hides the panel at the right by itself, and shows it again when the window is wide again. Click a tab in the strip at the right to show the panel in the narrow window: it then stays. While the 3D view is very narrow, the bar below the view cube shows only **Fit** and **Section**. Click a face of the cube for the views **Top**, **Front** and **Right**.
+
 ## Keys
 
 The keys do nothing while a text field has the focus. Point to a tab icon in the strip at the right edge to see the name of the tab and its key.

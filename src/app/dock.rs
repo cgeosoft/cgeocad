@@ -8,6 +8,10 @@
 //!
 //! The width and the open state persist with the egui memory, as the
 //! window position does.
+//!
+//! A panel can hide by itself when the window gets too narrow for the 3D
+//! view (`auto_hide`). It shows again when the window is wide again. A
+//! panel that the user shows in a narrow window stays.
 
 use crate::ui;
 use eframe::egui::{self, CursorIcon, Id, LayerId, Pos2, Rangef, Rect, Sense, Stroke, pos2, vec2};
@@ -49,6 +53,11 @@ pub(super) struct Dock {
     loaded: bool,
     /// The state changed and is not in the egui memory yet.
     dirty: bool,
+    /// True while the panel is hidden by itself, because the window is too
+    /// narrow for the 3D view.
+    auto_hidden: bool,
+    /// The window was too narrow in the last frame.
+    was_narrow: bool,
 }
 
 impl Dock {
@@ -63,6 +72,8 @@ impl Dock {
             fit_tab: String::new(),
             loaded: false,
             dirty: false,
+            auto_hidden: false,
+            was_narrow: false,
         }
     }
 
@@ -85,7 +96,9 @@ impl Dock {
         }
         if self.dirty {
             self.dirty = false;
-            ctx.data_mut(|d| d.insert_persisted(self.id, (self.width, self.open)));
+            // A panel that is hidden by itself is open for the next start.
+            let open = self.open || self.auto_hidden;
+            ctx.data_mut(|d| d.insert_persisted(self.id, (self.width, open)));
         }
         let w = self.width.max(self.fit);
         (w.clamp(*range.start(), *range.end()), self.open)
@@ -108,12 +121,36 @@ impl Dock {
         }
     }
 
-    /// Shows or hides the panel.
+    /// Shows or hides the panel, as the user wants it. The panel then
+    /// stays as it is when the window gets wide again.
     pub(super) fn set_open(&mut self, open: bool) {
+        if self.auto_hidden {
+            // The stored state of a panel that hid by itself is open.
+            self.auto_hidden = false;
+            self.dirty = true;
+        }
         if self.open != open {
             self.open = open;
             self.dirty = true;
         }
+    }
+
+    /// Hides the open panel by itself when the window gets too narrow for
+    /// the 3D view: `narrow` is true while the view has too little room
+    /// with the panel open. Shows the panel again when the window is wide
+    /// again. Call it after the first `state`, which reads the stored
+    /// state.
+    pub(super) fn auto_hide(&mut self, narrow: bool) {
+        if narrow && !self.was_narrow && self.open {
+            self.open = false;
+            self.auto_hidden = true;
+            self.dirty = true;
+        } else if !narrow && self.auto_hidden {
+            self.auto_hidden = false;
+            self.open = true;
+            self.dirty = true;
+        }
+        self.was_narrow = narrow;
     }
 
     /// Draws the grip and the button and gets their input. Call it after
@@ -164,6 +201,7 @@ impl Dock {
             // An open panel hides below half of its minimum width. A hidden
             // panel shows when the pointer gets to the minimum width, so
             // that the panel does not jump past the pointer.
+            self.auto_hidden = false;
             let limit = if self.open { min * 0.5 } else { min };
             if raw < limit {
                 self.open = false;
@@ -239,3 +277,7 @@ fn chevron(p: &egui::Painter, at: Pos2, to: f32, stroke: Stroke) {
     p.line_segment([pos2(back, at.y - 3.0), tip], stroke);
     p.line_segment([tip, pos2(back, at.y + 3.0)], stroke);
 }
+
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/app/dock.rs"]
+mod tests;

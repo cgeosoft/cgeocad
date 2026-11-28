@@ -60,6 +60,10 @@ mod undo;
 mod view_cube;
 mod view3d;
 
+/// The least width of the 3D view with both side panels open. In a
+/// narrower window, the panel at the right hides by itself.
+const VIEW_MIN: f32 = 360.0;
+
 const DEBOUNCE: Duration = Duration::from_millis(350);
 /// Auto save writes the set when the values do not change for this time.
 const AUTOSAVE: Duration = Duration::from_millis(600);
@@ -4380,6 +4384,7 @@ impl eframe::App for App {
         let params_range = range(560.0);
         self.params_dock.tab(left_tabs::open_tab_name(ctx, self.single_model()));
         let (w, mut open) = self.params_dock.state(ctx, &params_range);
+        let left_width = if open { w } else { 0.0 };
         let params = egui::Panel::left("params")
             .resizable(false)
             .exact_size(w)
@@ -4417,6 +4422,12 @@ impl eframe::App for App {
         let side_range = range(480.0);
         let side_tab = if self.show_log { "console" } else { self.tab.as_str() };
         self.side_dock.tab(side_tab);
+        // In a window that leaves the 3D view less than `VIEW_MIN` with
+        // both panels, the panel at the right hides by itself. A click on
+        // a tab of the strip shows it again.
+        let (w, _) = self.side_dock.state(ctx, &side_range);
+        let view = width - 2.0 * ui::STRIP_WIDTH - left_width - w;
+        self.side_dock.auto_hide(view < VIEW_MIN);
         let (w, mut open) = self.side_dock.state(ctx, &side_range);
         let side_panel = egui::Panel::right("side")
             .resizable(false)

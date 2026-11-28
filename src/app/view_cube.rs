@@ -227,6 +227,10 @@ fn paint(p: &egui::Painter, proj: &Proj, hover: Option<Hit>) {
     }
 }
 
+/// The least width of the 3D view that shows the names of the views next
+/// to Fit and Section.
+const VIEWS_MIN: f32 = 330.0;
+
 impl App {
     /// The controls at the top right of the 3D view `rect`: the cube,
     /// Reset, and below them the views, Fit and Section. Returns the
@@ -263,17 +267,19 @@ impl App {
             .show(ui.ctx(), |ui| {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 8.0;
-                    self.views_group(ui, can_cut);
+                    // A narrow view has no room for the view names: the
+                    // faces of the cube give the same views.
+                    self.views_group(ui, can_cut, rect.width() >= VIEWS_MIN);
                 });
             })
             .response
             .rect
     }
 
-    /// The views, Fit and the Section button.
-    fn views_group(&mut self, ui: &mut egui::Ui, can_cut: bool) {
+    /// The views (with `names`), Fit and the Section button.
+    fn views_group(&mut self, ui: &mut egui::Ui, can_cut: bool, names: bool) {
         ui::glass_group(ui, |ui| {
-            for (label, yaw, pitch) in VIEWS.into_iter().skip(1) {
+            for (label, yaw, pitch) in VIEWS.into_iter().skip(1).filter(|_| names) {
                 if ui.add(ui::ghost(label, false)).clicked() {
                     self.set_view(yaw, pitch);
                 }
