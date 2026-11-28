@@ -57,9 +57,24 @@ impl App {
                 Some((id, name))
             })
             .collect();
-        ui::menu_header(ui, "Plugins of the model");
+        // The menu is about the model of the selected object: in a project
+        // its title names that object.
+        let (title, none) = if self.project.is_none() || self.single_model() {
+            ("Plugins of the model".to_string(), "No plugin in this model")
+        } else if self.file.is_some() {
+            (
+                format!("Plugins of {}", self.object_label()),
+                "No plugin in this model",
+            )
+        } else {
+            (
+                format!("Plugins of {}", self.object_label()),
+                "Only a model has plugins",
+            )
+        };
+        ui::menu_header(ui, &title);
         if active.is_empty() {
-            ui::menu_item(ui, "No plugin in this model", "", false, false);
+            ui::menu_item(ui, none, "", false, false);
         }
         for (id, name) in active {
             let row = ui::menu_item(ui, &name, "\u{25B6}", true, false);

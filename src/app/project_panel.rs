@@ -17,7 +17,7 @@ use std::path::Path;
 /// The kind of an object for the user.
 fn kind(source: &Source) -> &'static str {
     match source {
-        Source::Scad { .. } => "OpenSCAD",
+        Source::Scad { .. } => "Model",
         Source::Mesh { .. } => "Mesh",
         Source::Box { .. } => "Box",
     }

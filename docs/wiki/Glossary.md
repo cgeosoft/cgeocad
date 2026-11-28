@@ -27,16 +27,17 @@ Short meanings of the words that these pages use.
 | **MCP client** | A program with an AI assistant that can use MCP, for example Claude Desktop. |
 | **Mesh** | The surface of a 3D model, made of many small triangles. |
 | **Mouse ear** | A thin disk of one layer on a corner of a part. It holds the corner on the bed. You cut it off after the print. |
-| **Model** | In CgeoCAD: a `.scad` file and the shape that it describes. |
+| **Model** | In CgeoCAD: a `.scad` file and the shape that it describes. A project has objects, an object of a `.scad` file is a model, and a model has parts. The **Model** menu has the commands for the model of the selected object: build and export. |
+| **Model tab** | The first tab at the right. With it, the 3D view shows the model as built, not the plate of the **Optimize** tab and not the photo of the **Render** tab. Its cards show the selected object and its selected part. |
 | **Model data** | The title, the part names, the parameter sets, the units and the plugins of a model. They are in the project file. See [Project file](Project-file#models). |
-| **Object** | One item of a project: an OpenSCAD model, a mesh file (STL or 3MF) or a box, at its place. See [Projects](Projects). |
+| **Object** | One item of a project, at its place. The **Objects** list shows its kind: **Model** (a `.scad` file), **Mesh** (an STL or 3MF file) or **Box**. See [Projects](Projects). |
 | **Open edge** | A place where the surface of a mesh has a hole. A mesh with open edges is not a closed solid. |
 | **OpenSCAD** | A free program in which you describe a 3D shape with text. CgeoCAD uses it to calculate the shape. |
 | **Optimize** | The tab of CgeoCAD that prepares the parts for the printer: the plate, orientation, print fixes, check and layers. |
 | **Overhang** | A face that points down and is steeper than the overhang limit. It needs support. |
 | **Parameter** | A value of the model that you can change, such as a width. |
 | **Parameter set** | A named group of parameter values that you can save and load. The sets are in the data of the model in the project file. |
-| **Part** | One separate solid of a model, for example the lid of a box. |
+| **Part** | One separate solid of a model, for example the lid of a box. The **Parts** tab at the left shows all parts of the selected object. The **Part** card of the Model tab shows the part that you selected. |
 | **Path tracer** | A method to make a picture that calculates how light moves in a scene. It gives soft shadows and real reflections. |
 | **Plate** | The print parts on the bed, with their positions. CgeoCAD has one plate. When the parts need more room than the bed, your slicer arranges them on its plates. |
 | **Print area** | The width, depth and height that your printer can print, in mm. |

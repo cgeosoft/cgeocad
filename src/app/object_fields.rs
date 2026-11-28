@@ -29,7 +29,7 @@ pub(super) fn kind_text(source: &Source) -> String {
             .into_owned()
     };
     match source {
-        Source::Scad { file } => format!("OpenSCAD model  ·  {}", name(file)),
+        Source::Scad { file } => format!("Model  ·  {}", name(file)),
         Source::Mesh { file } => format!("Mesh  ·  {}", name(file)),
         Source::Box { size } => format!("Box  ·  {} mm", three(*size)),
     }
