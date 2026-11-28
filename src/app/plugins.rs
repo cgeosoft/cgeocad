@@ -13,6 +13,7 @@ use cgeocad_plugin_host::{IncludeState, PluginHost};
 use cgeocad_session::plugin_report::{has_plugins, merged_checks, merged_list};
 use cgeocad_session::plugins::{self as sp, ShapeMeshes};
 use cgeocad_session::prices::ModelStore;
+use cgeocad_session::project_needs::Need;
 use eframe::egui;
 use serde_json::json;
 use std::collections::BTreeSet;
@@ -32,6 +33,13 @@ pub(super) struct Plugins {
     book_rev: u64,
     /// The notices of the open model.
     pub notices: Vec<IncludeState>,
+    /// The plugins that the models of the project use and do not include.
+    pub needs: Vec<Need>,
+    /// The plugins in the data of the models of the project. Their tabs
+    /// stay in the strip when the selected object does not use them.
+    pub project_ids: Vec<String>,
+    /// The project of the open plugin tab.
+    tabs_for: Option<PathBuf>,
     /// The offers that the user closed with "Not now", by plugin id.
     pub dismissed: Vec<String>,
     /// The fact of the part that the last `pick` sent.
@@ -52,6 +60,9 @@ impl Default for Plugins {
             store_for: None,
             book_rev: 0,
             notices: Vec::new(),
+            needs: Vec::new(),
+            project_ids: Vec::new(),
+            tabs_for: None,
             dismissed: Vec::new(),
             picked: None,
             feeds: Vec::new(),
@@ -91,11 +102,20 @@ impl App {
         p.notices = sp::notices(&source, &p.host);
         p.feeds = plugin_feeds(&source, &p.host);
         p.panels.refresh();
-        // A plugin tab closes when another model opens, or when the model no
-        // longer includes its plugin. The saved tab of the model comes after
-        // this (`restore_panels`).
+        // The plugins of all models of the project: the window asks for
+        // them one time, and their tabs stay in the strip.
+        let project = self.project.as_ref();
+        p.needs = project.map_or_else(Vec::new, |s| s.plugin_needs(p.host.registry()));
+        p.project_ids = project.map_or_else(Vec::new, |s| s.model_plugins());
+        let file = project.and_then(|s| s.file().map(|f| f.to_path_buf()));
+        let new_project = p.tabs_for != file;
+        p.tabs_for = file;
+        // A plugin tab closes when another project opens, or when no model
+        // of the project includes its plugin. It stays open for another
+        // object of the same project. The saved tab of the model comes
+        // after this (`restore_panels`).
         let gone = !self.tabs().iter().any(|e| e.id == self.tab);
-        if gone || (new_model && !tabs::is_standard(&self.tab)) {
+        if gone || (new_project && !tabs::is_standard(&self.tab)) {
             self.tab = tabs::MODEL.to_string();
         }
     }
@@ -200,7 +220,15 @@ impl App {
                 );
             }
             let selected = shown.as_deref() == Some(e.id.as_str());
-            if ui::strip_tab(ui, e.icon, &e.tooltip(), selected).clicked() {
+            // A tab of a plugin that only another object of the project
+            // uses says so.
+            let tip = match &e.owner {
+                tabs::Owner::Plugin(p) if !self.plugin_active(p) => {
+                    format!("{}: not used by {}", e.tooltip(), self.object_label())
+                }
+                _ => e.tooltip(),
+            };
+            if ui::strip_tab(ui, e.icon, &tip, selected).clicked() {
                 picked = Some(Pick::Tab(e.id.clone()));
             }
         }
@@ -256,6 +284,18 @@ impl App {
 
     /// Draws tab `tab` of plugin `plugin`.
     pub(super) fn plugin_tab_panel(&mut self, ui: &mut egui::Ui, plugin: &str, tab: &str) {
+        if !self.plugin_active(plugin) {
+            // The tab of a plugin of another object of the project.
+            let name = self.plugin_name(plugin);
+            let text = format!(
+                "{} does not use the plugin {name}. Select an object that uses it.",
+                self.object_label()
+            );
+            ui::scroll(ui, ui::PANEL_PAD, |ui| {
+                ui::card(ui, |ui| ui.add(egui::Label::new(ui::dim(text)).wrap()));
+            });
+            return;
+        }
         ui::scroll(ui, ui::PANEL_PAD, |ui| {
             if plugin == "price-list" {
                 self.price_undo_row(ui);
@@ -263,6 +303,11 @@ impl App {
             let p = &mut self.plugins;
             p.panels.show(ui, &mut p.host, plugin, tab);
         });
+    }
+
+    /// True when the selected object includes the plugin `id`.
+    fn plugin_active(&self, id: &str) -> bool {
+        self.plugins.host.active().iter().any(|a| a == id)
     }
 
     /// The Undo button of the Prices tab: it writes back the text of the

@@ -95,7 +95,7 @@ CgeoCAD has three example projects. Each project is a folder with a `.cgeocad` f
 
 **File > Examples** shows the models of each project. A click opens the project and selects the model. CgeoCAD writes the three project folders to the `examples` folder of the [settings folder](OpenSCAD-engine-and-files). The folder `examples/` of the source has the same projects.
 
-The rack and the cabinet of the Storage room use plugins. They show **Not built** until you select them and click **Include** in the notice of the plugin.
+The rack and the cabinet of the Storage room use plugins. They show **Not built** until you click **Include all** in the notice of the project. See [Plugins](Plugins#include-a-plugin).
 
 In a terminal, in the folder `storage-room`:
 
@@ -113,7 +113,7 @@ cgeocad export storage-room.cgeocad -o room.glb --include-plugins
 
 ## Plugins
 
-Plugins run code. A project can come from another person. Thus CgeoCAD does not include the plugins of a project by itself. In the window, click **Include** in the notice of a model. In the command line, add `--include-plugins` to the command when you trust the file.
+Plugins run code. A project can come from another person. Thus CgeoCAD does not include the plugins of a project by itself. In the window, the notice of the project names the plugins of all its models: click **Include all**. In the command line, add `--include-plugins` to the command when you trust the file.
 
 ## Share a project
 

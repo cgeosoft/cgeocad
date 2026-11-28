@@ -85,7 +85,7 @@ impl App {
         let Some(id) = self.sub_plugin.clone() else {
             return egui::Rect::NOTHING;
         };
-        let tabs: Vec<(String, String)> = (super::plugin_tabs::plugin_tabs(&self.plugins.host))
+        let tabs: Vec<(String, String)> = (super::plugin_tabs::plugin_tabs(&self.plugins.host, &[]))
             .into_iter()
             .filter(|t| t.plugin == id)
             .map(|t| (format!("{}/{}", t.plugin, t.id), t.title))

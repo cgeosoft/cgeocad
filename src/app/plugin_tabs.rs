@@ -72,10 +72,20 @@ pub(crate) struct PluginTab {
 }
 
 /// The tabs of the included plugins, in the order of the registry. The tab registry (`tabs.rs`) puts
-/// them after the standard tabs.
-pub(crate) fn plugin_tabs(host: &PluginHost) -> Vec<PluginTab> {
-    host.active()
-        .iter()
+/// them after the standard tabs. `also` are the plugins of the other models of the project: their tabs
+/// stay in the strip when the selected object does not include them, so that the strip does not change
+/// with the selection.
+pub(crate) fn plugin_tabs(host: &PluginHost, also: &[String]) -> Vec<PluginTab> {
+    let active = host.active();
+    let mut ids: Vec<&str> = Vec::new();
+    for p in host.registry().packages() {
+        let id = p.id();
+        let wanted = active.iter().any(|a| a == id) || also.iter().any(|a| a == id);
+        if wanted && !ids.contains(&id) {
+            ids.push(id);
+        }
+    }
+    ids.into_iter()
         .filter_map(|id| host.registry().get(id))
         .flat_map(|p| {
             p.manifest.tabs.iter().map(|t| PluginTab {
@@ -379,3 +389,7 @@ fn fault_view(ui: &mut egui::Ui, text: &str) -> bool {
         ui.add(ui::primary("Restart")).clicked()
     })
 }
+
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/app/plugin_tabs.rs"]
+mod tests;

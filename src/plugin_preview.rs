@@ -255,7 +255,7 @@ impl Preview {
             merged.rows.len(),
             merged.findings.len()
         )));
-        let tabs: Vec<String> = plugin_tabs(&self.host)
+        let tabs: Vec<String> = plugin_tabs(&self.host, &[])
             .into_iter()
             .map(|t| t.title)
             .collect();

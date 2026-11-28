@@ -16,6 +16,8 @@
 //!   results over all objects and its exports.
 //! - `plugins`: the include, the library path, the settings and the facts
 //!   of the plugins of a model.
+//! - `project_needs`: the plugins that the models of a project use and do
+//!   not include, and the include of all of them.
 //! - `plugin_report`: the parts list and the checks of a model with its
 //!   plugins.
 //! - `plugin_store`: the installed plugins of the store, their versions and
@@ -32,6 +34,7 @@ pub mod project;
 pub mod project_build;
 pub mod project_check;
 pub mod project_export;
+pub mod project_needs;
 pub mod project_objects;
 pub mod project_plugins;
 pub mod project_results;

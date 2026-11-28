@@ -31,12 +31,16 @@ A plugin works only for a model that includes it. A model without plugins looks 
 2. The panel at the left shows a notice above each of its tabs: "This model uses Slotted angle 0.1. Include it?" A model that does not build without the plugin also shows "This model needs the plugin Slotted angle." in the 3D view.
 3. Click **Include** in the notice or in the 3D view. CgeoCAD writes the plugin and its version to `plugins:` in the data of the model in the project file, and builds the model again.
 
+CgeoCAD asks one time for a project. When two or more models of a project use plugins, the notice names all of them: "This project uses the plugins Slotted angle and Cabinet. Include them?" **Include all** writes each plugin to the data of the model that uses it. Point to the button to see the models and their plugins.
+
 CgeoCAD never includes a plugin when it opens a `.scad` file. A file from another person can use a plugin, but only your click includes it. **Not now** hides the notice until you open the model again. A project file keeps the plugins that a click included for its models: the 3D view then builds all objects of the scene with them.
 
-Some plugins have no modules. CgeoCAD offers them in the **Parameters** tab when the model can use them. A dot on the icon of the tab tells that an offer waits:
+Some plugins have no modules. CgeoCAD offers them in the card **Plugins for this model** of the **Parameters** tab when the model can use them. A dot on the icon of the tab tells that an offer waits. Each row of the card has its own **Include**:
 
 - **Sheet cutting**, for a model with sheet parts.
 - **Price list**, for a model with a plugin and parts to buy.
+
+The tab strip at the right shows the tabs of the plugins of all models of the project. A tab stays in the strip when you select another object. When the selected object does not use the plugin of the open tab, the tab says so.
 
 The entry of the model in the project file then has a block like this (see [Project file](Project-file#models)):
 

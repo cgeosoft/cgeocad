@@ -14,7 +14,7 @@
 //!   Parts list of a model with marks (`marks_ui.rs`).
 //! - Checks: the checks of a model with marks (`marks_ui.rs`).
 //!
-//! A plugin that the model needs shows above each tab
+//! The plugins that the models of the project need show above each tab
 //! (`plugin_notices.rs`).
 //!
 //! The open tab persists with the egui memory, as the width of the panel.
@@ -191,8 +191,9 @@ impl App {
             .frame(egui::Frame::NONE)
             .show(ui, |ui| {
                 self.fold_panel(ui, &key, tab.label(), |me, ui| {
-                    // A plugin that the model needs shows above each tab.
-                    if me.file.is_some() && me.needed_notices_wait() {
+                    // The plugins that the project needs show above each
+                    // tab.
+                    if me.needed_notices_wait() {
                         egui::Frame::NONE
                             .inner_margin(egui::Margin::symmetric(ui::PANEL_PAD, 0))
                             .show(ui, |ui| me.needed_notices(ui));

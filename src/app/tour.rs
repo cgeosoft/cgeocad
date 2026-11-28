@@ -120,8 +120,8 @@ const STEPS: [Step; 14] = [
         title: "Plugins: the Beams tab",
         intro: "A plugin adds furniture modules, tabs and windows. The start page has templates, for example New: Storage rack.",
         points: &[
-            "A model that uses a plugin shows a notice above the tabs at the left, and in the 3D view when it does not build. Include writes the plugin to the data of the model. Opening a file never includes a plugin.",
-            "The plugin tabs are icons below the tabs of CgeoCAD. The Beams tab of the slotted angle plugin shows the raw beams to buy, the waste and the pieces.",
+            "A model that uses a plugin shows a notice above the tabs at the left, and in the 3D view when it does not build. Include writes the plugin to the data of the model. A project asks one time for the plugins of all its models. Opening a file never includes a plugin.",
+            "The plugin tabs are icons below the tabs of CgeoCAD. They stay when you select another object of the project. The Beams tab of the slotted angle plugin shows the raw beams to buy, the waste and the pieces.",
             "Click a piece row to select its angles in the 3D view. Cutting plan opens a window with the cuts. Save PDF prints it at 1:1.",
             "Click an angle of a bay to change its levels in the Unit card. The model builds again.",
             "The Plugins menu has a menu for each plugin of the model, with its tabs, windows and documents.",

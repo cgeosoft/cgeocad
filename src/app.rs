@@ -1611,9 +1611,12 @@ impl App {
     }
 
     /// The tabs of the tab strip: the standard tabs and the tabs of the
-    /// included plugins.
+    /// plugins that the models of the project include.
     fn tabs(&self) -> Vec<tabs::Entry> {
-        tabs::registry(&plugin_tabs::plugin_tabs(&self.plugins.host))
+        tabs::registry(&plugin_tabs::plugin_tabs(
+            &self.plugins.host,
+            &self.plugins.project_ids,
+        ))
     }
 
     /// The entry of the open tab. A tab that is not in the registry gives
@@ -3557,8 +3560,8 @@ impl App {
                 (Some(_), Some(e)) => Some(format!("Nothing to show.  {e}")),
                 _ => None,
             };
-            if let Some((id, name)) = needs {
-                self.view_plugin_notice(ui.ctx(), rect, &id, &name);
+            if needs.is_some() {
+                self.view_plugin_notice(ui.ctx(), rect);
             }
             if let Some(msg) = msg {
                 ui::pill(
