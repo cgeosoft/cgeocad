@@ -39,6 +39,24 @@ impl Plugins {
     pub(crate) fn read_model(&mut self, def: &cgeocad_params::definition::Definition) {
         self.model = Some(crate::plugins::included(def));
     }
+
+    /// The plugin state of the builder of the scene: the plugins of the
+    /// data of each model in `models` are included.
+    pub(crate) fn of_models(models: &cgeocad_scene::Nested) -> Plugins {
+        let mut all = Included::new();
+        for entry in models.values() {
+            if let serde_json::Value::Object(e) = entry {
+                let def = cgeocad_params::definition::parse_entry(e);
+                for (id, v) in crate::plugins::included(&def) {
+                    all.entry(id).or_insert(v);
+                }
+            }
+        }
+        Plugins {
+            model: Some(all),
+            ..Plugins::default()
+        }
+    }
 }
 
 /// The state of one plugin of the project.

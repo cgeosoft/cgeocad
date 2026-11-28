@@ -45,6 +45,7 @@ mod project_menu;
 mod project_panel;
 mod project_values;
 mod remote;
+mod scene_view;
 mod section;
 mod select;
 mod start;
@@ -374,6 +375,8 @@ pub struct App {
     /// The `.scad` file that the open temporary project is for. It names
     /// the project in the recent list and in the state of the window.
     temp_scad: Option<PathBuf>,
+    /// The other objects of the scene in the 3D view (`scene_view.rs`).
+    scene: scene_view::Scene,
     /// Time of the last change of the project that the autosave has not
     /// written yet.
     work_at: Option<Instant>,
@@ -584,6 +587,7 @@ impl App {
             work_offer: None,
             listed_in: None,
             temp_scad: None,
+            scene: scene_view::Scene::default(),
             def: definition::Definition::default(),
             def_place: definition::DefPlace::default(),
             def_mtime: None,
@@ -1046,7 +1050,7 @@ impl App {
                     self.last_time = Some(out.elapsed);
                     self.error = None;
                     if self.fit_pending {
-                        self.fit();
+                        self.fit_view();
                         self.fit_pending = false;
                     }
                 }
@@ -1150,6 +1154,7 @@ impl App {
             self.autosave();
         }
         self.poll_project();
+        self.poll_scene();
         self.poll_optimize(ctx);
         if self.slice_dirty_since.is_some() && self.slice_wanted() {
             ctx.request_repaint_after(DEBOUNCE);
@@ -1173,6 +1178,7 @@ impl App {
             || self.export_rx.is_some()
             || self.opt.running()
             || !self.pending.is_empty()
+            || self.scene_busy()
         {
             ctx.request_repaint_after(Duration::from_millis(50));
         } else if self.autosave_at.is_some() || self.work_at.is_some() {
@@ -1185,6 +1191,13 @@ impl App {
     /// Fits the model in the view. While a part has the focus, fits that
     /// part.
     fn fit(&mut self) {
+        self.no_fit_all();
+        self.fit_view();
+    }
+
+    /// `fit` without the stop of the fit to all objects: the fit after the
+    /// first build of a model.
+    fn fit_view(&mut self) {
         if let Some(b) = self.focus_bounds().or_else(|| self.view_bounds()) {
             self.cam.fit(&b);
         }
@@ -1195,6 +1208,7 @@ impl App {
     /// the center of that part and the distance stays (it goes up only
     /// when the part is too large for it). Else it fits the model.
     fn set_view(&mut self, yaw: f32, pitch: f32) {
+        self.no_fit_all();
         self.cam.yaw = yaw;
         self.cam.pitch = pitch;
         if self.focus_bounds().is_some() {
@@ -3400,6 +3414,9 @@ impl App {
         self.cam.ortho = self.ortho && self.tab_view() != TabView::Photo;
 
         // Camera input.
+        if resp.dragged() || (resp.hovered() && ui.input(|i| i.smooth_scroll_delta.y != 0.0)) {
+            self.no_fit_all();
+        }
         if resp.dragged_by(egui::PointerButton::Primary) && !ui.input(|i| i.modifiers.shift) {
             let d = resp.drag_delta();
             self.cam.yaw -= d.x * 0.008;
@@ -3454,6 +3471,7 @@ impl App {
                 background: render::Background::Gradient(rgb(top), rgb(bottom)),
                 shadow: self.shadow,
                 line_scale: ui.ctx().pixels_per_point(),
+                scene: self.tab_view() == TabView::Model,
             };
             let (assembly, assembly_rev) = if optimize {
                 self.plate_mesh()
@@ -3461,12 +3479,18 @@ impl App {
                 (self.assembly.clone(), self.assembly_rev)
             };
             let slice_rev = self.slice_rev;
-            let bounds = self.view_bounds();
+            let bounds = if self.tab_view() == TabView::Model {
+                self.grid_bounds()
+            } else {
+                self.view_bounds()
+            };
+            let (scene, scene_rev) = (self.scene.draw.clone(), self.scene.rev);
             let bed = optimize.then_some(self.opt.state.area);
             let dark = ui::is_dark();
             let Some(s) = &mut self.renderer else { return };
             let r = &mut s.view;
             r.set_mesh(assembly.as_deref(), assembly_rev);
+            r.set_scene(&scene, scene_rev);
             r.set_overlay(slice_rev, || sliced.as_deref().map(slicer::overlay));
             if let Some(a) = bed {
                 r.set_bed(a.w, a.d, dark);
@@ -4401,6 +4425,7 @@ impl eframe::App for App {
         if let Some(j) = &self.parts_job {
             j.cancel.store(true, Ordering::Relaxed);
         }
+        self.scene_reset();
         self.close_project();
         self.draw_thumbs();
     }

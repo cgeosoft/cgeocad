@@ -3,6 +3,7 @@
 //! File menu call them (`project_panel.rs`, `app.rs`).
 
 use super::App;
+use super::project_file::{Shown, first_object};
 use super::project_menu::project_path;
 use cgeocad_scene::{EXTENSION, Object, Source};
 use cgeocad_session::project::ProjectSession;
@@ -13,6 +14,25 @@ use std::time::Instant;
 pub(super) const NEW_BOX: [f64; 3] = [100.0, 100.0, 100.0];
 
 impl App {
+    /// Shows the scene `id`. The selected object stays when the scene shows
+    /// it, else the first object of the scene shows. The camera stays.
+    pub(super) fn switch_scene(&mut self, id: &str) {
+        self.flush_autosave();
+        self.store_values();
+        let old = self.view_frame();
+        let cam = (self.cam.target, self.cam.yaw, self.cam.dist);
+        let Some(s) = &mut self.project else { return };
+        if let Err(e) = s.set_scene(id) {
+            self.toast = Some((format!("{e:#}"), Instant::now()));
+            return;
+        }
+        if !s.objects().iter().any(|v| v.id == self.object) {
+            self.object = first_object(s);
+        }
+        self.show_object(Shown::Selected);
+        self.keep_camera(old, cam);
+    }
+
     /// File > New project: asks for a folder and a name, writes an empty
     /// project and opens it.
     pub(super) fn new_project(&mut self) {

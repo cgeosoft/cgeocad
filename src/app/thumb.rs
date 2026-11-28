@@ -71,6 +71,7 @@ impl Job {
             background: Background::Transparent,
             shadow: false,
             line_scale: 1.0,
+            scene: false,
         })
     }
 

@@ -129,6 +129,9 @@ impl App {
             })
             .collect();
         let objects = s.project().objects.len();
+        let scene_list = s.scenes();
+        let scene_now = s.scene_id().to_string();
+        let mut pick_scene = None;
         let state = if temp {
             "Not saved as a project file. File > Save project writes one.".to_string()
         } else if changed {
@@ -164,6 +167,27 @@ impl App {
                 });
             });
             ui.add(egui::Label::new(ui::dim(state).size(12.5)).wrap());
+            if scene_list.len() > 1 {
+                ui.add_space(2.0);
+                ui.horizontal(|ui| {
+                    ui.label(ui::dim("Scene"));
+                    let name = (scene_list.iter())
+                        .find(|(id, _)| *id == scene_now)
+                        .map_or(scene_now.as_str(), |(_, n)| n.as_str());
+                    egui::ComboBox::from_id_salt("scene")
+                        .selected_text(name)
+                        .width(ui.available_width())
+                        .show_ui(ui, |ui| {
+                            for (id, n) in &scene_list {
+                                if ui.selectable_label(*id == scene_now, n).clicked() {
+                                    pick_scene = Some(id.clone());
+                                }
+                            }
+                        })
+                        .response
+                        .on_hover_text("The scene: the objects that show and their values");
+                });
+            }
             if temp || changed {
                 ui.add_space(2.0);
                 save = ui
@@ -174,6 +198,9 @@ impl App {
         });
         if save {
             self.save_project();
+        }
+        if let Some(id) = pick_scene.filter(|id| *id != scene_now) {
+            self.switch_scene(&id);
         }
     }
 
@@ -204,8 +231,14 @@ impl App {
             }
             for r in &rows {
                 let on = r.id == self.object;
-                let resp =
-                    list_row(ui, on, true, &r.label, r.kind).on_hover_text(format!("Id: {}", r.id));
+                // An object that did not build in the scene says so.
+                let error = (self.scene.errors.iter()).find(|(id, _)| *id == r.id);
+                let kind = if error.is_some() { "Not built" } else { r.kind };
+                let hover = match error {
+                    Some((_, e)) => format!("Id: {}\n{e}", r.id),
+                    None => format!("Id: {}", r.id),
+                };
+                let resp = list_row(ui, on, true, &r.label, kind).on_hover_text(hover);
                 if resp.clicked() {
                     pick = Some(r.id.clone());
                 }

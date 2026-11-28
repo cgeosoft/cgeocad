@@ -6,6 +6,10 @@
 //! instance. The style of each part (`PartStyle`) gives the color, the
 //! movement (the instance matrix), the transparency and the highlight.
 //!
+//! The other objects of the scene of a project (`SceneDraw`) are more
+//! meshes and instances, in the frame of the model. They do not explode and
+//! have the id `SCENE_ID + i`.
+//!
 //! Section cut: the planes are in model space, before the part offset. The
 //! renderer takes them as world planes, and each instance moves them by its
 //! offset (`Instance::clip_shift`). Thus the cut moves with the part, as in
@@ -50,6 +54,20 @@ impl Default for PartStyle {
     }
 }
 
+/// The instance id of the first object of the scene. The parts of the
+/// model have the ids below it.
+pub const SCENE_ID: u32 = 1 << 24;
+
+/// One mesh of another object of the scene, in the frame of the model.
+#[derive(Clone)]
+pub struct SceneDraw {
+    pub mesh: Arc<crate::mesh::Mesh>,
+    /// The place in the frame of the model.
+    pub place: Mat4,
+    /// sRGB, 0 to 1.
+    pub color: [f32; 3],
+}
+
 /// What to draw in one frame.
 pub struct View {
     /// The view-projection matrix of the camera of the app (OpenGL depth
@@ -75,6 +93,8 @@ pub struct View {
     pub shadow: bool,
     /// Pixels for each point of egui: the width of the lines.
     pub line_scale: f32,
+    /// Draw the other objects of the scene (`set_scene`).
+    pub scene: bool,
 }
 
 /// The section cut of one frame.
@@ -116,6 +136,13 @@ pub struct Renderer {
     /// The meshes in the library, each one time.
     meshes: Vec<sg::MeshId>,
     mesh_rev: u64,
+    /// The meshes of the other objects of the scene, their places and
+    /// colors.
+    scene: Vec<(sg::MeshId, Mat4, [f32; 3])>,
+    /// The uploaded meshes of the scene. The `Arc` keeps the mesh, so that
+    /// its address stays its key.
+    scene_meshes: Vec<(Arc<crate::mesh::Mesh>, sg::MeshId)>,
+    scene_rev: u64,
     slice_rev: u64,
     grid: Vec<sg::Segment>,
     grid_key: GridKey,
@@ -138,6 +165,9 @@ impl Renderer {
             parts: Vec::new(),
             meshes: Vec::new(),
             mesh_rev: u64::MAX,
+            scene: Vec::new(),
+            scene_meshes: Vec::new(),
+            scene_rev: u64::MAX,
             slice_rev: u64::MAX,
             grid: Vec::new(),
             grid_key: GridKey::None,
@@ -192,6 +222,49 @@ impl Renderer {
         }
     }
 
+    /// Takes the other objects of the scene when `rev` changes. Items with
+    /// the same mesh share it. A mesh that was uploaded before stays, so a
+    /// new place or a new selection uploads nothing.
+    pub fn set_scene(&mut self, items: &[SceneDraw], rev: u64) {
+        if rev == self.scene_rev {
+            return;
+        }
+        self.scene_rev = rev;
+        self.scene.clear();
+        let mut keep: Vec<(Arc<crate::mesh::Mesh>, sg::MeshId)> = Vec::new();
+        for it in items {
+            let known = |list: &[(Arc<crate::mesh::Mesh>, sg::MeshId)]| {
+                (list.iter())
+                    .find(|(m, _)| Arc::ptr_eq(m, &it.mesh))
+                    .map(|&(_, id)| id)
+            };
+            let id = match known(&keep) {
+                Some(id) => id,
+                None => {
+                    let id = match known(&self.scene_meshes) {
+                        Some(id) => id,
+                        None => self.r.add_mesh(
+                            &self.gpu,
+                            &sg::MeshData {
+                                vertices: &it.mesh.vertices,
+                                triangles: &it.mesh.triangles,
+                                edges: None,
+                            },
+                        ),
+                    };
+                    keep.push((it.mesh.clone(), id));
+                    id
+                }
+            };
+            self.scene.push((id, it.place, it.color));
+        }
+        for (m, id) in std::mem::replace(&mut self.scene_meshes, keep.clone()) {
+            if !keep.iter().any(|(k, _)| Arc::ptr_eq(k, &m)) {
+                self.r.remove_mesh(id);
+            }
+        }
+    }
+
     /// Uploads the overlay that `overlay` makes, when `rev` is new.
     pub fn set_overlay(&mut self, rev: u64, overlay: impl FnOnce() -> Option<Overlay>) {
         if rev == self.slice_rev {
@@ -239,6 +312,14 @@ impl Renderer {
                 inst
             })
             .collect();
+        let mut instances = instances;
+        if view.scene {
+            for (k, &(mesh, place, color)) in self.scene.iter().enumerate() {
+                let mut inst = sg::Instance::new(mesh, place, color);
+                inst.id = SCENE_ID + k as u32;
+                instances.push(inst);
+            }
+        }
         if instances.as_slice() != self.r.instances() {
             self.r.set_instances(&instances);
         }

@@ -13,8 +13,12 @@
 //!                "opacity": { "Lid": 0.4 } },
 //!     "closed_groups": ["Advanced"],
 //!     "optimize": { "area": [220, 220, 250], "fixes": { ... }, ... },
-//!     "area_preset": "Creality K1C" } }
+//!     "area_preset": "Creality K1C",
+//!     "scene": "room", "object": "cabinet" } }
 //! ```
+//!
+//! "scene" and "object" are the active scene and the selected object. The
+//! next open of the project shows them again, when they still exist.
 //!
 //! "optimize" is the state of the Optimize tab (`pipeline::State::to_json`).
 //! A model without it starts with the default print area of the settings,
@@ -122,6 +126,8 @@ impl App {
             "closed_groups": closed,
             "optimize": self.opt.state.to_json(),
             "area_preset": self.opt.area_preset,
+            "scene": self.project.as_ref().map(|s| s.scene_id()),
+            "object": self.object,
         });
         if let Json::Object(state) = state {
             store(&path, state);

@@ -44,8 +44,9 @@ impl App {
     /// and starts the timer of the autosave. A value that differs from the
     /// default with the set goes into the values of the object. A value
     /// that is the same goes out. A key for a parameter that the file does
-    /// not have stays. The open of a project does not call this, so that
-    /// the open changes nothing.
+    /// not have stays. A key that the active scene sets for the object goes
+    /// to the scene (`scene_values`). The open of a project does not call
+    /// this, so that the open changes nothing.
     pub(super) fn store_values(&mut self) {
         let mut base = self.params.clone();
         for p in &mut base {
@@ -54,19 +55,30 @@ impl App {
         if let Some(set) = self.active_set.as_deref().and_then(|n| self.def.set(n)) {
             presets::apply_set(set, &mut base);
         }
+        let scene_values = self.scene_values();
         let Some(s) = &mut self.project else { return };
         let Some(o) = s.project().object(&self.object) else {
             return;
         };
+        let mut ops = Vec::new();
         let mut values: Values = o.values.clone();
         for (p, b) in self.params.iter().zip(&base) {
-            if p.value != b.value {
-                values.insert(p.name.clone(), definition::json_of(&p.value));
+            let v = definition::json_of(&p.value);
+            if let Some(old) = scene_values.get(&p.name) {
+                if *old != v {
+                    ops.push(Op::SetSceneValue {
+                        id: s.scene_id().to_string(),
+                        object: self.object.clone(),
+                        key: p.name.clone(),
+                        value: Some(v),
+                    });
+                }
+            } else if p.value != b.value {
+                values.insert(p.name.clone(), v);
             } else {
                 values.shift_remove(&p.name);
             }
         }
-        let mut ops = Vec::new();
         if o.set != self.active_set {
             ops.push(Op::SetObjectSet {
                 id: self.object.clone(),
@@ -86,6 +98,17 @@ impl App {
             Ok(()) => self.work_at = Some(Instant::now()),
             Err(e) => self.toast = Some((format!("{e:#}"), Instant::now())),
         }
+    }
+
+    /// The values that the active scene sets for the selected object. They
+    /// win over the values of the object.
+    pub(super) fn scene_values(&self) -> Values {
+        (self.project.as_ref())
+            .and_then(|s| s.project().scene(s.scene_id()))
+            .and_then(|sc| sc.values.get(&self.object))
+            .and_then(|v| v.as_object())
+            .cloned()
+            .unwrap_or_default()
     }
 
     /// The file that the data of the model is read from: the work file

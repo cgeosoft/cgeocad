@@ -86,6 +86,9 @@ pub struct ProjectSession {
     pub(crate) history: History,
     pub(crate) cache: BuildCache,
     pub(crate) plugins: Plugins,
+    /// True for the builder of the scene of the window (`scene_builder`):
+    /// its builds put the plugin folders on the scene path of OpenSCAD.
+    pub(crate) scene_path: bool,
 }
 
 /// The folder of `file`, or `.` when it has none.
@@ -97,7 +100,7 @@ pub(crate) fn folder_of(file: &Path) -> PathBuf {
 }
 
 impl ProjectSession {
-    fn with(project: Project, file: Option<PathBuf>, base_dir: PathBuf) -> ProjectSession {
+    pub(crate) fn with(project: Project, file: Option<PathBuf>, base_dir: PathBuf) -> ProjectSession {
         let scene = project
             .scenes
             .first()
@@ -115,6 +118,7 @@ impl ProjectSession {
             history: History::default(),
             cache: BuildCache::default(),
             plugins: Plugins::default(),
+            scene_path: false,
         }
     }
 

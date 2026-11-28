@@ -47,7 +47,9 @@ const STEPS: [Step; 14] = [
         title: "Projects and objects",
         intro: "A project file (.cgeocad) keeps your models, their sets and their values. The Project tab, the folder icon at the left edge, shows the project.",
         points: &[
-            "The Objects list shows the OpenSCAD models, the STL and 3MF meshes and the boxes of the project. Click an object to show it.",
+            "The Objects list shows the OpenSCAD models, the STL and 3MF meshes and the boxes of the project. The 3D view shows them at their places.",
+            "Click an object in the 3D view or in the list to select it. The camera stays where it is. The selected object shows its parameters and its parts.",
+            "A project with two or more scenes has a Scene list in the project card. A scene shows some of the objects and can give them other values.",
             "Add object adds a .scad, STL or 3MF file. Add box adds a box.",
             "A .scad file that you open alone is in an unsaved project. File > Save project writes it as a .cgeocad file.",
             "Your changes stay in a working copy until you save. A dot before the project name in the menu bar tells that the project has changes. File > Discard changes goes back to the file.",

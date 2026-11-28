@@ -284,7 +284,11 @@ impl ProjectSession {
                 if let Some(b) = self.cache.get(&key) {
                     return Ok(b);
                 }
-                cgeocad_openscad::library::set_extra_dirs(dirs);
+                if self.scene_path {
+                    cgeocad_openscad::library::set_scene_dirs(dirs);
+                } else {
+                    cgeocad_openscad::library::set_extra_dirs(dirs);
+                }
                 let shape_cache = self.shape_cache();
                 let b = Arc::new(build_scad(
                     cfg,
@@ -304,8 +308,22 @@ impl ProjectSession {
     /// The visible objects of the active scene as meshes at their places.
     /// An object that does not build is in `errors`.
     pub fn scene(&mut self, cfg: &Config, cancel: &Arc<AtomicBool>) -> SceneView {
+        self.scene_without(cfg, None, cancel)
+    }
+
+    /// `scene` without the object `skip`: the window builds that object
+    /// itself.
+    pub fn scene_without(
+        &mut self,
+        cfg: &Config,
+        skip: Option<&str>,
+        cancel: &Arc<AtomicBool>,
+    ) -> SceneView {
         let mut out = SceneView::default();
         for v in self.objects() {
+            if skip == Some(v.id.as_str()) {
+                continue;
+            }
             let b = match self.build_visible(cfg, &v, cancel) {
                 Ok(b) => b,
                 Err(e) => {

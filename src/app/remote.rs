@@ -450,6 +450,9 @@ impl App {
                 "restore_offered": self.work_offer.is_some(),
                 "object": self.object,
                 "objects": objects,
+                "scene": s.scene_id(),
+                "scene_shown": self.scene_shown(),
+                "not_built": self.scene.errors.iter().map(|(id, _)| id).collect::<Vec<_>>(),
             })
         });
         json!({

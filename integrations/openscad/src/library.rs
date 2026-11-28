@@ -6,8 +6,10 @@
 //!
 //! 1. the folder of the core library,
 //! 2. the extra library folders (`set_extra_dirs`), for example the SCAD
-//!    folders of the plugins,
-//! 3. the value of `OPENSCADPATH` that the user has.
+//!    folders of the plugins of the model of the window,
+//! 3. the folders of the scene (`set_scene_dirs`): the SCAD folders of the
+//!    plugins of the other objects that the window builds at the same time,
+//! 4. the value of `OPENSCADPATH` that the user has.
 //!
 //! A model that calls the core modules itself needs `use <cgeocad/core.scad>`.
 
@@ -24,6 +26,7 @@ pub const CORE_USE: &str = "use <cgeocad/core.scad>";
 
 static CORE_DIR: OnceLock<Option<PathBuf>> = OnceLock::new();
 static EXTRA_DIRS: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+static SCENE_DIRS: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
 
 /// The folder that holds `cgeocad/core.scad`: `<cache>/cgeocad/lib/core-<hash>`.
 /// The file is written on the first call, when it is not there. When the
@@ -71,11 +74,30 @@ pub fn extra_dirs() -> Vec<PathBuf> {
     EXTRA_DIRS.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
-/// The library folders of CgeoCAD, in order: the core, then the extra
-/// folders. The folders of the user are not in it.
+/// Sets the library folders of the scene, after the extra folders. The
+/// builds of the other objects of the window set them, so that they do not
+/// change the extra folders of the model of the window. The next OpenSCAD
+/// run uses them.
+pub fn set_scene_dirs(dirs: Vec<PathBuf>) {
+    *SCENE_DIRS.lock().unwrap_or_else(|e| e.into_inner()) = dirs;
+}
+
+/// The library folders of the scene (see `set_scene_dirs`).
+pub fn scene_dirs() -> Vec<PathBuf> {
+    SCENE_DIRS.lock().unwrap_or_else(|e| e.into_inner()).clone()
+}
+
+/// The library folders of CgeoCAD, in order: the core, the extra folders,
+/// then the folders of the scene that are not extra folders. The folders
+/// of the user are not in it.
 pub fn library_dirs() -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = core_dir().into_iter().collect();
     out.extend(extra_dirs());
+    for d in scene_dirs() {
+        if !out.contains(&d) {
+            out.push(d);
+        }
+    }
     out
 }
 

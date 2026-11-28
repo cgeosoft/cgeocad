@@ -46,7 +46,7 @@ pub(super) enum Shown {
 /// The object that shows at the open: the first `scad` object of the active
 /// scene, else of the project, else the first object of the scene, else of
 /// the project. Empty for a project without objects.
-fn first_object(s: &ProjectSession) -> String {
+pub(super) fn first_object(s: &ProjectSession) -> String {
     let scad = |id: &str| {
         s.project()
             .object(id)
@@ -88,6 +88,7 @@ impl App {
     /// project has one.
     pub(super) fn open_with(&mut self, path: PathBuf, scene: Option<&str>, model: Option<&Path>) {
         self.close_project();
+        self.scene_reset();
         let opened = if is_project(&path) {
             ProjectSession::open(&path).map(|s| (s, None, false))
         } else {
@@ -101,13 +102,26 @@ impl App {
                 return;
             }
         };
-        if let Some(id) = scene
-            && let Err(e) = s.set_scene(id)
-        {
-            self.toast = Some((format!("{e:#}"), Instant::now()));
+        // The scene and the object of the last time, when the caller names
+        // none and they still exist.
+        let last = (temp_scad.clone())
+            .or_else(|| s.file().map(Path::to_path_buf))
+            .and_then(|k| state::load(&k));
+        let last_of = |k: &str| {
+            (last.as_ref())
+                .and_then(|st| st.get(k)?.as_str().map(str::to_string))
+        };
+        if let Some(id) = scene {
+            if let Err(e) = s.set_scene(id) {
+                self.toast = Some((format!("{e:#}"), Instant::now()));
+            }
+        } else if let Some(id) = last_of("scene") {
+            let _ = s.set_scene(&id);
         }
+        let shown = |id: &str| s.objects().iter().any(|v| v.id == id);
         self.object = model
             .and_then(|m| object_of_model(&s, m))
+            .or_else(|| last_of("object").filter(|id| shown(id)))
             .unwrap_or_else(|| first_object(&s));
         self.temp_scad = temp_scad;
         self.work_offer = s.unsaved_work();
@@ -126,14 +140,18 @@ impl App {
 
     /// Shows the object `id` of the open project. The values of the object
     /// that showed are in the project already. Its set autosave runs now.
+    /// The camera stays where it is in the room (`keep_camera`).
     pub(super) fn select_object(&mut self, id: &str) {
         if id == self.object {
             return;
         }
         self.flush_autosave();
         self.store_values();
+        let old = self.view_frame();
+        let cam = (self.cam.target, self.cam.yaw, self.cam.dist);
         self.object = id.to_string();
         self.show_object(Shown::Selected);
+        self.keep_camera(old, cam);
     }
 
     pub(super) fn open(&mut self, path: PathBuf) {
@@ -246,11 +264,15 @@ impl App {
             None if made => self.autoload_set(&scad),
             None => {}
         }
-        let skipped = self.apply_values(&values);
+        // The values of the scene win over the values of the object.
+        let scene_values = self.scene_values();
+        let mut skipped = self.apply_values(&values);
+        skipped.extend(self.apply_values(&scene_values));
         if !skipped.is_empty() {
             self.toast = Some((format!("Skipped: {}", skipped.join(", ")), Instant::now()));
         }
-        self.set_edited = self.active_set.is_some() && !values.is_empty();
+        self.set_edited =
+            self.active_set.is_some() && !(values.is_empty() && scene_values.is_empty());
         self.reset_model_view();
         if let Some(st) = saved.as_ref().filter(|_| how != Shown::Selected) {
             self.restore_panels(st);
@@ -317,7 +339,7 @@ impl App {
                 self.mesh = Some(m);
                 self.mesh_rev += 1;
                 self.fit_pending = false;
-                self.fit();
+                self.fit_view();
             }
             Some(Err(e)) => self.error = Some(format!("{e:#}")),
             None => {}

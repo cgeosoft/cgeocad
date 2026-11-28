@@ -229,9 +229,45 @@ impl App {
         })
     }
 
+    /// The other object of the scene under the point `pos` of the 3D view
+    /// `rect`, when it is nearer than the parts of the model.
+    fn object_at(&self, rect: Rect, pos: Pos2) -> Option<String> {
+        if self.tab_view() != TabView::Model {
+            return None;
+        }
+        let aspect = rect.width() / rect.height().max(1.0);
+        let ndc = glam::Vec2::new(
+            (pos.x - rect.left()) / rect.width().max(1.0) * 2.0 - 1.0,
+            1.0 - (pos.y - rect.top()) / rect.height().max(1.0) * 2.0,
+        );
+        let (origin, dir) = self.cam.ray(aspect, ndc);
+        let planes = self.view3d.clip_planes();
+        let (id, dist) = self.scene_hit(origin, dir, &planes)?;
+        let part = self.assembly.as_ref().and_then(|a| {
+            let styles = self.part_styles();
+            let offsets: Vec<Vec3> = styles.iter().map(|s| s.offset).collect();
+            let alpha: Vec<f32> = styles.iter().map(|s| s.alpha).collect();
+            a.pick(origin, dir, &offsets, &planes, &alpha)
+        });
+        part.is_none_or(|(_, t)| dist < t).then_some(id)
+    }
+
     /// Click and right click in the 3D view `rect`. A drag does not select.
+    /// A click on another object of the scene selects that object.
     pub(super) fn select_input(&mut self, resp: &egui::Response, rect: Rect) {
-        if self.tab_view() == TabView::Plate || self.assembly.is_none() {
+        if self.tab_view() == TabView::Plate {
+            return;
+        }
+        if resp.clicked()
+            && self.view3d.sel.menu.is_none()
+            && let Some(pos) = resp.interact_pointer_pos()
+            && let Some(id) = self.object_at(rect, pos)
+        {
+            self.view3d.sel.swallow = false;
+            self.select_object(&id);
+            return;
+        }
+        if self.assembly.is_none() {
             return;
         }
         if resp.hovered() && resp.ctx.input(|i| i.pointer.primary_pressed()) {
