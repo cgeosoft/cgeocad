@@ -60,10 +60,10 @@ If you have no model, start with an example. **File > Examples > Gear** is a goo
 
 | Area | Position | Content |
 |---|---|---|
-| Menu bar | Top | All commands: **File**, **Model**, **View** and **Help**. At the right, the name of the project. A dot before it tells that the project has changes that are not saved |
+| Menu bar | Top | All commands: **File**, **Model**, **View**, **Plugins** and **Help**. At the right, the name of the project. A dot before it tells that the project has changes that are not saved |
 | Tab strip | Left edge | An icon for each tab of the left panel: **Project**, **Parameters**, **Parts list** and **Checks** |
 | Left panel | Left | The cards of the tab that you selected in the strip at the left edge |
-| 3D view | Middle | The objects of the scene. The selected object shows in its colors, the other objects in the color of their material, else gray |
+| 3D view | Middle | The selected object. With **Show all** on, also the other objects of the scene at their places, in the color of their material, else gray |
 | Sidebar | Right | The cards of the tab that you selected in the strip at the right edge |
 | Tab strip | Right edge | An icon for each tab: **Model**, **Optimize**, **Render**, the tabs of the [plugins](Plugins), and the **OpenSCAD console** at the bottom |
 | Status bar | Bottom | The CgeoCAD version and the state of the build. Point to the state to see the OpenSCAD version. |
@@ -74,22 +74,30 @@ The tabs show only an icon. Point to an icon to see the name of the tab and its 
 
 The tabs of the left panel show the project and the selected object:
 
-- **Project** (a folder): the name of the project, the **Objects** list and the data of the selected object: for example its title, description, author, license, file and the number of parameters and sets. See [Projects](Projects).
-- **Parameters** (three sliders): the parameter sets and the values of the selected object that you can change. In a project with two or more objects, the **Object** list at the top selects the object. See [Change the parameters](Parameters). This tab is open when you start CgeoCAD for the first time.
-- **Parts list** (a list): the parts to buy, cut, print and own. See [Parts list](Parts-list).
+- **Project** (a folder): the name of the project, the **Objects** list and the data of the selected object: for example its title, description, author, license, file and the number of parameters and sets. See [Projects](Projects). This tab is open when you start CgeoCAD for the first time.
+- **Parameters** (three sliders): the notices of the model, the parameter sets and the values of the selected object that you can change. In a project with two or more objects, the **Object** list at the top selects the object. The bar at the bottom has the size of the model, **Auto build** and **Build**. See [Change the parameters](Parameters).
+- **Parts** (a list): **Part colors** and **Explode** for all parts of the object, then the parts to buy, cut, print and own. See [Parts](Parts) and [Parts list](Parts-list).
 - **Checks** (a check mark in a circle): the warnings and notes of the model. A red dot on the icon tells that the model has warnings. See [Parts list](Parts-list#checks).
 
-The **Parts list** and **Checks** tabs show data only for a model that names its parts with the [CgeoCAD library](Library). CgeoCAD keeps the open tab of the left panel when you close it.
+The **Parts list** in the **Parts** tab and the **Checks** tab show data only for a model that names its parts with the [CgeoCAD library](Library). CgeoCAD keeps the open tab of the left panel when you close it.
 
 The three tabs of CgeoCAD at the right edge change what the 3D view shows:
 
-- **Model** (a cube): the shape of the model and its [parts](Parts).
+- **Model** (a cube): the model, and the **Part** card of the [part](Parts#select-a-part) that you selected in the 3D view.
 - **Optimize** (a print nozzle): the parts on the bed of your printer, and the print layers. Press `O`. See [Optimize](Optimize).
 - **Render** (a camera): a [photo](Render) of the part. Press `R`.
 
 Press the same key again to go back to the **Model** tab.
 
-Each tab has cards. Click the header of a card to close it or to open it. Some cards have an **i** icon after the name. Put the mouse on the icon to read what the card does. The **Optimize** tab has **Export 3MF** at the bottom, and the **Render** tab has **Render** and **Save PNG** at the bottom. These bars do not close. The **Model** menu also has the export commands. See [Export](Export).
+Each side panel has a header with the name of the open tab. Each tab has cards. Click the header of a card to close it or to open it. The button at the right of the panel header closes all cards of the tab. When all cards are closed, it opens them all. Some cards have an **i** icon after the name. Put the mouse on the icon to read what the card does.
+
+The main action of a tab is in a bar at the bottom of the tab. This bar does not close:
+
+- **Parameters** at the left: the size of the model, **Auto build** and **Build**. With **Auto build** on, the model builds when a parameter changes. **Build** (`F5`) builds it now.
+- **Optimize**: **Export 3MF**.
+- **Render**: **Render** and **Save PNG**.
+
+The **Model** menu also has the export commands. See [Export](Export).
 
 ## Move the view
 
@@ -100,13 +108,15 @@ Each tab has cards. Click the header of a card to close it or to open it. Some c
 | Hold Shift and drag with the left button | Moves to the side |
 | Turn the mouse wheel | Moves nearer or farther |
 | Double click, or press `F` | Shows the full selected object |
-| Click another object | Selects it. The view does not move |
+| Click another object, with **Show all** on | Selects it. The view does not move |
 
-The buttons at the bottom right of the 3D view:
+When you change the size of the window or of a side panel, the model keeps its size relative to the 3D view. A model that fills the view still fills it.
 
-- **Top**, **Front** and **Right** set a fixed direction. **View > Iso** in the menu goes back to the start direction.
-- **Fit** shows the full selected object.
-- **Section** opens a menu that cuts the model. See [Section](Parts#section).
+At the top right of the 3D view:
+
+- The **view cube** turns with the view. The axes **X** (red), **Y** (green) and **Z** (blue) at its lower left turn with it. Click a face of the cube, for example **TOP**, to look at that face. Click a corner to look from that corner. Drag the cube to turn the view.
+- The **Reset** button at the left of the cube gives the start view and shows the full model. With **Show all** on, it shows all objects.
+- Below the cube: **Top**, **Front** and **Right** set a fixed direction. **Fit** shows the full selected object. **Section** opens a menu below the button that cuts the model. See [Section](Parts#section).
 
 The buttons at the bottom left of the 3D view turn a display on or off:
 
@@ -130,7 +140,7 @@ Point to the state of the build to see the OpenSCAD version, the path of the pro
 
 The **OpenSCAD console** tab shows the messages of OpenSCAD. Look there when a model shows an error. Its icon is at the bottom of the tab strip at the right edge. **View > OpenSCAD console** also opens it. Click another tab to close it.
 
-The bar at the bottom of the right panel shows the data of the tab: in the **Model** tab the size, the volume and the triangles of the model, in the **Optimize** tab the print time and the plate, in the **Render** tab the samples and the image size.
+The bar at the bottom of a tab shows the data of the tab: in the **Parameters** tab the size, the volume and the triangles of the model, in the **Optimize** tab the print time and the plate, in the **Render** tab the samples and the image size.
 
 ## When the model file changes
 

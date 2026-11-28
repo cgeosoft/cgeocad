@@ -5,7 +5,7 @@
 //! in `project_actions.rs`.
 
 use super::App;
-use super::left_tabs::{card_title, text_field};
+use super::left_tabs::text_field;
 use super::marks_ui::list_row;
 use super::project_actions::NEW_BOX;
 use crate::ui;
@@ -212,14 +212,24 @@ impl App {
         let rows = rows(s);
         let mut pick = None;
         let (mut add, mut add_box, mut remove) = (false, false, false);
+        let mut show_all = self.show_all;
         ui::card(ui, |ui| {
-            card_title(
-                ui,
-                "Objects",
-                &rows.len().to_string(),
-                "The objects of the project. Click an object to show it. \
-                 A model shows its parameters in the Parameters tab.",
-            );
+            let info = "The objects of the project. Click an object to show it. \
+                        A model shows its parameters in the Parameters tab.";
+            if !self.left_card(ui, "Objects", &rows.len().to_string(), info) {
+                return;
+            }
+            ui.horizontal(|ui| {
+                ui.label("Show all");
+                let rtl = egui::Layout::right_to_left(egui::Align::Center);
+                ui.with_layout(rtl, |ui| {
+                    ui::toggle(ui, &mut show_all).on_hover_text(
+                        "On: the 3D view shows all objects of the scene at their places. \
+                         Off: only the selected object.",
+                    );
+                });
+            });
+            ui.add_space(6.0);
             ui.spacing_mut().item_spacing.y = 2.0;
             if rows.is_empty() {
                 ui.add(
@@ -264,6 +274,9 @@ impl App {
                 });
             });
         });
+        if show_all != self.show_all {
+            self.set_show_all(show_all);
+        }
         if let Some(id) = pick {
             self.select_object(&id);
         }
@@ -312,7 +325,9 @@ impl App {
         });
         ui.add_space(4.0);
         ui::card(ui, |ui| {
-            card_title(ui, "Details", "", "");
+            if !self.left_card(ui, "Details", "", "") {
+                return;
+            }
             ui.spacing_mut().item_spacing.y = 8.0;
             text_field(ui, "Id", &self.object);
             if let Some(f) = &file {

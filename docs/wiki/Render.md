@@ -29,7 +29,7 @@ The size of the image is in the header of the **Quality** card when the card is 
 
 - **Color**: a model with two or more parts has two choices.
   - **One color**: all parts have the same color. Click one of the 8 color swatches, or click the color button for your own color.
-  - **Each part**: each part has its own color. This is the [Part colors](Parts#part-colors) switch of the **Model** tab. A list shows each part with its color. Click a row, or click a part in the view, to select that part. The swatches then set the color of the selected part. With no part selected, the swatches set the color of all parts. **Reset** gives a part its default color again. **Reset all** does this for all parts.
+  - **Each part**: each part has its own color. This is the [Part colors](Parts#part-colors) switch of the **Parts** tab. A list shows each part with its color. Click a row, or click a part in the view, to select that part. The swatches then set the color of the selected part. With no part selected, the swatches set the color of all parts. **Reset** gives a part its default color again. **Reset all** does this for all parts.
   - A model that is one solid has the swatches only.
 - **Finish**: **Matte**, **Satin** or **Gloss** plastic. The finish is the same for all parts.
 - **Print layer lines**: adds fine lines on the sides, so that the part looks 3D printed.

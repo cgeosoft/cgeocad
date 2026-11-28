@@ -30,8 +30,8 @@ When you change a value, CgeoCAD makes the model again. This is the "build". The
 
 A build of a large model can take a long time. In that case you can stop the automatic build:
 
-1. Open the **Model** tab on the right.
-2. Turn off **Auto build** in the **Build** card.
+1. Open the **Parameters** tab on the left.
+2. Turn off **Auto build** in the bar at the bottom of the tab.
 3. Change all the values that you want.
 4. Click **Build**, or press `F5`.
 

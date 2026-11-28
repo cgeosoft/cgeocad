@@ -27,10 +27,12 @@ use tabs::{Owner, TabView};
 
 mod dock;
 mod fix_info;
+mod fold;
 mod left_tabs;
 mod marks_job;
 mod marks_ui;
 mod optimize_tab;
+mod part_card;
 mod plugin_mcp;
 pub(crate) mod plugin_menu;
 mod plugin_notices;
@@ -53,6 +55,7 @@ mod state;
 mod tabs;
 mod thumb;
 mod tour;
+mod view_cube;
 mod view3d;
 
 const DEBOUNCE: Duration = Duration::from_millis(350);
@@ -64,7 +67,7 @@ enum Menu {
     File,
     Model,
     View,
-    Furniture,
+    Plugins,
     Help,
 }
 
@@ -72,7 +75,7 @@ const MENUS: [(Menu, &str); 5] = [
     (Menu::File, "File"),
     (Menu::Model, "Model"),
     (Menu::View, "View"),
-    (Menu::Furniture, "Furniture"),
+    (Menu::Plugins, "Plugins"),
     (Menu::Help, "Help"),
 ];
 
@@ -187,10 +190,34 @@ struct Camera {
     /// Parallel projection (Iso) instead of perspective. The visible size
     /// at the target is the same in both.
     ortho: bool,
+    /// The width divided by the height of the 3D view.
+    aspect: f32,
 }
 
 impl Camera {
     const FOV: f32 = 0.6;
+    /// The aspect before the first frame of the 3D view.
+    const ASPECT: f32 = 1.5;
+
+    /// The distance at which a sphere of radius 1 fills a view of the
+    /// aspect `aspect`, with a margin: the height or the width, whichever
+    /// is less.
+    fn fit_scale(aspect: f32) -> f32 {
+        let half_v = Self::FOV * 0.5;
+        let half_h = (aspect.max(0.05) * half_v.tan()).atan();
+        1.1 / half_v.min(half_h).sin()
+    }
+
+    /// Sets the aspect of the 3D view. The distance changes so that the
+    /// model has the same size in the new view, relative to a fit: a model
+    /// that filled the view still fills it.
+    fn set_aspect(&mut self, aspect: f32) {
+        if !aspect.is_finite() || aspect <= 0.0 || (aspect - self.aspect).abs() < 1e-4 {
+            return;
+        }
+        self.dist *= Self::fit_scale(aspect) / Self::fit_scale(self.aspect);
+        self.aspect = aspect;
+    }
 
     fn eye(&self) -> Vec3 {
         let (sy, cy) = self.yaw.sin_cos();
@@ -213,7 +240,7 @@ impl Camera {
     fn fit(&mut self, b: &Bounds) {
         self.target = b.center();
         let r = (b.size().length() * 0.5).max(1.0);
-        self.dist = r / (Self::FOV * 0.5).sin() * 1.1;
+        self.dist = r * Self::fit_scale(self.aspect);
     }
 
     /// Turns around the center of `b`. The distance stays when it is
@@ -330,6 +357,15 @@ pub struct App {
     view3d: view3d::View3d,
     info: Option<MeshInfo>,
     fit_pending: bool,
+    /// The Model tab shows all objects of the scene at their places, not
+    /// only the selected object (`scene_view.rs`).
+    show_all: bool,
+    /// The 3D view in the last frame.
+    view_rect: egui::Rect,
+    /// A new object, and the point of the world for the corner of its
+    /// bounds at the least x and y: its place changes after its first
+    /// build (`scene_view.rs`).
+    place_new: Option<(String, Vec3)>,
 
     /// The id of the open tab (`tabs.rs`). The console shows over it.
     tab: String,
@@ -410,6 +446,9 @@ pub struct App {
     /// The menu of the gear button in the sets card, while it is open.
     sets_menu: bool,
     collapsed: std::collections::HashSet<String>,
+    /// The open state of each card of a side panel tab in its last pass,
+    /// by tab (`fold.rs`).
+    fold_states: std::collections::HashMap<String, Vec<bool>>,
     /// The width and the open state of the panel at the left: the tabs
     /// Project, Parameters, Parts list and Checks.
     params_dock: dock::Dock,
@@ -435,8 +474,11 @@ pub struct App {
     menu: Option<Menu>,
     menu_at: egui::Pos2,
     menu_bar_rect: egui::Rect,
-    /// The Examples row while its submenu is open.
-    examples_row: Option<egui::Rect>,
+    /// The row whose submenu is open, and its menu: Examples in the File
+    /// menu, a plugin in the Plugins menu.
+    sub_row: Option<(Menu, egui::Rect)>,
+    /// The plugin whose submenu is open in the Plugins menu.
+    sub_plugin: Option<String>,
     /// Height of the start page content in the last frame, to center it.
     start_height: f32,
     /// The tab of the start page card that the user picked.
@@ -542,6 +584,9 @@ impl App {
             view3d: Default::default(),
             info: None,
             fit_pending: true,
+            show_all: false,
+            view_rect: egui::Rect::NOTHING,
+            place_new: None,
             tab: start_tab.to_string(),
             settings: Settings::default(),
             sliced: None,
@@ -559,6 +604,7 @@ impl App {
                 dist: 150.0,
                 target: Vec3::ZERO,
                 ortho: false,
+                aspect: Camera::ASPECT,
             },
             wireframe: false,
             grid: true,
@@ -603,6 +649,7 @@ impl App {
             autosave_at: None,
             sets_menu: false,
             collapsed: Default::default(),
+            fold_states: Default::default(),
             params_dock: dock::Dock::new("params", dock::Side::Left, 340.0),
             side_dock: dock::Dock::new("side", dock::Side::Right, 320.0),
             consent: consent
@@ -627,7 +674,8 @@ impl App {
             menu: None,
             menu_at: egui::Pos2::ZERO,
             menu_bar_rect: egui::Rect::NOTHING,
-            examples_row: None,
+            sub_row: None,
+            sub_plugin: None,
             start_height: 0.0,
             start_tab: None,
             recent: recent::load(),
@@ -1056,6 +1104,7 @@ impl App {
                         self.fit_view();
                         self.fit_pending = false;
                     }
+                    self.place_new_object();
                 }
                 Err(e) if e == "cancelled" => {}
                 Err(e) => {
@@ -1369,9 +1418,6 @@ impl App {
             ui::paint_app_mark(ui.painter(), r);
             ui.add_space(6.0);
             for (menu, label) in MENUS {
-                if menu == Menu::Furniture && !self.has_furniture_menu() {
-                    continue;
-                }
                 let open = self.menu == Some(menu);
                 let r = ui::menu_trigger(ui, label, open);
                 if r.clicked() {
@@ -1403,18 +1449,21 @@ impl App {
                         Menu::File => self.file_menu(ui),
                         Menu::Model => self.model_menu(ui),
                         Menu::View => self.view_menu(ui),
-                        Menu::Furniture => self.furniture_menu(ui),
+                        Menu::Plugins => self.plugins_menu(ui),
                         Menu::Help => self.help_menu(ui),
                     })
                 })
             });
-        if menu != Menu::File {
-            self.examples_row = None;
+        if self.sub_row.is_some_and(|(m, _)| m != menu) {
+            self.sub_row = None;
         }
-        let sub_rect = self.examples_row.map(|row| {
+        let sub_rect = self.sub_row.map(|(_, row)| {
             // The submenu touches the menu, so the pointer can move across.
             let at = egui::pos2(area.response.rect.right() - 2.0, row.top() - 7.0);
-            self.examples_popup(ctx, at)
+            match menu {
+                Menu::Plugins => self.plugin_submenu(ctx, at),
+                _ => self.examples_popup(ctx, at),
+            }
         });
         let (pos, pressed, clicked, esc) = ctx.input(|i| {
             (
@@ -1429,16 +1478,16 @@ impl App {
         let on_sub = pos.is_some_and(|p| sub_rect.is_some_and(|r| r.contains(p)));
         // The row spans the menu height only, so its margin keeps the submenu open.
         let on_row = pos.is_some_and(|p| {
-            self.examples_row
-                .is_some_and(|r| on_menu && r.y_range().contains(p.y))
+            self.sub_row
+                .is_some_and(|(_, r)| on_menu && r.y_range().contains(p.y))
         });
         if on_menu && !on_row {
-            self.examples_row = None;
+            self.sub_row = None;
         }
         let picked = clicked && (on_sub || (on_menu && !on_row));
         if esc || (pressed && !on_menu && !on_bar && !on_sub) || picked {
             self.menu = None;
-            self.examples_row = None;
+            self.sub_row = None;
         }
     }
 
@@ -1510,7 +1559,7 @@ impl App {
         ui::menu_separator(ui);
         let examples = ui::menu_item(ui, "Examples", "\u{25B6}", true, false);
         if examples.hovered() {
-            self.examples_row = Some(examples.rect);
+            self.sub_row = Some((Menu::File, examples.rect));
         }
         ui::menu_header(ui, "Recent");
         if self.recent.is_empty() {
@@ -1620,6 +1669,13 @@ impl App {
         let explode = self.view3d.explode;
         if ui::menu_item(ui, "Explode", "E", parts >= 2, explode).clicked() {
             self.toggle_explode();
+        }
+        let has_project = self.project.is_some();
+        if ui::menu_item(ui, "All objects", "", has_project, self.show_all)
+            .on_hover_text("Show all objects of the scene, not only the selected object")
+            .clicked()
+        {
+            self.set_show_all(!self.show_all);
         }
         // The console is a tab of the tab strip, which shows only with a model.
         let has_model = self.file.is_some();
@@ -1967,16 +2023,7 @@ impl App {
     /// `card_head` with an info icon after the name. The icon shows `info`
     /// on hover.
     fn card_head_info(&mut self, ui: &mut egui::Ui, name: &str, note: &str, info: &str) -> bool {
-        let open = !self.card_closed(name);
-        let note = if open { "" } else { note };
-        if ui::fold_header(ui, name, open, note, info).clicked() {
-            self.set_cards_closed(&[name], open);
-        }
-        let open = !self.card_closed(name);
-        if open {
-            ui.add_space(6.0);
-        }
-        open
+        self.card_fold(ui, name, name, note, info, false)
     }
 
     /// Closes (`closed`) or opens the cards `names` and saves the choice.
@@ -1996,53 +2043,49 @@ impl App {
         }
     }
 
-    fn model_panel(&mut self, ui: &mut egui::Ui) {
-        ui::scroll(ui, ui::PANEL_PAD, |ui| {
-            ui::card(ui, |ui| {
-                let note = if self.job.is_some() {
-                    "Building".to_string()
-                } else if self.error.is_some() {
-                    "Error".to_string()
-                } else {
-                    self.last_time
-                        .map(|t| format!("{:.2} s", t.as_secs_f32()))
-                        .unwrap_or_default()
-                };
-                if !self.card_head(ui, "Build", &note) {
-                    return;
-                }
-                // Auto build and Build on one row.
-                ui.horizontal(|ui| {
-                    ui.label("Auto build");
-                    ui::toggle(ui, &mut self.auto_render)
-                        .on_hover_text("Build when a parameter changes");
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        let build = egui::Button::new("Build").min_size(Vec2::new(110.0, 30.0));
-                        if ui
-                            .add_enabled(self.file.is_some(), build)
-                            .on_hover_text("Build the model now (F5)")
-                            .clicked()
-                        {
-                            self.start_render();
-                        }
-                    });
-                });
-            });
-            ui.add_space(4.0);
-            self.parts_card(ui);
-            self.marks_cards(ui);
-            self.explode_card(ui);
-        });
-    }
-
     /// The default print area from Settings > Printer, for a model that
     /// has no print area of its own yet.
     pub(crate) fn default_area(&self) -> crate::optimize::Area {
         self.cfg.bed
     }
 
-    /// The bar at the bottom of the Model tab: the figures of the mesh.
-    fn model_bar(&mut self, ui: &mut egui::Ui) {
+    /// The bar at the bottom of the Parameters tab: the figures of the
+    /// mesh, then Auto build and Build for a model.
+    pub(super) fn model_bar(&mut self, ui: &mut egui::Ui) {
+        self.mesh_stats(ui);
+        if self.file.is_none() {
+            return;
+        }
+        let note = if self.job.is_some() {
+            "Building".to_string()
+        } else if self.error.is_some() {
+            "Error".to_string()
+        } else {
+            self.last_time
+                .map(|t| format!("Built in {:.2} s", t.as_secs_f32()))
+                .unwrap_or_default()
+        };
+        ui.horizontal(|ui| {
+            ui.label("Auto build");
+            ui::toggle(ui, &mut self.auto_render)
+                .on_hover_text("Build when a parameter changes");
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(ui::dim(note));
+            });
+        });
+        ui.add_space(4.0);
+        let size = Vec2::new(ui.available_width(), 34.0);
+        if ui
+            .add_sized(size, ui::primary("Build"))
+            .on_hover_text("Build the model now (F5)")
+            .clicked()
+        {
+            self.start_render();
+        }
+    }
+
+    /// The figures of the mesh: the size, the volume and the triangles.
+    fn mesh_stats(&mut self, ui: &mut egui::Ui) {
         let (Some(i), Some(mesh)) = (&self.info, &self.mesh) else {
             return;
         };
@@ -2062,6 +2105,7 @@ impl App {
             )
             .on_hover_text("The mesh is not closed. Slicing and STEP export may be wrong.");
         }
+        ui.add_space(8.0);
     }
 
     /// The figures of the plate at the top of the Optimize bar: the copies,
@@ -2229,6 +2273,14 @@ impl App {
                 }
             }
             for g in groups {
+                // Open all or Close all in the header of the panel.
+                if let Some(closed) = fold::command(ui.ctx()) {
+                    if closed {
+                        self.collapsed.insert(g.clone());
+                    } else {
+                        self.collapsed.remove(&g);
+                    }
+                }
                 let open = !self.collapsed.contains(&g);
                 let edited = self
                     .params
@@ -2250,6 +2302,7 @@ impl App {
                             self.collapsed.remove(&g);
                         }
                     }
+                    fold::seen(ui.ctx(), !self.collapsed.contains(&g));
                     if open {
                         ui.add_space(6.0);
                         for p in self.params.iter_mut().filter(|p| p.group == g) {
@@ -2293,6 +2346,10 @@ impl App {
             return false;
         }
         self.listed_notice(ui);
+        // The notices of the model: a plugin to include, the line of the
+        // core library.
+        self.plugin_notices(ui);
+        self.core_use_card(ui);
         if !self.params.is_empty() {
             self.sets_bar(ui);
             ui.add_space(4.0);
@@ -2323,31 +2380,7 @@ impl App {
         }
     }
 
-    /// Closes all parameter groups, or opens all when all are closed.
-    fn fold_button(&mut self, ui: &mut egui::Ui, size: f32) {
-        let all_closed = !self.params.is_empty()
-            && self
-                .params
-                .iter()
-                .all(|p| self.collapsed.contains(&p.group));
-        let (icon, hover) = if all_closed {
-            (ui::Icon::Expand, "Open all groups")
-        } else {
-            (ui::Icon::Collapse, "Close all groups")
-        };
-        if ui::icon_button(ui, icon, size, false)
-            .on_hover_text(hover)
-            .clicked()
-        {
-            if all_closed {
-                self.collapsed.clear();
-            } else {
-                self.collapsed = self.params.iter().map(|p| p.group.clone()).collect();
-            }
-        }
-    }
-
-    /// One box with the set list, its buttons (Save, Reset all, Collapse
+    /// One box with the set list, its buttons (Save, Reset all
     /// and the set menu) and the description of the active set. The box
     /// sits directly above the parameter groups, because the set gives their
     /// values. The sets are in the data of the model in its project.
@@ -2383,8 +2416,8 @@ impl App {
                         .max(sp.interact_size.y);
                     // Show 4.5 rows. The half row tells the user that the list scrolls.
                     let list_height = 4.0 * (row + sp.item_spacing.y) + 0.5 * row;
-                    // Save, the set menu, Reset all and Collapse are squares.
-                    let width = ui.available_width() - 4.0 * (row + sp.item_spacing.x);
+                    // Save, the set menu and Reset all are squares.
+                    let width = ui.available_width() - 3.0 * (row + sp.item_spacing.x);
                     // egui keeps the popup size of the first open. A new id for each
                     // number of sets lets the popup take the new size.
                     // egui 0.37 makes the text a few pixels wider. Less padding
@@ -2438,7 +2471,6 @@ impl App {
                         }
                     }
                     self.reset_all_button(ui, row);
-                    self.fold_button(ui, row);
                     let gear = ui::icon_button(ui, ui::Icon::Gear, row, self.sets_menu)
                         .on_hover_text("New set, delete set");
                     if gear.clicked() {
@@ -3226,7 +3258,6 @@ impl App {
     fn render_panel(&mut self, ui: &mut egui::Ui) {
         ui::scroll(ui, ui::PANEL_PAD, |ui| {
             self.material_card(ui);
-            self.explode_card(ui);
             ui::card(ui, |ui| {
                 let note = match self.photo.studio {
                     pathtrace::Studio::Light => "Light studio",
@@ -3311,71 +3342,12 @@ impl App {
         });
     }
 
-    /// The bar at the bottom right of the 3D view `rect`: the views and
-    /// Fit, and the Section menu. Returns its rectangle.
-    fn view_bar(&mut self, ui: &mut egui::Ui, rect: egui::Rect) -> egui::Rect {
-        let m = 16.0;
-        let can_cut = (self.view3d.section).bounds(self.section_space()).is_some();
-        egui::Area::new(egui::Id::unique("view_bar"))
-            .order(egui::Order::Middle)
-            .pivot(egui::Align2::RIGHT_BOTTOM)
-            .fixed_pos(rect.right_bottom() - Vec2::splat(m))
-            .constrain_to(rect)
-            .show(ui.ctx(), |ui| {
-                ui.horizontal(|ui| {
-                    ui.spacing_mut().item_spacing.x = 8.0;
-                    ui::glass_group(ui, |ui| {
-                        for (label, yaw, pitch) in VIEWS.into_iter().skip(1) {
-                            if ui.add(ui::ghost(label, false)).clicked() {
-                                self.set_view(yaw, pitch);
-                            }
-                        }
-                        if ui
-                            .add(ui::ghost("Fit", false))
-                            .on_hover_text("F or double click")
-                            .clicked()
-                        {
-                            self.fit();
-                        }
-                    });
-                    if can_cut {
-                        ui::glass_group(ui, |ui| {
-                            let s = &mut self.view3d.section;
-                            let on = s.open || s.any();
-                            if ui
-                                .add(ui::ghost("Section", on))
-                                .on_hover_text("Cut the view across the X, Y and Z axes")
-                                .clicked()
-                            {
-                                s.open = !s.open;
-                            }
-                        });
-                    }
-                });
-            })
-            .response
-            .rect
-    }
-
     /// The bar at the bottom left of the 3D view `rect`: Iso (the parallel
-    /// projection), Wire and Grid. It goes above the bar `right` when the two
-    /// do not fit next to each other. Returns its rectangle.
-    fn display_bar(
-        &mut self,
-        ui: &mut egui::Ui,
-        rect: egui::Rect,
-        right: egui::Rect,
-    ) -> egui::Rect {
+    /// projection), Wire and Grid. Returns its rectangle.
+    fn display_bar(&mut self, ui: &mut egui::Ui, rect: egui::Rect) -> egui::Rect {
         let m = 16.0;
         let id = egui::Id::unique("display_bar");
-        let width = ui
-            .ctx()
-            .memory(|mem| mem.area_rect(id))
-            .map_or(0.0, |r| r.width());
-        let mut at = rect.left_bottom() + Vec2::new(m, -m);
-        if rect.left() + m + width + 8.0 > right.left() {
-            at.y = right.top() - 8.0;
-        }
+        let at = rect.left_bottom() + Vec2::new(m, -m);
         let render = self.tab_view() == TabView::Photo;
         egui::Area::new(id)
             .order(egui::Order::Middle)
@@ -3413,8 +3385,12 @@ impl App {
 
     fn viewport(&mut self, ui: &mut egui::Ui) {
         let rect = ui.available_rect_before_wrap();
+        self.view_rect = rect;
         let resp = ui.allocate_rect(rect, egui::Sense::click_and_drag());
         self.cam.ortho = self.ortho && self.tab_view() != TabView::Photo;
+        // A new size of the window or of a side panel keeps the model at
+        // the same size relative to the view.
+        self.cam.set_aspect(rect.width() / rect.height().max(1.0));
 
         // Camera input.
         if resp.dragged() || (resp.hovered() && ui.input(|i| i.smooth_scroll_delta.y != 0.0)) {
@@ -3529,20 +3505,20 @@ impl App {
         }
 
         let m = 16.0;
-        // The bars at the bottom: the view buttons and the Section menu at
-        // the right, the plate view and the display at the left.
-        let right = self.view_bar(ui, rect);
-        let section = self.section_menu(ui, rect, right);
-        let left = self.display_bar(ui, rect, right);
+        // The view cube, the views and the Section menu at the top right,
+        // the display at the bottom left.
+        let corner = self.view_corner(ui, rect);
+        let section = self.section_menu(ui, rect, corner);
+        let left = self.display_bar(ui, rect);
         if optimize && self.mesh.is_some() {
             self.plate_status(ui, rect);
         }
 
-        // Layer slider, right edge, above the bars and the open Section
-        // menu, with the number above the slider.
+        // Layer slider, right edge, below the controls at the top right and
+        // the open Section menu, with the number above the slider.
         if slicing {
-            let bottom = section.map_or(right.top(), |s| s.top()) - 24.0;
-            let top = (rect.top() + 70.0).min(bottom - 60.0);
+            let top = section.map_or(corner.bottom(), |s| s.bottom()) + 46.0;
+            let bottom = (rect.bottom() - m - 14.0).max(top + 60.0);
             let strip = egui::Rect::from_min_max(
                 egui::pos2(rect.right() - m - 36.0, top),
                 egui::pos2(rect.right() - m, bottom),
@@ -3594,7 +3570,7 @@ impl App {
                 .map(|(m, _)| m.clone())
         };
         if let Some(msg) = toast {
-            let bottom = right.top().min(left.top()) - 8.0;
+            let bottom = left.top() - 8.0;
             ui::pill(
                 &painter,
                 egui::pos2(rect.center().x, bottom),
@@ -4281,9 +4257,11 @@ impl eframe::App for App {
         }
         // In a narrow window, for example a window tiled to half of the
         // screen, a side panel gets at most 40 % of the width, so that the
-        // 3D view keeps some room. The content of a panel needs 280 points.
+        // 3D view keeps some room. The content of each tab of the app fits
+        // in 320 points, so that a change of tab does not change the width
+        // of a panel.
         let width = ctx.content_rect().width();
-        let range = |max: f32| 280.0..=max.min(width * 0.4).max(280.0);
+        let range = |max: f32| 320.0..=max.min(width * 0.4).max(320.0);
         // The tab strip of the panel at the left, at the left edge of the
         // window. It has the style of the tab strip at the right edge.
         let left_strip = egui::Panel::left("left_strip")
@@ -4303,6 +4281,7 @@ impl eframe::App for App {
         // hide the panels (`dock`), not the edges.
         let area = root.available_rect_before_wrap();
         let params_range = range(560.0);
+        self.params_dock.tab(left_tabs::open_tab_name(ctx));
         let (w, mut open) = self.params_dock.state(ctx, &params_range);
         let params = egui::Panel::left("params")
             .resizable(false)
@@ -4339,6 +4318,8 @@ impl eframe::App for App {
             .rect;
         edge(ctx, strip.left() + 0.5, strip);
         let side_range = range(480.0);
+        let side_tab = if self.show_log { "console" } else { self.tab.as_str() };
+        self.side_dock.tab(side_tab);
         let (w, mut open) = self.side_dock.state(ctx, &side_range);
         let side_panel = egui::Panel::right("side")
             .resizable(false)
@@ -4348,9 +4329,9 @@ impl eframe::App for App {
                 let room = ui.available_width();
                 const PAD: i8 = ui::PANEL_PAD;
                 // The bar at the bottom before the tab, so that the tab gets
-                // the height that is left above it: the figures of the tab,
-                // and Export in the Optimize tab, Render and Save in the
-                // Render tab. The bar goes to the edges of the panel.
+                // the height that is left above it: Export in the Optimize
+                // tab, Render and Save in the Render tab. The bar goes to the
+                // edges of the panel.
                 let bar = |id: &'static str| {
                     egui::Panel::bottom(id)
                         .frame(
@@ -4364,10 +4345,6 @@ impl eframe::App for App {
                 let open = (!self.show_log).then(|| self.open_entry());
                 let core = open.as_ref().filter(|e| e.owner == Owner::Core);
                 let shown = match core.map(|e| e.id.as_str()) {
-                    Some(tabs::MODEL) => self
-                        .info
-                        .is_some()
-                        .then(|| bar("model").show(ui, |ui| self.model_bar(ui)).response),
                     Some(tabs::OPTIMIZE) => {
                         Some(bar("export").show(ui, |ui| self.export_bar(ui)).response)
                     }
@@ -4388,16 +4365,23 @@ impl eframe::App for App {
                         top: PAD,
                         bottom: 0,
                     }))
-                    .show(ui, |ui| match &open {
-                        None => self.console_panel(ui),
-                        Some(e) => match &e.owner {
-                            Owner::Plugin(p) => self.plugin_tab_panel(ui, p, &e.tab),
-                            Owner::Core => match e.id.as_str() {
-                                tabs::OPTIMIZE => self.optimize_panel(ui),
-                                tabs::RENDER => self.render_panel(ui),
-                                _ => self.model_panel(ui),
+                    .show(ui, |ui| {
+                        // The header with the name of the tab, then the tab.
+                        let (key, title) = match &open {
+                            None => ("right/console".to_string(), "OpenSCAD console".to_string()),
+                            Some(e) => (format!("right/{}", e.id), e.label.clone()),
+                        };
+                        self.fold_panel(ui, &key, &title, |me, ui| match &open {
+                            None => me.console_panel(ui),
+                            Some(e) => match &e.owner {
+                                Owner::Plugin(p) => me.plugin_tab_panel(ui, p, &e.tab),
+                                Owner::Core => match e.id.as_str() {
+                                    tabs::OPTIMIZE => me.optimize_panel(ui),
+                                    tabs::RENDER => me.render_panel(ui),
+                                    _ => me.model_panel(ui),
+                                },
                             },
-                        },
+                        });
                     });
                 ui.min_rect().width() - room
             })
@@ -4769,3 +4753,7 @@ fn photo_frame(view: egui::Rect, size: (usize, usize)) -> egui::Rect {
     };
     egui::Rect::from_center_size(area.center(), Vec2::new(w, h))
 }
+
+#[cfg(all(test, feature = "suite"))]
+#[path = "../suite/inline/src/app.rs"]
+mod tests;

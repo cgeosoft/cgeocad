@@ -100,12 +100,19 @@ impl App {
 
     /// Adds an object at the origin of the active scene and shows it.
     pub(super) fn add_object(&mut self, source: Source, name: Option<&str>) {
+        // At the right of the other objects. The place changes again after
+        // the first build, when the bounds of the new object are known.
+        let corner = self.free_corner();
         let Some(s) = &mut self.project else { return };
         let mut object = Object::new("", source);
         object.name = name.map(str::to_string);
+        if let Some(c) = corner {
+            object.place.at = [c.x as f64, c.y as f64, 0.0];
+        }
         match s.add_object(object) {
             Ok(id) => {
                 self.work_at = Some(Instant::now());
+                self.place_new = corner.map(|c| (id.clone(), c));
                 self.select_object(&id);
                 let text = format!("Added {}", self.object_label());
                 self.toast = Some((text, Instant::now()));

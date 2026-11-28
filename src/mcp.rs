@@ -701,6 +701,7 @@ fn old_tools(photo: Json, wait: Json) -> Vec<Json> {
                     "mode": { "type": "string", "enum": ["model", "optimize", "render"], "description": "The tab of the right panel. The old names slice and photo also work." },
                     "view": { "type": "string", "enum": ["iso", "top", "front", "right"] },
                     "fit": { "type": "boolean", "description": "Fit the model in the view" },
+                    "all_objects": { "type": "boolean", "description": "The Model tab of a project: true shows all objects of the active scene at their places and fits them when they are built, as Show all in the Objects card. false shows only the selected object. get_state gives it as project.all_objects." },
                     "wireframe": { "type": "boolean" },
                     "grid": { "type": "boolean" },
                     "projection": { "type": "string", "enum": ["iso", "persp"], "description": "iso: parallel projection, persp: perspective. The Render tab and the photo use perspective." },

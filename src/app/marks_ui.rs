@@ -104,7 +104,7 @@ impl App {
     /// The offer to add the `use` line of the core library, when the log of
     /// OpenSCAD tells about an unknown `cgeocad_` module. It is the only change
     /// of the code that CgeoCAD makes, and only on a click.
-    fn core_use_card(&mut self, ui: &mut egui::Ui) {
+    pub(super) fn core_use_card(&mut self, ui: &mut egui::Ui) {
         if self.job.is_some() || !needs_core_use(&self.log) {
             return;
         }
@@ -150,10 +150,10 @@ impl App {
         }
     }
 
-    /// The cards of the marks, under the Parts card.
+    /// The cards of the marks in the Model tab, under the card of the
+    /// selected part: the Unit card of its unit and the cards of the
+    /// plugins.
     pub(super) fn marks_cards(&mut self, ui: &mut egui::Ui) {
-        self.plugin_notices(ui);
-        self.core_use_card(ui);
         if self.marks.is_none() {
             return;
         }
@@ -171,7 +171,8 @@ impl App {
         }
     }
 
-    /// The Parts list tab: the rows of the list in its groups.
+    /// The Parts tab: the Parts card and the Explode card of the whole
+    /// object, then the Parts list: the rows of the list in its groups.
     pub(super) fn parts_tab(&mut self, ui: &mut egui::Ui) {
         let list = self.shown_list().filter(|l| !l.rows.is_empty());
         let view = self.marks.as_ref().is_some_and(|m| m.marks.view);
@@ -189,8 +190,13 @@ impl App {
         let selected = self.selected_fact();
         let mut click = None;
         ui::scroll(ui, ui::PANEL_PAD, |ui| {
+            // The parts of the whole object: their colors and the explode.
+            self.parts_card(ui);
+            self.explode_card(ui);
             ui::card(ui, |ui| {
-                super::left_tabs::card_title(ui, "Parts list", &note, &info);
+                if !self.left_card(ui, "Parts list", &note, &info) {
+                    return;
+                }
                 let Some(list) = &list else {
                     ui.label(ui::dim(empty));
                     return;
@@ -239,7 +245,9 @@ impl App {
         let mut click = None;
         ui::scroll(ui, ui::PANEL_PAD, |ui| {
             ui::card(ui, |ui| {
-                super::left_tabs::card_title(ui, "Checks", &note, info);
+                if !self.left_card(ui, "Checks", &note, info) {
+                    return;
+                }
                 if checks.is_empty() {
                     ui.label(ui::dim(empty));
                     return;

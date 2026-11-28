@@ -16,7 +16,7 @@ The project is one file that ends in `.cgeocad`, in the folder of its models. Th
 
 Use **File > Open…** (Ctrl+O) and select a `.cgeocad` file, or select it in the recent list. In a terminal, `cgeocad room.cgeocad` opens the window with the project, and `cgeocad room.cgeocad --scene wide` opens it in the scene `wide`.
 
-The 3D view shows the objects of the active scene at their places. After the open, the view shows all objects one time. The menu bar shows the name of the project at the right. The next open shows the same scene and the same selected object again.
+The 3D view shows the selected object. With **Show all** on, it shows all objects of the active scene at their places, and after the open it fits all objects one time. The menu bar shows the name of the project at the right. The next open shows the same scene, the same selected object and the same **Show all** state again.
 
 ## The Project tab
 
@@ -25,18 +25,22 @@ The 3D view shows the objects of the active scene at their places. After the ope
 The **Project** tab (the folder icon at the left edge) has three parts:
 
 - **The project card**: the name of the project and the state of its file. Point to the **i** icon to see the file, the number of objects and the scenes. A project with two or more scenes has a **Scene** list. **Save project** shows when the project has changes that are not saved.
-- **Objects**: one row for each object of the scene, with its name and its kind (OpenSCAD, Mesh or Box). **Not built** tells that the object did not build. Point to the row to see why. **Add object…** adds a `.scad`, STL or 3MF file. **Add box** adds a box of 100 x 100 x 100 mm. **Remove** removes the selected object from the project. No file changes.
+- **Objects**: **Show all**, then one row for each object of the scene, with its name and its kind (OpenSCAD, Mesh or Box). **Not built** tells that the object did not build. Point to the row to see why. **Add object…** adds a `.scad`, STL or 3MF file. **Add box** adds a box of 100 x 100 x 100 mm. **Remove** removes the selected object from the project. No file changes.
 - **The selected object**: the title, the description and the data of a model, or the size, the material and the place of a mesh or a box.
 
-A new object goes to the origin of the scene. To change its place, change `place` in the project file (see [Project file](Project-file#places)), or let an [AI assistant](AI-assistant) move it with `place_object`.
+A new object goes 100 mm to the right (+X) of the other objects, at their front edge (the least Y). After its first build, CgeoCAD moves it so that its own bounds start at that point. A model that goes below the floor (Z = 0) goes up to it. When no other object is built, the new object goes to the origin of the scene. To change its place, change `place` in the project file (see [Project file](Project-file#places)), or let an [AI assistant](AI-assistant) move it with `place_object`.
 
 ## Select an object
 
-Click an object in the 3D view, or click its row in the **Objects** list. In the **Parameters** tab, the **Object** list at the top does the same. The view does not move.
+Click its row in the **Objects** list. In the **Parameters** tab, the **Object** list at the top does the same. The 3D view shows the object and fits it.
 
 The selected object shows in its own colors. Its parameters, its sets, its parts, the **Parts list**, the **Checks**, the **Optimize** tab and the **Render** tab are for the selected object. A mesh or a box has no parameters. **Fit** (`F` or a double click) shows the selected object.
 
 The other objects build in the background. A change of a value builds only the object that has the value. A new place needs no build.
+
+## Show all objects
+
+Turn on **Show all** in the **Objects** card, or use **View > All objects**. The 3D view then shows all objects of the active scene at their places, and fits them. Click an object in the 3D view to select it. The view does not move. **Reset** at the top right of the 3D view fits all objects again. Turn off **Show all** to see only the selected object.
 
 ## Scenes
 

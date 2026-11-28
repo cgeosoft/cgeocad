@@ -377,8 +377,8 @@ impl App {
         let s = &mut self.view3d.section;
         let r = egui::Area::new(egui::Id::unique("section_menu"))
             .order(egui::Order::Middle)
-            .pivot(egui::Align2::RIGHT_BOTTOM)
-            .fixed_pos(egui::pos2(bar.right(), bar.top() - 8.0))
+            .pivot(egui::Align2::RIGHT_TOP)
+            .fixed_pos(egui::pos2(bar.right(), bar.bottom() + 8.0))
             .constrain_to(rect)
             .show(ui.ctx(), |ui| {
                 egui::Frame::NONE

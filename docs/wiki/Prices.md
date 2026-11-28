@@ -9,7 +9,7 @@ CgeoCAD sends no price data and no parts list to a shop. CgeoCAD has no shop cli
 This is the fastest way.
 
 1. Connect an AI assistant. See [AI assistant](AI-assistant).
-2. Open the model, and include the price list (the notice in the **Model** tab).
+2. Open the model, and include the price list (the notice in the **Parameters** tab).
 3. Ask the assistant, for example: "Find the prices of the missing items at my local hardware store."
 4. The assistant reads the items with the tool `get_price_items`, finds real products with its own tools, and sends them with `propose_prices`. The MCP prompt `fill_prices` gives the assistant the rules.
 5. The **Prices** tab shows each proposal next to the present price: shop, product, pack and date.

@@ -44,7 +44,7 @@ The window shows a [project](Projects): the objects of the active scene. The par
 
 | Tool | Action |
 |---|---|
-| `get_state` | Loaded file, build status, last error, mesh data, changed parameters, parameter sets, the data of the model (project file, title, description, problems), the project (`project`: file, title, unsaved, changed, the selected object, the objects, the scene, the other objects that the view shows and the objects that did not build), tab, parts and reference parts, part colors, explode, section cut, the copies on the plate of the Optimize tab (`plate_copies`), end of the OpenSCAD log |
+| `get_state` | Loaded file, build status, last error, mesh data, changed parameters, parameter sets, the data of the model (project file, title, description, problems), the project (`project`: file, title, unsaved, changed, the selected object, the objects, the scene, `all_objects`, the other objects that the view shows and the objects that did not build), tab, parts and reference parts, part colors, explode, section cut, the copies on the plate of the Optimize tab (`plate_copies`), end of the OpenSCAD log |
 | `get_params` | All Customizer parameters with type, value, default, limits and options |
 | `get_source` | Source of the `.scad` file |
 | `view_model` | Render an image and return it to the client |
@@ -58,7 +58,7 @@ The window shows a [project](Projects): the objects of the active scene. The par
 | `export_model` | Write the plate as STL or 3MF, or the model as STEP. With `slicer`, write a multicolor 3MF |
 | `save_photo` | Write a path traced PNG |
 | `slice` | Slice the plate and return layers, filament, weight and a rough print time |
-| `set_view` | Change the tab, camera direction, projection, wireframe, grid, Layers view, part colors, explode, section cut and the layer of the Optimize tab. Start or stop the render of the Render tab |
+| `set_view` | Change the tab, camera direction, projection, wireframe, grid, Layers view, part colors, explode, section cut, all objects of a project and the layer of the Optimize tab. Start or stop the render of the Render tab |
 | `list_windows`, `select_window` | Choose a window when more than one is open |
 | `list_library` | List the modules of the [CgeoCAD library](Library): name, signature, text, values and an example. Needs no window |
 | `get_parts_list` | Get the [parts list](Parts-list) of the model: `{ "rows": [ { "key", "label", "size", "qty", "make", "facts" } ] }` |
@@ -99,6 +99,7 @@ The server has the prompts capability. The prompt `fill_prices` (title "Fill pri
 - A wrong set, value or material in `add_object` gives an error, and the object is not added.
 - `at` and `turn` are 3 numbers. The turn is done first, then the move. See [Project file](Project-file#places).
 - `place_object` needs no build. The camera of the window does not move: an object at another place can be outside the view. `set_view` with `fit` shows the selected object.
+- The Model tab shows only the selected object until `set_view` gets `all_objects: true`, as **Show all** in the **Objects** card. Then it shows all objects of the active scene at their places and fits them when they are built. `false` shows the selected object again. `get_state` gives the value as `project.all_objects`. `add_object` from MCP puts the object at `at`, or at the origin. The window puts a new object at the right of the other objects.
 
 ### Optimize
 
@@ -119,7 +120,7 @@ There is one plate. All print parts are on it, also a part that is too large for
 | `gap` | The gap between the parts on the plate, in mm |
 | `only` | The name of one print part, or `null` for all parts |
 | `fixes` | `teardrops`, `bridges`, `hole_above` (`sacrificial` or `stepped`), `sacrificial_layers`, `chamfer`, `chamfer_mm`, `brim`, `brim_w`, `brim_gap`, `ears`, `ear_d`, `ear_min`, `hole_size`, `hole_add` |
-| `not_printed` | The names of the model parts that do not go to the plate, as the **Printable** switch of the Model tab. `[]` or `null`: all parts are printed |
+| `not_printed` | The names of the model parts that do not go to the plate, as the **Printable** switch of the **Part** card in the Model tab. `[]` or `null`: all parts are printed |
 | `parts` | The values of each print part, by name: `include`, `orient` (`model`, `auto` or `face`), `down` (with `face`: the direction of the model that goes down), `turns` (quarter turns on the bed) and `split`: `joint` (`flat`, `pins` or `dovetail`), `cuts` (a list of `[axis 0 to 2, position in mm]`), `clearance`, and the sizes in mm `pin_d`, `pin_depth`, `tab_root`, `tab_tip`, `tab_depth`, `tab_pitch` |
 
 For example, this call turns on the bed chamfer, puts the part "Clip" on its best face and splits the part "Plate" with a dovetail joint at x = 130 mm:

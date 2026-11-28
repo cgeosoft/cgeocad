@@ -22,7 +22,7 @@ CgeoCAD does not install updates. Download the new version from the [releases pa
 **The model takes a long time to show.**
 Make sure that **Extra arguments** in **File > Settings > OpenSCAD** has no `--backend=cgal`. See [OpenSCAD engine and files](OpenSCAD-engine-and-files).
 
-You can also turn off **Auto build** in the **Model** tab. Then the model builds only when you click **Build** or press `F5`.
+You can also turn off **Auto build** at the bottom of the **Parameters** tab. Then the model builds only when you click **Build** or press `F5`.
 
 **The model shows an error.**
 Click the error in the status bar, click the **OpenSCAD console** icon at the bottom of the tab strip, or use **View > OpenSCAD console**. The console shows the messages of OpenSCAD.

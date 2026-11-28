@@ -39,10 +39,13 @@ pub(super) struct Dock {
     /// The width at the start of a drag. A drag that hides the panel keeps
     /// it, so that the panel shows again with the width before the drag.
     drag_from: Option<f32>,
-    /// The least width that the content needs, from the last frame in
-    /// which it did not fit. 0 when it is not known. As with the egui
-    /// panels, a panel does not get narrower than its content.
+    /// The least width that the content of the open tab needs, from the
+    /// last frame in which it did not fit. 0 when it is not known. As with
+    /// the egui panels, a panel does not get narrower than its content.
     fit: f32,
+    /// The open tab that `fit` is for. Another tab starts with no `fit`,
+    /// so that a wide tab does not keep the panel wide for the others.
+    fit_tab: String,
     loaded: bool,
     /// The state changed and is not in the egui memory yet.
     dirty: bool,
@@ -57,6 +60,7 @@ impl Dock {
             open: true,
             drag_from: None,
             fit: 0.0,
+            fit_tab: String::new(),
             loaded: false,
             dirty: false,
         }
@@ -85,6 +89,15 @@ impl Dock {
         }
         let w = self.width.max(self.fit);
         (w.clamp(*range.start(), *range.end()), self.open)
+    }
+
+    /// Tells the panel its open tab, before `state`. A new tab forgets the
+    /// width that the content of the last tab needed.
+    pub(super) fn tab(&mut self, tab: &str) {
+        if self.fit_tab != tab {
+            self.fit_tab = tab.to_string();
+            self.fit = 0.0;
+        }
     }
 
     /// Records `over`, the width by which the content of the panel is wider

@@ -322,7 +322,7 @@ impl App {
 
     /// Gives the focus to part `i`. The camera turns around the center of
     /// the part. The distance stays when all of the part is in the view.
-    fn focus_on(&mut self, i: usize, aspect: f32) {
+    pub(super) fn focus_on(&mut self, i: usize, aspect: f32) {
         let Some(name) = self.part_name(i) else {
             return;
         };
@@ -340,7 +340,7 @@ impl App {
 
     /// Ends the focus. The camera target goes back to the center of the
     /// model. The direction and the distance stay.
-    fn leave_focus(&mut self) {
+    pub(super) fn leave_focus(&mut self) {
         let sel = &mut self.view3d.sel;
         sel.focus = None;
         sel.focus_at = None;
@@ -440,19 +440,18 @@ impl App {
         match act {
             Some(Act::Focus(i)) => self.focus_on(i, rect.width() / rect.height().max(1.0)),
             Some(Act::Leave) => self.leave_focus(),
-            Some(Act::Color(part)) => {
-                // The top right corner of the view, so that the window does
-                // not cover the part. The window has a 16 px margin on each
-                // side.
-                let width = COLOR_WIDTH + 2.0 * 16.0;
-                let at = egui::pos2(rect.right() - width - 16.0, rect.top() + 16.0);
-                self.view3d.sel.color = Some(ColorWindow {
-                    part,
-                    at: Some(at.max(rect.left_top())),
-                });
-            }
+            Some(Act::Color(part)) => self.open_part_color(part),
             None => {}
         }
+    }
+
+    /// Opens the color window of `part` at the top left corner of the
+    /// view: the view cube is at the top right, and the part is in the
+    /// middle.
+    pub(super) fn open_part_color(&mut self, part: String) {
+        let rect = self.view_rect;
+        let at = (rect.is_positive()).then(|| rect.left_top() + egui::vec2(16.0, 16.0));
+        self.view3d.sel.color = Some(ColorWindow { part, at });
     }
 
     /// The color window of one part. It does not block the view, so the

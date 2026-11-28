@@ -4,9 +4,9 @@ A model can name its parts with the [CgeoCAD library](Library). CgeoCAD then mak
 
 The example **Wall shelf** (**File > Examples**) is a wall shelf with brackets, a board, screws, a bolt and a box. Open it to try the parts list.
 
-## The Parts list tab
+## The Parts list
 
-The **Parts list** tab is in the panel at the left. Its icon (a list) is in the tab strip at the left edge of the window. The tab shows a list only for a model that names its parts. The list has four groups:
+The **Parts list** card is in the **Parts** tab of the panel at the left, below the **Parts** and **Explode** cards. The icon of the tab (a list) is in the tab strip at the left edge of the window. The card shows a list only for a model that names its parts. The list has four groups:
 
 | Group | Parts |
 |---|---|
@@ -22,7 +22,7 @@ Each row shows the number, the name and the size in mm. A sheet shows its two la
 - Click a row. CgeoCAD selects all parts of this row in the 3D view.
 - Click a part in the 3D view. Its row in the parts list shows in the selection color.
 
-The **Parts** card shows the selected part and the number of equal parts, for example "4 equal".
+The **Part** card of the **Model** tab shows the selected part and the number of equal parts, for example "4 equal".
 
 ## Checks
 

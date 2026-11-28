@@ -1,14 +1,18 @@
 //! The tabs of the panel at the left of the 3D view: Project, Parameters,
-//! Parts list and Checks. Their strip is at the left edge of the window and
-//! has the style of the tab strip at the right edge: the tabs show only an
-//! icon, and the tooltip gives the name.
+//! Parts and Checks. They are about the selected object. The Model tab at
+//! the right is about its selected part (`part_card.rs`). Their strip is at
+//! the left edge of the window and has the style of the tab strip at the
+//! right edge: the tabs show only an icon, and the tooltip gives the name.
 //!
 //! - Project: the project card, the Objects list, and the title, the
 //!   description and the data of the model of the selected object
 //!   (`project_panel.rs`).
-//! - Parameters: the parameter sets and the Customizer parameters.
-//! - Parts list and Checks: the parts and the checks of a model with marks
-//!   (`marks_ui.rs`).
+//! - Parameters: the notices of the model, the parameter sets and the
+//!   Customizer parameters. The bar at the bottom has the figures of the
+//!   build, Auto build and Build.
+//! - Parts: Part colors and Explode for all parts of the object, then the
+//!   Parts list of a model with marks (`marks_ui.rs`).
+//! - Checks: the checks of a model with marks (`marks_ui.rs`).
 //!
 //! The open tab persists with the egui memory, as the width of the panel.
 
@@ -51,7 +55,7 @@ impl LeftTab {
         match self {
             LeftTab::Project => "Project",
             LeftTab::Params => "Parameters",
-            LeftTab::Parts => "Parts list",
+            LeftTab::Parts => "Parts",
             LeftTab::Checks => "Checks",
         }
     }
@@ -70,33 +74,21 @@ fn memory_id() -> egui::Id {
     egui::Id::unique("left-tab")
 }
 
-/// The open tab. The Parameters tab when no tab is stored.
+/// The open tab. The Project tab when no tab is stored.
 fn open_tab(ctx: &egui::Context) -> LeftTab {
     let name = ctx.data_mut(|d| d.get_persisted::<String>(memory_id()));
     (TABS.into_iter())
         .find(|t| name.as_deref() == Some(t.name()))
-        .unwrap_or(LeftTab::Params)
+        .unwrap_or(LeftTab::Project)
+}
+
+/// The name of the open tab.
+pub(super) fn open_tab_name(ctx: &egui::Context) -> &'static str {
+    open_tab(ctx).name()
 }
 
 fn store_tab(ctx: &egui::Context, tab: LeftTab) {
     ctx.data_mut(|d| d.insert_persisted(memory_id(), tab.name().to_string()));
-}
-
-/// The title row of a card that does not fold: the title, an info icon
-/// that shows `info` on hover, and a dim `note` at the right.
-pub(super) fn card_title(ui: &mut egui::Ui, title: &str, note: &str, info: &str) {
-    ui.horizontal(|ui| {
-        ui::section(ui, title);
-        if !info.is_empty() {
-            ui::info_button(ui).on_hover_ui(|ui| {
-                ui.set_max_width(260.0);
-                ui.label(info);
-            });
-        }
-        let rtl = egui::Layout::right_to_left(egui::Align::Center);
-        ui.with_layout(rtl, |ui| ui.label(ui::dim(note)));
-    });
-    ui.add_space(6.0);
 }
 
 /// One row of data: the name at the left, the value wraps at the right.
@@ -126,6 +118,14 @@ pub(super) fn text_field(ui: &mut egui::Ui, key: &str, value: &str) {
 }
 
 impl App {
+    /// The header of a card of the panel at the left: the title with a
+    /// chevron, an info icon that shows `info` on hover, and a dim `note`
+    /// at the right. A click opens or closes the card. Returns true when
+    /// the card is open.
+    pub(super) fn left_card(&mut self, ui: &mut egui::Ui, title: &str, note: &str, info: &str) -> bool {
+        self.card_fold(ui, &format!("left/{title}"), title, note, info, true)
+    }
+
     /// The strip at the left edge of the window. A click on a tab opens it
     /// and shows the panel when it is hidden.
     pub(super) fn left_strip(&mut self, ui: &mut egui::Ui) {
@@ -155,16 +155,38 @@ impl App {
         }
     }
 
-    /// The content of the panel at the left: the open tab.
+    /// The content of the panel at the left: the header with the name of
+    /// the open tab, then the tab.
     pub(super) fn left_panel(&mut self, ui: &mut egui::Ui) {
         // The handle of the panel is at its right edge.
         ui.spacing_mut().scroll.bar_outer_margin = ui::BAR_INSET;
-        match open_tab(ui.ctx()) {
-            LeftTab::Project => self.project_tab(ui),
-            LeftTab::Params => self.param_panel(ui),
-            LeftTab::Parts => self.parts_tab(ui),
-            LeftTab::Checks => self.checks_tab(ui),
+        let tab = open_tab(ui.ctx());
+        // The bar of the build at the bottom of the Parameters tab, before
+        // the tab, so that the tab gets the height above it. It goes to the
+        // edges of the panel.
+        if tab == LeftTab::Params && (self.info.is_some() || self.file.is_some()) {
+            let frame = egui::Frame::NONE
+                .fill(ui::c().card)
+                .inner_margin(egui::Margin::symmetric(ui::PANEL_PAD, 14));
+            let r = egui::Panel::bottom("params_bar")
+                .frame(frame)
+                .show_separator_line(false)
+                .show(ui, |ui| self.model_bar(ui))
+                .response;
+            let line = egui::Stroke::new(1.0_f32, ui::c().line);
+            ui.painter().hline(r.rect.x_range(), r.rect.top(), line);
         }
+        let key = format!("left/{}", tab.name());
+        egui::CentralPanel::default()
+            .frame(egui::Frame::NONE)
+            .show(ui, |ui| {
+                self.fold_panel(ui, &key, tab.label(), |me, ui| match tab {
+                    LeftTab::Project => me.project_tab(ui),
+                    LeftTab::Params => me.param_panel(ui),
+                    LeftTab::Parts => me.parts_tab(ui),
+                    LeftTab::Checks => me.checks_tab(ui),
+                });
+            });
     }
 
     /// The Project tab: the project card and the Objects list, then the
@@ -213,7 +235,9 @@ impl App {
         });
         ui.add_space(4.0);
         ui::card(ui, |ui| {
-            card_title(ui, "Details", "", "");
+            if !self.left_card(ui, "Details", "", "") {
+                return;
+            }
             ui.spacing_mut().item_spacing.y = 8.0;
             for (k, v) in &meta.other {
                 text_field(ui, &humanize(k), v);

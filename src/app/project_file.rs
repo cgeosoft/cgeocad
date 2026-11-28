@@ -118,6 +118,10 @@ impl App {
         } else if let Some(id) = last_of("scene") {
             let _ = s.set_scene(&id);
         }
+        self.show_all = (last.as_ref())
+            .and_then(|st| st.get("show_all")?.as_bool())
+            .unwrap_or(false);
+        self.place_new = None;
         let shown = |id: &str| s.objects().iter().any(|v| v.id == id);
         self.object = model
             .and_then(|m| object_of_model(&s, m))
@@ -151,7 +155,11 @@ impl App {
         let cam = (self.cam.target, self.cam.yaw, self.cam.dist);
         self.object = id.to_string();
         self.show_object(Shown::Selected);
-        self.keep_camera(old, cam);
+        // With all objects in the view, the camera stays in the room. Else
+        // the view fits the new object after its build.
+        if self.show_all {
+            self.keep_camera(old, cam);
+        }
     }
 
     pub(super) fn open(&mut self, path: PathBuf) {
@@ -340,6 +348,7 @@ impl App {
                 self.mesh_rev += 1;
                 self.fit_pending = false;
                 self.fit_view();
+                self.place_new_object();
             }
             Some(Err(e)) => self.error = Some(format!("{e:#}")),
             None => {}

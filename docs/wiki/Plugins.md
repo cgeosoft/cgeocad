@@ -28,7 +28,7 @@ These plugins are in the app. You can also install other versions of plugins fro
 A plugin works only for a model that includes it. A model without plugins looks as before: it has no new tabs and no new menu.
 
 1. Open a model that uses a plugin, for example a file with `use <cgeocad/slotted-angle.scad>`.
-2. The **Model** tab shows a notice: "This model uses Slotted angle 0.1. Include it?"
+2. The **Parameters** tab shows a notice: "This model uses Slotted angle 0.1. Include it?"
 3. Click **Include**. CgeoCAD writes the plugin and its version to `plugins:` in the data of the model in the project file, and builds the model again.
 
 CgeoCAD never includes a plugin when it opens a `.scad` file. A file from another person can use a plugin, but only your click includes it. **Not now** hides the notice until you open the model again. A project file keeps the plugins that a click included for its models: the 3D view then builds all objects of the scene with them.
@@ -60,9 +60,9 @@ An **Example** row opens an example of a plugin. It opens without the plugin, so
 
 A group of parameters shows the name of a plugin after its title when the values of the group go into the modules of that plugin. For example, the **Size** group of a storage rack shows **Slotted angle**. The name shows also before you include the plugin. See [Change the parameters](Parameters).
 
-## The Furniture menu
+## The Plugins menu
 
-The menu **Furniture** shows when the model includes a plugin with windows, documents or actions. It opens the windows of the plugins, for example **Beam cutting plan**, and saves their documents.
+The menu **Plugins** has a row for each plugin that the selected model includes. Point to a row to open the menu of that plugin: its tabs, its windows, its documents and its actions. For example, **Plugins > Slotted angle** has **Beams tab**, **Beam cutting plan** and **Save beam cut list…**. When the model includes no plugin, the menu says so. **Plugin settings…** opens the plugin settings in the Settings window.
 
 ## Settings of a plugin
 

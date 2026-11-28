@@ -432,6 +432,31 @@ pub fn fold_header(
     resp
 }
 
+/// The header of a side panel: the name of the open tab, and at the right
+/// a button that closes all cards of the tab (`any_open` true) or opens
+/// them (false). No button when `any_open` is `None`. Returns true on a
+/// click of the button.
+pub fn panel_header(ui: &mut egui::Ui, title: &str, any_open: Option<bool>) -> bool {
+    let mut clicked = false;
+    ui.horizontal(|ui| {
+        ui.set_min_height(26.0);
+        ui.label(RichText::new(title).size(16.0).strong().color(c().text));
+        let Some(open) = any_open else { return };
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let (icon, hover) = if open {
+                (Icon::Collapse, "Close all cards")
+            } else {
+                (Icon::Expand, "Open all cards")
+            };
+            clicked = icon_button(ui, icon, 26.0, false)
+                .on_hover_text(hover)
+                .clicked();
+        });
+    });
+    ui.add_space(8.0);
+    clicked
+}
+
 /// A row with an upper-case title and a chevron: down when open, right
 /// when closed. Returns the row, its response and the title width.
 fn fold_row(ui: &mut egui::Ui, title: &str, open: bool) -> (Rect, egui::Response, f32) {

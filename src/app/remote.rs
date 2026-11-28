@@ -461,6 +461,7 @@ impl App {
                 "object": self.object,
                 "objects": objects,
                 "scene": s.scene_id(),
+                "all_objects": self.show_all,
                 "scene_shown": self.scene_shown(),
                 "not_built": self.scene.errors.iter().map(|(id, _)| id).collect::<Vec<_>>(),
             })
@@ -955,6 +956,11 @@ impl App {
         }
         if flag(args, "fit", false) {
             self.fit();
+        }
+        // After the fit: a turn on of All objects fits all objects when
+        // the scene is built.
+        if let Some(on) = args["all_objects"].as_bool() {
+            self.set_show_all(on);
         }
         // After the view changes, so that the render is of the new view.
         match render {

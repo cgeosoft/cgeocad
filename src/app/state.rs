@@ -128,6 +128,7 @@ impl App {
             "area_preset": self.opt.area_preset,
             "scene": self.project.as_ref().map(|s| s.scene_id()),
             "object": self.object,
+            "show_all": self.show_all,
         });
         if let Json::Object(state) = state {
             store(&path, state);

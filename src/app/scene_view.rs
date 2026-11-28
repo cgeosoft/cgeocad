@@ -1,4 +1,6 @@
-//! The other objects of the scene in the 3D view of the Model tab.
+//! The other objects of the scene in the 3D view of the Model tab, when
+//! All objects is on (`show_all`). Else the view shows only the selected
+//! object.
 //!
 //! The window builds the selected object itself. The other visible objects
 //! of the active scene build on another thread in a second session
@@ -22,6 +24,9 @@ use std::time::{Duration, Instant};
 
 /// The time between two checks of the project for a new build.
 const CHECK: Duration = Duration::from_millis(250);
+
+/// The space in mm between a new object and the other objects.
+const GAP: f32 = 100.0;
 
 /// The inputs of one build of the scene.
 #[derive(Clone, PartialEq)]
@@ -221,11 +226,16 @@ impl App {
     fn scene_draw(&mut self) {
         let frame = self.view_frame();
         let to_view = frame.inverse();
+        let show_all = self.show_all;
         let sc = &mut self.scene;
         sc.frame = Some(frame);
         sc.draw.clear();
         sc.draw_objects.clear();
         sc.bounds = None;
+        sc.rev += 1;
+        if !show_all {
+            return;
+        }
         for it in sc.items.iter().filter(|i| i.object != self.object) {
             let place = to_view * it.world;
             if let Some(b) = &it.bounds {
@@ -238,7 +248,66 @@ impl App {
             });
             sc.draw_objects.push(it.object.clone());
         }
-        sc.rev += 1;
+    }
+
+    /// Shows all objects of the scene (`on`), or only the selected object.
+    /// The view fits the objects that show.
+    pub(super) fn set_show_all(&mut self, on: bool) {
+        if on == self.show_all {
+            return;
+        }
+        self.show_all = on;
+        self.scene.frame = None;
+        if on {
+            // The fit comes when the scene is built.
+            self.scene.fit_all = true;
+        } else {
+            self.no_fit_all();
+            self.fit_view();
+        }
+    }
+
+    /// The point of the world for the corner of a new object at the least
+    /// x and y: `GAP` at the right of the built objects, at their front
+    /// edge. `None` when no object is built.
+    pub(super) fn free_corner(&self) -> Option<Vec3> {
+        let mut all = None;
+        for it in &self.scene.items {
+            if let Some(b) = &it.bounds {
+                all = Some(union(all, moved(b, it.world)));
+            }
+        }
+        if let Some(b) = self.info.as_ref().map(|i| i.bounds) {
+            all = Some(union(all, moved(&b, self.view_frame())));
+        }
+        all.map(|b| Vec3::new(b.max.x + GAP, b.min.y, 0.0))
+    }
+
+    /// Moves a new object after its first build, so that the corner of its
+    /// bounds is at the point of `place_new`. A model that goes below the
+    /// floor goes up to it.
+    pub(super) fn place_new_object(&mut self) {
+        let Some((id, corner)) = self.place_new.clone() else {
+            return;
+        };
+        if id != self.object {
+            self.place_new = None;
+            return;
+        }
+        let Some(b) = self.info.as_ref().map(|i| i.bounds) else {
+            return;
+        };
+        self.place_new = None;
+        let at = [
+            (corner.x - b.min.x) as f64,
+            (corner.y - b.min.y) as f64,
+            (-b.min.z).max(0.0) as f64,
+        ];
+        let Some(s) = &mut self.project else { return };
+        match s.place_object(&id, Some(at), None) {
+            Ok(_) => self.work_at = Some(Instant::now()),
+            Err(e) => self.toast = Some((format!("{e:#}"), Instant::now())),
+        }
     }
 
     /// Fits the view to all objects one time after the open of a project,
@@ -246,7 +315,7 @@ impl App {
     /// shows the scene. A fit or a camera move of the user before it stops
     /// it (`no_fit_all`).
     fn scene_fit_all(&mut self) {
-        if self.scene.fit_all && self.tab_view() != super::TabView::Model {
+        if !self.show_all || (self.scene.fit_all && self.tab_view() != super::TabView::Model) {
             self.scene.fit_all = false;
         }
         if !self.scene.fit_all || self.scene.key.is_none() || self.scene.job.is_some() {
@@ -263,6 +332,18 @@ impl App {
             let all = union(self.view_bounds(), b);
             self.cam.fit(&all);
         }
+    }
+
+    /// Fits the view to the selected object and the other objects that
+    /// show. False when no other object shows.
+    pub(super) fn scene_fit(&mut self) -> bool {
+        let Some(b) = self.scene.bounds else {
+            return false;
+        };
+        self.no_fit_all();
+        let all = union(self.view_bounds(), b);
+        self.cam.fit(&all);
+        true
     }
 
     /// The user moved the camera or fitted the view: the fit to all objects

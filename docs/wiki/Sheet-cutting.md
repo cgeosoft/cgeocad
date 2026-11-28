@@ -2,7 +2,7 @@
 
 The plugin **Sheet cutting** makes a plan to cut the sheet parts of a model from whole sheets, for example plywood or OSB. It also makes a drawing of each part. See [Plugins](Plugins) for how a model includes a plugin.
 
-The plugin has no modules. It reads the sheet parts of the model: the parts of `cgeocad_sheet()` of the [CgeoCAD library](Library), and the sheets of the other plugins. When a model has sheet parts, the **Model** tab offers to include it.
+The plugin has no modules. It reads the sheet parts of the model: the parts of `cgeocad_sheet()` of the [CgeoCAD library](Library), and the sheets of the other plugins. When a model has sheet parts, the **Parameters** tab offers to include it.
 
 ## The Sheets tab
 
@@ -21,7 +21,7 @@ Click **Sheet plan**. A window shows each sheet with its parts, their letters an
 - **Save PDF** saves the sheet plan.
 - **Panel drawings** saves a drawing of each different part: its outline, its sizes, its number and its material, as PDF or DXF. A DXF file has one page; CgeoCAD writes `name.dxf`, `name-2.dxf` and more.
 
-**Furniture** has the same documents.
+**Plugins > Sheet cutting** has the same documents.
 
 ## Command line
 

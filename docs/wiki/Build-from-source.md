@@ -108,14 +108,17 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/app/project_menu.rs` | Save project, Save project as, Discard changes, the notice of a listing project, the offer of a working copy |
 | `src/app/project_panel.rs` | The project card, the Objects list, the card of a mesh or a box, the object picker of the Parameters tab, the project name of the menu bar |
 | `src/app/project_actions.rs` | New project, Add object, Add box, Remove, the scene switch, the project of an example |
-| `src/app/scene_view.rs` | The other objects of the scene in the 3D view: their build on another thread, their place in the frame of the selected object, the click that selects an object, the floor grid, the fit to all objects |
+| `src/app/scene_view.rs` | The other objects of the scene in the 3D view with Show all: their build on another thread, their place in the frame of the selected object, the click that selects an object, the floor grid, the fit to all objects, the place of a new object |
+| `src/app/view_cube.rs` | The controls at the top right of the 3D view: the view cube with the axes, Reset, the views, Fit and Section |
+| `src/app/part_card.rs` | The Model tab: the card of the selected part, then the Unit card and the cards of the plugins |
+| `src/app/fold.rs` | The header of a side panel: the name of the tab, and the button that opens or closes all cards of the tab |
 | `src/app/select.rs` | Select a part in the 3D view, part menu, focus, color window of one part |
 | `src/app/tour.rs` | Welcome tour |
 | `src/app/start.rs` | Start page when no project is open, new model and its template |
 | `src/app/thumb.rs` | Thumbnails of the recent list: drawn when an object builds the first time and when a project closes, start page cache of thumbnails, titles and descriptions |
 | `src/app/optimize_tab.rs` | The Optimize tab: cards, plate view, pipeline runs in the background, plate export, MCP Optimize state |
 | `src/app/marks_job.rs` | The build job of the window: a model with marks shows its parts from the tree, the union build of the whole model follows |
-| `src/app/left_tabs.rs` | The tab strip at the left edge and the tabs of the left panel: Project, Parameters, Parts list and Checks. The Project tab and the cards of a model |
+| `src/app/left_tabs.rs` | The tab strip at the left edge and the tabs of the left panel: Project, Parameters (with the Build bar), Parts and Checks. The Project tab and the cards of a model |
 | `src/app/marks_ui.rs` | The Unit card, the Parts list and Checks tabs, the offer of the `use` line of the CgeoCAD library |
 | `src/marks.rs` | Models with marks: the parts of the 3D view from the facts, the parts of the print plate |
 | `src/cli_marks.rs` | `cgeocad parts-list` and `cgeocad checks` |

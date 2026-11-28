@@ -25,7 +25,7 @@ The rows of the **Plate** card are the print parts. CgeoCAD makes them from the 
 - The parts of a multicolor model are the colors of one object. They are one print part with the name of the model. See [Multicolor prints](Multicolor-prints).
 - Each piece of a [split](#split-a-part-that-is-too-large) part is a print part, for example "Part 1 1/2".
 - Reference parts (the parts with a `%` mark in the model) are never print parts. See [Parts](Parts#reference-parts).
-- A part with **Printable** off in the **Model** tab is not a print part. It is not on the plate and not in the STL or 3MF export. See [Parts](Parts#printable-parts).
+- A part with **Printable** off in the **Part** card of the **Model** tab is not a print part. It is not on the plate and not in the STL or 3MF export. See [Parts](Parts#printable-parts).
 
 ## Plate and Layers views
 
@@ -42,7 +42,7 @@ In the **Plate** view, click a part to select it. The **Plate** card marks its r
 
 The Optimize tab shows no explode and no reference parts. **Fit** and the `F` key show the full bed, and the parts that are outside it.
 
-The **Section** menu at the bottom right of the 3D view cuts the plate across the axes of the bed. The cuts that you turn on in the other tabs stay on. The plate has its own positions, at first the center of the plate. The **Layers** view shows the cut too. **Export 3MF** does not use the cut. See [Section](Parts#section).
+The **Section** menu at the top right of the 3D view cuts the plate across the axes of the bed. The cuts that you turn on in the other tabs stay on. The plate has its own positions, at first the center of the plate. The **Layers** view shows the cut too. **Export 3MF** does not use the cut. See [Section](Parts#section).
 
 ## The cards
 

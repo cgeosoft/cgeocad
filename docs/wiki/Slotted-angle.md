@@ -47,7 +47,7 @@ The [Parts list](Parts-list) shows the raw beams to buy in place of the single a
 
 Click **Cutting plan**. A window shows one bar for each group of equal beams, with the cuts at the holes and the offcuts hatched. You can move this window to a second screen.
 
-Click **Save PDF** to save the beam cut list. The PDF prints at 1:1 where it fits. **Furniture > Save beam cut list…** saves it too.
+Click **Save PDF** to save the beam cut list. The PDF prints at 1:1 where it fits. **Plugins > Slotted angle > Save beam cut list…** saves it too.
 
 ## Change a bay
 

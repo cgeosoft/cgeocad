@@ -1,4 +1,4 @@
-//! The places of the plugins outside their tabs: the Furniture menu, the
+//! The places of the plugins outside their tabs: the Plugins menu, the
 //! templates and examples on the start page, the settings pages and the
 //! overlays in the 3D view.
 
@@ -12,7 +12,7 @@ use glam::Vec4;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-/// One entry of the Furniture menu.
+/// One entry of the menu of a plugin.
 enum Entry {
     Window(String, String, String),
     Document(String, String, String),
@@ -20,65 +20,120 @@ enum Entry {
 }
 
 impl App {
-    fn furniture_entries(&self) -> Vec<Entry> {
+    /// The entries of the plugin `id`: its windows, its documents and its
+    /// actions.
+    fn plugin_entries(&self, id: &str) -> Vec<Entry> {
         let host = &self.plugins.host;
         let mut out = Vec::new();
-        for id in host.active() {
-            let Some(p) = host.registry().get(&id) else {
+        let Some(p) = host.registry().get(id) else {
+            return out;
+        };
+        let m = &p.manifest;
+        for w in &m.windows {
+            out.push(Entry::Window(id.into(), w.id.clone(), w.title.clone()));
+        }
+        for d in &m.documents {
+            let title = format!("Save {}…", lower_first(&d.title));
+            out.push(Entry::Document(id.into(), d.id.clone(), title));
+        }
+        for a in m.actions.iter().filter(|a| !a.read_only) {
+            // The price actions need input that a menu cannot give.
+            if id == "price-list" && a.id != "accept_all" {
                 continue;
-            };
-            let m = &p.manifest;
-            for w in &m.windows {
-                out.push(Entry::Window(id.clone(), w.id.clone(), w.title.clone()));
             }
-            for d in &m.documents {
-                out.push(Entry::Document(
-                    id.clone(),
-                    d.id.clone(),
-                    format!("Save {}…", lower_first(&d.title)),
-                ));
-            }
-            for a in m.actions.iter().filter(|a| !a.read_only) {
-                // The price actions need input that a menu cannot give.
-                if id == "price-list" && a.id != "accept_all" {
-                    continue;
-                }
-                out.push(Entry::Action(id.clone(), a.id.clone(), a.title.clone()));
-            }
+            out.push(Entry::Action(id.into(), a.id.clone(), a.title.clone()));
         }
         out
     }
 
-    /// True when an included plugin gives entries for the Furniture menu.
-    pub(super) fn has_furniture_menu(&self) -> bool {
-        self.file.is_some() && !self.furniture_entries().is_empty()
-    }
-
-    /// The Furniture menu: the windows, the documents and the actions of the
-    /// included plugins.
-    pub(super) fn furniture_menu(&mut self, ui: &mut egui::Ui) {
-        let mut last = String::new();
-        for e in self.furniture_entries() {
-            let (id, title) = match &e {
-                Entry::Window(p, _, t) | Entry::Document(p, _, t) | Entry::Action(p, _, t) => {
-                    (p, t)
-                }
-            };
-            if !last.is_empty() && *id != last {
-                ui::menu_separator(ui);
-            }
-            last = id.clone();
-            if !ui::menu_item(ui, title, "", true, false).clicked() {
-                continue;
-            }
-            match e {
-                Entry::Window(p, w, _) => self.plugins.panels.open_window(&p, &w),
-                Entry::Document(p, d, _) => self.save_document(&p, &d),
-                Entry::Action(p, a, _) => {
-                    self.plugin_request(super::plugin_tabs::Request::Action { plugin: p, id: a })
-                }
+    /// The Plugins menu: one row for each plugin that the selected model
+    /// includes. Each row opens the menu of its plugin. Then Plugin
+    /// settings.
+    pub(super) fn plugins_menu(&mut self, ui: &mut egui::Ui) {
+        let host = &self.plugins.host;
+        let active: Vec<(String, String)> = (host.active().into_iter())
+            .filter_map(|id| {
+                let name = host.registry().get(&id)?.manifest.name.clone();
+                Some((id, name))
+            })
+            .collect();
+        ui::menu_header(ui, "Plugins of the model");
+        if active.is_empty() {
+            ui::menu_item(ui, "No plugin in this model", "", false, false);
+        }
+        for (id, name) in active {
+            let row = ui::menu_item(ui, &name, "\u{25B6}", true, false);
+            if row.hovered() {
+                self.sub_row = Some((super::Menu::Plugins, row.rect));
+                self.sub_plugin = Some(id);
             }
         }
+        ui::menu_separator(ui);
+        if ui::menu_item(ui, "Plugin settings…", "", true, false)
+            .on_hover_text("The settings of the plugins for all models")
+            .clicked()
+        {
+            self.open_settings();
+            self.settings_page = super::SettingsPage::Plugins;
+        }
+    }
+
+    /// The menu of the plugin of the open row in the Plugins menu, at
+    /// `at`: its tabs, its windows, its documents and its actions. Returns
+    /// its rectangle.
+    pub(super) fn plugin_submenu(&mut self, ctx: &egui::Context, at: egui::Pos2) -> egui::Rect {
+        let Some(id) = self.sub_plugin.clone() else {
+            return egui::Rect::NOTHING;
+        };
+        let tabs: Vec<(String, String)> = (super::plugin_tabs::plugin_tabs(&self.plugins.host))
+            .into_iter()
+            .filter(|t| t.plugin == id)
+            .map(|t| (format!("{}/{}", t.plugin, t.id), t.title))
+            .collect();
+        let entries = self.plugin_entries(&id);
+        let mut tab_pick = None;
+        let mut pick = None;
+        let r = egui::Area::new(egui::Id::unique("plugin_menu"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(at)
+            .show(ctx, |ui| {
+                ui::dark_scope(ui, |ui| {
+                    ui::menu_frame(ui, |ui| {
+                        for (tab, title) in &tabs {
+                            let label = format!("{title} tab");
+                            if ui::menu_item(ui, &label, "", true, false).clicked() {
+                                tab_pick = Some(tab.clone());
+                            }
+                        }
+                        if !tabs.is_empty() && !entries.is_empty() {
+                            ui::menu_separator(ui);
+                        }
+                        for (k, e) in entries.iter().enumerate() {
+                            let (Entry::Window(_, _, t) | Entry::Document(_, _, t) | Entry::Action(_, _, t)) = e;
+                            if ui::menu_item(ui, t, "", true, false).clicked() {
+                                pick = Some(k);
+                            }
+                        }
+                        if tabs.is_empty() && entries.is_empty() {
+                            ui::menu_item(ui, "No commands", "", false, false);
+                        }
+                    })
+                })
+            })
+            .response
+            .rect;
+        if let Some(tab) = tab_pick {
+            self.open_tab(&tab);
+        }
+        match pick.and_then(|k| entries.into_iter().nth(k)) {
+            Some(Entry::Window(p, w, _)) => self.plugins.panels.open_window(&p, &w),
+            Some(Entry::Document(p, d, _)) => self.save_document(&p, &d),
+            Some(Entry::Action(p, a, _)) => {
+                self.plugin_request(super::plugin_tabs::Request::Action { plugin: p, id: a })
+            }
+            None => {}
+        }
+        r
     }
 
     /// The card of the start page with the templates and the examples of the

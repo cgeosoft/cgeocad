@@ -40,7 +40,7 @@ For a print in more than one color, see [Multicolor prints](Multicolor-prints).
 
 ## Check the model before you export
 
-The bar at the bottom of the **Model** tab shows data about the model:
+The bar at the bottom of the **Parameters** tab shows data about the model:
 
 - **Size** in mm: width × depth × height.
 - **Volume** in cm³.

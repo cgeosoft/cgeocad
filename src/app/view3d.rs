@@ -461,8 +461,9 @@ impl App {
         Some(pathtrace::Model { mesh, paint, clip })
     }
 
-    /// The "Parts" card: the part count and the part colors. The Model and
-    /// the Render tabs show it.
+    /// The "Parts" card of the Parts tab at the left: the part count of the
+    /// object and the part colors. The card of the selected part is in the
+    /// Model tab (`part_card.rs`).
     pub(super) fn parts_card(&mut self, ui: &mut egui::Ui) {
         let Some(a) = self.assembly.clone().filter(|a| !a.parts.is_empty()) else {
             return;
@@ -511,11 +512,7 @@ impl App {
         }
         info.push_str(
             "\n\nPart colors gives each part its own color. Colors… sets the color of each part.\
-             \n\nOpacity shows when a part is selected. It makes the part transparent in this \
-             tab, so that you can see the parts behind it. A click on an opaque part behind it \
-             selects the opaque part. The photo and the export do not change.\
-             \n\nPrintable shows when a part is selected. Turn it off to keep the part out of \
-             the Optimize tab: it is not on the plate and not in the STL or 3MF export.",
+             \n\nThe Model tab at the right shows the selected part.",
         );
         ui::card(ui, |ui| {
             if !self.card_head_info(ui, "Parts", &count, &info) {
@@ -523,45 +520,6 @@ impl App {
             }
             if let Some(job) = &self.parts_job {
                 ui.label(ui::dim(job.note));
-            }
-            if let Some(p) = self.view3d.sel.selected(&a.parts) {
-                ui.add_space(4.0);
-                ui.horizontal(|ui| {
-                    ui.label(ui::dim("Selected"));
-                    ui.label(egui::RichText::new(&p.name).strong());
-                    if self.model_skips(p) || !self.opt.state.printed(&p.name) {
-                        ui.label(ui::dim("(not printed)"));
-                    }
-                    if self.view3d.sel.has_focus(&p.name) {
-                        ui.label(ui::dim("(focus)"));
-                    }
-                });
-                let s = p.bounds.size();
-                let size = format!("{:.1} × {:.1} × {:.1} mm", s.x, s.y, s.z);
-                let mut line = format!("{size} · {}", volume(p.volume));
-                let base = base_name(&a, &p.name);
-                if let Some((_, n)) = groups.iter().find(|(g, n)| g == base && *n > 1) {
-                    line.push_str(&format!(" · {n} equal"));
-                }
-                ui.label(ui::dim(line));
-                // The parts that the model does not print have no switch.
-                if !self.model_skips(p) {
-                    let mut on = self.opt.state.printed(&p.name);
-                    ui.horizontal(|ui| {
-                        ui.label("Printable");
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if ui::toggle(ui, &mut on)
-                                .on_hover_text(
-                                    "Off: the part does not go to the Optimize tab, the plate \
-                                     and the export",
-                                )
-                                .changed()
-                            {
-                                self.opt.state.set_printed(&p.name, on);
-                            }
-                        });
-                    });
-                }
             }
             ui.add_space(2.0);
             // The switch and the color window on one row.
@@ -580,24 +538,13 @@ impl App {
                     }
                 });
             });
-            // The opacity of the selected part, under the colors. The
-            // reference parts are always transparent gray.
-            if let Some(p) = (self.view3d.sel.selected(&a.parts)).filter(|p| !p.reference) {
-                ui.add_space(4.0);
-                let v = &mut self.view3d;
-                let mut pct = (v.opacity(p) * 100.0).round();
-                let min = (MIN_OPACITY * 100.0).round();
-                if super::setting(ui, "Opacity", &mut pct, min..=100.0, 1.0, " %") {
-                    v.set_opacity(p, pct / 100.0);
-                }
-            }
         });
         ui.add_space(4.0);
     }
 
-    /// The "Explode" card: moves the parts away from each other. The Model
-    /// and the Render tabs show it. A change of the distance or the direction
-    /// turns the explode on.
+    /// The "Explode" card of the Parts tab at the left: moves the parts
+    /// away from each other. The Model and the Render tabs show the
+    /// explode. A change of the distance or the direction turns it on.
     pub(super) fn explode_card(&mut self, ui: &mut egui::Ui) {
         // One part has nothing to move: no card.
         let Some(a) = self.assembly.clone().filter(|a| a.parts.len() > 1) else {
@@ -724,7 +671,7 @@ impl App {
 
 /// The name of a part without the number that makes equal names unique.
 /// Only the parts of the marks have such numbers (`crate::marks::assembly`).
-fn base_name<'a>(a: &crate::assembly::Assembly, name: &'a str) -> &'a str {
+pub(super) fn base_name<'a>(a: &crate::assembly::Assembly, name: &'a str) -> &'a str {
     if a.kind != crate::assembly::Kind::Marked {
         return name;
     }
@@ -736,7 +683,7 @@ fn base_name<'a>(a: &crate::assembly::Assembly, name: &'a str) -> &'a str {
 
 /// The names of the parts with the number of parts of each name, in the
 /// order of the parts. Equal names count together.
-fn name_groups(a: &crate::assembly::Assembly) -> Vec<(String, usize)> {
+pub(super) fn name_groups(a: &crate::assembly::Assembly) -> Vec<(String, usize)> {
     let mut out: Vec<(String, usize)> = Vec::new();
     for p in &a.parts {
         let b = base_name(a, &p.name);
@@ -749,7 +696,7 @@ fn name_groups(a: &crate::assembly::Assembly) -> Vec<(String, usize)> {
 }
 
 /// A part volume for the parts list.
-fn volume(mm3: f32) -> String {
+pub(super) fn volume(mm3: f32) -> String {
     if mm3 < 1000.0 {
         format!("{mm3:.1} mm³")
     } else {

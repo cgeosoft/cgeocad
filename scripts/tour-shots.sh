@@ -84,6 +84,20 @@ object() {
     mcp open_model "{\"path\":\"$models/$1.cgeocad\",\"object\":\"$2\",\"wait\":true}"
 }
 
+# left_tab Y: opens the tab of the strip at the left edge at height Y. The
+# Project tab is the default. Then the pointer goes to the empty part of the
+# menu bar, so that no tooltip shows.
+left_tab() {
+    xdotool mousemove 24 $(($1 - 2)) sleep 1 mousemove 24 "$1" sleep 1 mousedown 1 sleep 0.2 mouseup 1
+    xdotool mousemove 600 17
+    sleep 1
+}
+
+# The Parameters tab: the second icon.
+params_tab() {
+    left_tab 103
+}
+
 # shot NAME [SETTLE_SECONDS]
 shot() {
     sleep "${2:-1}"
@@ -114,20 +128,17 @@ quit
 # with the Objects list of the Storage room and the wall shelf selected.
 start "$models/storage-room.cgeocad"
 object storage-room shelf
-mcp set_view '{"mode":"model","view":"iso","fit":true}'
+# All objects of the scene, fitted when the other objects are built.
+mcp set_view '{"mode":"model","view":"iso","all_objects":true}'
 xdotool mousemove 24 59 sleep 1 mousemove 24 61 sleep 1 mousedown 1 sleep 0.2 mouseup 1
 xdotool mousemove 600 680
-shot 14-project 2
-# Open the Parameters tab again (the second icon), so that the next shots
-# show it. Then move the pointer off the strip, so that no tooltip shows.
-xdotool mousemove 24 101 sleep 1 mousemove 24 103 sleep 1 mousedown 1 sleep 0.2 mouseup 1
-xdotool mousemove $((width - 10)) $((height - 60))
-sleep 1
+shot 14-project 6
 quit
 
 # Customizer: the agent changes values as a user would with the sliders.
 start "$models/workbench.cgeocad"
 object workbench gear
+params_tab
 mcp set_view '{"mode":"model"}'
 mcp set_params '{"values":{"teeth":18,"gear_module":2.5,"hub_height":10}}'
 mcp set_view '{"view":"iso","fit":true}'
@@ -158,9 +169,11 @@ shot 4-export
 xdotool mousemove $((width / 2)) $((height / 2))
 quit
 
-# Parts: colors, explode and a section cut. The parts job runs after the render.
+# Parts: colors, explode and a section cut, with the Parts tab at the left
+# (the third icon). The parts job runs after the render.
 start "$models/desk.cgeocad"
 object desk lid_box
+left_tab 145
 sleep 2
 mcp set_view '{"mode":"model","part_colors":true,"explode":24,"explode_axis":"z","section":{"y":{"keep":"+"}},"view":"iso","fit":true}'
 shot 5-parts 3
@@ -172,16 +185,12 @@ quit
 start "$models/storage-room.cgeocad"
 object storage-room shelf
 sleep 2
-mcp set_view '{"part_colors":true,"view":"iso","fit":true}'
+mcp set_view '{"part_colors":true,"all_objects":false,"view":"iso","fit":true}'
 sleep 1
 xdotool mousemove 24 143 sleep 1 mousemove 24 145 sleep 1 mousedown 1 sleep 0.2 mouseup 1
 xdotool mousemove 600 330 sleep 0.3 click 1
 xdotool mousemove 600 680
 shot 11-marks 2
-# Open the Parameters tab again (the second icon), so that the next shots
-# show it.
-xdotool mousemove 24 101 sleep 1 mousemove 24 103 sleep 1 mousedown 1 sleep 0.2 mouseup 1
-sleep 1
 quit
 
 # Plugins: a storage rack from the template of the slotted angle plugin. Its
@@ -270,6 +279,7 @@ quit
 # Agent control: the message in the view names the change.
 start "$models/desk.cgeocad"
 object desk vase
+params_tab
 mcp set_params '{"values":{"sides":5,"twist":240,"taper":0.8}}'
 mcp set_view '{"mode":"model","view":"iso","fit":true}'
 shot 8-agent

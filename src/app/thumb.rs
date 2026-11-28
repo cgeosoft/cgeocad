@@ -36,6 +36,7 @@ impl Job {
             dist: 1.0,
             target: b.center(),
             ortho: false,
+            aspect: 1.0,
         };
         cam.fit(&b);
         // The fit holds the bounding sphere. Move closer until the corners

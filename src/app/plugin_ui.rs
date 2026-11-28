@@ -129,16 +129,13 @@ pub(crate) fn widget(ui: &mut egui::Ui, w: &Widget, f: &mut Frame) {
     }
 }
 
+/// A card with a title that folds, as the cards of the app.
 fn card(ui: &mut egui::Ui, title: &str, note: Option<&str>, list: &[Widget], f: &mut Frame) {
     ui::card(ui, |ui| {
-        ui.horizontal(|ui| {
-            ui::section(ui, title);
-            if let Some(n) = note {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.label(ui::dim(n));
-                });
-            }
-        });
+        let id = f.salt.with(("card", title));
+        if !crate::app::fold::plugin_card_head(ui, id, title, note.unwrap_or("")) {
+            return;
+        }
         ui.add_space(4.0);
         ui.spacing_mut().item_spacing.y = 6.0;
         items(ui, list, f);
