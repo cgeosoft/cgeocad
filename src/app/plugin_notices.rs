@@ -109,7 +109,9 @@ impl App {
     /// Includes a plugin on a click: writes `plugins` of the data of the model, then
     /// builds again with its library.
     pub(super) fn include_plugin(&mut self, id: &str) {
-        match sp::include(&self.plugins.host, &self.def_place, &self.def, id) {
+        let included = (self.work_place().map_err(anyhow::Error::msg))
+            .and_then(|place| sp::include(&self.plugins.host, &place, &self.def, id));
+        match included {
             Ok(_) => {
                 self.load_def();
                 self.start_render();

@@ -226,6 +226,16 @@ pub enum Op {
         /// The title.
         title: Option<String>,
     },
+    /// Sets or removes the entry of a `.scad` file in `models`: the data
+    /// of the model. A new entry goes to `index` (`None`: at the end).
+    SetModel {
+        /// The key: the path of the `.scad` file as `file` of an object.
+        file: String,
+        /// The entry.
+        entry: Option<Json>,
+        /// The position of a new entry.
+        index: Option<usize>,
+    },
     /// Changes in order. If one change fails, the batch fails.
     Batch(Vec<Op>),
 }
@@ -631,6 +641,24 @@ impl Op {
             Op::SetTitle { title } => Op::SetTitle {
                 title: std::mem::replace(&mut p.title, title.clone()),
             },
+            Op::SetModel { file, entry, index } => {
+                let at = p.models.keys().position(|k| k == file);
+                let old = match (at, entry) {
+                    (Some(_), Some(e)) => p.models.insert(file.clone(), e.clone()),
+                    (Some(_), None) => p.models.shift_remove(file),
+                    (None, Some(e)) => {
+                        let i = index.unwrap_or(p.models.len()).min(p.models.len());
+                        p.models.shift_insert(i, file.clone(), e.clone());
+                        None
+                    }
+                    (None, None) => None,
+                };
+                Op::SetModel {
+                    file: file.clone(),
+                    entry: old,
+                    index: if entry.is_none() { at } else { None },
+                }
+            }
             Op::Batch(ops) => {
                 let mut undo = Vec::with_capacity(ops.len());
                 for op in ops {

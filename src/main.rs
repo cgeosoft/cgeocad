@@ -74,9 +74,11 @@ const USAGE: &str =
     "CgeoCAD: view OpenSCAD models, edit Customizer parameters, export and preview slices.
 
 Usage:
-  cgeocad [--optimize|--render] [FILE.scad]
-                                               Open the viewer (start in the Optimize or
-                                               Render tab; --slice and --photo also work)
+  cgeocad [--optimize|--render] [FILE.scad | FILE.cgeocad [--scene ID]]
+                                               Open the window on a model or a project
+                                               (start in the Optimize or Render tab;
+                                               --slice and --photo also work). A model
+                                               opens into its unsaved project
   cgeocad mcp                              Serve MCP on stdin and stdout, for Claude Desktop and
                                                other MCP clients. Controls the open window.
   cgeocad params FILE.scad                 List the Customizer parameters
@@ -229,13 +231,38 @@ fn main() -> Result<()> {
                 _ => cmd_photo(&args[1..]),
             }
         }
-        Some(a) if start_tab(a).is_some() => gui(
-            args.get(1).map(PathBuf::from),
-            start_tab(a).unwrap_or("model"),
-        ),
-        Some(a) if a.starts_with('-') => bail!("unknown option {a}\n\n{USAGE}"),
-        file => gui(file.map(PathBuf::from), "model"),
+        Some(a) if start_tab(a).is_some() => {
+            let (file, scene) = window_args(&args[1..])?;
+            gui(file, scene, start_tab(a).unwrap_or("model"))
+        }
+        Some(a) if a.starts_with('-') && a != "--scene" => {
+            bail!("unknown option {a}\n\n{USAGE}")
+        }
+        _ => {
+            let (file, scene) = window_args(&args)?;
+            gui(file, scene, "model")
+        }
     }
+}
+
+/// The arguments of the window: `[FILE [--scene ID]]`. A second file is
+/// not used. `--scene` needs a project file.
+fn window_args(rest: &[String]) -> Result<(Option<PathBuf>, Option<String>)> {
+    let (mut file, mut scene) = (None, None);
+    let mut it = rest.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--scene" => scene = Some(it.next().context("--scene needs a scene id")?.clone()),
+            o if o.starts_with('-') => bail!("unknown option {o}\n\n{USAGE}"),
+            f if file.is_none() => file = Some(PathBuf::from(f)),
+            _ => {}
+        }
+    }
+    let project = |f: &PathBuf| f.extension().is_some_and(|e| e.eq_ignore_ascii_case("cgeocad"));
+    if scene.is_some() && !file.as_ref().is_some_and(project) {
+        bail!("--scene needs a project file (.cgeocad)");
+    }
+    Ok((file, scene))
 }
 
 /// The tab of a start flag. `--slice` and `--photo` are the names before 0.7.
@@ -247,7 +274,7 @@ fn start_tab(flag: &str) -> Option<&'static str> {
     }
 }
 
-fn gui(file: Option<PathBuf>, mode: &str) -> Result<()> {
+fn gui(file: Option<PathBuf>, scene: Option<String>, mode: &str) -> Result<()> {
     let mode = mode.to_string();
     telemetry::install_panic_hook();
     let options = eframe::NativeOptions {
@@ -276,7 +303,7 @@ fn gui(file: Option<PathBuf>, mode: &str) -> Result<()> {
     eframe::run_native(
         "CgeoCAD",
         options,
-        Box::new(move |cc| Ok(Box::new(app::App::new(cc, file, &mode)))),
+        Box::new(move |cc| Ok(Box::new(app::App::new(cc, file, &mode, scene)))),
     )
     .map_err(|e| anyhow::anyhow!("{e}"))
 }

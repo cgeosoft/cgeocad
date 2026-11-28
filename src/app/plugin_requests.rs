@@ -45,7 +45,10 @@ impl App {
             Request::Settings(list) => {
                 let mut rebuild = false;
                 for c in list {
-                    match sp::set_setting(&self.def_place, &self.def, &c.plugin, &c.key, c.value) {
+                    let set = self.work_place().map_err(anyhow::Error::msg).and_then(|place| {
+                        sp::set_setting(&place, &self.def, &c.plugin, &c.key, c.value)
+                    });
+                    match set {
                         Ok(d) => {
                             self.def = d;
                             rebuild |= sp::library_setting(&self.plugins.host, &c.plugin);

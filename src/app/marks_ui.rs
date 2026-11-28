@@ -417,7 +417,8 @@ impl App {
     ) -> Result<(), String> {
         let m = self.marks.as_ref().ok_or("The model has no marks")?;
         let units = m.marks.report.model.units.clone();
-        set_unit(&self.def_place, &units, unit, key, value).map_err(|e| format!("{e:#}"))?;
+        let place = self.work_place()?;
+        set_unit(&place, &units, unit, key, value).map_err(|e| format!("{e:#}"))?;
         self.load_def();
         self.start_render();
         Ok(())

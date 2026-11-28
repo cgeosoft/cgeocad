@@ -49,8 +49,7 @@ pub fn wants(args: &[String]) -> bool {
     match args.first().map(String::as_str) {
         Some("project") => true,
         Some("parts-list" | "checks" | "export") => args[1..].iter().any(|a| is_project(a)),
-        Some(a) => is_project(a),
-        None => false,
+        _ => false,
     }
 }
 
@@ -73,10 +72,7 @@ pub fn run(args: &[String]) -> Result<()> {
         "parts-list" => cmd_parts_list(rest),
         "checks" => cmd_checks(rest),
         "export" => cmd_export(rest),
-        file => bail!(
-            "The window cannot open a project yet: {file}.\n\
-             Use the command line for projects now:\n\n{USAGE}"
-        ),
+        other => bail!("unknown project command {other}\n\n{USAGE}"),
     }
 }
 

@@ -11,6 +11,8 @@
 //! - `project_results`: the parts list, the checks, the facts, the beam
 //!   plan and the compare of two scenes over the project.
 //! - `project_export`: the GLB file and the package zip.
+//! - `project_save`: Save, Save as, the autosave of the window and the
+//!   working copy of a real project.
 
 use crate::project_build::BuildCache;
 use crate::project_plugins::Plugins;
@@ -73,6 +75,10 @@ pub struct ProjectSession {
     pub(crate) saved_text: Option<String>,
     /// The project at the last open or save.
     pub(crate) saved: Project,
+    /// The text of the work file (`project_save`) at the last write or
+    /// read. `None` while the window has not written it: a working copy of
+    /// an older run is then not used.
+    pub(crate) work_text: Option<String>,
     pub(crate) scene: String,
     /// The notes of the reader and of the lock file. Build notes are in the
     /// build results.
@@ -83,7 +89,7 @@ pub struct ProjectSession {
 }
 
 /// The folder of `file`, or `.` when it has none.
-fn folder_of(file: &Path) -> PathBuf {
+pub(crate) fn folder_of(file: &Path) -> PathBuf {
     match file.parent() {
         Some(p) if !p.as_os_str().is_empty() => p.to_path_buf(),
         _ => PathBuf::from("."),
@@ -103,6 +109,7 @@ impl ProjectSession {
             file,
             base_dir,
             saved_text: None,
+            work_text: None,
             scene,
             notes: Vec::new(),
             history: History::default(),
@@ -121,6 +128,9 @@ impl ProjectSession {
             None => anyhow::anyhow!("{}: {}", file.display(), e.message),
         })?;
         let mut s = ProjectSession::with(loaded.project, Some(file.to_path_buf()), folder_of(file));
+        if s.is_temp() {
+            s.work_text = Some(text.clone());
+        }
         s.saved_text = Some(text);
         for i in loaded.issues {
             let line = i.line.map(|l| format!("line {l}: ")).unwrap_or_default();
@@ -281,7 +291,7 @@ impl ProjectSession {
         self.history.can_redo()
     }
 
-    fn set_project(&mut self, p: Project) {
+    pub(crate) fn set_project(&mut self, p: Project) {
         self.project = p;
         if !self.scene.is_empty() && self.project.scene(&self.scene).is_none() {
             self.scene = (self.project.scenes.first())
@@ -292,56 +302,6 @@ impl ProjectSession {
         {
             self.scene = s.id.clone();
         }
-    }
-
-    /// Writes the project file. Only the changed blocks are written, so
-    /// the comments in the other blocks stay. With included plugins, the
-    /// lock file is written too. A single model needs `save_as`.
-    pub fn save(&mut self) -> Result<()> {
-        let Some(file) = self.file.clone() else {
-            bail!("a single model is not a project file: use Save as project");
-        };
-        let text = cgeocad_scene::save(self.saved_text.as_deref(), &self.project);
-        write_atomic(&file, text.as_bytes())?;
-        self.saved_text = Some(text);
-        self.saved = self.project.clone();
-        self.write_lock()?;
-        Ok(())
-    }
-
-    /// "Save as project": writes the project to a new file. The relative
-    /// paths of the objects change so that they point to the same files
-    /// from the new folder.
-    pub fn save_as(&mut self, file: &Path) -> Result<()> {
-        let new_base = folder_of(file);
-        let mut p = self.project.clone();
-        for o in &mut p.objects {
-            let new_file = match &o.source {
-                cgeocad_scene::Source::Scad { file } | cgeocad_scene::Source::Mesh { file } => {
-                    relative_to(&new_base, &self.path_of(file))
-                }
-                cgeocad_scene::Source::Box { .. } => continue,
-            };
-            match &mut o.source {
-                cgeocad_scene::Source::Scad { file } | cgeocad_scene::Source::Mesh { file } => {
-                    *file = new_file
-                }
-                cgeocad_scene::Source::Box { .. } => {}
-            }
-        }
-        if self.file.is_none() && p.title.is_none() {
-            p.title = file.file_stem().map(|s| s.to_string_lossy().into_owned());
-        }
-        let same = self.file.as_deref() == Some(file);
-        self.project = p;
-        self.base_dir = new_base;
-        self.file = Some(file.to_path_buf());
-        if !same {
-            self.saved_text = None;
-        }
-        // The paths changed, so the keys of the builds can change too.
-        self.cache.clear();
-        self.save()
     }
 }
 

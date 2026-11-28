@@ -1,6 +1,8 @@
-//! The state of each opened model, in `<config>/models.json`: the settings
-//! of the right panel and the last parameter values. The key is the model
-//! path. The file keeps the `MAX` models that were used last.
+//! The state of the window for each opened project, in
+//! `<config>/models.json`: the settings of the panels. The key is the path
+//! of the project file, or the `.scad` path for a temporary project. The
+//! file keeps the `MAX` projects that were used last. The set and the
+//! values are in the project.
 //!
 //! ```json
 //! { "/home/me/box.scad": {
@@ -9,7 +11,6 @@
 //!     "photo": { "color": [255, 147, 0], "finish": "satin", ... },
 //!     "parts": { "colors": true, "explode": false, "axis": "z", "custom": { "Lid": [1, 2, 3] },
 //!                "opacity": { "Lid": 0.4 } },
-//!     "set": "big", "edited": true, "params": { "width": "80" },
 //!     "closed_groups": ["Advanced"],
 //!     "optimize": { "area": [220, 220, 250], "fixes": { ... }, ... },
 //!     "area_preset": "Creality K1C" } }
@@ -21,12 +22,14 @@
 //! of the check: "overhang_deg" and "bridge_mm".
 //!
 //! Before 0.7 the "mode" values were "slice" and "photo". They read as
-//! "optimize" and "render".
+//! "optimize" and "render". Until 0.9 the state also had the last set and
+//! values: "set", "edited" and "params". A new temporary project takes
+//! them (`restore_params`).
 
 use super::view3d::{Axis, MIN_OPACITY};
 use super::{App, tabs};
 use crate::pathtrace::Studio;
-use crate::{params, presets};
+use crate::params;
 pub(super) use cgeocad_store::models::load;
 use cgeocad_store::models::store;
 use serde_json::{Map, Value as Json, json};
@@ -66,9 +69,10 @@ fn rgb(v: &Json) -> Option<[u8; 3]> {
 }
 
 impl App {
-    /// Writes the state of the open model. Without a model it does nothing.
+    /// Writes the state of the window for the open project. Without a
+    /// project it does nothing.
     pub(super) fn save_state(&self) {
-        let Some(path) = &self.file else { return };
+        let Some(path) = self.recent_key() else { return };
         let s = &self.settings;
         let p = &self.photo;
         let v = &self.view3d;
@@ -79,11 +83,6 @@ impl App {
             .collect();
         let opacity: Map<String, Json> = (v.opacity.iter())
             .map(|(k, a)| (k.clone(), json!(a)))
-            .collect();
-        let params: Map<String, Json> = self
-            .params
-            .iter()
-            .map(|p| (p.name.clone(), json!(presets::to_text(&p.value))))
             .collect();
         let mut closed: Vec<&String> = self.collapsed.iter().collect();
         closed.sort();
@@ -120,15 +119,12 @@ impl App {
                 "custom": custom,
                 "opacity": opacity,
             },
-            "set": self.active_set,
-            "edited": self.set_edited,
-            "params": params,
             "closed_groups": closed,
             "optimize": self.opt.state.to_json(),
             "area_preset": self.opt.area_preset,
         });
         if let Json::Object(state) = state {
-            store(path, state);
+            store(&path, state);
         }
     }
 
@@ -257,9 +253,10 @@ impl App {
         }
     }
 
-    /// Applies the last parameter values of `st`, when they belong to the
-    /// set that is active now: with Model defaults always, with a set only
-    /// when it had edits. Returns true when a value changed.
+    /// Applies the last parameter values of a state of 0.9, when they
+    /// belong to the set that is active now: with Model defaults always,
+    /// with a set only when it had edits. Returns true when a value
+    /// changed.
     pub(super) fn restore_params(&mut self, st: &Map<String, Json>) -> bool {
         let set = st.get("set").and_then(|s| s.as_str());
         if set != self.active_set.as_deref() {

@@ -202,9 +202,7 @@ impl App {
                     text_field(ui, &humanize(k), v);
                 }
                 text_field(ui, "File", &file.display().to_string());
-                if self.def_place.project.exists() {
-                    text_field(ui, "Data", &self.def_place.label());
-                }
+                text_field(ui, "Data", &self.data_label());
                 text_field(ui, "Parameters", &self.params.len().to_string());
                 text_field(ui, "Sets", &self.sets.len().to_string());
                 if !plugins.is_empty() {

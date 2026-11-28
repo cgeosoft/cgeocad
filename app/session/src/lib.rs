@@ -34,6 +34,7 @@ pub mod project_check;
 pub mod project_export;
 pub mod project_plugins;
 pub mod project_results;
+pub mod project_save;
 pub mod project_scad;
 pub mod project_undo;
 pub mod report;

@@ -1,6 +1,8 @@
 //! Model thumbnails: the iso view of the model, made when the model opens
 //! (after the first build) and when it closes. See `crate::thumbs`. The
 //! start page shows them with the title and the description of the model.
+//! The key of a thumbnail is the path in the recent list: the `.scad` file
+//! of a temporary project, else the project file.
 
 use super::{App, Camera, VIEWS};
 use crate::assembly::Assembly;
@@ -15,7 +17,8 @@ use std::time::{Duration, Instant, SystemTime};
 /// The part of the square, from the center to the edge, that the model fills.
 const THUMB_FILL: f32 = 0.88;
 
-/// A thumbnail to draw: the model file, its mesh and the part styles.
+/// A thumbnail to draw: its key (the `.scad` file or the project file),
+/// the mesh and the part styles.
 pub struct Job {
     scad: PathBuf,
     assembly: Arc<Assembly>,
@@ -89,7 +92,7 @@ fn save(scad: &Path, px: &[u8]) {
 impl App {
     /// A thumbnail job for the open model, when it has a mesh.
     fn thumb_job(&self) -> Option<Job> {
-        let scad = self.file.clone()?;
+        let scad = self.recent_key()?;
         let assembly = self.assembly.clone()?;
         if assembly.mesh.triangles.is_empty() {
             return None;
@@ -234,6 +237,17 @@ impl StartCache {
                     let name = format!("thumb:{}", scad.display());
                     ctx.load_texture(name, img, egui::TextureOptions::LINEAR)
                 });
+        }
+        if super::project_file::is_project(scad) {
+            let key = (scad.to_path_buf(), mtime(scad));
+            if e.def_key.as_ref() != Some(&key) {
+                let text = std::fs::read_to_string(scad).unwrap_or_default();
+                let project = cgeocad_scene::parse(&text).ok().map(|l| l.project);
+                e.title = project.and_then(|p| p.title);
+                e.description = None;
+                e.def_key = Some(key);
+            }
+            return;
         }
         let place = cgeocad_store::temp_projects::find(scad);
         let source = place.as_ref().map(|p| p.project.clone()).unwrap_or_default();

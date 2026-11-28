@@ -252,8 +252,8 @@ impl App {
             }
             "open_model" => {
                 let path = absolute(args)?;
-                if !has_ext(&path, "scad") {
-                    return Err("The path must end in .scad.".into());
+                if !has_ext(&path, "scad") && !has_ext(&path, "cgeocad") {
+                    return Err("The path must end in .scad or .cgeocad.".into());
                 }
                 if !path.is_file() {
                     return Err(format!("{} is not a file", path.display()));
@@ -429,8 +429,18 @@ impl App {
                 "axis": v.explode_axis.name(),
             })
         };
+        let project = self.project.as_ref().map(|s| {
+            json!({
+                "file": s.file(),
+                "unsaved": s.is_temp(),
+                "changed": !s.is_temp() && s.is_dirty(),
+                "restore_offered": self.work_offer.is_some(),
+                "object": self.object,
+            })
+        });
         json!({
             "file": self.file,
+            "project": project,
             "status": status,
             "error": self.error,
             "build_seconds": self.last_time.map(|t| t.as_secs_f32()),
@@ -439,7 +449,7 @@ impl App {
             "parameter_count": self.params.len(),
             "changed_params": changed,
             "parameter_sets": {
-                "file": self.def_place.project,
+                "file": self.project.as_ref().and_then(|s| s.file()),
                 "model": self.def_place.model,
                 "names": self.sets,
                 "active": self.active_set,
@@ -448,9 +458,9 @@ impl App {
                     .and_then(|n| self.def.set(n)).and_then(|s| s.description.clone()),
             },
             "definition": {
-                "file": self.def_place.project,
+                "file": self.project.as_ref().and_then(|s| s.file()),
                 "model": self.def_place.model,
-                "exists": self.def_place.project.exists(),
+                "exists": self.project.is_some(),
                 "title": self.def.meta.title,
                 "description": self.def.meta.description,
                 "problems": self.def_notes,
@@ -560,8 +570,7 @@ impl App {
                 if !self.sets.contains(n) {
                     return Err(format!("No parameter set named {n}."));
                 }
-                skipped = presets::apply(&self.def_place, n, &mut self.params)
-                    .map_err(|e| e.to_string())?;
+                skipped = self.apply_named_set(n)?;
             }
         }
         self.set_active(name);
@@ -582,11 +591,13 @@ impl App {
             return Err(format!("Set {name} exists. Set overwrite to replace it."));
         }
         self.flush_autosave();
-        presets::save(&self.def_place, &name, &self.params).map_err(|e| format!("{e:#}"))?;
+        let place = self.work_place()?;
+        presets::save(&place, &name, &self.params).map_err(|e| format!("{e:#}"))?;
         self.load_def();
         self.set_active(Some(name.clone()));
         self.note(format!("saved set {name}"));
-        Ok(Some(json!({ "saved": name, "file": self.def_place.project })))
+        let file = self.project.as_ref().and_then(|s| s.file());
+        Ok(Some(json!({ "saved": name, "file": file })))
     }
 
     /// `export_model`: STL and 3MF write the plate as the window does, STEP

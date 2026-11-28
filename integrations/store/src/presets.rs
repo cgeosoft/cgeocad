@@ -1,5 +1,6 @@
 //! Parameter sets: the `sets` key of the entry of a model in a project file
-//! (see `definition.rs`), and the set that was active last for each model.
+//! (see `definition.rs`), and the set that was active last for each model
+//! in 0.9. Now the object of the project has its set.
 
 use crate::definition::{self, DefPlace};
 use anyhow::{Context, Result};
@@ -19,43 +20,16 @@ fn lookup(name: &str, scad: &Path) -> Option<String> {
         .map(|(_, v)| v.to_string())
 }
 
-/// Sets the value for `scad` in the file `name`. `None` removes the line.
-fn store(name: &str, scad: &Path, value: Option<&str>) -> Result<()> {
-    let dir = crate::config_dir().context("no config folder")?;
-    std::fs::create_dir_all(&dir)?;
-    let file = dir.join(name);
-    let key = scad.canonicalize()?;
-    let mut lines: Vec<String> = std::fs::read_to_string(&file)
-        .unwrap_or_default()
-        .lines()
-        .filter(|l| l.split_once('\t').is_some_and(|(k, _)| Path::new(k) != key))
-        .map(String::from)
-        .collect();
-    if let Some(v) = value {
-        lines.push(format!("{}\t{v}", key.display()));
-    }
-    std::fs::write(file, lines.join("\n") + "\n")?;
-    Ok(())
-}
-
-/// The set that was active last for `scad`, from `<config>/last-sets`.
-/// `Some(None)` is Model defaults. `None` means that there is no record.
+/// The set that was active last for `scad` in 0.9, from
+/// `<config>/last-sets`. `Some(None)` is Model defaults. `None` means that
+/// there is no record.
 pub fn last_set(scad: &Path) -> Option<Option<String>> {
     lookup("last-sets", scad).map(|v| (!v.is_empty()).then_some(v))
 }
 
-/// Records `name` as the active set for `scad`. `None` is Model defaults.
-/// A name with a line break is not recorded.
-pub fn set_last(scad: &Path, name: Option<&str>) -> Result<()> {
-    match name {
-        Some(n) if n.contains(['\n', '\r']) => store("last-sets", scad, None),
-        Some(n) => store("last-sets", scad, Some(n)),
-        None => store("last-sets", scad, Some("")),
-    }
-}
-
-/// The set to load when `scad` opens: the set that was active last, else
-/// the first set of the file. `None` is Model defaults.
+/// The set to load when `scad` opens into a new temporary project: the set
+/// that was active last in 0.9, else the first set. `None` is Model
+/// defaults.
 pub fn autoload(scad: &Path, sets: &[String]) -> Option<String> {
     choose(last_set(scad), sets)
 }

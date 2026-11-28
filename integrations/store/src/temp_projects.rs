@@ -8,6 +8,12 @@
 //!
 //! When a project in the folder of the `.scad` file lists it in `models`
 //! or `objects`, a new temporary project copies its entry.
+//!
+//! The same folder holds the working copies of the real projects that the
+//! window opened: `<stem>-<hash>.work.cgeocad`. The autosave of the window
+//! writes a working copy, so that the project file changes only on Save.
+//! Save and Discard remove it. The limit `MAX` does not remove a working
+//! copy.
 
 use crate::definition::{DefPlace, entry, write_file};
 use anyhow::{Context, Result};
@@ -24,9 +30,24 @@ pub fn dir() -> Option<PathBuf> {
     Some(crate::config_dir()?.join("temp-projects"))
 }
 
-/// True for a file in the folder of the temporary projects.
+/// The end of the name of a working copy.
+const WORK_END: &str = ".work.cgeocad";
+
+/// True for a file whose name is the name of a working copy.
+fn is_work_name(file: &Path) -> bool {
+    file.file_name()
+        .is_some_and(|n| n.to_string_lossy().ends_with(WORK_END))
+}
+
+/// True for a temporary project: a file in the folder of the temporary
+/// projects that is not a working copy.
 pub fn is_temp(project: &Path) -> bool {
-    dir().is_some_and(|d| project.parent() == Some(d.as_path()))
+    dir().is_some_and(|d| project.parent() == Some(d.as_path())) && !is_work_name(project)
+}
+
+/// True for a working copy (see `work_path`).
+pub fn is_work(file: &Path) -> bool {
+    dir().is_some_and(|d| file.parent() == Some(d.as_path())) && is_work_name(file)
 }
 
 /// The absolute path of `scad` as text: the canonical path when the file
@@ -43,7 +64,23 @@ pub fn key(scad: &Path) -> String {
 /// `<hash>` is the FNV-1a 64 hash of `key(scad)`. The stem keeps letters,
 /// digits, `_` and `-`, and has at most 40 characters.
 pub fn file_name(scad: &Path) -> String {
-    let stem = scad.file_stem().unwrap_or_default().to_string_lossy();
+    format!("{}.{EXTENSION}", name_of(scad))
+}
+
+/// The name of the working copy of the project file `project`:
+/// `<stem>-<hash>.work.cgeocad`, as `file_name` makes it.
+pub fn work_name(project: &Path) -> String {
+    format!("{}{WORK_END}", name_of(project))
+}
+
+/// The file of the working copy of the project file `project`.
+pub fn work_path(project: &Path) -> Option<PathBuf> {
+    Some(dir()?.join(work_name(project)))
+}
+
+/// `<stem>-<hash>` of `file` for `file_name` and `work_name`.
+fn name_of(file: &Path) -> String {
+    let stem = file.file_stem().unwrap_or_default().to_string_lossy();
     let mut s: String = stem
         .chars()
         .map(|c| {
@@ -58,7 +95,7 @@ pub fn file_name(scad: &Path) -> String {
     if s.is_empty() {
         s = "model".into();
     }
-    format!("{s}-{:016x}.{EXTENSION}", crate::fnv(key(scad).as_bytes()))
+    format!("{s}-{:016x}", crate::fnv(key(file).as_bytes()))
 }
 
 /// The file of the temporary project of `scad`. It can be missing.
@@ -185,11 +222,12 @@ fn touch(path: &Path) {
     }
 }
 
-/// Removes the project files of `dir` after the `max` newest. `keep` stays.
+/// Removes the project files of `dir` after the `max` newest. `keep` and
+/// the working copies stay.
 fn prune(dir: &Path, max: usize, keep: &Path) {
     let mut files: Vec<(SystemTime, PathBuf)> = projects_in(dir)
         .into_iter()
-        .filter(|p| p != keep)
+        .filter(|p| p != keep && !is_work_name(p))
         .map(|p| {
             let t = p.metadata().and_then(|m| m.modified());
             (t.unwrap_or(SystemTime::UNIX_EPOCH), p)

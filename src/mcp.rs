@@ -404,13 +404,13 @@ fn old_tools(photo: Json, wait: Json) -> Vec<Json> {
         ),
         tool(
             "open_model",
-            "Open a .scad file in the window. Starts CgeoCAD when it is not running. Edited values of the previous model are lost.",
+            "Open a .scad file or a .cgeocad project in the window. Starts CgeoCAD when it is not running. A .scad file opens into its unsaved project. The window keeps the values of the previous model in its project.",
             false,
             false,
             json!({
                 "type": "object",
                 "properties": {
-                    "path": { "type": "string", "description": "Absolute path of the .scad file" },
+                    "path": { "type": "string", "description": "Absolute path of the .scad or .cgeocad file" },
                     "wait": wait,
                 },
                 "required": ["path"],

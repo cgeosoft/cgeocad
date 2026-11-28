@@ -16,7 +16,6 @@ use crate::slicer::{self, Settings, Sliced};
 use crate::telemetry::{self, Event, Source};
 use crate::ui;
 use crate::update;
-use cgeocad_store::temp_projects;
 use eframe::egui::{self, Color32, RichText, Vec2};
 use glam::{Mat4, Vec3};
 use std::path::{Path, PathBuf};
@@ -40,6 +39,8 @@ mod plugin_requests;
 pub(crate) mod plugin_tabs;
 pub(crate) use plugin_requests::write_document;
 mod plugins;
+mod project_file;
+mod project_menu;
 mod remote;
 mod section;
 mod select;
@@ -360,12 +361,27 @@ pub struct App {
     themed: bool,
     /// The window title that was sent last. A title command asks for a repaint.
     title: String,
+    /// The open project: a temporary project of a `.scad` file, or a
+    /// project file (`project_file.rs`).
+    project: Option<cgeocad_session::project::ProjectSession>,
+    /// The id of the `scad` object that the window shows. `file` is its
+    /// `.scad` file.
+    object: String,
+    /// Time of the last change of the project that the autosave has not
+    /// written yet.
+    work_at: Option<Instant>,
+    /// The working copy of the project with changes that are not in its
+    /// file, while the window offers it.
+    work_offer: Option<PathBuf>,
+    /// The project in the folder of the model that lists it, while its
+    /// notice shows.
+    listed_in: Option<PathBuf>,
     /// The data of the model: text, parts and parameter sets. It is the
-    /// entry of the model in its temporary project.
+    /// entry of the `.scad` file of the object in `models` of the project.
     def: definition::Definition,
-    /// Where `def` comes from.
+    /// The entry of `def` in the work file of the project.
     def_place: definition::DefPlace,
-    /// The time of the project file that `def` was read from.
+    /// The time of the file that `def` was read from.
     def_mtime: Option<SystemTime>,
     /// The names of the parameter sets of `def`.
     sets: Vec<String>,
@@ -475,7 +491,12 @@ impl PrivacyEdit {
 }
 
 impl App {
-    pub fn new(cc: &eframe::CreationContext<'_>, file: Option<PathBuf>, mode: &str) -> App {
+    pub fn new(
+        cc: &eframe::CreationContext<'_>,
+        file: Option<PathBuf>,
+        mode: &str,
+        scene: Option<String>,
+    ) -> App {
         ui::fonts(&cc.egui_ctx);
         let renderer = render::Screen::new(cc);
         let cfg = AppSettings::load();
@@ -550,6 +571,11 @@ impl App {
             photo_done: None,
             themed: false,
             title: String::new(),
+            project: None,
+            object: String::new(),
+            work_at: None,
+            work_offer: None,
+            listed_in: None,
             def: definition::Definition::default(),
             def_place: definition::DefPlace::default(),
             def_mtime: None,
@@ -605,74 +631,40 @@ impl App {
         app.sync_server(&cc.egui_ctx);
         app.check_openscad();
         if let Some(f) = file {
-            app.open(f);
+            app.open_in(f, scene.as_deref());
         }
         app
     }
 
-    fn open(&mut self, path: PathBuf) {
-        // The model that closes gets a new thumbnail.
-        self.queue_thumb();
-        self.flush_autosave();
-        self.save_state();
-        match std::fs::read_to_string(&path) {
-            Ok(src) => {
-                let saved = state::load(&path);
-                self.params = params::parse(&src);
-                self.mtime = mtime(&path);
-                let listed = self.open_place(&path);
-                self.load_def();
-                self.active_set = None;
-                self.set_edited = false;
-                self.confirm_delete = false;
-                self.new_set = None;
-                self.autosave_at = None;
-                self.autoload_set(&path);
-                self.file = Some(path);
-                self.mesh = None;
-                self.info = None;
-                self.sliced = None;
-                self.mesh_rev += 1;
-                self.cancel_parts();
-                self.cancel_union();
-                self.marks = None;
-                self.set_assembly(None);
-                self.view3d.new_model();
-                self.collapsed.clear();
-                let (area, preset) = (self.default_area(), self.cfg.bed_preset.clone());
-                self.opt.new_model(area, &preset);
-                self.sliced_for = u64::MAX;
-                self.slice_for_rev = u64::MAX;
-                if let Some(st) = &saved {
-                    self.restore_panels(st);
-                    if self.restore_params(st) {
-                        self.set_edited = self.active_set.is_some();
-                        let text = match &self.active_set {
-                            Some(n) => format!("Restored your last values of set {n}"),
-                            None => "Restored your last values".to_string(),
-                        };
-                        self.toast = Some((text, Instant::now()));
-                    }
-                }
-                self.slice_rev += 1;
-                self.fit_pending = true;
-                self.thumb_due = true;
-                self.error = None;
-                self.recent = recent::add(self.file.as_ref().unwrap());
-                if let Some(project) = listed {
-                    let name = project.file_name().unwrap_or_default().to_string_lossy();
-                    let text = format!(
-                        "The project {name} lists this model. Changes go to an unsaved project"
-                    );
-                    self.toast = Some((text, Instant::now()));
-                }
-                telemetry::event(Event::ModelOpened {
-                    parameters: self.params.len(),
-                });
-                self.start_render();
-            }
-            Err(e) => self.error = Some(format!("cannot read {}: {e}", path.display())),
-        }
+    /// Clears the mesh, the parts, the slice and the view of the model
+    /// before a new model shows.
+    fn reset_model_view(&mut self) {
+        self.mesh = None;
+        self.info = None;
+        self.sliced = None;
+        self.mesh_rev += 1;
+        self.cancel_parts();
+        self.cancel_union();
+        self.marks = None;
+        self.set_assembly(None);
+        self.view3d.new_model();
+        self.collapsed.clear();
+        let (area, preset) = (self.default_area(), self.cfg.bed_preset.clone());
+        self.opt.new_model(area, &preset);
+        self.sliced_for = u64::MAX;
+        self.slice_for_rev = u64::MAX;
+    }
+
+    /// Starts the first build of a model that shows.
+    fn model_opened(&mut self) {
+        self.slice_rev += 1;
+        self.fit_pending = true;
+        self.thumb_due = true;
+        self.error = None;
+        telemetry::event(Event::ModelOpened {
+            parameters: self.params.len(),
+        });
+        self.start_render();
     }
 
     /// Re-reads the file after an outside change and keeps edited values.
@@ -695,46 +687,35 @@ impl App {
         self.params = fresh;
         self.plugins.feeds = plugins::plugin_feeds(&src, &self.plugins.host);
         self.reload_sets();
+        self.store_values();
         self.mtime = mtime(&path);
         self.start_render();
     }
 
-    /// Opens the temporary project of `scad` and makes its entry the place
-    /// of the data. Gives the project in the folder that lists the model.
-    fn open_place(&mut self, scad: &Path) -> Option<PathBuf> {
-        match temp_projects::open(scad) {
-            Ok(o) => {
-                self.def_place = o.place;
-                o.listed_in
-            }
-            Err(e) => {
-                let project = temp_projects::path_of(scad).unwrap_or_default();
-                self.def_place = definition::DefPlace::new(project, temp_projects::key(scad));
-                self.toast = Some((format!("{e:#}"), Instant::now()));
-                None
-            }
-        }
-    }
-
-    /// The time of the project file that the data comes from.
+    /// The time of the file that the data comes from.
     fn def_source_mtime(&self) -> Option<SystemTime> {
-        mtime(&self.def_place.project)
+        self.data_file().and_then(|f| mtime(&f))
     }
 
-    /// Reads the definition of the open model, and gives its parts to the
-    /// part parameter. A file that cannot be read gives an empty definition.
-    /// The problems go to the console, and a new problem to a message.
+    /// Reads the data of the model from the project, and gives its parts
+    /// to the part parameter. The project takes the entries of its file
+    /// first, when a writer or another program changed it. A file that
+    /// cannot be read keeps the data of the project. The problems go to
+    /// the console, and a new problem to a message.
     fn load_def(&mut self) {
-        self.def_mtime = self.def_source_mtime();
-        let name = self.def_place.label();
+        let name = self.data_label();
         let mut notes = Vec::new();
-        self.def = match definition::load(&self.def_place) {
-            Ok(d) => d,
-            Err(e) => {
-                notes.push(format!("{e:#}"));
-                definition::Definition::default()
+        let entry = match &mut self.project {
+            Some(s) => {
+                if let Err(e) = s.sync_models() {
+                    notes.push(format!("{e:#}"));
+                }
+                (s.project().model(&self.def_place.model).cloned()).unwrap_or_default()
             }
+            None => Default::default(),
         };
+        self.def_mtime = self.def_source_mtime();
+        self.def = definition::parse_entry(&entry);
         let warnings = self.def.warnings.clone();
         notes.extend(
             (warnings.into_iter())
@@ -760,7 +741,9 @@ impl App {
         if m == self.def_mtime {
             return;
         }
-        if definition::load(&self.def_place).is_err() {
+        let Some(file) = self.data_file() else { return };
+        let text = std::fs::read_to_string(&file).unwrap_or_default();
+        if cgeocad_scene::parse(&text).is_err() {
             return;
         }
         let parts = |params: &[Param]| {
@@ -781,17 +764,18 @@ impl App {
             self.toast = Some((format!("Set {name} is not in the file"), Instant::now()));
         } else if !self.set_edited {
             let before: Vec<_> = self.params.iter().map(|p| p.value.clone()).collect();
-            let skipped = presets::apply(&self.def_place, &name, &mut self.params);
+            let skipped = self.apply_named_set(&name);
             if self.params.iter().map(|p| &p.value).ne(before.iter()) {
                 let text = match skipped {
                     Ok(s) if !s.is_empty() => format!("Skipped: {}", s.join(", ")),
                     Ok(_) => format!("Set {name} reloaded"),
-                    Err(e) => e.to_string(),
+                    Err(e) => e,
                 };
                 self.toast = Some((text, Instant::now()));
                 self.dirty_since = Some(Instant::now());
             }
         }
+        self.store_values();
     }
 
     /// Loads a set of the definition when a model opens: the set that was
@@ -800,13 +784,13 @@ impl App {
         let Some(name) = presets::autoload(scad, &self.sets) else {
             return;
         };
-        let text = match presets::apply(&self.def_place, &name, &mut self.params) {
+        let text = match self.apply_named_set(&name) {
             Ok(skipped) if !skipped.is_empty() => {
                 format!("Loaded set {name}. Skipped: {}", skipped.join(", "))
             }
             Ok(_) => format!("Loaded set {name}"),
             Err(e) => {
-                self.toast = Some((e.to_string(), Instant::now()));
+                self.toast = Some((e, Instant::now()));
                 return;
             }
         };
@@ -814,24 +798,23 @@ impl App {
         self.active_set = Some(name);
     }
 
-    /// Makes `name` the active set with no edits, and records it for the
-    /// model. `None` is Model defaults.
+    /// Makes `name` the active set with no edits, and writes it to the
+    /// object. `None` is Model defaults.
     fn set_active(&mut self, name: Option<String>) {
-        if let Some(f) = &self.file {
-            // The record only selects the set at the next start.
-            let _ = presets::set_last(f, name.as_deref());
-        }
         self.active_set = name;
         self.set_edited = false;
         self.confirm_delete = false;
         self.autosave_at = None;
+        self.store_values();
     }
 
-    /// Call after a value change. The active set then has edits, and auto
-    /// save writes them when the values stop changing.
+    /// Call after a value change. The values go to the object. The active
+    /// set then has edits, and auto save writes them to the set when the
+    /// values stop changing.
     fn mark_set_edited(&mut self) {
         self.set_edited = self.active_set.is_some();
         self.autosave_at = self.set_edited.then(Instant::now);
+        self.store_values();
     }
 
     /// Writes the edits to the active set when auto save is on.
@@ -843,10 +826,14 @@ impl App {
         let Some(name) = self.active_set.clone() else {
             return;
         };
-        match presets::save(&self.def_place, &name, &self.params) {
+        let saved = self
+            .work_place()
+            .and_then(|place| presets::save(&place, &name, &self.params).map_err(|e| e.to_string()));
+        match saved {
             Ok(()) => {
                 self.set_edited = false;
                 self.load_def();
+                self.store_values();
             }
             Err(e) => {
                 self.toast = Some((format!("Cannot save set {name}: {e}"), Instant::now()));
@@ -1156,6 +1143,7 @@ impl App {
         if self.autosave_at.is_some_and(|t| t.elapsed() > AUTOSAVE) {
             self.autosave();
         }
+        self.poll_project();
         self.poll_optimize(ctx);
         if self.slice_dirty_since.is_some() && self.slice_wanted() {
             ctx.request_repaint_after(DEBOUNCE);
@@ -1181,7 +1169,7 @@ impl App {
             || !self.pending.is_empty()
         {
             ctx.request_repaint_after(Duration::from_millis(50));
-        } else if self.autosave_at.is_some() {
+        } else if self.autosave_at.is_some() || self.work_at.is_some() {
             ctx.request_repaint_after(AUTOSAVE);
         } else {
             ctx.request_repaint_after(Duration::from_millis(500));
@@ -1328,7 +1316,10 @@ impl App {
     }
 
     fn pick_file(&mut self) {
-        let mut d = rfd::FileDialog::new().add_filter("OpenSCAD", &["scad"]);
+        let mut d = rfd::FileDialog::new()
+            .add_filter("OpenSCAD model or CgeoCAD project", &["scad", "cgeocad"])
+            .add_filter("OpenSCAD", &["scad"])
+            .add_filter("CgeoCAD project", &["cgeocad"]);
         if let Some(dir) = self.file.as_ref().and_then(|f| f.parent()) {
             d = d.set_directory(dir);
         }
@@ -1466,6 +1457,20 @@ impl App {
         if ui::menu_item(ui, "Open…", "Ctrl+O", true, false).clicked() {
             self.pick_file();
         }
+        let has = self.project.is_some();
+        if ui::menu_item(ui, "Save project", "Ctrl+S", has, false).clicked() {
+            self.save_project();
+        }
+        if ui::menu_item(ui, "Save project as…", "Ctrl+Shift+S", has, false).clicked() {
+            self.save_project_as();
+        }
+        if ui::menu_item(ui, "Discard changes", "", self.can_discard(), false)
+            .on_hover_text("Open the project as its file has it")
+            .clicked()
+        {
+            self.discard_changes();
+        }
+        ui::menu_separator(ui);
         let examples = ui::menu_item(ui, "Examples", "\u{25B6}", true, false);
         if examples.hovered() {
             self.examples_row = Some(examples.rect);
@@ -2244,6 +2249,7 @@ impl App {
             });
             return false;
         }
+        self.listed_notice(ui);
         if !self.params.is_empty() {
             self.sets_bar(ui);
             ui.add_space(4.0);
@@ -2306,7 +2312,7 @@ impl App {
         if self.file.is_none() {
             return;
         }
-        let path = self.def_place.clone();
+        let place_label = self.data_label();
         let mut msg: Option<String> = None;
         let mut gear_rect = egui::Rect::NOTHING;
         let mut pick: Option<Option<String>> = None;
@@ -2364,7 +2370,7 @@ impl App {
                             }
                         })
                         .response
-                        .on_hover_text(format!("Parameter sets in {}", path.label()));
+                        .on_hover_text(format!("Parameter sets in {place_label}"));
                     ui.spacing_mut().button_padding = pad;
                     ui.spacing_mut().icon_spacing = gap;
                     let edited = self.set_edited && self.active_set.is_some();
@@ -2377,13 +2383,13 @@ impl App {
                         });
                     if save.clicked() {
                         match self.active_set.clone() {
-                            Some(n) => match presets::save(&path, &n, &self.params) {
+                            Some(n) => match self.save_set_values(&n) {
                                 Ok(()) => {
                                     self.set_edited = false;
                                     self.autosave_at = None;
                                     msg = Some(format!("Saved {n}"));
                                 }
-                                Err(e) => msg = Some(format!("{e:#}")),
+                                Err(e) => msg = Some(e),
                             },
                             None => new_set = true,
                         }
@@ -2453,12 +2459,12 @@ impl App {
                         p.value = p.default.clone();
                     }
                 }
-                Some(n) => match presets::apply(&path, n, &mut self.params) {
+                Some(n) => match self.apply_named_set(n) {
                     Ok(skipped) if !skipped.is_empty() => {
                         msg = Some(format!("Skipped: {}", skipped.join(", ")));
                     }
                     Ok(_) => {}
-                    Err(e) => msg = Some(format!("{e:#}")),
+                    Err(e) => msg = Some(e),
                 },
             }
             self.set_active(choice);
@@ -2475,10 +2481,18 @@ impl App {
         }
         if msg.is_some() {
             self.load_def();
+            self.store_values();
         }
         if let Some(m) = msg {
             self.toast = Some((m, Instant::now()));
         }
+    }
+
+    /// Saves all parameter values as the set `name` in the data of the
+    /// model.
+    fn save_set_values(&mut self, name: &str) -> Result<(), String> {
+        let place = self.work_place()?;
+        presets::save(&place, name, &self.params).map_err(|e| format!("{e:#}"))
     }
 
     /// The frame of a small modal window.
@@ -2495,7 +2509,7 @@ impl App {
         let Some(mut name) = self.new_set.take() else {
             return;
         };
-        let file = self.def_place.label();
+        let file = self.data_label();
         let mut submit = false;
         let mut cancel = false;
         let modal = egui::Modal::new(egui::Id::unique("new_set"))
@@ -2539,13 +2553,13 @@ impl App {
         cancel |= modal.should_close();
         let name = name.trim().to_string();
         if submit && !name.is_empty() {
-            match presets::save(&self.def_place, &name, &self.params) {
+            match self.save_set_values(&name) {
                 Ok(()) => {
                     self.load_def();
                     self.toast = Some((format!("Saved {name}"), Instant::now()));
                     self.set_active(Some(name));
                 }
-                Err(e) => self.toast = Some((format!("{e:#}"), Instant::now())),
+                Err(e) => self.toast = Some((e, Instant::now())),
             }
         } else if !cancel {
             self.new_set = Some(name);
@@ -2561,7 +2575,7 @@ impl App {
             self.confirm_delete = false;
             return;
         };
-        let file = self.def_place.label();
+        let file = self.data_label();
         let mut delete = false;
         let mut cancel = false;
         let modal = egui::Modal::new(egui::Id::unique("delete_set"))
@@ -2583,14 +2597,17 @@ impl App {
             });
         cancel |= modal.should_close();
         if delete {
-            match presets::delete(&self.def_place, &n) {
+            let deleted = self
+                .work_place()
+                .and_then(|place| presets::delete(&place, &n).map_err(|e| format!("{e:#}")));
+            match deleted {
                 Ok(()) => {
                     self.load_def();
                     self.toast = Some((format!("Deleted {n}"), Instant::now()));
                     self.set_active(None);
                 }
                 Err(e) => {
-                    self.toast = Some((format!("{e:#}"), Instant::now()));
+                    self.toast = Some((e, Instant::now()));
                     self.confirm_delete = false;
                 }
             }
@@ -3558,6 +3575,13 @@ impl App {
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::O)) {
             self.pick_file();
         }
+        let save_as = egui::Modifiers::COMMAND | egui::Modifiers::SHIFT;
+        if ctx.input_mut(|i| i.consume_key(save_as, egui::Key::S)) {
+            self.save_project_as();
+        }
+        if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::S)) {
+            self.save_project();
+        }
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::N)) {
             self.new_model();
         }
@@ -4148,6 +4172,7 @@ impl eframe::App for App {
             )
             .show(root, |ui| ui::dark_scope(ui, |ui| self.menu_bar(ui)));
         self.settings_window(ctx);
+        self.work_notice(ctx);
         self.new_set_dialog(ctx);
         self.delete_set_dialog(ctx);
         self.about_window(ctx);
@@ -4333,15 +4358,13 @@ impl eframe::App for App {
     }
 
     fn on_exit(&mut self) {
-        self.flush_autosave();
-        self.save_state();
         if let Some(j) = &self.job {
             j.cancel.store(true, Ordering::Relaxed);
         }
         if let Some(j) = &self.parts_job {
             j.cancel.store(true, Ordering::Relaxed);
         }
-        self.queue_thumb();
+        self.close_project();
         self.draw_thumbs();
     }
 }
