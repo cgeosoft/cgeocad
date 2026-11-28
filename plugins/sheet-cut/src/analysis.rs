@@ -84,7 +84,7 @@ impl Report {
                         fmt(l),
                         fmt(w)
                     ),
-                    label: format!("Sheet {} {} mm", t.material, fmt(t.thickness)),
+                    label: format!("Sheet {}", sheet_name(&t.material, &fmt(t.thickness))),
                     size: format!("{} x {} x {}", fmt(l), fmt(w), fmt(t.thickness)),
                     qty: t.sheets as f64,
                     make: Make::Buy,
@@ -112,4 +112,17 @@ impl Report {
     pub fn new_sheets(&self) -> u32 {
         self.plan.totals.iter().map(|t| t.sheets).sum()
     }
+}
+
+/// The name of a sheet of `material` with the thickness `t` in mm, for
+/// example `osb 8 mm`. A material text that ends with its thickness, as
+/// `osb-8`, shows the thickness one time. This is the rule of the core
+/// rows (`cgeocad_parts_list::sheet_label`).
+pub(crate) fn sheet_name(material: &str, t: &str) -> String {
+    let name = (material.strip_suffix(t))
+        .and_then(|m| m.strip_suffix(['-', '_', ' ']))
+        .map(str::trim_end)
+        .filter(|m| !m.is_empty())
+        .unwrap_or(material);
+    format!("{name} {t} mm")
 }

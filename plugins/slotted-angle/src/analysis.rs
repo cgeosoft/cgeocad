@@ -112,9 +112,10 @@ pub fn run(facts: &[Fact], settings: &Settings) -> Report {
         findings.push(note(
             "profile-not-measured",
             format!(
-                "These values of the profile {} are not measured on real stock: {}.",
+                "The profile {} has {} values that are not measured on real stock. \
+                 Measure your stock before you cut. The file of the profiles lists the values.",
                 profile.name,
-                missing.join(", ")
+                missing.len()
             ),
             Vec::new(),
         ));
@@ -152,7 +153,8 @@ impl Report {
                     "slotted-angle/raw/{}/{}",
                     profile.name, self.settings.raw.length
                 ),
-                label: format!("Raw slotted angle {}", profile.name),
+                // The flange names the profile for the user, not its key.
+                label: format!("Raw slotted angle {}", mm(profile.flange)),
                 size: mm(self.settings.raw.length),
                 qty: self.plan.count as f64,
                 make: Make::Buy,

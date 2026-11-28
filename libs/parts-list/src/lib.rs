@@ -21,7 +21,8 @@ mod row;
 mod totals;
 
 pub use marks::{
-    CORE_KINDS, Mark, MarkRows, num, parse_numbers, row_from_mark, rows_from_marks, size_text,
+    CORE_KINDS, Mark, MarkRows, material_name, num, parse_numbers, row_from_mark, rows_from_marks,
+    sheet_label, size_text,
 };
 pub use output::{to_csv, to_json, to_markdown};
 pub use row::{

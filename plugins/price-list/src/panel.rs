@@ -268,9 +268,10 @@ fn item_card(v: &View, state: &Value, key: &str, label: &str) -> Widget {
             text: "The host gave no date. Paste price needs the date of today.".into(),
         });
     }
+    // The title has no key: the key of the item is for the price book file.
     Widget::Card {
         title: label.into(),
-        note: Some(key.into()),
+        note: None,
         items,
     }
 }

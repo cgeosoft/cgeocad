@@ -128,7 +128,7 @@ pub fn row_from_mark(m: &Mark) -> Result<Option<PartRow>, String> {
             let size = format!("{} x {}", num(v[0]), num(v[1]));
             let area = v[0] * v[1] / 1e6;
             let key = format!("sheet/{material}/{t}/{}x{}", num(v[0]), num(v[1]));
-            let label = format!("{material} {t} mm");
+            let label = sheet_label(material, &t);
             let uses = vec![MaterialUse {
                 key: use_key,
                 amount: area,
@@ -184,6 +184,34 @@ pub fn row_from_mark(m: &Mark) -> Result<Option<PartRow>, String> {
 
 /// Reads a number (`18`) or a list of numbers as OpenSCAD writes it
 /// (`[600, 400, 18]`). Gives `None` for other text.
+/// The label of a sheet of `material` with the thickness `t` in mm, for
+/// example `osb 8 mm`. A material text that ends with its thickness, as
+/// `osb-8` or `ply_18`, shows the thickness one time. The key of the row
+/// keeps the full material text.
+pub fn sheet_label(material: &str, t: &str) -> String {
+    let name = (material.strip_suffix(t))
+        .and_then(|m| m.strip_suffix(['-', '_', ' ']))
+        .map(str::trim_end)
+        .filter(|m| !m.is_empty())
+        .unwrap_or(material);
+    format!("{name} {t} mm")
+}
+
+/// The name of the material text `material` for the user: a text that
+/// ends with a number, as `osb-8`, is the material and its thickness in
+/// mm (`osb 8 mm`). Another text stays.
+pub fn material_name(material: &str) -> String {
+    let digits = material
+        .rfind(|c: char| !(c.is_ascii_digit() || c == '.'))
+        .map_or(0, |i| i + 1);
+    let (head, t) = material.split_at(digits);
+    let name = head.strip_suffix(['-', '_', ' ']).map(str::trim_end);
+    match name {
+        Some(name) if !name.is_empty() && t.parse::<f64>().is_ok() => format!("{name} {t} mm"),
+        _ => material.to_string(),
+    }
+}
+
 pub fn parse_numbers(text: &str) -> Option<Vec<f64>> {
     let t = text.trim();
     let inner = t

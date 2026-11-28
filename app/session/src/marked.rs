@@ -101,13 +101,29 @@ pub fn fact_name(f: &Fact) -> String {
             .or_else(|| get("key"))
             .unwrap_or("Part")
             .to_string(),
-        "sheet" => format!("Sheet {}", get("material").unwrap_or(""))
+        "sheet" => {
+            let material = get("material").map(cgeocad_parts_list::material_name);
+            format!("Sheet {}", material.unwrap_or_default())
+                .trim()
+                .to_string()
+        }
+        // The id of a unit comes from the structure, for example
+        // `rack_0_2`. The name shows it with spaces.
+        "unit" => format!("Unit {}", get("id").unwrap_or("").replace('_', " "))
             .trim()
             .to_string(),
-        "unit" => format!("Unit {}", get("id").unwrap_or(""))
-            .trim()
-            .to_string(),
-        k => k.to_string(),
+        k => kind_name(k),
+    }
+}
+
+/// The name of a fact kind of a plugin for the user: the text after the
+/// plugin id, with a capital letter. `slotted-angle/angle` gives `Angle`.
+pub fn kind_name(kind: &str) -> String {
+    let last = kind.rsplit('/').next().unwrap_or(kind).replace(['-', '_'], " ");
+    let mut chars = last.chars();
+    match chars.next() {
+        Some(c) => c.to_uppercase().chain(chars).collect(),
+        None => kind.to_string(),
     }
 }
 
