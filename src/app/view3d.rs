@@ -34,6 +34,11 @@ pub(super) struct View3d {
     /// names ("Part 2", or a name from the part list), so the colors
     /// stay. Opening another model clears them.
     pub custom: HashMap<String, [u8; 3]>,
+    /// The kinds of the parts: the rows of the parts list (`part_kinds.rs`).
+    /// Empty for a model without a parts list.
+    pub kinds: super::part_kinds::Kinds,
+    /// Colors that the user selected for a kind, by the key of its row.
+    pub kind_colors: HashMap<String, [u8; 3]>,
     /// The opacity that the user selected, by part name, from `MIN_OPACITY`
     /// to below 1. A part that is not in the map is opaque. Only the 3D view
     /// of the Model tab uses it. Opening another model clears it.
@@ -203,6 +208,8 @@ impl View3d {
     /// selection of the previous model.
     pub fn new_model(&mut self) {
         self.custom.clear();
+        self.kind_colors.clear();
+        self.kinds = Default::default();
         self.opacity.clear();
         self.photo_mesh = None;
         self.explode_mm = None;
@@ -235,14 +242,31 @@ impl View3d {
     }
 
     /// The color of part `i` when the part colors are on and the user did
-    /// not select a color: its own color, else a palette color.
-    pub fn default_color(i: usize, p: &PartInfo) -> [u8; 3] {
-        p.color.unwrap_or(PALETTE[i % PALETTE.len()])
+    /// not select a color: its own color, else a palette color. The parts
+    /// of one kind have the same palette color.
+    pub fn default_color(&self, i: usize, p: &PartInfo) -> [u8; 3] {
+        let n = self.kinds.of(i).unwrap_or(i);
+        p.color.unwrap_or(PALETTE[n % PALETTE.len()])
     }
 
-    /// The color of part `i` when the part colors are on.
+    /// The color of the kind `k` for its part `i`: the color that the
+    /// user selected for the kind, else the default color.
+    pub fn kind_color(&self, k: usize, i: usize, p: &PartInfo) -> [u8; 3] {
+        (self.kinds.rows.get(k))
+            .and_then(|kind| self.kind_colors.get(&kind.key).copied())
+            .unwrap_or_else(|| self.default_color(i, p))
+    }
+
+    /// The color of part `i` when the part colors are on: its own color of
+    /// the user, else the color of its kind, else the default color.
     pub fn color_on(&self, i: usize, p: &PartInfo) -> [u8; 3] {
-        (self.custom.get(&p.name).copied()).unwrap_or_else(|| View3d::default_color(i, p))
+        if let Some(c) = self.custom.get(&p.name) {
+            return *c;
+        }
+        match self.kinds.of(i) {
+            Some(k) => self.kind_color(k, i, p),
+            None => self.default_color(i, p),
+        }
     }
 
     /// The color that part `i` shows. With the part colors off, a part
@@ -263,6 +287,17 @@ impl View3d {
 
     pub fn has_custom(&self, p: &PartInfo) -> bool {
         self.custom.contains_key(&p.name)
+    }
+
+    /// True when a part or a kind has a color of the user.
+    pub fn any_custom(&self) -> bool {
+        !self.custom.is_empty() || !self.kind_colors.is_empty()
+    }
+
+    /// Gives all parts and all kinds their default colors again.
+    pub fn reset_colors(&mut self) {
+        self.custom.clear();
+        self.kind_colors.clear();
     }
 
     pub fn reset_color(&mut self, p: &PartInfo) {
@@ -602,48 +637,69 @@ impl App {
         let row_height = 30.0;
         let height = (ctx.content_rect().height() - 220.0).clamp(row_height * 3.0, 420.0);
         let v = &mut self.view3d;
-        // The reference parts are always gray.
-        let rows: Vec<usize> = (0..a.parts.len())
-            .filter(|&i| !a.parts[i].reference)
-            .collect();
+        // One row for each kind of equal parts, then one row for each part
+        // without a kind. The reference parts are always gray.
+        let rows = super::part_kinds::color_rows(&v.kinds, &a.parts);
+        let by_kind = rows.iter().any(|r| r.kind.is_some());
         let modal = egui::Modal::new(egui::Id::unique("part_colors"))
             .frame(frame)
             .show(ctx, |ui| {
                 ui.set_width(420.0);
                 ui.heading("Part colors");
                 ui.add_space(4.0);
-                ui.label(ui::dim(
-                    "The colors show in the 3D view and in the photo. The export does not change.",
-                ));
+                let mut text = "The colors show in the 3D view and in the photo. The export does \
+                                not change."
+                    .to_string();
+                if by_kind {
+                    text.push_str(
+                        " Equal parts have one color. The Part card of a selected part sets \
+                         a color for that part only.",
+                    );
+                }
+                ui.add(egui::Label::new(ui::dim(text)).wrap());
                 ui.add_space(10.0);
                 egui::ScrollArea::vertical()
                     .max_height(height)
                     .auto_shrink([false, true])
                     .show_rows(ui, row_height, rows.len(), |ui, range| {
                         ui::bar_room(ui, |ui| {
-                            for &i in &rows[range] {
-                                let p = &a.parts[i];
+                            for r in &rows[range] {
                                 let row = Vec2::new(ui.available_width(), row_height);
                                 let ltr = egui::Layout::left_to_right(egui::Align::Center);
                                 ui.allocate_ui_with_layout(row, ltr, |ui| {
                                     ui.spacing_mut().interact_size = Vec2::new(36.0, 22.0);
-                                    let mut color = v.color_on(i, p);
+                                    let mut color = v.row_color(r, &a.parts);
                                     if ui.color_edit_button_srgb(&mut color).changed() {
-                                        v.set_color(p, color);
+                                        v.set_row_color(r, &a.parts, color);
                                     }
                                     ui.add_space(4.0);
-                                    ui.label(&p.name);
                                     let rtl = egui::Layout::right_to_left(egui::Align::Center);
                                     ui.with_layout(rtl, |ui| {
                                         let reset = ui::secondary("Reset");
                                         if ui
-                                            .add_enabled(v.has_custom(p), reset)
+                                            .add_enabled(v.row_has_custom(r, &a.parts), reset)
                                             .on_hover_text("Use the default color")
                                             .clicked()
                                         {
-                                            v.reset_color(p);
+                                            v.reset_row(r, &a.parts);
                                         }
-                                        ui.label(ui::dim(volume(p.volume)));
+                                        // A kind tells the parts with their own
+                                        // color. A single part shows its volume.
+                                        let own = v.row_exceptions(r, &a.parts);
+                                        let note = match r.kind {
+                                            Some(_) if own > 0 => {
+                                                super::plural_of(own, "own color", "own colors")
+                                            }
+                                            Some(_) => String::new(),
+                                            None => volume(a.parts[r.parts[0]].volume),
+                                        };
+                                        ui.label(ui::dim(note));
+                                        // The name gets the room that is left.
+                                        let ltr = egui::Layout::left_to_right(egui::Align::Center);
+                                        ui.with_layout(ltr, |ui| {
+                                            ui.add(egui::Label::new(&r.label).truncate())
+                                                .on_hover_text(&r.label);
+                                        });
                                     });
                                 });
                             }
@@ -655,11 +711,11 @@ impl App {
                 ui.allocate_ui_with_layout(row, rtl, |ui| {
                     ui.spacing_mut().button_padding = Vec2::new(16.0, 7.0);
                     close = ui.add(ui::primary("Close")).clicked();
-                    let any = a.parts.iter().any(|p| v.has_custom(p));
-                    if ui.add_enabled(any, ui::secondary("Reset all")).clicked() {
-                        for p in &a.parts {
-                            v.reset_color(p);
-                        }
+                    if ui
+                        .add_enabled(v.any_custom(), ui::secondary("Reset all"))
+                        .clicked()
+                    {
+                        v.reset_colors();
                     }
                 });
             });

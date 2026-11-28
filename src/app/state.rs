@@ -10,6 +10,7 @@
 //!     "slice": { "layer_height": 0.2, ... }, "ghost": false,
 //!     "photo": { "color": [255, 147, 0], "finish": "satin", ... },
 //!     "parts": { "colors": true, "explode": false, "axis": "z", "custom": { "Lid": [1, 2, 3] },
+//!                "kinds": { "sheet/osb-8": [1, 2, 3] },
 //!                "opacity": { "Lid": 0.4 } },
 //!     "closed_groups": ["Advanced"],
 //!     "optimize": { "area": [220, 220, 250], "fixes": { ... }, ... },
@@ -85,6 +86,9 @@ impl App {
             .iter()
             .map(|(k, c)| (k.clone(), json!(c)))
             .collect();
+        let kinds: Map<String, Json> = (v.kind_colors.iter())
+            .map(|(k, c)| (k.clone(), json!(c)))
+            .collect();
         let opacity: Map<String, Json> = (v.opacity.iter())
             .map(|(k, a)| (k.clone(), json!(a)))
             .collect();
@@ -121,6 +125,7 @@ impl App {
                 "axis": axis_name(v.explode_axis),
                 "explode_mm": v.explode_mm,
                 "custom": custom,
+                "kinds": kinds,
                 "opacity": opacity,
             },
             "closed_groups": closed,
@@ -245,6 +250,13 @@ impl App {
             v.explode_mm = f32_of(o, "explode_mm").filter(|d| *d >= 0.0);
             if let Some(c) = o.get("custom").and_then(|c| c.as_object()) {
                 v.custom = c
+                    .iter()
+                    .filter_map(|(k, c)| Some((k.clone(), rgb(c)?)))
+                    .collect();
+            }
+            // The colors of the kinds, by the key of the row of the parts list.
+            if let Some(c) = o.get("kinds").and_then(|c| c.as_object()) {
+                v.kind_colors = c
                     .iter()
                     .filter_map(|(k, c)| Some((k.clone(), rgb(c)?)))
                     .collect();

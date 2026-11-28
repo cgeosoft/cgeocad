@@ -19,6 +19,7 @@ While CgeoCAD looks for the parts, the card shows "Finding the parts…" or "Bui
 - Turn on **Part colors** to show each part in a different color.
 - A model can give its parts their colors in its [data in the project file](Project-file#parts). The 3D view shows these parts in their colors, also with **Part colors** off. The other parts are orange. With **Part colors** on, they each get a different color.
 - Click **Colors…** to see the list of all parts with their volumes. Click a color to change it. **Reset** gives the part its default color again.
+- In a model with a [Parts list](Parts-list), equal parts have one color, and **Colors…** has one row for each row of the Parts list, for example "15 × Sheet osb 8 mm". A color of this row is for all its parts. To give one part another color, select the part and use **Change…** in the **Part** card: the row then tells "1 own color". A new color of the row, or **Reset**, takes this color away.
 - A color change turns on **Part colors**.
 - The colors stay when the model builds again. When you open a different model, CgeoCAD clears them.
 

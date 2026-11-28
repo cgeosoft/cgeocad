@@ -35,6 +35,7 @@ mod object_fields;
 mod open_file;
 mod optimize_tab;
 mod part_card;
+mod part_kinds;
 mod plugin_mcp;
 pub(crate) mod plugin_menu;
 mod plugin_notices;
@@ -3535,32 +3536,32 @@ impl App {
     }
 
     /// The colors of the parts in the Material card: the swatches for the
-    /// selected part, or for all parts when no part is selected, and a list
-    /// with one row for each part. A click on a row selects the part.
+    /// row of the selected part, or for all parts when no part is selected,
+    /// and a list with one row for each kind of equal parts and for each
+    /// part without a kind. A click on a row selects its parts.
     fn part_color_list(&mut self, ui: &mut egui::Ui, a: &crate::assembly::Assembly) {
         let v = &mut self.view3d;
+        let rows = part_kinds::color_rows(&v.kinds, &a.parts);
         let sel = v.sel.part().map(str::to_string);
         let target = sel
             .as_deref()
-            .and_then(|n| a.parts.iter().position(|p| p.name == n));
-        let current = target.map(|i| v.color_on(i, &a.parts[i]));
+            .and_then(|n| a.parts.iter().position(|p| p.name == n))
+            .and_then(|i| rows.iter().position(|r| r.parts.contains(&i)));
+        let current = target.map(|t| v.row_color(&rows[t], &a.parts));
         let hint = match target {
-            Some(i) => format!("Swatches set: {}", a.parts[i].name),
+            Some(t) => format!("Swatches set: {}", rows[t].label),
             None => "Swatches set: all parts".to_string(),
         };
-        ui.label(ui::dim(hint));
+        ui.add(egui::Label::new(ui::dim(hint)).truncate());
         if let Some(c) = swatch_row(ui, current) {
-            for (i, p) in a.parts.iter().enumerate() {
-                if !p.reference && target.is_none_or(|t| t == i) {
-                    v.set_color(p, c);
+            for (k, r) in rows.iter().enumerate() {
+                if target.is_none_or(|t| t == k) {
+                    v.set_row_color(r, &a.parts, c);
                 }
             }
         }
         ui.add_space(6.0);
         const ROW: f32 = 28.0;
-        let rows: Vec<usize> = (0..a.parts.len())
-            .filter(|&i| !a.parts[i].reference)
-            .collect();
         egui::Frame::NONE
             .fill(ui::c().input.gamma_multiply(0.5))
             .corner_radius(8)
@@ -3578,12 +3579,12 @@ impl App {
                     .auto_shrink([false, true])
                     .show_rows(ui, ROW, rows.len(), |ui, range| {
                         ui::bar_room(ui, |ui| {
-                            for &i in &rows[range] {
-                                let p = &a.parts[i];
+                            for k in range {
+                                let r = &rows[k];
                                 let size = Vec2::new(ui.available_width(), ROW);
                                 let (rect, resp) =
                                     ui.allocate_exact_size(size, egui::Sense::click());
-                                let picked = sel.as_deref() == Some(p.name.as_str());
+                                let picked = target == Some(k);
                                 if picked {
                                     ui.painter().rect_filled(rect, 6.0, ui::c().selection);
                                 } else if resp.hovered() {
@@ -3595,37 +3596,43 @@ impl App {
                                         .layout(egui::Layout::left_to_right(egui::Align::Center)),
                                 );
                                 row.spacing_mut().interact_size = Vec2::new(28.0, 18.0);
-                                let mut color = v.color_on(i, p);
+                                let mut color = v.row_color(r, &a.parts);
                                 if row.color_edit_button_srgb(&mut color).changed() {
-                                    v.set_color(p, color);
+                                    v.set_row_color(r, &a.parts, color);
                                 }
-                                row.add(egui::Label::new(&p.name).truncate().selectable(false));
                                 row.with_layout(
                                     egui::Layout::right_to_left(egui::Align::Center),
                                     |ui| {
-                                        if v.has_custom(p)
+                                        if v.row_has_custom(r, &a.parts)
                                             && ui
                                                 .add(ui::secondary("Reset"))
                                                 .on_hover_text("Use the default color")
                                                 .clicked()
                                         {
-                                            v.reset_color(p);
+                                            v.reset_row(r, &a.parts);
                                         }
+                                        // The name gets the room that is left.
+                                        let ltr = egui::Layout::left_to_right(egui::Align::Center);
+                                        ui.with_layout(ltr, |ui| {
+                                            let name = egui::Label::new(&r.label);
+                                            ui.add(name.truncate().selectable(false));
+                                        });
                                     },
                                 );
                                 if resp.clicked() {
-                                    let name = (!picked).then(|| p.name.clone());
-                                    v.sel.select(name);
+                                    // A second click on the row clears the selection.
+                                    let names: Vec<String> = (r.parts.iter())
+                                        .filter(|_| !picked)
+                                        .map(|&i| a.parts[i].name.clone())
+                                        .collect();
+                                    v.sel.select_group(names);
                                 }
                             }
                         });
                     });
             });
-        let any = a.parts.iter().any(|p| v.has_custom(p));
-        if any && ui.add(ui::secondary("Reset all")).clicked() {
-            for p in &a.parts {
-                v.reset_color(p);
-            }
+        if v.any_custom() && ui.add(ui::secondary("Reset all")).clicked() {
+            v.reset_colors();
         }
     }
 
@@ -4687,6 +4694,7 @@ impl eframe::App for App {
         }
         self.poll(ctx);
         self.send_thumbs(ctx);
+        self.refresh_kinds();
         self.update.poll(ctx, self.cfg.update_check);
         self.shortcuts(ctx);
         let title = match self.project_name() {
