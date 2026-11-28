@@ -1284,8 +1284,11 @@ impl App {
                 }
                 Err(e) if e == "cancelled" => {}
                 Err(e) => {
-                    self.log = e.clone();
-                    self.error = Some(e.lines().next().unwrap_or("").to_string());
+                    // The view and the status bar tell the cause in the
+                    // words of the user. The console has the text of
+                    // OpenSCAD.
+                    self.error = Some(openscad::plain_error(&e));
+                    self.log = e;
                 }
             }
         }
@@ -3041,7 +3044,7 @@ impl App {
                     // OpenSCAD does not name the plugin.
                     let text = match self.needed_plugin() {
                         Some((_, name)) => format!("Not built: the model needs the plugin {name}"),
-                        None => format!("Error: {e}"),
+                        None => e.clone(),
                     };
                     let r = ui.add(
                         egui::Label::new(small(text).color(ui::c().danger))
@@ -3864,7 +3867,7 @@ impl App {
             let msg = match (&self.file, &self.error) {
                 _ if needs.is_some() => None,
                 (None, _) => None,
-                (Some(_), Some(e)) => Some(format!("Nothing to show.  {e}")),
+                (Some(_), Some(e)) => Some(e.clone()),
                 _ => None,
             };
             if needs.is_some() {

@@ -142,8 +142,8 @@ impl App {
                                 .on_hover_text("Open the .scad file in a text editor")
                                 .clicked();
                             console = ui
-                                .add(ui::secondary("Console"))
-                                .on_hover_text("Show the full text of OpenSCAD")
+                                .add(ui::secondary("Show details"))
+                                .on_hover_text("Show the text of OpenSCAD in the Console tab")
                                 .clicked();
                         });
                     });

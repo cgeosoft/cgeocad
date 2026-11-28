@@ -28,7 +28,16 @@ Make sure that **Extra arguments** in **File > Settings > OpenSCAD** has no `--b
 You can also turn off **Auto build** at the bottom of the **Parameters** tab. Then the model builds only when you click **Build** or press `F5`.
 
 **The model shows an error.**
-The message in the 3D view has two buttons: **Edit source** opens the `.scad` file in a text editor, and **Console** shows the full text of OpenSCAD. You can also click the error in the status bar, click the **Console** tab at the bottom of the tab strip, or use **View > OpenSCAD console**. The console shows the messages of OpenSCAD.
+The message in the 3D view tells the cause in short, for example "The file gear.scad has an error in line 3." or "The model uses the unknown module rack in line 12 of shelf.scad.". The status bar shows the same text. The message has two buttons: **Edit source** opens the `.scad` file in a text editor, and **Show details** shows the full text of OpenSCAD in the **Console** tab. You can also click the error in the status bar, click the **Console** tab at the bottom of the tab strip, or use **View > OpenSCAD console**.
+
+| Message | Cause |
+|---|---|
+| The file … has an error in line … | A syntax error: OpenSCAD cannot read the file from this line |
+| A check of the model stopped the build in line …: … | An `assert()` of the model failed. The text after the colon is the text of the model |
+| The model uses the unknown module … | The file calls a module or a function that it does not have. Possibly a `use` or an `include` line is missing |
+| The model cannot find the file … | The file of a `use` or an `include` line is not there |
+| The module … calls itself and does not stop | A recursion without an end |
+| The model makes no shape | The file has no 3D shape at its top level |
 
 **A model shows an error, but it is a 2D drawing.**
 CgeoCAD needs a 3D shape. A model that contains only 2D shapes, or no shape, gives an error.
