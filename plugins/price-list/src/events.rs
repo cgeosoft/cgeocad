@@ -9,7 +9,9 @@
 //! | `accept` | `click` | Accepts the selected proposal, or the first one (book change) |
 //! | `reject` | `click` | Removes the selected proposal, or the first one (book change) |
 //! | `accept_all` | `click` | Accepts all proposals that do not replace a locked offer (book change) |
-//! | `shop` | `change` (text) | The shop for a pasted price |
+//! | `shop` | `change` (text) | The shop for a typed or pasted price |
+//! | `price` | `change` (text) | The price that the user types |
+//! | `set_price` | `click` | Sets the price of the shop from the typed text, as a paste does (book change) |
 //! | `paste` | `change` (text) | The host sends the text of the clipboard. Sets the price of the shop with the date of today (book change) |
 //! | `paste` | `click` | The same, with the text of `clipboard` in the state |
 //! | `auto_accept`, `max_age` | `change` | Write into `settings` of the state |
@@ -160,6 +162,23 @@ pub fn event(
             message = Some(m);
         }
         ("shop", EventKind::Change { value }, _) => state["shop"] = value.clone(),
+        ("price", EventKind::Change { value }, _) => state["price"] = value.clone(),
+        ("set_price", EventKind::Click, Some(k)) => {
+            let text = (state.get("price").and_then(Value::as_str))
+                .unwrap_or("")
+                .trim()
+                .to_string();
+            if text.is_empty() {
+                message = Some("Type the price first.".into());
+            } else {
+                let m = paste(host, &mut v, &state, &k, &text);
+                // The field is empty again after a price that was set.
+                if m.starts_with("Price of ") {
+                    state["price"] = json!("");
+                }
+                message = Some(m);
+            }
+        }
         ("paste", EventKind::Change { value }, Some(k)) => {
             let text = value.as_str().unwrap_or("").to_string();
             message = Some(paste(host, &mut v, &state, &k, &text));
@@ -172,7 +191,7 @@ pub fn event(
                 .to_string();
             message = Some(paste(host, &mut v, &state, &k, &text));
         }
-        ("paste" | "accept" | "reject" | "lock" | "offers", _, None) => {
+        ("paste" | "set_price" | "accept" | "reject" | "lock" | "offers", _, None) => {
             message = Some("Select an item first.".into());
         }
         ("auto_accept" | "max_age", EventKind::Change { value }, _) => {

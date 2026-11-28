@@ -261,6 +261,23 @@ fn item_card(v: &View, state: &Value, key: &str, label: &str) -> Widget {
             multiline: false,
         },
     ));
+    // A price that the user types: for one unit of the item, in the
+    // currency of the price book.
+    let unit = (v.totals.rows.iter().find(|r| r.key == key))
+        .map(|r| r.unit.clone())
+        .or_else(|| item.map(|i| i.unit.clone()))
+        .unwrap_or_else(|| "pcs".into());
+    items.push(row(
+        &format!("Price per {unit} ({c})"),
+        Widget::Text {
+            id: Some("price".into()),
+            value: (state.get("price").and_then(Value::as_str))
+                .unwrap_or("")
+                .to_string(),
+            multiline: false,
+        },
+    ));
+    items.push(button("set_price", "Set price", None));
     items.push(button("paste", "Paste price", None));
     if !v.has_today {
         items.push(Widget::Notice {
