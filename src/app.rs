@@ -443,6 +443,9 @@ pub struct App {
     /// The text of the name field of the Object card while it has the
     /// focus, with the id of its object.
     name_edit: Option<(String, String)>,
+    /// True while the tab strips show the names of their tabs: the setting
+    /// is on and the window has the room (`ui::strip_names_fit`).
+    strip_names: bool,
     /// The text of the message that has the Undo button (`undo.rs`).
     undo_offer: Option<String>,
     /// A click on the Undo button of a message: the undo runs at the
@@ -661,6 +664,7 @@ impl App {
             work_at: None,
             work_offer: None,
             value_step: None,
+            strip_names: false,
             place_step: None,
             name_edit: None,
             undo_offer: None,
@@ -1717,6 +1721,20 @@ impl App {
         if ui::menu_item(ui, "OpenSCAD console", "", has_model, self.show_log).clicked() {
             self.show_log = !self.show_log;
             self.side_dock.set_open(true);
+        }
+        if ui::menu_item(ui, "Tab names", "", true, self.cfg.tab_names)
+            .on_hover_text(
+                "Show the name of each tab below its icon. A small window shows only the icons",
+            )
+            .clicked()
+        {
+            self.cfg.tab_names = !self.cfg.tab_names;
+            if let Some(edit) = &mut self.cfg_edit {
+                edit.tab_names = self.cfg.tab_names;
+            }
+            if let Err(e) = self.cfg.save() {
+                self.toast = Some((format!("Cannot save settings: {e}"), Instant::now()));
+            }
         }
         ui::menu_separator(ui);
         let full = ui.ctx().input(|i| i.viewport().fullscreen.unwrap_or(false));
@@ -4361,13 +4379,31 @@ impl eframe::App for App {
         // 3D view keeps some room. The content of each tab of the app fits
         // in 320 points, so that a change of tab does not change the width
         // of a panel.
-        let width = ctx.content_rect().width();
+        let size = ctx.content_rect().size();
+        let width = size.x;
         let range = |max: f32| 320.0..=max.min(width * 0.4).max(320.0);
+        // The tab strips show the names of their tabs when the window has
+        // the room for the names, the open panels and the 3D view. A
+        // narrower window shows only the icons, before the panel at the
+        // right hides.
+        let (params_range, side_range) = (range(560.0), range(480.0));
+        let side_tab = if self.show_log { "console" } else { self.tab.as_str() }.to_string();
+        self.params_dock.tab(left_tabs::open_tab_name(ctx, self.single_model()));
+        self.side_dock.tab(&side_tab);
+        let (left_w, left_open) = self.params_dock.state(ctx, &params_range);
+        let (right_w, right_open) = self.side_dock.state(ctx, &side_range);
+        let panels = if left_open { left_w } else { 0.0 } + if right_open { right_w } else { 0.0 };
+        // The menu bar and the status bar.
+        let bars = 34.0 + 28.0;
+        let tabs = self.tabs().len().max(4) + 1;
+        self.strip_names = self.cfg.tab_names
+            && ui::strip_names_fit(size, panels, VIEW_MIN, bars, tabs);
+        let strip_width = ui::strip_width(self.strip_names);
         // The tab strip of the panel at the left, at the left edge of the
         // window. It has the style of the tab strip at the right edge.
         let left_strip = egui::Panel::left("left_strip")
             .resizable(false)
-            .exact_size(ui::STRIP_WIDTH)
+            .exact_size(strip_width)
             .frame(
                 egui::Frame::NONE
                     .fill(ui::c().bg)
@@ -4381,8 +4417,6 @@ impl eframe::App for App {
         // The handles at the middle of the panel edges set the width and
         // hide the panels (`dock`), not the edges.
         let area = root.available_rect_before_wrap();
-        let params_range = range(560.0);
-        self.params_dock.tab(left_tabs::open_tab_name(ctx, self.single_model()));
         let (w, mut open) = self.params_dock.state(ctx, &params_range);
         let left_width = if open { w } else { 0.0 };
         let params = egui::Panel::left("params")
@@ -4408,7 +4442,7 @@ impl eframe::App for App {
         // the side panel. It has the darker color of the status bar.
         let strip = egui::Panel::right("tab_strip")
             .resizable(false)
-            .exact_size(ui::STRIP_WIDTH)
+            .exact_size(strip_width)
             .frame(
                 egui::Frame::NONE
                     .fill(ui::c().bg)
@@ -4419,14 +4453,11 @@ impl eframe::App for App {
             .response
             .rect;
         edge(ctx, strip.left() + 0.5, strip);
-        let side_range = range(480.0);
-        let side_tab = if self.show_log { "console" } else { self.tab.as_str() };
-        self.side_dock.tab(side_tab);
         // In a window that leaves the 3D view less than `VIEW_MIN` with
         // both panels, the panel at the right hides by itself. A click on
         // a tab of the strip shows it again.
         let (w, _) = self.side_dock.state(ctx, &side_range);
-        let view = width - 2.0 * ui::STRIP_WIDTH - left_width - w;
+        let view = width - 2.0 * strip_width - left_width - w;
         self.side_dock.auto_hide(view < VIEW_MIN);
         let (w, mut open) = self.side_dock.state(ctx, &side_range);
         let side_panel = egui::Panel::right("side")

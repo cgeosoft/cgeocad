@@ -158,7 +158,8 @@ impl App {
                 }
                 _ => t.label().to_string(),
             };
-            let r = ui::left_strip_tab(ui, t.icon(), &name, t == open);
+            let label = self.strip_names.then_some(t.label());
+            let r = ui::left_strip_tab(ui, t.icon(), &name, label, t == open);
             if t == LeftTab::Checks && warnings > 0 {
                 // A dot at the top right tells that the model has warnings.
                 let at = r.rect.right_top() + egui::vec2(-8.0, 8.0);

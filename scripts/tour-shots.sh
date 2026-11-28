@@ -13,8 +13,10 @@ bin=$PWD/target/debug/cgeocad
 out=$PWD/assets/tour
 # CGEOCAD_TEST_DISPLAY selects another private display.
 disp=${CGEOCAD_TEST_DISPLAY:-:9}
-width=1120
-height=700
+# The window is wide enough for the names of the tabs in the strips and for
+# both side panels.
+width=1200
+height=750
 
 work=$(mktemp -d)
 models=$work/models
@@ -93,14 +95,14 @@ object() {
 # Project tab is the default. Then the pointer goes to the empty part of the
 # menu bar, so that no tooltip shows.
 left_tab() {
-    xdotool mousemove 24 $(($1 - 2)) sleep 1 mousemove 24 "$1" sleep 1 mousedown 1 sleep 0.2 mouseup 1
+    xdotool mousemove 36 $(($1 - 2)) sleep 1 mousemove 36 "$1" sleep 1 mousedown 1 sleep 0.2 mouseup 1
     xdotool mousemove 600 17
     sleep 1
 }
 
 # The Parameters tab: the second icon.
 params_tab() {
-    left_tab 103
+    left_tab 125
 }
 
 # shot NAME [SETTLE_SECONDS]
@@ -135,8 +137,8 @@ start "$models/storage-room.cgeocad"
 object storage-room shelf
 # All objects of the scene, fitted when the other objects are built.
 mcp set_view '{"mode":"model","view":"iso","all_objects":true}'
-xdotool mousemove 24 59 sleep 1 mousemove 24 61 sleep 1 mousedown 1 sleep 0.2 mouseup 1
-xdotool mousemove 600 680
+xdotool mousemove 36 67 sleep 1 mousemove 36 69 sleep 1 mousedown 1 sleep 0.2 mouseup 1
+xdotool mousemove 600 $((height - 20))
 shot 14-project 6
 quit
 
@@ -159,14 +161,14 @@ quit
 
 # Export: Export 3MF at the bottom of the Optimize tab, with the menu of
 # the arrow open. The arrow is the narrow button at the right of Export 3MF,
-# at the left of the tab strip (48 pixels).
+# at the left of the tab strip (72 pixels with the names of the tabs).
 start --optimize "$models/desk.cgeocad"
 object desk lid_box
 mcp set_view '{"view":"iso","fit":true}'
 sleep 3
-xdotool mousemove 565 360 click 4 click 4 click 4
+xdotool mousemove 610 380 click 4 click 4 click 4
 sleep 1
-xdotool mousemove $((width - 87)) $((height - 60)) sleep 0.5 click 1
+xdotool mousemove $((width - 109)) $((height - 60)) sleep 0.5 click 1
 # Move the pointer off the buttons, so that no tooltip shows. The menu stays
 # open. Then put it back in the middle for the next shots.
 xdotool mousemove 600 17
@@ -178,7 +180,7 @@ quit
 # (the third icon). The parts job runs after the render.
 start "$models/desk.cgeocad"
 object desk lid_box
-left_tab 145
+left_tab 181
 sleep 2
 mcp set_view '{"mode":"model","part_colors":true,"explode":24,"explode_axis":"z","section":{"y":{"keep":"+"}},"view":"iso","fit":true}'
 shot 5-parts 3
@@ -192,9 +194,9 @@ object storage-room shelf
 sleep 2
 mcp set_view '{"part_colors":true,"all_objects":false,"view":"iso","fit":true}'
 sleep 1
-xdotool mousemove 24 143 sleep 1 mousemove 24 145 sleep 1 mousedown 1 sleep 0.2 mouseup 1
-xdotool mousemove 600 330 sleep 0.3 click 1
-xdotool mousemove 600 680
+xdotool mousemove 36 179 sleep 1 mousemove 36 181 sleep 1 mousedown 1 sleep 0.2 mouseup 1
+xdotool mousemove 643 353 sleep 0.3 click 1
+xdotool mousemove 600 $((height - 20))
 shot 11-marks 2
 quit
 
@@ -253,13 +255,13 @@ start "$models/storage-rack.cgeocad"
 object storage-rack rack
 sleep 4
 mcp set_view '{"view":"iso","fit":true}'
-# The plugin tabs are icons in the tab strip at the right edge, below the
+# The plugin tabs are in the tab strip at the right edge, below the
 # tabs of the app: Beams, then Prices.
-xdotool mousemove $((width - 24)) 190 sleep 1 mousemove $((width - 24)) 195 sleep 1 mousedown 1 sleep 0.2 mouseup 1
-xdotool mousemove 600 680
+xdotool mousemove $((width - 36)) 240 sleep 1 mousemove $((width - 36)) 244 sleep 1 mousedown 1 sleep 0.2 mouseup 1
+xdotool mousemove 600 $((height - 20))
 shot 12-beams 4
-xdotool mousemove $((width - 24)) 232 sleep 1 mousemove $((width - 24)) 237 sleep 1 mousedown 1 sleep 0.2 mouseup 1
-xdotool mousemove 600 680
+xdotool mousemove $((width - 36)) 296 sleep 1 mousemove $((width - 36)) 300 sleep 1 mousedown 1 sleep 0.2 mouseup 1
+xdotool mousemove 600 $((height - 20))
 shot 13-prices 4
 quit
 
@@ -292,7 +294,7 @@ shot 8-agent
 # Settings on the MCP server page (the fifth page in the list).
 xdotool key ctrl+comma
 sleep 1
-xdotool mousemove 300 334 sleep 0.5 click 1
+xdotool mousemove 340 359 sleep 0.5 click 1
 shot 9-connect
 xdotool key Escape
 sleep 0.5

@@ -1081,14 +1081,53 @@ pub fn icon_button(ui: &mut egui::Ui, icon: Icon, size: f32, active: bool) -> eg
 
 /// The width of the tab strips at the left and the right edge of the window.
 pub const STRIP_WIDTH: f32 = 48.0;
+/// The width of a tab strip that shows the names of its tabs.
+pub const STRIP_WIDTH_NAMES: f32 = 72.0;
 /// The space between the tabs of the strip and its edges.
 pub const STRIP_PAD: i8 = 6;
+/// The height of a tab with its name, and the space to the next tab.
+pub const STRIP_TAB_NAMES: f32 = 50.0;
+pub const STRIP_GAP: f32 = 6.0;
 
-/// A tab of the strip at the right edge of the window: a square with an
-/// icon and no text. The selected tab has the accent color and a bar at
-/// the edge of the panel. The tooltip shows `name`.
-pub fn strip_tab(ui: &mut egui::Ui, icon: Icon, name: &str, selected: bool) -> egui::Response {
-    strip_tab_at(ui, icon, name, selected, false)
+/// The width of a tab strip, with or without the names of its tabs.
+pub fn strip_width(names: bool) -> f32 {
+    if names {
+        STRIP_WIDTH_NAMES
+    } else {
+        STRIP_WIDTH
+    }
+}
+
+/// True when a window of `size` has the room for tab strips with names:
+/// `panels` is the width of the open side panels, `view_min` the least
+/// width of the 3D view, `bars` the height of the menu bar and the status
+/// bar, and `tabs` the number of tabs of the longer strip, with the
+/// console.
+pub fn strip_names_fit(
+    size: egui::Vec2,
+    panels: f32,
+    view_min: f32,
+    bars: f32,
+    tabs: usize,
+) -> bool {
+    let wide = size.x >= 2.0 * STRIP_WIDTH_NAMES + panels + view_min;
+    // The margins of the strip, and a line between two groups of tabs.
+    let need = tabs as f32 * (STRIP_TAB_NAMES + STRIP_GAP) + 28.0;
+    wide && size.y - bars >= need
+}
+
+/// A tab of the strip at the right edge of the window: an icon, and its
+/// `label` below the icon when the strip shows names. The selected tab has
+/// the accent color and a bar at the edge of the panel. The tooltip shows
+/// `name`.
+pub fn strip_tab(
+    ui: &mut egui::Ui,
+    icon: Icon,
+    name: &str,
+    label: Option<&str>,
+    selected: bool,
+) -> egui::Response {
+    strip_tab_at(ui, icon, name, label, selected, false)
 }
 
 /// A tab of the strip at the left edge of the window, as `strip_tab`. The
@@ -1097,22 +1136,25 @@ pub fn left_strip_tab(
     ui: &mut egui::Ui,
     icon: Icon,
     name: &str,
+    label: Option<&str>,
     selected: bool,
 ) -> egui::Response {
-    strip_tab_at(ui, icon, name, selected, true)
+    strip_tab_at(ui, icon, name, label, selected, true)
 }
 
 /// A tab of a strip. `panel_right` is true when the panel of the strip is
-/// at its right.
+/// at its right. Without a `label` the tab is a square with the icon.
 fn strip_tab_at(
     ui: &mut egui::Ui,
     icon: Icon,
     name: &str,
+    label: Option<&str>,
     selected: bool,
     panel_right: bool,
 ) -> egui::Response {
     let side = ui.available_width();
-    let (rect, resp) = ui.allocate_exact_size(vec2(side, side), Sense::click());
+    let height = if label.is_some() { STRIP_TAB_NAMES } else { side };
+    let (rect, resp) = ui.allocate_exact_size(vec2(side, height), Sense::click());
     if ui.is_rect_visible(rect) {
         let fill = if selected {
             accent_tint()
@@ -1139,7 +1181,18 @@ fn strip_tab_at(
             let bar = Rect::from_x_y_ranges(x..=x + 2.5, rect.y_range().shrink(8.0));
             p.rect_filled(bar, 1.0, ACCENT);
         }
-        paint_icon_scaled(p, icon, rect.center(), fg, 1.25);
+        match label {
+            Some(text) => {
+                let at = Pos2::new(rect.center().x, rect.top() + 19.0);
+                paint_icon_scaled(p, icon, at, fg, 1.25);
+                // A name that is too long for the tab is cut.
+                let font = FontId::proportional(10.5);
+                let galley = one_line(ui, text, font, rect.width() - 4.0);
+                let x = rect.center().x - galley.size().x / 2.0;
+                p.galley(Pos2::new(x, rect.bottom() - 19.0), galley, fg);
+            }
+            None => paint_icon_scaled(p, icon, rect.center(), fg, 1.25),
+        }
     }
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
         .on_hover_text(name)
@@ -1390,3 +1443,7 @@ pub fn tabs<T: PartialEq + Copy>(
     }
     changed
 }
+
+#[cfg(all(test, feature = "suite"))]
+#[path = "../suite/inline/src/ui.rs"]
+mod tests;

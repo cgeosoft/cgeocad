@@ -228,12 +228,15 @@ impl App {
                 }
                 _ => e.tooltip(),
             };
-            if ui::strip_tab(ui, e.icon, &tip, selected).clicked() {
+            let label = self.strip_names.then_some(e.label.as_str());
+            if ui::strip_tab(ui, e.icon, &tip, label, selected).clicked() {
                 picked = Some(Pick::Tab(e.id.clone()));
             }
         }
         ui.with_layout(egui::Layout::bottom_up(egui::Align::Center), |ui| {
-            let console = ui::strip_tab(ui, ui::Icon::Console, "OpenSCAD console", self.show_log);
+            let label = self.strip_names.then_some("Console");
+            let console =
+                ui::strip_tab(ui, ui::Icon::Console, "OpenSCAD console", label, self.show_log);
             if console.clicked() {
                 picked = Some(Pick::Console);
             }

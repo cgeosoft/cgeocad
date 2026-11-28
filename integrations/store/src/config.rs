@@ -30,6 +30,9 @@ pub struct Config {
     /// The cards of the right panel that the user closed, by title. One
     /// choice for all models.
     pub closed_cards: BTreeSet<String>,
+    /// Show the name of each tab below its icon in the tab strips, when
+    /// the window has the room.
+    pub tab_names: bool,
 }
 
 /// The values of the config key `copies`.
@@ -70,6 +73,7 @@ impl Default for Config {
             autosave_sets: false,
             copies: Copies::Marked,
             closed_cards: BTreeSet::new(),
+            tab_names: true,
         }
     }
 }
@@ -155,6 +159,7 @@ impl Config {
                     "mcp" => c.mcp = v != "false",
                     "update_check" => c.update_check = v != "false",
                     "autosave_sets" => c.autosave_sets = v == "true",
+                    "tab_names" => c.tab_names = v != "false",
                     "copies" => c.copies = Copies::parse(&v),
                     "closed_cards" => {
                         c.closed_cards = (v.split(','))
@@ -178,7 +183,7 @@ impl Config {
         let closed: Vec<&str> = self.closed_cards.iter().map(String::as_str).collect();
         format!(
             "openscad = {}\nopenscad_args = {}\ntheme = {}\nmcp = {}\nupdate_check = {}\n\
-             autosave_sets = {}\ncopies = {}\nclosed_cards = {}\n",
+             autosave_sets = {}\ncopies = {}\ntab_names = {}\nclosed_cards = {}\n",
             self.binary,
             self.args,
             self.theme,
@@ -186,6 +191,7 @@ impl Config {
             self.update_check,
             self.autosave_sets,
             self.copies.as_str(),
+            self.tab_names,
             closed.join(","),
         )
     }

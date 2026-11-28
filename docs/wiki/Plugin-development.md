@@ -29,7 +29,7 @@ The crate of the plugin depends only on `cgeocad-plugin-api` and on other crates
 
 ## Tabs of a plugin
 
-Each `[[tabs]]` table of `plugin.toml` adds a tab to the tab strip at the right edge of the window. The tab shows only an icon. The tooltip shows the title.
+Each `[[tabs]]` table of `plugin.toml` adds a tab to the tab strip at the right edge of the window. The tab shows an icon and its title. Keep the title short: one word of about 10 letters fits below the icon. A small window shows only the icon, and the tooltip shows the title.
 
 ```toml
 [[tabs]]

@@ -5,7 +5,7 @@ A plugin adds functions to CgeoCAD for one type of furniture or work. For exampl
 A plugin can add:
 
 - modules for your `.scad` files, for example `cgeocad_slotted_angle_rack()`,
-- a tab in the tab strip at the right edge of the window, for example **Beams**, **Sheets** or **Prices**. The tab shows an icon. Point to the icon to see the name,
+- a tab in the tab strip at the right edge of the window, for example **Beams**, **Sheets** or **Prices**. The tab shows an icon and its name. A small window shows only the icon: point to it to see the name,
 - a card below the **Unit** card, for example the **Cabinet** card,
 - its own windows, for example **Beam cutting plan** and **Sheet plan**,
 - documents that you can save, for example a cut list as PDF,

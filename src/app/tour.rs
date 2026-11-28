@@ -39,13 +39,13 @@ const STEPS: [Step; 14] = [
             "The start page and the File menu list your recent projects.",
             "When the file changes on disk, the model reloads and keeps your values.",
             "Left drag orbits. Right drag pans. The wheel zooms. The view cube at the top right turns with the view: click a face or a corner to look at it. Reset gives the start view.",
-            "The icons at the left and the right edge open the tabs. Point to an icon to see its name. The button in the header of a panel closes or opens all its cards.",
+            "The tab strips at the left and the right edge open the tabs. A small window shows only their icons: point to an icon to see its name. The button in the header of a panel closes or opens all its cards.",
         ],
         image: shot!("1-welcome"),
     },
     Step {
         title: "Projects and objects",
-        intro: "A project file (.cgeocad) keeps your models, their sets and their values. The Project tab, the folder icon at the left edge, shows the project.",
+        intro: "A project file (.cgeocad) keeps your models, their sets and their values. The Project tab at the left edge shows the project.",
         points: &[
             "The Objects list shows the OpenSCAD models, the STL and 3MF meshes and the boxes of the project. Click an object to select it. The 3D view shows it, with its parameters and its parts.",
             "Show all shows all objects of the scene at their places. Then a click in the 3D view also selects an object, and the camera stays where it is.",
@@ -121,7 +121,7 @@ const STEPS: [Step; 14] = [
         intro: "A plugin adds furniture modules, tabs and windows. The start page has templates, for example New: Storage rack.",
         points: &[
             "A model that uses a plugin shows a notice above the tabs at the left, and in the 3D view when it does not build. Include writes the plugin to the data of the model. A project asks one time for the plugins of all its models. Opening a file never includes a plugin.",
-            "The plugin tabs are icons below the tabs of CgeoCAD. They stay when you select another object of the project. The Beams tab of the slotted angle plugin shows the raw beams to buy, the waste and the pieces.",
+            "The plugin tabs are below the tabs of CgeoCAD in the strip at the right edge. They stay when you select another object of the project. The Beams tab of the slotted angle plugin shows the raw beams to buy, the waste and the pieces.",
             "Click a piece row to select its angles in the 3D view. Cutting plan opens a window with the cuts. Save PDF prints it at 1:1.",
             "Click an angle of a bay to change its levels in the Unit card. The model builds again.",
             "The Plugins menu has a menu for each plugin of the model, with its tabs, windows and documents.",
@@ -186,7 +186,7 @@ const STEPS: [Step; 14] = [
             "File > Settings sets the theme, auto save of sets, the OpenSCAD binary, the default \
              print area and your privacy choices.",
             "CgeoCAD needs an OpenSCAD development snapshot with the Manifold backend.",
-            "Edit > Undo (Ctrl+Z) takes the last change of the project back. Help > About and shortcuts lists all keys. The console icon at the bottom of the tab strip shows the messages of OpenSCAD.",
+            "Edit > Undo (Ctrl+Z) takes the last change of the project back. Help > About and shortcuts lists all keys. The Console tab at the bottom of the tab strip shows the messages of OpenSCAD.",
             "The CLI exports, slices and makes photos without the window. Run cgeocad --help.",
             "Help > Welcome tour shows this tour again.",
         ],

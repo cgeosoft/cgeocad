@@ -61,16 +61,16 @@ If you have no model, start with an example. **File > Examples > Gear** is a goo
 | Area | Position | Content |
 |---|---|---|
 | Menu bar | Top | All commands: **File**, **Edit**, **Model**, **View**, **Plugins** and **Help**. At the right, the name of the project. A dot before it tells that the project has changes that are not saved |
-| Tab strip | Left edge | An icon for each tab of the left panel: **Project**, **Parameters**, **Parts list** and **Checks** |
+| Tab strip | Left edge | An icon with its name for each tab of the left panel: **Project**, **Parameters**, **Parts** and **Checks** |
 | Left panel | Left | The cards of the tab that you selected in the strip at the left edge |
 | 3D view | Middle | The selected object. With **Show all** on, also the other objects of the scene at their places, in the color of their material, else gray |
 | Sidebar | Right | The cards of the tab that you selected in the strip at the right edge |
-| Tab strip | Right edge | An icon for each tab: **Model**, **Optimize**, **Render**, the tabs of the [plugins](Plugins), and the **OpenSCAD console** at the bottom |
+| Tab strip | Right edge | An icon with its name for each tab: **Model**, **Optimize**, **Render**, the tabs of the [plugins](Plugins), and the **Console** of OpenSCAD at the bottom |
 | Status bar | Bottom | The CgeoCAD version and the state of the build. Point to the state to see the OpenSCAD version. |
 
 Each side panel has a handle at the middle of its edge at the 3D view. Drag the grip to make the panel wider or narrower. Click the round button below the grip to hide the panel or to show it again. See [Keyboard and mouse](Keyboard-and-mouse).
 
-The tabs show only an icon. Point to an icon to see the name of the tab and its key.
+Each tab shows an icon and its name. Point to a tab to see its key. A window that is too narrow or too low for the names shows only the icons: point to an icon to see the name. **View > Tab names** turns the names off and on.
 
 The tabs of the left panel show the project and the selected object:
 
