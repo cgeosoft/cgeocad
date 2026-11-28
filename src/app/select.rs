@@ -390,6 +390,10 @@ impl App {
         if !ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             return;
         }
+        // The About window closes first.
+        if std::mem::take(&mut self.show_about) {
+            return;
+        }
         let sel = &mut self.view3d.sel;
         if sel.menu.take().is_some() || sel.color.take().is_some() {
             return;

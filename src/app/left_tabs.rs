@@ -145,6 +145,17 @@ impl App {
 
     /// The strip at the left edge of the window. A click on a tab opens it
     /// and shows the panel when it is hidden.
+    /// Opens the tab number `n` of the left panel (0 is the Project tab),
+    /// as a click on the tab does. Without a project, the panel has no
+    /// tabs.
+    pub(super) fn open_left_tab(&mut self, ctx: &egui::Context, n: usize) {
+        let (Some(&tab), true) = (TABS.get(n), self.project.is_some()) else {
+            return;
+        };
+        store_tab(ctx, self.single_model(), tab);
+        self.params_dock.set_open(true);
+    }
+
     pub(super) fn left_strip(&mut self, ui: &mut egui::Ui) {
         let single = self.single_model();
         let open = open_tab(ui.ctx(), single);
@@ -155,12 +166,14 @@ impl App {
         let settings = self.settings_shown;
         let tabs: &[LeftTab] = if self.project.is_some() { &TABS } else { &[] };
         for &t in tabs {
+            // The tooltip has the key of the tab: 1 to 4.
+            let key = TABS.iter().position(|x| *x == t).map_or(0, |i| i + 1);
             let name = match t {
                 LeftTab::Checks if warnings > 0 => {
                     let n = super::plural_of(warnings, "warning", "warnings");
-                    format!("{} ({n})", t.label())
+                    format!("{} ({key}), {n}", t.label())
                 }
-                _ => t.label().to_string(),
+                _ => format!("{} ({key})", t.label()),
             };
             let label = self.strip_names.then_some(t.label());
             let on = t == open && !settings;

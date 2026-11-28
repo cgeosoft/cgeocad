@@ -42,11 +42,12 @@ The keys do nothing while a text field has the focus. Point to a tab in the stri
 | `W` | Wireframe on or off |
 | `E` | Explode the parts, on or off |
 | `M` | The measure tool of the 3D view, on or off. Esc also ends it |
+| `1`, `2`, `3`, `4` | Open a tab of the left panel: Project, Parameters, Parts, Checks |
 | `O` | Open the Optimize tab. Press again to go back to the Model tab. |
 | `R` | Open the Render tab. Press again to go back to the Model tab. |
 | Up / Down | In the Optimize tab: the next or the previous layer |
 | PgUp / PgDn | In the Optimize tab: 10 layers up or down |
-| Esc | Clear the selection and leave the focus. Close a menu or a window. |
+| Esc | Clear the selection and leave the focus. Close a menu or a window, for example **About and shortcuts**. |
 
 ## Keys for the menus and the app
 
@@ -67,6 +68,7 @@ The keys do nothing while a text field has the focus. Point to a tab in the stri
 | Alt+E | Open the Edit menu |
 | Alt+M | Open the Model menu |
 | Alt+V | Open the View menu |
+| Alt+P | Open the Plugins menu |
 | Alt+H | Open the Help menu |
 
 ## Keys of the desktop

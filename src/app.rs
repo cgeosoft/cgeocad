@@ -149,7 +149,7 @@ const VIEWS: [(&str, f32, f32); 4] = [
 
 const REPO: &str = "https://github.com/cgeosoft/cgeocad";
 
-const SHORTCUTS: [(&str, &str); 25] = [
+const SHORTCUTS: [(&str, &str); 26] = [
     ("Ctrl+Shift+N", "New project"),
     ("Ctrl+N", "New model"),
     ("Ctrl+O", "Open a file"),
@@ -160,7 +160,8 @@ const SHORTCUTS: [(&str, &str); 25] = [
     ("Ctrl+Shift+Z, Ctrl+Y", "Redo"),
     ("Ctrl+,", "Settings"),
     ("Ctrl+Q", "Quit"),
-    ("Alt+F, E, M, V, H", "Open a menu"),
+    ("Alt+F, E, M, V, P, H", "Open a menu"),
+    ("1, 2, 3, 4", "The tabs at the left: Project, Parameters, Parts, Checks"),
     ("F11", "Full screen"),
     ("F5", "Build now"),
     ("F, double click", "Fit the selected object"),
@@ -2350,15 +2351,24 @@ impl App {
                 ui.hyperlink(REPO);
                 ui.add_space(8.0);
                 ui::section(ui, "Shortcuts");
-                egui::Grid::new("shortcuts")
-                    .num_columns(2)
-                    .spacing([24.0, 6.0])
+                // The list is long: it scrolls in a low window.
+                let room = (ui.ctx().content_rect().height() - 220.0).max(160.0);
+                egui::ScrollArea::vertical()
+                    .max_height(room)
                     .show(ui, |ui| {
-                        for (key, what) in SHORTCUTS {
-                            ui.label(RichText::new(key).monospace().color(ui::c().dim));
-                            ui.label(what);
-                            ui.end_row();
-                        }
+                        ui::bar_room(ui, |ui| {
+                            egui::Grid::new("shortcuts")
+                                .num_columns(2)
+                                .spacing([24.0, 6.0])
+                                .show(ui, |ui| {
+                                    for (key, what) in SHORTCUTS {
+                                        let key = RichText::new(key).monospace();
+                                        ui.label(key.color(ui::c().dim));
+                                        ui.label(what);
+                                        ui.end_row();
+                                    }
+                                });
+                        });
                     });
             });
         self.show_about = open;
@@ -4212,6 +4222,7 @@ impl App {
             (egui::Key::E, Menu::Edit),
             (egui::Key::M, Menu::Model),
             (egui::Key::V, Menu::View),
+            (egui::Key::P, Menu::Plugins),
             (egui::Key::H, Menu::Help),
         ] {
             if ctx.input_mut(|i| i.consume_key(egui::Modifiers::ALT, key)) {
@@ -4268,6 +4279,15 @@ impl App {
         };
         if plain(egui::Key::M) && self.can_measure() {
             self.measure.toggle();
+        }
+        // The keys 1 to 4 open the tabs of the left panel.
+        for (n, key) in [egui::Key::Num1, egui::Key::Num2, egui::Key::Num3, egui::Key::Num4]
+            .into_iter()
+            .enumerate()
+        {
+            if plain(key) {
+                self.open_left_tab(ctx, n);
+            }
         }
         // O and R open their tab, and the same key goes back to the Model
         // tab. Ctrl+O (open a file) is used above.
