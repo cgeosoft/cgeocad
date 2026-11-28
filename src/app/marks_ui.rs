@@ -88,6 +88,15 @@ pub(super) fn list_row_cut(
     (resp, cut)
 }
 
+/// The text of the Parts list and of the Checks tab for a model that names
+/// no parts.
+const NO_MARKS: &str = "The model names no parts. A model names its parts with the modules of \
+                        the CgeoCAD library.";
+
+/// Two lines that name one part, for the user to paste in a `.scad` file.
+pub(super) const EXAMPLE: &str =
+    "use <cgeocad/core.scad>\ncgeocad_part(\"Lid\", make = \"print\") cube([40, 30, 2]);\n";
+
 /// What the buttons of the Parts list card ask for.
 #[derive(Clone, Copy)]
 enum ListOutput {
@@ -233,9 +242,42 @@ impl App {
         if self.marks.is_none() && (self.job.is_some() || self.parts_job.is_some()) {
             "CgeoCAD shows the data after the build."
         } else {
-            "The model names no parts. A model names its parts with the modules of the \
-             CgeoCAD library."
+            NO_MARKS
         }
+    }
+
+    /// The text of an empty Parts list or Checks tab. For a model that
+    /// names no parts, it also has the next step: a link to the wiki page
+    /// of the library, and a button that copies two example lines. Gives
+    /// true on a click of the button.
+    fn no_marks_help(&self, ui: &mut egui::Ui, text: &str) -> bool {
+        ui.add(egui::Label::new(ui::dim(text)).wrap());
+        // A box or a mesh has no source, and a build that runs gives the
+        // data soon.
+        if self.file.is_none() || self.marks.is_some() || text != NO_MARKS {
+            return false;
+        }
+        ui.add_space(6.0);
+        let mut copy = false;
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing.x = 10.0;
+            copy = ui
+                .add(ui::secondary("Copy an example"))
+                .on_hover_text(format!("Copy these lines for the .scad file:\n{EXAMPLE}"))
+                .clicked();
+            ui.hyperlink_to(
+                RichText::new("The CgeoCAD library").size(13.0).color(ui::ACCENT),
+                format!("{}/wiki/Library", super::REPO),
+            );
+        });
+        copy
+    }
+
+    /// Copies the example lines of the library and tells the next step.
+    fn copy_example(&mut self, ctx: &egui::Context) {
+        ctx.copy_text(EXAMPLE.to_string());
+        let text = "Copied the example. Paste it in the .scad file: Model > Edit source";
+        self.toast = Some((text.to_string(), Instant::now()));
     }
 
     /// The Parts tab: the Parts card and the Explode card of the whole
@@ -257,6 +299,7 @@ impl App {
         let selected = self.selected_fact();
         let mut click = None;
         let mut output = None;
+        let mut example = false;
         ui::scroll(ui, ui::PANEL_PAD, |ui| {
             // The parts of the whole object: their colors and the explode.
             self.parts_card(ui);
@@ -266,7 +309,7 @@ impl App {
                     return;
                 }
                 let Some(list) = &list else {
-                    ui.label(ui::dim(empty));
+                    example |= self.no_marks_help(ui, empty);
                     return;
                 };
                 let selected = selected.and_then(|f| list.row_of(f));
@@ -314,6 +357,9 @@ impl App {
         });
         if let Some(f) = click {
             self.select_facts(&f);
+        }
+        if example {
+            self.copy_example(ui.ctx());
         }
         match (output, &list) {
             (Some(ListOutput::Copy), Some(l)) => {
@@ -388,13 +434,14 @@ impl App {
             .collect();
         let mut click = None;
         let mut open = None;
+        let mut example = false;
         ui::scroll(ui, ui::PANEL_PAD, |ui| {
             ui::card(ui, |ui| {
                 if !self.left_card(ui, "Checks", &note, info) {
                     return;
                 }
                 if rows.is_empty() {
-                    ui.label(ui::dim(empty));
+                    example |= self.no_marks_help(ui, empty);
                     return;
                 }
                 ui.spacing_mut().item_spacing.y = 4.0;
@@ -465,6 +512,9 @@ impl App {
                 }
             });
         });
+        if example {
+            self.copy_example(ui.ctx());
+        }
         if let Some(f) = click {
             self.select_facts(&f);
         }

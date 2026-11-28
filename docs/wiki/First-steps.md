@@ -86,7 +86,7 @@ The tabs of the left panel show the project and the selected object:
 - **Parts** (a list): **Part colors** and **Explode** for all parts of the object, then the parts to buy, cut, print and own. See [Parts](Parts) and [Parts list](Parts-list).
 - **Checks** (a check mark in a circle): the warnings and notes of the model. A red dot on the icon tells that the model has warnings. See [Parts list](Parts-list#checks).
 
-The **Parts list** in the **Parts** tab and the **Checks** tab show data only for a model that names its parts with the [CgeoCAD library](Library). CgeoCAD keeps the open tab of the left panel when you close it.
+The **Parts list** in the **Parts** tab and the **Checks** tab show data only for a model that names its parts with the [CgeoCAD library](Library). For another model, they tell this and have two helps: **Copy an example** copies two lines that name one part, to paste in the `.scad` file, and **The CgeoCAD library** opens the page of the library. CgeoCAD keeps the open tab of the left panel when you close it.
 
 The three tabs of CgeoCAD at the right edge change what the 3D view shows:
 
