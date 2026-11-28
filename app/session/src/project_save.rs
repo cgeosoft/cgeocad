@@ -235,6 +235,23 @@ impl ProjectSession {
         (p != self.saved).then_some(work)
     }
 
+    /// What the working copy has that the project file does not have, as
+    /// one line for the user: `2 changed objects, 1 new object`. `None`
+    /// when the working copy does not read or has no difference.
+    pub fn work_changes(&self) -> Option<String> {
+        let text = std::fs::read_to_string(self.work_file()?).ok()?;
+        let p = cgeocad_scene::parse(&text).ok()?.project;
+        let c = cgeocad_scene::changes::changes(&self.saved, &p);
+        (!c.is_empty()).then(|| c.text())
+    }
+
+    /// The changes of the open project that its file does not have, as
+    /// one line for the user. Empty when the project is the same as its
+    /// file.
+    pub fn unsaved_changes(&self) -> String {
+        cgeocad_scene::changes::changes(&self.saved, &self.project).text()
+    }
+
     /// Takes the project of the working copy (see `unsaved_work`). The
     /// project file does not change: the project is dirty until Save.
     pub fn restore_work(&mut self) -> Result<()> {

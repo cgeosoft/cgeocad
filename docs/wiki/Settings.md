@@ -14,6 +14,10 @@ The settings fill the window. The panel at the left lists the sections, and the 
 
 **Auto save**: saves your values to the selected set when you change them. It is off by default. With **Model defaults** selected, nothing is saved. See [Parameter sets](Parameter-sets#auto-save).
 
+The same page has the card **Projects**:
+
+**Ask at close**: asks at the close of a project with changes that are not in its file. It is on by default. Off: CgeoCAD keeps the changes and offers them at the next open. See [Projects](Projects#save-a-project).
+
 ## OpenSCAD
 
 This page shows if CgeoCAD found OpenSCAD, and its version. The version shows in green when the program has the Manifold backend, and in red when it does not.

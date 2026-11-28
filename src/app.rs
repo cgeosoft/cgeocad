@@ -26,6 +26,7 @@ use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant, SystemTime};
 use tabs::{Owner, TabView};
 
+mod close_ask;
 mod dock;
 mod fix_info;
 mod fold;
@@ -643,6 +644,16 @@ pub struct App {
     settings_leave: bool,
     /// The text of the message that has the Undo button (`undo.rs`).
     undo_offer: Option<String>,
+    /// The question at the close of a project with changes
+    /// (`close_ask.rs`): what goes on after the answer.
+    close_question: Option<close_ask::CloseTo>,
+    /// The box "Do not ask again" of the question.
+    close_ask_off: bool,
+    /// The window can close: the question has its answer.
+    close_ok: bool,
+    /// What the offered working copy has that the project file does not
+    /// have, as one line.
+    work_changes: Option<String>,
     /// The message that tells a failure (`message.rs`).
     failure: Option<String>,
     /// The message that stays until the user closes it.
@@ -890,6 +901,10 @@ impl App {
             place_step: None,
             name_edit: None,
             undo_offer: None,
+            close_question: None,
+            close_ask_off: false,
+            close_ok: false,
+            work_changes: None,
             failure: None,
             kept: None,
             export_shown: None,
@@ -4463,6 +4478,8 @@ impl App {
                                 }
                                 SettingsPage::Sets => {
                                     ui::card(ui, |ui| sets_settings(ui, &mut edit));
+                                    ui.add_space(8.0);
+                                    ui::card(ui, |ui| project_settings(ui, &mut edit));
                                 }
                                 SettingsPage::OpenScad => {
                                     ui::card(ui, |ui| openscad_settings(ui, &mut edit, &probe));
@@ -4546,6 +4563,19 @@ fn theme_row(ui: &mut egui::Ui, edit: &mut AppSettings) {
 }
 
 /// The Parameter sets page of the Settings window.
+/// The settings of the projects: the question at the close.
+fn project_settings(ui: &mut egui::Ui, edit: &mut AppSettings) {
+    ui::section(ui, "Projects");
+    ui.add_space(4.0);
+    toggle_row(
+        ui,
+        "Ask at close",
+        "Asks at the close of a project with changes that are not in its file: save, keep \
+         for later or discard. Off: CgeoCAD keeps the changes and offers them at the next open.",
+        &mut edit.close_ask,
+    );
+}
+
 fn sets_settings(ui: &mut egui::Ui, edit: &mut AppSettings) {
     ui::section(ui, "Parameter sets");
     ui.add_space(4.0);
@@ -4837,6 +4867,10 @@ impl eframe::App for App {
             self.themed = true;
         }
         self.poll(ctx);
+        // A close of the window with changes in the project asks first.
+        if ctx.input(|i| i.viewport().close_requested()) && !self.window_can_close() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+        }
         self.send_thumbs(ctx);
         self.refresh_kinds();
         self.update.poll(ctx, self.cfg.update_check);
@@ -4864,6 +4898,7 @@ impl eframe::App for App {
             .show(root, |ui| ui::dark_scope(ui, |ui| self.menu_bar(ui)));
         self.work_notice(ctx);
         self.discard_window(ctx);
+        self.close_window(ctx);
         self.new_model_window(ctx);
         self.new_set_dialog(ctx);
         self.delete_set_dialog(ctx);

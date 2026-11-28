@@ -16,6 +16,7 @@
 mod layout;
 mod yaml;
 
+pub mod changes;
 pub mod compare;
 pub mod glb;
 pub mod lock;

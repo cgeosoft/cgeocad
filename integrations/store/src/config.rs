@@ -36,6 +36,10 @@ pub struct Config {
     /// The command of the text editor for Model > Edit source. The file
     /// is its last word. Empty: the text editor of the system.
     pub editor: String,
+    /// Ask at the close of a project with changes that are not in its
+    /// file: save, keep for later or discard. Off: the changes stay in the
+    /// working copy without a question.
+    pub close_ask: bool,
 }
 
 /// The values of the config key `copies`.
@@ -77,6 +81,7 @@ impl Default for Config {
             copies: Copies::Marked,
             closed_cards: BTreeSet::new(),
             tab_names: true,
+            close_ask: true,
             editor: String::new(),
         }
     }
@@ -164,6 +169,7 @@ impl Config {
                     "update_check" => c.update_check = v != "false",
                     "autosave_sets" => c.autosave_sets = v == "true",
                     "tab_names" => c.tab_names = v != "false",
+                    "close_ask" => c.close_ask = v != "false",
                     "editor" => c.editor = v,
                     "copies" => c.copies = Copies::parse(&v),
                     "closed_cards" => {
@@ -188,7 +194,8 @@ impl Config {
         let closed: Vec<&str> = self.closed_cards.iter().map(String::as_str).collect();
         format!(
             "openscad = {}\nopenscad_args = {}\ntheme = {}\nmcp = {}\nupdate_check = {}\n\
-             autosave_sets = {}\ncopies = {}\ntab_names = {}\neditor = {}\nclosed_cards = {}\n",
+             autosave_sets = {}\ncopies = {}\ntab_names = {}\neditor = {}\nclose_ask = {}\n\
+             closed_cards = {}\n",
             self.binary,
             self.args,
             self.theme,
@@ -198,6 +205,7 @@ impl Config {
             self.copies.as_str(),
             self.tab_names,
             self.editor.trim(),
+            self.close_ask,
             closed.join(","),
         )
     }

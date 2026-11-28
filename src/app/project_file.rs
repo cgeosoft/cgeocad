@@ -129,6 +129,7 @@ impl App {
             .unwrap_or_else(|| first_object(&s));
         self.temp_scad = temp_scad;
         self.work_offer = s.unsaved_work();
+        self.work_changes = self.work_offer.as_ref().and_then(|_| s.work_changes());
         self.listed_in = listed;
         self.project = Some(s);
         self.show_object(if made { Shown::Made } else { Shown::Opened });
@@ -181,6 +182,19 @@ impl App {
     /// project file stay in the working copy: the next open of the project
     /// offers them.
     pub(super) fn close_to_start(&mut self) {
+        if self.project.is_none() {
+            return;
+        }
+        // A project with changes that are not in its file asks first.
+        if self.asks_at_close() {
+            self.close_question = Some(super::close_ask::CloseTo::StartPage);
+            return;
+        }
+        self.close_to_start_now();
+    }
+
+    /// `close_to_start` without the question.
+    pub(super) fn close_to_start_now(&mut self) {
         if self.project.is_none() {
             return;
         }

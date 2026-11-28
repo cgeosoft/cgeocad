@@ -223,6 +223,9 @@ impl App {
                 ui.heading("Unsaved changes");
                 ui.add_space(4.0);
                 let when = age.map_or(String::new(), |a| format!(" from {a}"));
+                // What the working copy has that the file does not have.
+                let what = (self.work_changes.as_ref())
+                    .map_or(String::new(), |c| format!(": {c}"));
                 if asking {
                     ui.label(format!(
                         "Discard the changes{when} of {name}? They go away, and no command \
@@ -230,7 +233,8 @@ impl App {
                     ));
                 } else {
                     ui.label(format!(
-                        "{name} has changes{when} that are not saved in the file. Restore them?"
+                        "{name} has changes{when} that are not saved in the file{what}. \
+                         Restore them?"
                     ));
                 }
                 ui.add_space(12.0);

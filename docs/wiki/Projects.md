@@ -75,8 +75,19 @@ Point to the state to see what you can do.
 - **File > Save project** (Ctrl+S) writes the project file.
 - **File > Save project as…** (Ctrl+Shift+S) writes the project to a new file.
 - **File > Discard changes…** opens the project as its file has it. CgeoCAD asks first, because all changes since the last save go away and **Undo** cannot bring them back.
-- **File > Close project** (Ctrl+W) closes the project and shows the start page, with the templates and the examples. Changes that are not in the file stay in the working copy: the next open of the project asks if you want them back.
-- After a crash, the next open of the project tells how old the changes are and asks: **Restore** them, or **Discard…** them. **Discard…** asks one more time before the changes go away.
+- **File > Close project** (Ctrl+W) closes the project and shows the start page, with the templates and the examples.
+
+When you close a project, or the window, with changes that are not in the file, CgeoCAD asks one time. The question tells what changed, for example "1 changed object":
+
+| Answer | Result |
+|---|---|
+| **Save** | Writes the changes to the project file, then closes |
+| **Keep for later** | Closes. The changes stay in the working copy: the next open of the project asks if you want them back |
+| **Discard** | Takes the changes away, then closes. **Undo** cannot bring them back |
+| **Cancel**, or Esc | The project stays open |
+
+**Do not ask again** in the question turns it off: CgeoCAD then keeps the changes for later at each close. **File > Settings > Parameter sets > Ask at close** turns it on again.
+- After a crash, or after **Keep for later**, the next open of the project tells how old the changes are and what changed, for example "1 changed object", and asks: **Restore** them, or **Discard…** them. **Discard…** asks one more time before the changes go away.
 
 ## Undo and redo
 
