@@ -269,6 +269,7 @@ impl App {
             };
         });
         ui.add_space(4.0);
+        let (mut edit, mut folder) = (false, false);
         ui::card(ui, |ui| {
             if !self.left_card(ui, "Details", "", "") {
                 return;
@@ -279,6 +280,19 @@ impl App {
             }
             text_field(ui, "Object", &self.object);
             text_field(ui, "File", &file.display().to_string());
+            field(ui, "", |ui| {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 6.0;
+                    edit = ui
+                        .add(ui::secondary("Edit source"))
+                        .on_hover_text("Open the .scad file in a text editor")
+                        .clicked();
+                    folder = ui
+                        .add(ui::secondary("Show in folder"))
+                        .on_hover_text("Show the file in the file manager")
+                        .clicked();
+                });
+            });
             text_field(ui, "Data", &self.data_label());
             text_field(ui, "Parameters", &self.params.len().to_string());
             text_field(ui, "Sets", &self.sets.len().to_string());
@@ -290,6 +304,12 @@ impl App {
                 });
             }
         });
+        if edit {
+            self.edit_source();
+        }
+        if folder {
+            self.show_in_folder();
+        }
     }
 }
 

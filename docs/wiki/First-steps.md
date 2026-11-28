@@ -41,7 +41,7 @@ When you have nothing in the recent list, for example at the first start, the ca
 
 While a project is open, **File > New model…** asks first: **Add to this project** adds the new model as an object, **Open alone** opens it in its own unsaved project.
 
-The new model is a box with four parameters: width, depth, height and corner radius. Change the file in a text editor, or let an AI assistant write it. CgeoCAD builds the model again when the file changes on disk.
+The new model is a box with four parameters: width, depth, height and corner radius. Change the file in a text editor, or let an AI assistant write it. **Model > Edit source** opens the file in the text editor of your system, and **Model > Show in folder** shows it in the file manager. The **Details** card of the **Project** tab has the same two buttons. CgeoCAD builds the model again when the file changes on disk.
 
 ## Open a project or a model
 

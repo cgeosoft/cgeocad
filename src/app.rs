@@ -32,6 +32,7 @@ mod left_tabs;
 mod marks_job;
 mod marks_ui;
 mod object_fields;
+mod open_file;
 mod optimize_tab;
 mod part_card;
 mod plugin_mcp;
@@ -1631,6 +1632,20 @@ impl App {
         }
         if ui::menu_item(ui, "Auto build", "", true, self.auto_render).clicked() {
             self.auto_render = !self.auto_render;
+        }
+        ui::menu_separator(ui);
+        if ui::menu_item(ui, "Edit source", "", self.file.is_some(), false)
+            .on_hover_text("Open the .scad file in a text editor")
+            .clicked()
+        {
+            self.edit_source();
+        }
+        let has_file = self.file.is_some() || self.project.is_some();
+        if ui::menu_item(ui, "Show in folder", "", has_file, false)
+            .on_hover_text("Show the file in the file manager")
+            .clicked()
+        {
+            self.show_in_folder();
         }
         ui::menu_separator(ui);
         let can_export = self.can_export();
@@ -3649,15 +3664,7 @@ impl App {
                 self.view_plugin_notice(ui.ctx(), rect);
             }
             if let Some(msg) = msg {
-                ui::pill(
-                    &painter,
-                    rect.center(),
-                    egui::Align2::CENTER_CENTER,
-                    &msg,
-                    egui::FontId::proportional(15.0),
-                    ui::c().text,
-                    ui::glass(),
-                );
+                self.view_error(ui.ctx(), rect, &msg);
             }
         }
 
@@ -3946,6 +3953,8 @@ impl App {
                                 }
                                 SettingsPage::OpenScad => {
                                     ui::card(ui, |ui| openscad_settings(ui, &mut edit, &probe));
+                                    ui.add_space(8.0);
+                                    ui::card(ui, |ui| editor_settings(ui, &mut edit));
                                 }
                                 SettingsPage::Printer => {
                                     ui::card(ui, |ui| printer_settings(ui, &mut edit));
@@ -4130,6 +4139,23 @@ fn privacy_settings(ui: &mut egui::Ui, p: &mut PrivacyEdit) {
     install_id_row(ui, p);
     ui.add_space(6.0);
     ui.hyperlink_to("Privacy Notice", telemetry::PRIVACY_URL);
+}
+
+/// The text editor of Model > Edit source, on the OpenSCAD page of the
+/// Settings window.
+fn editor_settings(ui: &mut egui::Ui, edit: &mut AppSettings) {
+    ui::section(ui, "Text editor");
+    ui.add_space(4.0);
+    ui.label(ui::dim("Command"));
+    ui.add(
+        egui::TextEdit::singleline(&mut edit.editor)
+            .hint_text(ui::dim("Automatic: the text editor of the system"))
+            .desired_width(f32::INFINITY)
+            .margin(Vec2::new(10.0, 6.0)),
+    );
+    ui.label(ui::dim(
+        "Model > Edit source opens the .scad file with this command. The file is its last word.",
+    ));
 }
 
 /// The OpenSCAD page of the Settings window.

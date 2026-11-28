@@ -25,6 +25,10 @@ CgeoCAD needs an OpenSCAD development snapshot with the Manifold backend. It alw
 
 If the page shows "Not found. Set the binary.", see [Install](Install#if-cgeocad-does-not-find-openscad-with-manifold).
 
+The card **Text editor** on this page sets the program for **Model > Edit source**:
+
+- **Command**: the program and its options, for example `code` or `gedit`. CgeoCAD adds the `.scad` file as the last word. Leave it empty for the text editor of your system.
+
 ## Printer
 
 The default print area of your printer: width, depth and height in mm. Select a printer in the dropdown, or type the values. When the values are not the same as a printer in the list, the dropdown shows **Custom**.

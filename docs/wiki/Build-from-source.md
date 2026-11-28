@@ -112,6 +112,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/app/view_cube.rs` | The controls at the top right of the 3D view: the view cube with the axes, Reset, the views, Fit and Section |
 | `src/app/part_card.rs` | The Model tab: the Object card, the card of the selected part, then the Unit card and the cards of the plugins |
 | `src/app/object_fields.rs` | The Object card of the Model tab: the fields for the name, the place, the turn and the material of the selected object |
+| `src/app/open_file.rs` | Edit source and Show in folder: the commands for the text editor and the file manager of the system, and the message of a model that does not build |
 | `src/app/undo.rs` | Undo and Redo on the undo stack of the session, the Edit menu and the message with an Undo button |
 | `src/app/plugin_notices.rs` | The include notice for the plugins of a project, in the left panel and in the 3D view, and the card with the offers of plugins |
 | `src/app/fold.rs` | The header of a side panel: the name of the tab, and the button that opens or closes all cards of the tab |
