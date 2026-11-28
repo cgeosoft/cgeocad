@@ -388,19 +388,22 @@ pub fn plan_with(parts: &[SheetPart], stock: &Stock, opts: &PlanOptions) -> Plan
             })
             .collect();
         if sizes.is_empty() {
-            for &i in &members {
-                let p = &parts[i];
-                findings.push(finding(
-                    "no-stock",
-                    format!(
-                        "No stock sheet of {} {} mm for part {}.",
-                        material,
-                        fmt(thickness),
-                        p.label
-                    ),
-                    &p.facts,
-                ));
-            }
+            // One finding for the material, with all its parts: the cause
+            // is one missing sheet size.
+            let labels: Vec<&str> = members.iter().map(|&i| parts[i].label.as_str()).collect();
+            let facts: Vec<u32> = (members.iter())
+                .flat_map(|&i| parts[i].facts.iter().copied())
+                .collect();
+            let sheet = crate::analysis::sheet_name(&material, &fmt(thickness));
+            let text = match labels.as_slice() {
+                [one] => format!("No stock sheet of {sheet} for part {one}."),
+                [first @ .., last] => format!(
+                    "No stock sheet of {sheet} for the parts {} and {last}.",
+                    first.join(", ")
+                ),
+                [] => format!("No stock sheet of {sheet}."),
+            };
+            findings.push(finding("no-stock", text, &facts));
             continue;
         }
         let mut copies = Vec::new();

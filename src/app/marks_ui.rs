@@ -73,6 +73,49 @@ pub(super) fn list_row(
     }
 }
 
+/// One line of the Checks tab: a check, and the number of equal checks
+/// that it stands for.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct CheckRow {
+    pub level: Level,
+    pub code: String,
+    pub text: String,
+    /// The facts of all equal checks, each one time.
+    pub facts: Vec<u32>,
+    pub count: usize,
+}
+
+/// The lines of the Checks tab: the warnings first, then the notes, each
+/// group in its order. Checks with the same level, code and text are one
+/// line with a count.
+pub(super) fn check_rows(checks: &[cgeocad_model_tree::Finding]) -> Vec<CheckRow> {
+    let mut rows: Vec<CheckRow> = Vec::new();
+    for f in checks {
+        let same = (rows.iter_mut())
+            .find(|r| r.level == f.level && r.code == f.code && r.text == f.text);
+        match same {
+            Some(r) => {
+                r.count += 1;
+                for fact in &f.facts {
+                    if !r.facts.contains(fact) {
+                        r.facts.push(*fact);
+                    }
+                }
+            }
+            None => rows.push(CheckRow {
+                level: f.level,
+                code: f.code.clone(),
+                text: f.text.clone(),
+                facts: f.facts.clone(),
+                count: 1,
+            }),
+        }
+    }
+    // A stable sort keeps the order in each group.
+    rows.sort_by_key(|r| r.level != Level::Warning);
+    rows
+}
+
 impl App {
     /// The fact of the selected part.
     pub(super) fn selected_fact(&self) -> Option<u32> {
@@ -242,20 +285,37 @@ impl App {
             Some(_) => "The model has no warnings and no notes.",
             None => self.no_marks_text(),
         };
+        // The tab of the plugin that gave a check, to open it from the check.
+        let tabs = self.tabs();
+        let merged = &self.plugins.host.merged().findings;
+        let rows: Vec<(CheckRow, Option<(String, String)>)> = (check_rows(&checks).into_iter())
+            .map(|r| {
+                let plugin = (merged.iter())
+                    .find(|(_, f)| f.code == r.code && f.text == r.text)
+                    .map(|(p, _)| p.clone());
+                let tab = plugin.and_then(|p| {
+                    let owner = super::tabs::Owner::Plugin(p);
+                    tabs.iter()
+                        .find(|e| e.owner == owner)
+                        .map(|e| (e.id.clone(), e.label.clone()))
+                });
+                (r, tab)
+            })
+            .collect();
         let mut click = None;
+        let mut open = None;
         ui::scroll(ui, ui::PANEL_PAD, |ui| {
             ui::card(ui, |ui| {
                 if !self.left_card(ui, "Checks", &note, info) {
                     return;
                 }
-                if checks.is_empty() {
+                if rows.is_empty() {
                     ui.label(ui::dim(empty));
                     return;
                 }
-                let first = |f: &&cgeocad_model_tree::Finding| f.level == Level::Warning;
-                let (w, n): (Vec<_>, Vec<_>) = checks.iter().partition(first);
-                for f in w.into_iter().chain(n) {
-                    let (word, color) = match f.level {
+                ui.spacing_mut().item_spacing.y = 4.0;
+                for (r, tab) in &rows {
+                    let (word, color) = match r.level {
                         Level::Warning => ("Warning", ui::c().danger),
                         Level::Note => ("Note", ui::c().dim),
                     };
@@ -263,18 +323,69 @@ impl App {
                     let font = egui::FontId::proportional(13.0);
                     let fmt = |color| egui::TextFormat::simple(font.clone(), color);
                     job.append(&format!("{word}  "), 0.0, fmt(color));
-                    job.append(&f.text, 0.0, fmt(ui::c().text));
-                    let resp = ui
-                        .add(egui::Label::new(job).wrap().sense(egui::Sense::click()))
-                        .on_hover_text(format!("Code: {}", f.code));
-                    if resp.clicked() && !f.facts.is_empty() {
-                        click = Some(f.facts.clone());
+                    job.append(&r.text, 0.0, fmt(ui::c().text));
+                    if r.count > 1 {
+                        job.append(&format!("  ({} times)", r.count), 0.0, fmt(ui::c().dim));
                     }
+                    // The line reacts to a click when the check has parts: it
+                    // shows a hover state and a hand.
+                    let can = !r.facts.is_empty();
+                    let back = ui.painter().add(egui::Shape::Noop);
+                    let sense = if can {
+                        egui::Sense::click()
+                    } else {
+                        egui::Sense::hover()
+                    };
+                    let resp = ui
+                        .add(egui::Label::new(job).wrap().sense(sense))
+                        .on_hover_text(format!("Code: {}", r.code));
+                    if can && resp.hovered() {
+                        let rect = resp.rect.expand2(egui::vec2(6.0, 3.0));
+                        let fill = ui::c().input_hover;
+                        ui.painter()
+                            .set(back, egui::Shape::rect_filled(rect, 6.0, fill));
+                    }
+                    let resp = if can {
+                        resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+                    } else {
+                        resp
+                    };
+                    if resp.clicked() {
+                        click = Some(r.facts.clone());
+                    }
+                    if can || tab.is_some() {
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 4.0;
+                            let rtl = egui::Layout::right_to_left(egui::Align::Center);
+                            ui.with_layout(rtl, |ui| {
+                                if let Some((id, label)) = tab
+                                    && ui
+                                        .add(ui::ghost(&format!("Open {label}"), false))
+                                        .on_hover_text("Open the tab of the plugin of this check")
+                                        .clicked()
+                                {
+                                    open = Some(id.clone());
+                                }
+                                if can
+                                    && ui
+                                        .add(ui::ghost("Show parts", false))
+                                        .on_hover_text("Select the parts of this check in the 3D view")
+                                        .clicked()
+                                {
+                                    click = Some(r.facts.clone());
+                                }
+                            });
+                        });
+                    }
+                    ui.add_space(2.0);
                 }
             });
         });
         if let Some(f) = click {
             self.select_facts(&f);
+        }
+        if let Some(id) = open {
+            self.open_tab(&id);
         }
     }
 
@@ -438,3 +549,7 @@ impl App {
         Ok(())
     }
 }
+
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/app/marks_ui.rs"]
+mod tests;

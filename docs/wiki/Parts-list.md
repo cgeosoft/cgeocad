@@ -31,7 +31,7 @@ The **Checks** tab shows warnings and notes about the model. Its icon (a check m
 - The model can give them, for example "The span between the brackets is more than 600 mm".
 - CgeoCAD can give them, for example when a value in the data of the model is not used. See [Units](Units).
 
-Click a check to select the parts that it is about. Hold the pointer on a check to see its code.
+A check that is about parts shows a hand when you point to it. Click it, or click **Show parts** below it, to select these parts in the 3D view. A check of a plugin has a button that opens the tab of the plugin, for example **Open Sheets** or **Open Prices**. Checks with the same text show one time, with a count. Hold the pointer on a check to see its code.
 
 ## Plugins
 
