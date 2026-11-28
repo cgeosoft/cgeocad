@@ -8,6 +8,7 @@ use super::App;
 use super::left_tabs::text_field;
 use super::marks_ui::list_row;
 use super::project_actions::NEW_BOX;
+use super::save_state::SaveState;
 use crate::ui;
 use cgeocad_scene::Source;
 use cgeocad_session::project::ProjectSession;
@@ -89,13 +90,27 @@ impl App {
         (s.file().and_then(Path::file_stem)).map(|n| n.to_string_lossy().into_owned())
     }
 
-    /// The name of the project at the right of the menu bar, in a layout
-    /// from right to left. A dot before it tells that the project has
-    /// changes that are not in its file.
+    /// The save state of the project of the window.
+    pub(super) fn file_state(&self) -> Option<SaveState> {
+        let s = self.project.as_ref()?;
+        Some(SaveState::of(self.single_model(), s.is_temp(), s.is_dirty()))
+    }
+
+    /// The name of the project and its save state at the right of the menu
+    /// bar, in a layout from right to left. A dot before the name tells
+    /// that the project has changes that are not in its file.
     pub(super) fn menu_bar_title(&self, ui: &mut egui::Ui) {
         let Some(name) = self.project_name() else {
             return;
         };
+        let state = self.file_state();
+        // The name of a project without a file tells its state: "Unsaved
+        // project: gear".
+        if let Some(st) = state.filter(|s| *s != SaveState::NoFile) {
+            ui.label(ui::dim(st.short()).size(12.5))
+                .on_hover_text(st.tip());
+            ui.label(ui::dim("·").size(12.5));
+        }
         let place = match (&self.project, &self.temp_scad) {
             (Some(s), Some(scad)) if s.is_temp() => scad.display().to_string(),
             (Some(s), _) => s
@@ -105,10 +120,9 @@ impl App {
             _ => String::new(),
         };
         ui.label(ui::dim(name).size(12.5)).on_hover_text(place);
-        if self.can_discard() {
-            let (r, resp) = ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
+        if state.is_some_and(SaveState::marked) {
+            let (r, _) = ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
             ui.painter().circle_filled(r.center(), 3.5, ui::ACCENT);
-            resp.on_hover_text("Unsaved changes. Ctrl+S saves them.");
         }
     }
 
@@ -147,18 +161,11 @@ impl App {
         let scene_now = s.scene_id().to_string();
         let mut pick_scene = None;
         let single = self.single_model();
-        let state = if single {
-            "A model that is open alone. CgeoCAD keeps its values and its sets.".to_string()
-        } else if temp {
-            "Not saved as a project file. File > Save project writes one.".to_string()
-        } else if changed {
-            "Unsaved changes. Save project writes them to the file.".to_string()
-        } else {
-            (file.as_ref().and_then(|f| f.file_name()))
-                .unwrap_or_default()
-                .to_string_lossy()
-                .into_owned()
-        };
+        let state = SaveState::of(single, temp, changed);
+        let file_name = (file.as_ref().and_then(|f| f.file_name()))
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
         let mut save = false;
         ui::card(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 4.0;
@@ -183,7 +190,18 @@ impl App {
                     text_field(ui, "Scenes", &scenes);
                 });
             });
-            ui.add(egui::Label::new(ui::dim(state).size(12.5)).wrap());
+            // One line for the state, so that a change of the state does
+            // not move the cards below.
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 4.0;
+                if state.marked() {
+                    let (r, _) = ui.allocate_exact_size(egui::vec2(8.0, 14.0), egui::Sense::hover());
+                    ui.painter().circle_filled(r.center(), 3.5, ui::ACCENT);
+                }
+                let line = ui::dim(state.line(&file_name)).size(12.5);
+                ui.add(egui::Label::new(line).truncate())
+                    .on_hover_text(state.tip());
+            });
             if scene_list.len() > 1 {
                 ui.add_space(2.0);
                 ui.horizontal(|ui| {
@@ -206,20 +224,23 @@ impl App {
                         .on_hover_text("The scene: the objects that show and their values");
                 });
             }
-            if temp || changed {
-                ui.add_space(2.0);
-                // A model alone is complete without a project file: the
-                // project is an option.
-                let (label, tip) = if single {
-                    (
-                        "Save as project…",
-                        "Write a project file, to add objects and scenes (Ctrl+S)",
-                    )
-                } else {
-                    ("Save project", "Ctrl+S")
-                };
-                save = ui.add(ui::secondary(label)).on_hover_text(tip).clicked();
-            }
+            ui.add_space(2.0);
+            // The button is there in each state, so that the card keeps
+            // its height. A model alone is complete without a project
+            // file: the project is an option.
+            let (label, tip) = if single {
+                (
+                    "Save as project…",
+                    "Write a project file, to add objects and scenes (Ctrl+S)",
+                )
+            } else {
+                ("Save project", "Ctrl+S")
+            };
+            save = ui
+                .add_enabled(state != SaveState::Saved, ui::secondary(label))
+                .on_hover_text(tip)
+                .on_disabled_hover_text("The project file has all changes")
+                .clicked();
         });
         if save {
             self.save_project();

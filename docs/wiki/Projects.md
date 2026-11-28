@@ -61,6 +61,17 @@ A value that the scene gives the selected object shows in its parameters. When y
 
 CgeoCAD does not change the project file until you save. It keeps each change in a working copy in the [settings folder](OpenSCAD-engine-and-files).
 
+The menu bar shows the state next to the name of the project, and the project card of the **Project** tab shows it in one line:
+
+| State | Meaning |
+|---|---|
+| **Saved** | The project file has all changes. The **Save project** button of the card is off |
+| **Changes not in the file**, with a dot | The working copy has changes that the project file does not have |
+| **No project file** | The project is in the settings folder until you save it. Its name starts with "Unsaved project" |
+| **Model alone** | A `.scad` file that is open alone. CgeoCAD keeps its values and its sets (see [A model alone](#a-model-alone)) |
+
+Point to the state to see what you can do.
+
 - **File > Save project** (Ctrl+S) writes the project file.
 - **File > Save project as…** (Ctrl+Shift+S) writes the project to a new file.
 - **File > Discard changes…** opens the project as its file has it. CgeoCAD asks first, because all changes since the last save go away and **Undo** cannot bring them back.
