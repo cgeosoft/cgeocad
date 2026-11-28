@@ -29,6 +29,7 @@ A proposal never replaces a price that you typed or locked. A proposal with a di
 | old | The price is older than 30 days (**Old after** in the settings) |
 | missing | The item has no price |
 
+- The panel shows the first columns of the table. **Show full table** opens a window with all columns: the price, the shop, the date and the proposal. See [Plugins](Plugins#the-tables-of-a-plugin-tab).
 - Click an item to see its offers and proposals. **Lock the chosen offer** keeps the price when an assistant proposes another one.
 - To set a price yourself, type the shop in **Shop** and the price for one unit in **Price per …**, for example `0,12`, and click **Set price**. **Paste price** reads a price that you copied, for example "29,49 €". The price gets the date of today.
 - **Export CSV**, **Export Markdown** and **Shopping list** (PDF or Markdown, by shop).

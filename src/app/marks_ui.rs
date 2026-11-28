@@ -38,6 +38,18 @@ pub(super) fn list_row(
     text: &str,
     size: &str,
 ) -> egui::Response {
+    list_row_cut(ui, on, click, text, size).0
+}
+
+/// `list_row`, and true when the text or the size does not fit and ends
+/// with "…".
+pub(super) fn list_row_cut(
+    ui: &mut egui::Ui,
+    on: bool,
+    click: bool,
+    text: &str,
+    size: &str,
+) -> (egui::Response, bool) {
     let w = ui.available_width();
     let sense = if click {
         egui::Sense::click()
@@ -57,6 +69,7 @@ pub(super) fn list_row(
     let mut job = egui::text::LayoutJob::simple_singleline(size.into(), font, ui::c().dim);
     job.wrap = egui::text::TextWrapping::truncate_at_width(rect.width() * 0.5 - 12.0);
     let g = p.layout_job(job);
+    let mut cut = g.elided;
     let size =
         egui::Rect::from_min_size(right - egui::vec2(g.size().x, g.size().y / 2.0), g.size());
     p.galley(size.min, g, ui::c().dim);
@@ -65,12 +78,14 @@ pub(super) fn list_row(
     let mut job = egui::text::LayoutJob::simple_singleline(text.into(), font, ui::c().text);
     job.wrap = egui::text::TextWrapping::truncate_at_width((size.left() - left.x - 8.0).max(24.0));
     let g = p.layout_job(job);
+    cut |= g.elided;
     p.galley(left - egui::vec2(0.0, g.size().y / 2.0), g, ui::c().text);
-    if click {
+    let resp = if click {
         resp.on_hover_cursor(egui::CursorIcon::PointingHand)
     } else {
         resp
-    }
+    };
+    (resp, cut)
 }
 
 /// One line of the Checks tab: a check, and the number of equal checks
@@ -253,7 +268,12 @@ impl App {
                         let qty = cgeocad_parts_list::num(r.qty);
                         let text = format!("{qty} × {}", r.label);
                         let on = i.is_some() && i == selected;
-                        if list_row(ui, on, view, &text, &r.size).clicked() && view {
+                        let (mut resp, cut) = list_row_cut(ui, on, view, &text, &r.size);
+                        // A row with cut text shows the full text.
+                        if cut {
+                            resp = resp.on_hover_text(format!("{text}\n{}", r.size));
+                        }
+                        if resp.clicked() && view {
                             click = Some(r.facts.clone());
                         }
                     }

@@ -64,6 +64,7 @@ pub fn area_editor(ui: &mut egui::Ui, area: &mut Area, picked: &mut String) -> b
     egui::ComboBox::from_id_salt(ui.scope_id().with("printer-preset"))
         .selected_text(shown)
         .width(ui.available_width())
+        .truncate()
         .show_ui(ui, |ui| {
             for p in &PRESETS {
                 let text = format!(

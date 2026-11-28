@@ -104,6 +104,7 @@ impl App {
                 egui::ComboBox::from_id_salt("object_material")
                     .selected_text(now)
                     .width(ui.available_width())
+                    .truncate()
                     .show_ui(ui, |ui| {
                         if ui.selectable_label(o.material.is_none(), NO_MATERIAL).clicked() {
                             material = Some(None);

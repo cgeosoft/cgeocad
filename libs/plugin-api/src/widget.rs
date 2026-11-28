@@ -145,13 +145,15 @@ pub enum Widget {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         action: Option<String>,
     },
-    /// A table of text cells.
+    /// A table of text cells. The window shows all columns in the width of the panel when it can: a
+    /// column of text (`l`) gets narrower and its long texts end with "…", a column of numbers (`r` or
+    /// `c`) keeps its width. A table with cut text has a button that shows it in a window.
     Table {
         /// The id for events.
         id: String,
         /// The column titles.
         columns: Vec<String>,
-        /// The alignment of each column: `l`, `c` or `r`.
+        /// The alignment of each column: `l`, `c` or `r`. Use `r` for numbers.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         align: Vec<String>,
         /// The rows of cells.

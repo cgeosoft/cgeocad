@@ -23,6 +23,14 @@ A plugin can add:
 
 These plugins are in the app. You can also install other versions of plugins from a folder on your computer. See [Installed plugins](#installed-plugins).
 
+## The tables of a plugin tab
+
+A table in a tab of a plugin shows all its columns in the width of the panel, when the panel has the room.
+
+- A text that is longer than its column ends with "…". Point to the row to see the full text.
+- When the panel cannot show all columns, a shadow at the edge of the table and a text below it, for example "5 more columns", tell that. Hold Shift and turn the mouse wheel to move the table to the side, or make the panel wider.
+- **Show full table** below a table with cut text opens the table in a window with the full width of its columns. You can move the window and change its size. A click on a row selects the row in the window and in the tab. **Hide full table**, or the cross of the window, closes it.
+
 ## Include a plugin
 
 A plugin works only for a model that includes it. A model without plugins looks as before: it has no new tabs and no new menu.

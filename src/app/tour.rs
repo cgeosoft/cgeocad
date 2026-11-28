@@ -133,6 +133,7 @@ const STEPS: [Step; 14] = [
         intro: "The Prices tab of the price list plugin gives the prices of the parts to buy and the totals.",
         points: &[
             "Each item has a state: set, proposed, old or missing. A missing price does not count as 0.",
+            "A long text in a table ends with \"…\": point to the row to read it. Show full table opens all columns in a window.",
             "An AI agent can find prices with MCP and propose them. You accept them here. A typed or locked price stays.",
             "The prices are in prices.yml files on your computer. CgeoCAD sends no prices or parts lists to a shop.",
         ],

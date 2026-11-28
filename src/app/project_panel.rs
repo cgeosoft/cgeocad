@@ -194,6 +194,7 @@ impl App {
                     egui::ComboBox::from_id_salt("scene")
                         .selected_text(name)
                         .width(ui.available_width())
+                        .truncate()
                         .show_ui(ui, |ui| {
                             for (id, n) in &scene_list {
                                 if ui.selectable_label(*id == scene_now, n).clicked() {
@@ -379,6 +380,7 @@ impl App {
             egui::ComboBox::from_id_salt(("object", rows.len()))
                 .selected_text(label)
                 .width(width)
+                .truncate()
                 .show_ui(ui, |ui| {
                     for r in &rows {
                         let text = format!("{}  ·  {}", r.label, r.kind);

@@ -15,7 +15,7 @@ The **Parts list** card is in the **Parts** tab of the panel at the left, below 
 | Print | Parts to print |
 | Own | Parts that you have already |
 
-Each row shows the number, the name and the size in mm. A sheet shows its two large sizes. The name of a sheet has its material and its thickness.
+Each row shows the number, the name and the size in mm. A sheet shows its two large sizes. The name of a sheet has its material and its thickness. A name that is too long for the row ends with "…". Point to the row to see the full name and the size.
 
 ## Select the parts of a row
 

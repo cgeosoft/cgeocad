@@ -1,9 +1,10 @@
 //! Draws the closed widget tree of a plugin (`cgeocad_plugin_api::Widget`) with the look of `ui.rs`, and gives
 //! the events of the frame. The plugin gets them through `plugin_tabs.rs`.
 //!
-//! Tables, lists, inner tabs and images are in `plugin_table.rs`. The drawing is in `plugin_drawing.rs`.
+//! Tables, lists and inner tabs are in `plugin_table.rs`. Images are in `plugin_image.rs`. The drawing is in
+//! `plugin_drawing.rs`.
 
-use super::{plugin_drawing, plugin_table};
+use super::{plugin_drawing, plugin_image, plugin_table};
 use crate::ui;
 use cgeocad_plugin_api::widget::NumberStyle;
 use cgeocad_plugin_api::{Event, EventKind, Level, Widget};
@@ -18,6 +19,8 @@ pub(crate) struct Frame {
     pub generation: u64,
     /// The events of this frame.
     pub events: Vec<Event>,
+    /// The title of the card that is drawn now. The window of a full table has it as its title.
+    pub card: Option<String>,
 }
 
 impl Frame {
@@ -27,6 +30,7 @@ impl Frame {
             salt,
             generation,
             events: Vec::new(),
+            card: None,
         }
     }
 
@@ -142,7 +146,7 @@ pub(crate) fn widget(ui: &mut egui::Ui, w: &Widget, f: &mut Frame) {
         Widget::Notice { level, text } => notice(ui, *level, text),
         Widget::Table { .. } | Widget::List { .. } => plugin_table::table(ui, w, f),
         Widget::Tabs { id, tabs, selected } => plugin_table::tabs(ui, id, tabs, *selected, f),
-        Widget::Image { id, png, size } => plugin_table::image(ui, id.as_deref(), png, *size, f),
+        Widget::Image { id, png, size } => plugin_image::image(ui, id.as_deref(), png, *size, f),
         Widget::Drawing { id, page } => plugin_drawing::drawing(ui, id, page, f),
     }
 }
@@ -156,7 +160,9 @@ fn card(ui: &mut egui::Ui, title: &str, note: Option<&str>, list: &[Widget], f: 
         }
         ui.add_space(4.0);
         ui.spacing_mut().item_spacing.y = 6.0;
+        let outer = f.card.replace(title.to_string());
         items(ui, list, f);
+        f.card = outer;
     });
 }
 
@@ -309,6 +315,7 @@ fn choice(ui: &mut egui::Ui, id: &str, value: &str, options: &[(String, String)]
     egui::ComboBox::from_id_salt(f.id(id))
         .selected_text(shown)
         .width(ui.available_width().min(220.0))
+        .truncate()
         .show_ui(ui, |ui| {
             for (i, o) in options.iter().enumerate() {
                 ui.selectable_value(&mut at, i, &o.1);

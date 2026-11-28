@@ -996,6 +996,7 @@ impl App {
             egui::ComboBox::from_id_salt("plate-only")
                 .selected_text(only.clone().unwrap_or_else(|| "All parts".into()))
                 .width(ui.available_width())
+                .truncate()
                 .show_ui(ui, |ui| {
                     ui.selectable_value(&mut only, None, "All parts");
                     for n in &names {

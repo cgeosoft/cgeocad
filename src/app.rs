@@ -2616,6 +2616,7 @@ impl App {
                     egui::ComboBox::from_id_salt(("sets", self.sets.len()))
                         .selected_text(label)
                         .width(width)
+                        .truncate()
                         .height(list_height)
                         .show_ui(ui, |ui| {
                             if ui
@@ -3501,6 +3502,7 @@ impl App {
                 egui::ComboBox::from_id_salt("resolution")
                     .selected_text(current)
                     .width(ui.available_width())
+                    .truncate()
                     .show_ui(ui, |ui| {
                         for (name, w, h) in RESOLUTIONS {
                             let sel = p.width == w && p.height == h;
@@ -4946,6 +4948,7 @@ fn param_lines(ui: &mut egui::Ui, p: &mut Param) -> bool {
             egui::ComboBox::from_id_salt(&p.name)
                 .selected_text(cur)
                 .width(full)
+                .truncate()
                 .show_ui(ui, |ui| {
                     for (v, l) in opts {
                         if let Value::Num(x) = v {
@@ -4963,6 +4966,7 @@ fn param_lines(ui: &mut egui::Ui, p: &mut Param) -> bool {
             egui::ComboBox::from_id_salt(&p.name)
                 .selected_text(cur)
                 .width(full)
+                .truncate()
                 .show_ui(ui, |ui| {
                     for (v, l) in opts {
                         if let Value::Str(x) = v {

@@ -65,11 +65,23 @@ export DISPLAY=$disp CGEOCAD_GPU_ADAPTER=${CGEOCAD_GPU_ADAPTER:-llvmpipe}
 # changes of an earlier section go away, so that no window offers them.
 start() {
     rm -f "$XDG_CONFIG_HOME"/cgeocad/temp-projects/*.work.cgeocad
-    "$bin" "$@" &
-    app=$!
-    sleep 2
-    xdotool search --name 'CgeoCAD' windowmove 0 0 windowsize "$width" "$height" windowfocus
-    sleep 1
+    # On the software renderer the app can stop with a wgpu error, when the
+    # new window size comes while it draws its first frames. Then start it
+    # again.
+    local try
+    for try in 1 2 3; do
+        "$bin" "$@" &
+        app=$!
+        sleep 2
+        xdotool search --name 'CgeoCAD' windowmove 0 0 windowsize "$width" "$height" windowfocus || true
+        sleep 2
+        if kill -0 "$app" 2>/dev/null; then
+            return 0
+        fi
+        wait "$app" 2>/dev/null || true
+    done
+    echo "The app did not start: $*" >&2
+    exit 1
 }
 
 quit() {
@@ -108,6 +120,11 @@ params_tab() {
 # shot NAME [SETTLE_SECONDS]
 shot() {
     sleep "${2:-1}"
+    # Without the app, the picture would show an empty display.
+    if [ -n "$app" ] && ! kill -0 "$app" 2>/dev/null; then
+        echo "The app stopped before the picture $1. Run the script again." >&2
+        exit 1
+    fi
     import -window root -quality 82 "$out/$1.jpg"
     echo "$1.jpg"
 }

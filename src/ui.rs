@@ -343,6 +343,31 @@ fn edge_shadow(ui: &egui::Ui, rect: Rect, top: bool, strength: f32) {
     ui.painter().add(egui::Shape::mesh(mesh));
 }
 
+/// A shadow at the left or the right edge of `rect`, for content that
+/// scrolls to the side. `strength` from 0 to 1 fades it in.
+pub fn side_shadow(ui: &egui::Ui, rect: Rect, left: bool, strength: f32) {
+    if strength <= 0.0 {
+        return;
+    }
+    const WIDTH: f32 = 18.0;
+    let alpha = if is_dark() { 140.0 } else { 55.0 };
+    let dark = Color32::from_black_alpha((alpha * strength) as u8);
+    let clear = Color32::TRANSPARENT;
+    let (x0, x1) = if left {
+        (rect.left(), rect.left() + WIDTH)
+    } else {
+        (rect.right(), rect.right() - WIDTH)
+    };
+    let mut mesh = egui::Mesh::default();
+    mesh.colored_vertex(egui::pos2(x0, rect.top()), dark);
+    mesh.colored_vertex(egui::pos2(x0, rect.bottom()), dark);
+    mesh.colored_vertex(egui::pos2(x1, rect.bottom()), clear);
+    mesh.colored_vertex(egui::pos2(x1, rect.top()), clear);
+    mesh.add_triangle(0, 1, 2);
+    mesh.add_triangle(0, 2, 3);
+    ui.painter().add(egui::Shape::mesh(mesh));
+}
+
 /// Small upper-case section title.
 pub fn section(ui: &mut egui::Ui, text: &str) {
     ui.label(
@@ -1220,7 +1245,9 @@ fn strip_tab_at(
         .on_hover_text(name)
 }
 
-fn one_line(ui: &egui::Ui, text: &str, font: FontId, max: f32) -> Arc<egui::Galley> {
+/// One line of `text` that is at most `max` wide: a longer text ends with
+/// "…", and `elided` of the result is true. The color comes with the paint.
+pub fn one_line(ui: &egui::Ui, text: &str, font: FontId, max: f32) -> Arc<egui::Galley> {
     let mut job =
         egui::text::LayoutJob::simple_singleline(text.to_owned(), font, Color32::PLACEHOLDER);
     job.wrap = egui::text::TextWrapping::truncate_at_width(max);

@@ -10,7 +10,7 @@ The plugin has no modules. It reads the sheet parts of the model: the parts of `
 - **Trim edge**: the edge that you cut off each sheet first.
 - **Keep the grain along the length**: the parts do not turn.
 - One line for each material: the number of sheets, their size and the waste.
-- **Parts**: each part with a letter, its size, its material and its number. Click a row to select the part in the 3D view.
+- **Parts**: each part with a letter, its size, its material and its number. Click a row to select the part in the 3D view. **Show full table** opens the table in a window when the panel is too narrow for all columns.
 
 A change of a setting is saved in the data of the model in the project file.
 

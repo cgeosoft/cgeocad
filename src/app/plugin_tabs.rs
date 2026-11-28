@@ -8,6 +8,8 @@
 // The widget code is in files next to this one, so that `app.rs` needs one `mod` line only.
 #[path = "plugin_drawing.rs"]
 mod plugin_drawing;
+#[path = "plugin_image.rs"]
+mod plugin_image;
 #[path = "plugin_settings.rs"]
 mod plugin_settings;
 #[path = "plugin_table.rs"]
