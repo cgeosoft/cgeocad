@@ -3,10 +3,14 @@
 use <cgeocad/core.scad>
 use <cgeocad/cabinet.scad>
 
+// Width (mm)
 width = 1000;       // [600:10:1600]
+// Depth (mm)
 depth = 600;        // [400:10:700]
+// Height (mm)
 height = 2000;      // [1200:10:2400]
 drawers = 2;        // [0:1:4]
+// Drawer zone (mm)
 drawer_zone = 500;  // [200:10:800]
 joint = "confirmat"; // [screws, confirmat, dowels]
 doors = true;

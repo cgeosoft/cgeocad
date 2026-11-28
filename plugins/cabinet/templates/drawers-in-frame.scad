@@ -4,8 +4,11 @@ use <cgeocad/core.scad>
 use <cgeocad/slotted-angle.scad>
 use <cgeocad/cabinet.scad>
 
-width = 7;          // [3:1:12] units of the frame
+// Width (steps of 76.2 mm + 45.5 mm)
+width = 7;          // [3:1:12]
+// Depth (steps of 76.2 mm + 45.5 mm)
 depth = 7;          // [3:1:10]
+// Height (steps of 76.2 mm + 45.5 mm)
 height = 3;         // [2:1:8]
 fill = "drawers";   // [drawers, trays, cases]
 count = 2;          // [1:1:8]

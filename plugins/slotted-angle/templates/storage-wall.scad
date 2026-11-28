@@ -7,8 +7,11 @@ use <cgeocad/slotted-angle.scad>
 /* [Size] */
 columns = 3;         // [1:1:6]
 rows = 4;            // [1:1:8]
+// Frame width (steps of 76.2 mm + 45.5 mm)
 frame_width = 7;     // [3:1:10]
+// Frame depth (steps of 76.2 mm + 45.5 mm)
 frame_depth = 5;     // [2:1:8]
+// Frame height (steps of 76.2 mm + 45.5 mm)
 frame_height = 4;    // [2:1:8]
 
 /* [Build] */

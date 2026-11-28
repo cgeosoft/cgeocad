@@ -7,6 +7,7 @@ use crate::export::{self, Format, Meta, Slicer};
 use crate::mesh::{Bounds, Mesh};
 use crate::openscad::{self, Engine};
 use crate::params::{self, Param, Value, Widget};
+use cgeocad_params::unit::Unit;
 use crate::pathtrace;
 use crate::presets;
 use crate::recent;
@@ -5135,10 +5136,23 @@ fn param_lines(ui: &mut egui::Ui, p: &mut Param) -> bool {
     let before = p.value.clone();
     // The description is the label when the file has one. Line 1 holds the
     // label and the inline value, line 2 the slider, list or text field.
-    let label = if p.description.is_empty() {
+    // A unit at the end of the description shows after the value, not in
+    // the label.
+    let (text, unit) = match (&p.value, &p.widget) {
+        (Value::Num(_), Widget::Slider { .. } | Widget::Plain) => {
+            cgeocad_params::unit::label_and_unit(&p.description)
+        }
+        // A list or a text field does not show a unit: the label keeps it.
+        _ => (p.description.as_str(), None),
+    };
+    let label = if text.is_empty() {
         humanize(&p.name)
     } else {
-        p.description.clone()
+        text.to_string()
+    };
+    let suffix = match &unit {
+        Some(Unit::Plain(u)) => cgeocad_params::unit::suffix(u),
+        _ => String::new(),
     };
     let changed = p.changed();
     let step = p.step();
@@ -5158,20 +5172,34 @@ fn param_lines(ui: &mut egui::Ui, p: &mut Param) -> bool {
                             .speed(step)
                             .range(*min..=*max)
                             .max_decimals(decimals)
-                            .min_decimals(decimals.min(1)),
+                            .min_decimals(decimals.min(1))
+                            .suffix(suffix.as_str()),
                     );
                 }
                 (Value::Num(n), Widget::Plain) => {
-                    ui.add(egui::DragValue::new(n).speed(step).max_decimals(decimals));
+                    ui.add(
+                        egui::DragValue::new(n)
+                            .speed(step)
+                            .max_decimals(decimals)
+                            .suffix(suffix.as_str()),
+                    );
                 }
                 (Value::Bool(b), _) => {
                     ui::toggle(ui, b);
                 }
                 _ => {}
             }
+            // A value in steps shows its length at the left of the value:
+            // 578.9 mm for 7 steps. The value fields of all rows stay in
+            // one column.
+            if let (Value::Num(n), Some(u)) = (&p.value, &unit)
+                && let (Some(length), Some(formula)) = (u.length_of(*n), u.formula(*n))
+            {
+                ui.label(ui::dim(length).size(12.5)).on_hover_text(formula);
+            }
+            // The icon of the app: the font has no arrow sign for it.
             if changed
-                && ui
-                    .add(egui::Button::new(RichText::new("↺").color(ui::c().dim)).frame(false))
+                && ui::icon_button(ui, ui::Icon::Reset, 22.0, false)
                     .on_hover_text(format!("Reset to {}", p.default.to_scad()))
                     .clicked()
             {

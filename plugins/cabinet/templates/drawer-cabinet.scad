@@ -2,8 +2,11 @@
 use <cgeocad/core.scad>
 use <cgeocad/cabinet.scad>
 
+// Width (mm)
 width = 600;        // [300:10:1200]
+// Depth (mm)
 depth = 500;        // [300:10:700]
+// Height (mm)
 height = 700;       // [200:10:1200]
 drawers = 4;        // [1:1:8]
 slide = "roller";   // [roller, ball]

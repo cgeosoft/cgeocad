@@ -6,14 +6,18 @@ use <cgeocad/slotted-angle.scad>
 
 /* [Size] */
 modules = 3;         // [1:1:5]
+// Module width (steps of 76.2 mm + 45.5 mm)
 module_width = 7;    // [4:1:10]
+// Module depth (steps of 76.2 mm + 45.5 mm)
 module_depth = 7;    // [4:1:10]
+// Module height (steps of 76.2 mm + 45.5 mm)
 module_height = 3;   // [2:1:6]
 tiers = 2;           // [1:1:3]
 
 /* [Build] */
 panels = "back";     // [none, sides, back]
 base = "casters";    // [none, feet, legs, casters]
+// Base height (mm)
 base_height = 116;   // [0:1:300]
 check_clearance = false;
 clearance_size = [350, 350, 95];

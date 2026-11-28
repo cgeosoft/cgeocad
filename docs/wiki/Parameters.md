@@ -24,6 +24,8 @@ A group can show the name of a plugin after its title, for example **Slotted ang
 
 If the author wrote a description for a parameter, the panel shows the description as the label.
 
+A parameter can have a unit. The unit shows after the value, for example "600 mm". A parameter that counts steps shows the length for its value at the left of the value: the bay width 7 of a storage rack shows "578.9 mm". Point to the length to see how it comes from the value. The author of the model writes the unit in the description (see [Write models for CgeoCAD](Write-models-for-CgeoCAD#customizer-parameters)).
+
 ## See the result
 
 When you change a value, CgeoCAD makes the model again. This is the "build". The status bar at the bottom shows the state and the time.

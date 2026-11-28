@@ -2,8 +2,11 @@
 use <cgeocad/core.scad>
 use <cgeocad/cabinet.scad>
 
+// Width (mm)
 width = 500;        // [300:10:1200]
+// Depth (mm)
 depth = 400;        // [300:10:700]
+// Height (mm)
 height = 500;       // [200:10:1200]
 drawers = 3;        // [1:1:8]
 

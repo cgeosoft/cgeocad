@@ -77,6 +77,8 @@ $fn = 64;
 |---|---|
 | `/* [Size] */` | Starts a group with the name "Size" |
 | `// Outer width` above a parameter | A description. The panel shows it as the label. |
+| `// Outer width (mm)` or `// Outer width in mm` | A description with a unit. The label is "Outer width", and the unit shows after the value of a number: "40 mm". The units are `mm`, `cm`, `m`, `in`, `deg` or `degrees`, `%`, `g`, `kg` and `s` |
+| `// Bay width (steps of 76.2 mm)` | A value that counts steps. The panel shows the length next to the value: 7 shows "533.4 mm". With `(steps of 76.2 mm + 45.5 mm)`, the second length is added one time: 7 shows "578.9 mm" |
 | `// [10:100]` | A slider from 10 to 100 |
 | `// [0.8:0.2:4]` | A slider from 0.8 to 4 in steps of 0.2 |
 | `// [round, square]` | A dropdown list |

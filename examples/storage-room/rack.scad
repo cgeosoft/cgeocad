@@ -4,8 +4,11 @@ use <cgeocad/core.scad>
 use <cgeocad/slotted-angle.scad>
 
 bays = 1;            // [1:1:4]
+// Bay width (steps of 76.2 mm + 45.5 mm)
 bay_width = 7;       // [3:1:12]
+// Depth (steps of 76.2 mm + 45.5 mm)
 depth = 4;           // [2:1:8]
+// Height (steps of 76.2 mm + 45.5 mm)
 height = 16;         // [6:1:31]
 levels = 4;          // [2:1:10]
 
