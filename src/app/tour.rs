@@ -65,7 +65,7 @@ const STEPS: [Step; 14] = [
             "Sliders, dropdowns, switches, text and vectors are in collapsible groups.",
             "A parameter with a description comment shows the description as its label.",
             "The model builds again when you change a value. Auto build and Build are at the bottom of this tab.",
-            "Notices of the model, for example a plugin to include, show at the top.",
+            "Offers of plugins that the model can use show at the top.",
             "A dot marks a changed value. The arrow sets it back.",
             "A label after a group title names the plugin that uses the values of the group.",
         ],
@@ -120,7 +120,7 @@ const STEPS: [Step; 14] = [
         title: "Plugins: the Beams tab",
         intro: "A plugin adds furniture modules, tabs and windows. The start page has templates, for example New: Storage rack.",
         points: &[
-            "A model that uses a plugin shows a notice. Include writes the plugin to the data of the model. Opening a file never includes a plugin.",
+            "A model that uses a plugin shows a notice above the tabs at the left, and in the 3D view when it does not build. Include writes the plugin to the data of the model. Opening a file never includes a plugin.",
             "The plugin tabs are icons below the tabs of CgeoCAD. The Beams tab of the slotted angle plugin shows the raw beams to buy, the waste and the pieces.",
             "Click a piece row to select its angles in the 3D view. Cutting plan opens a window with the cuts. Save PDF prints it at 1:1.",
             "Click an angle of a bay to change its levels in the Unit card. The model builds again.",

@@ -2346,9 +2346,10 @@ impl App {
             return false;
         }
         self.listed_notice(ui);
-        // The notices of the model: a plugin to include, the line of the
-        // core library.
-        self.plugin_notices(ui);
+        // The notices of the model: a plugin that the model can use, the
+        // line of the core library. A plugin that the model needs shows
+        // above each tab (`left_panel`).
+        self.offer_notices(ui);
         self.core_use_card(ui);
         if !self.params.is_empty() {
             self.sets_bar(ui);
@@ -2747,8 +2748,14 @@ impl App {
                     );
                     Some(text.union(ui.add(egui::Spinner::new().size(12.0).color(ui::ACCENT))))
                 } else if let Some(e) = &self.error {
+                    // A model that needs a plugin says so: the text of
+                    // OpenSCAD does not name the plugin.
+                    let text = match self.needed_plugin() {
+                        Some((_, name)) => format!("Not built: the model needs the plugin {name}"),
+                        None => format!("Error: {e}"),
+                    };
                     let r = ui.add(
-                        egui::Label::new(small(format!("Error: {e}")).color(ui::c().danger))
+                        egui::Label::new(small(text).color(ui::c().danger))
                             .truncate()
                             .sense(egui::Sense::click()),
                     );
@@ -3540,13 +3547,19 @@ impl App {
         let painter = ui.painter_at(rect);
         let font = egui::FontId::proportional(13.5);
 
-        // Empty view: say why.
+        // Empty view: say why. A model that needs a plugin says so and has
+        // Include here: the text of OpenSCAD does not name the plugin.
         if self.mesh.is_none() && self.job.is_none() {
+            let needs = self.needed_plugin().filter(|_| self.error.is_some());
             let msg = match (&self.file, &self.error) {
+                _ if needs.is_some() => None,
                 (None, _) => None,
                 (Some(_), Some(e)) => Some(format!("Nothing to show.  {e}")),
                 _ => None,
             };
+            if let Some((id, name)) = needs {
+                self.view_plugin_notice(ui.ctx(), rect, &id, &name);
+            }
             if let Some(msg) = msg {
                 ui::pill(
                     &painter,

@@ -7,12 +7,15 @@
 //! - Project: the project card, the Objects list, and the title, the
 //!   description and the data of the model of the selected object
 //!   (`project_panel.rs`).
-//! - Parameters: the notices of the model, the parameter sets and the
+//! - Parameters: the offers of plugins, the parameter sets and the
 //!   Customizer parameters. The bar at the bottom has the figures of the
 //!   build, Auto build and Build.
 //! - Parts: Part colors and Explode for all parts of the object, then the
 //!   Parts list of a model with marks (`marks_ui.rs`).
 //! - Checks: the checks of a model with marks (`marks_ui.rs`).
+//!
+//! A plugin that the model needs shows above each tab
+//! (`plugin_notices.rs`).
 //!
 //! The open tab persists with the egui memory, as the width of the panel.
 
@@ -148,6 +151,13 @@ impl App {
                 p.circle_filled(at, 4.5, ui::c().bg);
                 p.circle_filled(at, 3.5, ui::c().danger);
             }
+            if t == LeftTab::Params && t != open && self.offers_wait() {
+                // A dot tells that an offer of a plugin waits in the tab.
+                let at = r.rect.right_top() + egui::vec2(-8.0, 8.0);
+                let p = ui.painter();
+                p.circle_filled(at, 4.5, ui::c().bg);
+                p.circle_filled(at, 3.5, ui::ACCENT);
+            }
             if r.clicked() {
                 store_tab(ui.ctx(), t);
                 self.params_dock.set_open(true);
@@ -180,11 +190,19 @@ impl App {
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE)
             .show(ui, |ui| {
-                self.fold_panel(ui, &key, tab.label(), |me, ui| match tab {
-                    LeftTab::Project => me.project_tab(ui),
-                    LeftTab::Params => me.param_panel(ui),
-                    LeftTab::Parts => me.parts_tab(ui),
-                    LeftTab::Checks => me.checks_tab(ui),
+                self.fold_panel(ui, &key, tab.label(), |me, ui| {
+                    // A plugin that the model needs shows above each tab.
+                    if me.file.is_some() && me.needed_notices_wait() {
+                        egui::Frame::NONE
+                            .inner_margin(egui::Margin::symmetric(ui::PANEL_PAD, 0))
+                            .show(ui, |ui| me.needed_notices(ui));
+                    }
+                    match tab {
+                        LeftTab::Project => me.project_tab(ui),
+                        LeftTab::Params => me.param_panel(ui),
+                        LeftTab::Parts => me.parts_tab(ui),
+                        LeftTab::Checks => me.checks_tab(ui),
+                    }
                 });
             });
     }
