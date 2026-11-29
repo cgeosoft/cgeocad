@@ -46,7 +46,8 @@ impl App {
         };
         let mut close = ctx.input(|i| i.key_pressed(egui::Key::Escape));
         let mut save = false;
-        let dirty = edit != self.cfg || self.privacy.dirty() || !self.plugin_edit.is_empty();
+        // The privacy switches are not here: they apply at once.
+        let dirty = edit != self.cfg || !self.plugin_edit.is_empty();
         let running = self.server.is_some();
         let line = egui::Stroke::new(1.0_f32, ui::c().line);
         let probe = settings_probe(ctx, &edit);
@@ -205,12 +206,6 @@ impl App {
             }
             let rerender = (&edit.binary, &edit.args) != (&self.cfg.binary, &self.cfg.args);
             self.cfg = edit;
-            if self.privacy.dirty() {
-                let p = &self.privacy;
-                if let Err(e) = telemetry::set_consent(p.analytics, p.errors, Source::Settings) {
-                    self.toast = Some((format!("Cannot save your choice: {e}"), Instant::now()));
-                }
-            }
             self.save_plugin_settings();
             self.sync_server(ctx);
             if rerender {

@@ -139,6 +139,17 @@ pub(super) fn privacy_settings(ui: &mut egui::Ui, p: &mut PrivacyEdit) {
     ui.add_space(8.0);
     toggle_row(ui, "Error reports", ERRORS_NOTE, &mut p.errors);
     ui.add_space(8.0);
+    // The choice does not wait for Save: the Privacy Notice tells that a
+    // change applies at once.
+    p.apply();
+    ui.label(
+        ui::dim("A change of these two switches applies at once. It does not wait for Save.")
+            .size(12.5),
+    );
+    if let Some(e) = &p.error {
+        ui.label(RichText::new(e).color(ui::c().danger).size(12.5));
+    }
+    ui.add_space(4.0);
     ui.label(ui::dim(VENDOR_NOTE).size(12.5));
     ui.add_space(6.0);
     install_id_row(ui, p);

@@ -802,8 +802,11 @@ struct ConsentPrompt {
     source: Source,
 }
 
-/// The privacy card of the Settings window. `saved` is the record when the
-/// window opened. Consent has its own file, so this is not part of `Config`.
+/// The privacy card of the Settings window. `saved` is the choice that is
+/// in force. Consent has its own file, so this is not part of `Config`.
+///
+/// A change of a switch applies at once (`apply`), and does not wait for
+/// Save as the other settings: the Privacy Notice tells the user so.
 #[derive(Default)]
 struct PrivacyEdit {
     analytics: bool,
@@ -811,6 +814,8 @@ struct PrivacyEdit {
     saved: (bool, bool),
     id: Option<String>,
     confirm_reset: bool,
+    /// Why the last change of a switch is not in force.
+    error: Option<String>,
 }
 
 impl PrivacyEdit {
@@ -823,11 +828,39 @@ impl PrivacyEdit {
             saved: (analytics, errors),
             id: telemetry::install_id(),
             confirm_reset: false,
+            error: None,
         }
     }
 
+    /// True when a switch is not as the choice that is in force.
     fn dirty(&self) -> bool {
         (self.analytics, self.errors) != self.saved
+    }
+
+    /// Records and applies a change of a switch at once.
+    fn apply(&mut self) {
+        self.apply_with(|analytics, errors| {
+            telemetry::set_consent(analytics, errors, Source::Settings)
+        });
+    }
+
+    /// `apply` with the function `save` that records the choice. When the
+    /// choice cannot be recorded, the switches go back to the choice that
+    /// is in force, and the card shows the error.
+    fn apply_with(&mut self, save: impl FnOnce(bool, bool) -> Result<(), String>) {
+        if !self.dirty() {
+            return;
+        }
+        match save(self.analytics, self.errors) {
+            Ok(()) => {
+                self.saved = (self.analytics, self.errors);
+                self.error = None;
+            }
+            Err(e) => {
+                (self.analytics, self.errors) = self.saved;
+                self.error = Some(format!("Cannot save your choice: {e}"));
+            }
+        }
     }
 }
 
