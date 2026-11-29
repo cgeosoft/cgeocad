@@ -62,6 +62,7 @@ mod scene_view;
 mod scenes;
 mod section;
 mod select;
+mod short_text;
 mod start;
 mod state;
 mod tabs;

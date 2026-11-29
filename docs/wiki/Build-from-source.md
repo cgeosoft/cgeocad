@@ -125,6 +125,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/app/thumb.rs` | Thumbnails of the recent list: drawn when an object builds the first time and when a project closes, start page cache of thumbnails, titles and descriptions |
 | `src/app/optimize_tab.rs` | The Optimize tab: cards, plate view, pipeline runs in the background, plate export, MCP Optimize state |
 | `src/app/marks_job.rs` | The build job of the window: a model with marks shows its parts from the tree, the union build of the whole model follows |
+| `src/app/short_text.rs` | A file path and a web address in a row of data: the short text, the full text in the tooltip, the button that copies a path |
 | `src/app/left_tabs.rs` | The tab strip at the left edge and the tabs of the left panel: Project, Parameters (with the Build bar), Parts and Checks. The Project tab and the cards of a model |
 | `src/app/marks_ui.rs` | The Unit card, the Parts list and Checks tabs, the offer of the `use` line of the CgeoCAD library |
 | `src/marks.rs` | Models with marks: the parts of the 3D view from the facts, the parts of the print plate |

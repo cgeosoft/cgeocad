@@ -21,6 +21,7 @@
 //! A model that is open alone keeps its own open tab, and starts on the
 //! Parameters tab. A project starts on the Project tab.
 
+use super::short_text::{is_link, link_field, path_field};
 use super::{App, humanize};
 use crate::ui;
 use eframe::egui::{self, RichText};
@@ -124,13 +125,15 @@ pub(super) fn field(ui: &mut egui::Ui, key: &str, add: impl FnOnce(&mut egui::Ui
     });
 }
 
+/// One row of data with a text. A web address shows as a short link
+/// (`short_text::link_field`).
 pub(super) fn text_field(ui: &mut egui::Ui, key: &str, value: &str) {
+    if is_link(value) {
+        link_field(ui, key, value);
+        return;
+    }
     field(ui, key, |ui| {
-        if value.starts_with("https://") || value.starts_with("http://") {
-            ui.hyperlink_to(value, value);
-        } else {
-            ui.add(egui::Label::new(value).wrap());
-        }
+        ui.add(egui::Label::new(value).wrap());
     });
 }
 
@@ -300,7 +303,7 @@ impl App {
             };
         });
         ui.add_space(4.0);
-        let (mut edit, mut folder) = (false, false);
+        let (mut edit, mut folder, mut copied) = (false, false, false);
         ui::card(ui, |ui| {
             if !self.left_card(ui, "Details", "", "") {
                 return;
@@ -310,7 +313,7 @@ impl App {
                 text_field(ui, &humanize(k), v);
             }
             text_field(ui, "Object", &self.object);
-            text_field(ui, "File", &file.display().to_string());
+            copied = path_field(ui, "File", &file);
             // The two buttons use the width of the card: they do not fit
             // in the column of the values.
             ui.horizontal(|ui| {
@@ -341,6 +344,16 @@ impl App {
         if folder {
             self.show_in_folder();
         }
+        if copied {
+            self.path_copied(&file);
+        }
+    }
+
+    /// The message after a click on the copy button of a path.
+    pub(super) fn path_copied(&mut self, path: &std::path::Path) {
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
+        let text = format!("Copied the path of {name}");
+        self.toast = Some((text, std::time::Instant::now()));
     }
 }
 

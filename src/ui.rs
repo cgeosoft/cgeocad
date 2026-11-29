@@ -878,6 +878,8 @@ pub enum Icon {
     Sheet,
     /// A price tag. Plugin icon `tag`.
     Tag,
+    /// Two sheets, one behind the other: copy.
+    Copy,
     /// An eye: the thing shows.
     Eye,
     /// An eye with a line through it: the thing does not show.
@@ -1061,6 +1063,10 @@ fn paint_icon_scaled(p: &egui::Painter, icon: Icon, center: Pos2, color: Color32
                 (7.0, 14.0),
             ]);
             p.circle_stroke(at(11.25, 4.75), 1.1 * k, s);
+        }
+        Icon::Copy => {
+            closed(&[(5.75, 5.75), (13.25, 5.75), (13.25, 13.75), (5.75, 13.75)]);
+            line(&[(10.25, 3.25), (10.25, 2.25), (2.75, 2.25), (2.75, 10.25), (3.5, 10.25)]);
         }
         Icon::Eye | Icon::EyeOff => {
             // Two arcs from corner to corner, and the pupil.

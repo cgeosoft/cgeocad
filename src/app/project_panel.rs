@@ -8,6 +8,7 @@ use super::App;
 use super::left_tabs::text_field;
 use super::objects_card::rows;
 use super::save_state::SaveState;
+use super::short_text::path_field;
 use crate::ui;
 use cgeocad_plugin_api::quantity;
 use cgeocad_scene::Source;
@@ -268,6 +269,9 @@ impl App {
             ),
         };
         let label = o.label().to_string();
+        // The full path of the file of a mesh.
+        let path = (file.as_ref()).and_then(|f| self.project.as_ref().map(|s| s.path_of(f)));
+        let mut copied = false;
         ui::card(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 4.0;
             ui.add(egui::Label::new(RichText::new(&label).size(15.0).strong()).wrap());
@@ -280,14 +284,17 @@ impl App {
             }
             ui.spacing_mut().item_spacing.y = 8.0;
             text_field(ui, "Id", &self.object);
-            if let Some(f) = &file {
-                text_field(ui, "File", f);
+            if let Some(p) = &path {
+                copied = path_field(ui, "File", p);
             }
             if let Some(v) = size {
                 let v = [v.x as f64, v.y as f64, v.z as f64];
                 text_field(ui, "Size", &format!("{} mm", three(v)));
             }
         });
+        if let (true, Some(p)) = (copied, &path) {
+            self.path_copied(p);
+        }
     }
 
     /// The object picker above the sets in the Parameters tab, for a
