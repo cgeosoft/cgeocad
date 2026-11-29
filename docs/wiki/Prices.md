@@ -13,7 +13,7 @@ This is the fastest way.
 3. Ask the assistant, for example: "Find the prices of the missing items at my local hardware store."
 4. The assistant reads the items with the tool `get_price_items`, finds real products with its own tools, and sends them with `propose_prices`. The MCP prompt `fill_prices` gives the assistant the rules.
 5. The **Prices** tab shows each proposal next to the present price: shop, product, pack and date.
-6. Click **Accept all**, or click an item and click **Accept** or **Reject**.
+6. Click **Accept all**, or click an item and click **Accept** or **Reject**. **Accept all** is off while no item has a proposal that you can accept.
 
 A proposal never replaces a price that you typed or locked. A proposal with a different unit or currency is refused with the reason, so that the assistant can repair it. A price that changes by more than 3 times gets a mark.
 

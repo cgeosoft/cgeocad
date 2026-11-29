@@ -108,6 +108,20 @@ impl Settings {
     }
 }
 
+/// The labels of the settings. The Beams tab and the settings page use the same texts.
+pub const RAW_LENGTH: &str = "Raw beam length";
+pub const FIRST_HOLE: &str = "First round hole";
+pub const KERF: &str = "Saw kerf";
+pub const SCOPE: &str = "Plan for";
+
+/// The options of `scope` with their texts.
+pub fn scope_options() -> Vec<(String, String)> {
+    vec![
+        ("model".into(), "This model".into()),
+        ("project".into(), "Whole project".into()),
+    ]
+}
+
 /// The settings and the mark kinds of the plugin.
 pub fn describe() -> Describe {
     let d = Settings::default();
@@ -117,27 +131,29 @@ pub fn describe() -> Describe {
         kind: kind.into(),
         unit: Some("mm".into()),
         default: json!(default),
+        option_texts: Vec::new(),
     };
     let settings = vec![
         number(
             "raw_length",
-            "Raw beam length",
+            RAW_LENGTH,
             "500:0.1:6000",
             d.raw.length,
         ),
         number(
             "first_hole",
-            "First round hole",
+            FIRST_HOLE,
             "0:0.01:100",
             d.raw.first_hole,
         ),
-        number("kerf", "Saw kerf", "0:0.1:5", d.raw.kerf),
+        number("kerf", KERF, "0:0.1:5", d.raw.kerf),
         Setting {
             key: "scope".into(),
-            label: "Plan for".into(),
+            label: SCOPE.into(),
             kind: "model,project".into(),
             unit: None,
             default: json!("model"),
+            option_texts: scope_options(),
         },
         number("bolt", "Bolt diameter", "5:0.1:12", d.bolt),
     ];

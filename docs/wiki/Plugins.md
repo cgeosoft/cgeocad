@@ -82,6 +82,10 @@ The menu **Plugins** has a row for each plugin that the selected model includes.
 
 - **File > Settings > Plugins** has the settings of each plugin for all your models. A change is saved at once.
 - A tab of a plugin can change a setting for this model only. CgeoCAD writes it to `settings:` in the data of the model in the project file. The value of the model wins over the value of the Settings window.
+- A setting has the same name in the tab and in the Settings window.
+- A card of a tab has a line below its settings that tells where the values come from: "These values are from Settings > Plugins", "From Settings > Plugins:" with the names of the values, or "This model has its own values". Point to the line to read it in full.
+- A value with a small range has a slider. A value that you know and type, as the length of a raw beam, has only a field: click it and type the number, or drag it.
+- A button that has nothing to do is off. Point to it to read why. For example, **Accept all** of the **Prices** tab is off while no item has a proposal.
 
 ## Installed plugins
 

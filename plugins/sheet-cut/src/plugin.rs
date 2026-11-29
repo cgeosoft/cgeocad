@@ -29,12 +29,13 @@ pub fn describe() -> Describe {
             kind: kind.into(),
             unit: unit.map(String::from),
             default,
+            option_texts: Vec::new(),
         };
     let settings = vec![
         setting("kerf", "Saw kerf", "0:0.1:10", Some("mm"), json!(3.2)),
         setting("trim", "Trim edge", "0:1:50", Some("mm"), json!(10)),
         setting("sheets", "Sheet sizes", "text", None, json!("")),
-        setting("grain", "Keep the grain", "bool", None, json!(true)),
+        setting("grain", crate::panel::GRAIN, "bool", None, json!(true)),
     ];
     let mut kinds = std::collections::BTreeMap::new();
     kinds.insert(

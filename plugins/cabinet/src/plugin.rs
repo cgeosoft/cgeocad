@@ -29,6 +29,7 @@ pub fn describe() -> Describe {
             kind: "0:10:3000".into(),
             unit: Some("mm".into()),
             default: json!(0),
+            option_texts: Vec::new(),
         },
         Setting {
             key: "side_tolerance".into(),
@@ -36,6 +37,7 @@ pub fn describe() -> Describe {
             kind: "0:0.1:5".into(),
             unit: Some("mm".into()),
             default: json!(1),
+            option_texts: Vec::new(),
         },
     ];
     let kind = |label: &str| KindInfo {

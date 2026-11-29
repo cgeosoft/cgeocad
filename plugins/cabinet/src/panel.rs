@@ -165,11 +165,13 @@ fn card(m: &Marks, facts: &[Fact], state: &Value, u: &Unit, fill: Option<&Fill>)
             id: "open_all".into(),
             label: "Open all".into(),
             action: None,
+            off: None,
         });
         items.push(Widget::Button {
             id: "close_all".into(),
             label: "Close all".into(),
             action: None,
+            off: None,
         });
     }
     if let Some(f) = fill {

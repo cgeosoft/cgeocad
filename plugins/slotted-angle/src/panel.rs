@@ -4,7 +4,7 @@
 
 use crate::analysis::{Report, mm, run};
 use crate::drawing;
-use crate::settings::{Settings, facts_of};
+use crate::settings::{FIRST_HOLE, KERF, RAW_LENGTH, SCOPE, Settings, facts_of, scope_options};
 use cgeocad_plugin_api::quantity::{self, TIMES};
 use cgeocad_plugin_api::{Event, EventKind, Failure, Level, Panel, Widget};
 use serde_json::{Value, json};
@@ -77,23 +77,20 @@ pub fn beams(report: &Report, selected: Option<usize>) -> Widget {
     };
     let raw = vec![
         row(
-            "Length",
+            RAW_LENGTH,
             number("raw_length", s.raw.length, 500.0, 6000.0, 0.1),
         ),
         row(
-            "First round hole",
+            FIRST_HOLE,
             number("first_hole", s.raw.first_hole, 0.0, 100.0, 0.01),
         ),
-        row("Saw kerf", number("kerf", s.raw.kerf, 0.0, 5.0, 0.1)),
+        row(KERF, number("kerf", s.raw.kerf, 0.0, 5.0, 0.1)),
         row(
-            "Plan for",
+            SCOPE,
             Widget::Choice {
                 id: "scope".into(),
                 value: scope.into(),
-                options: vec![
-                    ("model".into(), "This model".into()),
-                    ("project".into(), "Whole project".into()),
-                ],
+                options: scope_options(),
             },
         ),
         row(
@@ -115,11 +112,13 @@ pub fn beams(report: &Report, selected: Option<usize>) -> Widget {
             id: "open-cut-plan".into(),
             label: "Cutting plan".into(),
             action: None,
+            off: None,
         },
         Widget::Button {
             id: "cut-list".into(),
             label: "Save PDF".into(),
             action: Some("cut-list".into()),
+            off: None,
         },
     ];
     let mut rows = Vec::new();
@@ -198,6 +197,7 @@ pub fn cut_plan(report: &Report) -> Widget {
                     id: "cut-list".into(),
                     label: "Save PDF".into(),
                     action: Some("cut-list".into()),
+                    off: None,
                 },
             ],
         }],

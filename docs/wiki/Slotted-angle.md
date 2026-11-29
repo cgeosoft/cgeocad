@@ -37,7 +37,8 @@ An AI assistant gets the full list with values and examples from the MCP tool `l
 
 The tab **Beams** shows how many raw beams to buy and how to cut them:
 
-- **Length**, **First round hole** and **Saw kerf** of the raw beam. A change is saved in the data of the model in the project file.
+- **Raw beam length**, **First round hole** and **Saw kerf** of the raw beam, and **Plan for**: this model or the whole project. **File > Settings > Plugins** has the same four values for all models. A change in the tab is saved in the data of the model in the project file. The line below these values tells which of them come from the settings (see [Plugins](Plugins#settings-of-a-plugin)).
+- **Raw beam length** and **First round hole** are fields: click a field and type the value that you measured.
 - **To buy**: the number of raw beams. **Steel**, **In pieces** and **Waste** tell how much of the steel you use.
 - **Pieces**: each angle length with its number. Click a row: CgeoCAD selects these angles in the 3D view. Click an angle in the 3D view: its row shows in the selection color.
 

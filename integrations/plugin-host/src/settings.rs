@@ -146,6 +146,21 @@ pub fn resolve(name: &str, settings: &[Setting], layers: &Layers) -> Resolved {
     out
 }
 
+/// For each setting of `describe`: its key, and true when its value does not come from the project. No
+/// layer of the project (the project object, the project, the model data) has a good value for it, so the
+/// value is the value of the settings page of the user, or the default.
+pub fn shared(settings: &[Setting], layers: &Layers) -> Vec<(String, bool)> {
+    let own = [&layers.object, &layers.project, &layers.model];
+    settings
+        .iter()
+        .map(|s| {
+            let t = SettingType::parse(&s.kind);
+            let in_project = (own.iter()).any(|m| m.get(&s.key).is_some_and(|v| t.check(v).is_ok()));
+            (s.key.clone(), !in_project)
+        })
+        .collect()
+}
+
 /// The settings of a plugin as entries of `$cgeocad_settings`: `[plugin, key, value]`. Only the settings of
 /// `describe` with a number, bool or text value.
 pub fn scad_entries(

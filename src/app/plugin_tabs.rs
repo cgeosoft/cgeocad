@@ -317,7 +317,12 @@ impl PluginPanels {
         }
         let Some(tree) = v.tree.clone() else { return };
         let salt = egui::Id::unique(("plugin-panel", plugin, panel));
-        let events = plugin_ui::show(ui, &tree, salt, v.generation);
+        // A card of the tab tells which of its values are the values of the
+        // settings page.
+        let settings = (host.setting_list(plugin))
+            .map(|list| cgeocad_plugin_host::shared(&list, &host.layers(plugin)))
+            .unwrap_or_default();
+        let events = plugin_ui::show_tab(ui, &tree, salt, v.generation, settings);
         for e in events {
             self.send(host, plugin, panel, e);
         }

@@ -25,7 +25,9 @@ pub(crate) fn settings_tree(list: &[Setting], values: &serde_json::Map<String, V
                 SettingType::Choice(c) => Widget::Choice {
                     id: s.key.clone(),
                     value: v.as_str().unwrap_or("").to_string(),
-                    options: c.iter().map(|o| (o.clone(), o.clone())).collect(),
+                    options: (c.iter())
+                        .map(|o| (o.clone(), s.option_text(o).to_string()))
+                        .collect(),
                 },
                 SettingType::Bool => Widget::Toggle {
                     id: s.key.clone(),

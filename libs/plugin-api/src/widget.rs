@@ -144,6 +144,10 @@ pub enum Widget {
         /// The action of the manifest that the button runs, if there is one.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         action: Option<String>,
+        /// Why the button has nothing to do now, for example `No item has a proposal`. With a text, the
+        /// button is off and the pointer shows the text.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        off: Option<String>,
     },
     /// A table of text cells. The window shows all columns in the width of the panel when it can: a
     /// column of text (`l`) gets narrower and its long texts end with "…", a column of numbers (`r` or

@@ -35,6 +35,9 @@ pub fn settings_of(input: &Value) -> Settings {
     Settings::from_value(input.get("settings").unwrap_or(&Value::Null))
 }
 
+/// The label of the grain setting. The Sheets tab and the settings page use the same text.
+pub const GRAIN: &str = "Keep the grain along the length";
+
 fn row(label: &str, item: Widget) -> Widget {
     Widget::Row {
         label: label.into(),
@@ -67,6 +70,7 @@ fn button(id: &str, label: &str, action: Option<&str>) -> Widget {
         id: id.into(),
         label: label.into(),
         action: action.map(String::from),
+        off: None,
     }
 }
 
@@ -79,7 +83,7 @@ pub fn sheets(r: &Report, selected: Option<usize>) -> Widget {
         Widget::Toggle {
             id: "grain".into(),
             value: r.settings.grain,
-            label: Some("Keep the grain along the length".into()),
+            label: Some(GRAIN.into()),
         },
     ];
     for t in &r.plan.totals {

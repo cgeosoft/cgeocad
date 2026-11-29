@@ -125,7 +125,7 @@ A narrow window first shows only the icons in the tab strips. Then the right pan
 3. A text that can be long ends with "…" when it does not fit, and the pointer shows the full text. Such texts are the names that the user gives and the names from a file. A file path shows its last folder and its name in one line, with a button that copies the full path. A web address shows its host and its last part (`src/app/short_text.rs`).
 4. A change of a state does not move the cards below. Keep the line of the state and its button in each state, as the project card does.
 5. A state shows as text. A dot or a color alone is not sufficient.
-6. Each action has a button with a filled shape (`ui::secondary`). The accent color is for the main action (`ui::primary`). Red is for an action that loses work (`ui::danger`).
+6. Each action has a button with a filled shape (`ui::secondary`). The accent color is for the main action (`ui::primary`), and only while that action has something to do: a button without work is off, and its tooltip tells why. Red is for an action that loses work (`ui::danger`).
 7. A command that loses work asks first, or its message has **Undo**.
 8. A table shows its columns in the width of the panel. See [Plugins](Plugins#the-tables-of-a-plugin-tab).
 9. A new name is typed at the place of the name: a field shows there with the old name. Enter or a click at another place gives the name, Esc keeps the old name. The field has the size of the name, so that the rows below do not move (`src/app/rename.rs`).

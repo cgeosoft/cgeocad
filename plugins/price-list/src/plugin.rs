@@ -49,6 +49,7 @@ pub fn describe() -> Describe {
             kind: kind.into(),
             unit: unit.map(String::from),
             default,
+            option_texts: Vec::new(),
         };
     Describe {
         settings: vec![

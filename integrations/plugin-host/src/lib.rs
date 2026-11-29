@@ -57,6 +57,7 @@ pub use services::{
 };
 pub use settings::{
     Layers, Resolved, SettingType, all_settings, changes, resolve, scad_define, scad_entries,
+    shared,
 };
 pub use setup::{PackageSource, clear_setup, register_loader, register_package_source};
 pub use types::{

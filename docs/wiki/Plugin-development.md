@@ -42,6 +42,13 @@ icon = "angle"    # angle, sheet or tag
 
 Without `icon`, or with a name that CgeoCAD does not know, the tab shows the first letter of its title.
 
+Rules for the values of a tab:
+
+- Use the same label for a setting in the tab and in `describe`. Keep the label in one constant. A setting of the type `a,b,c` gives the text of each option in `option_texts`, as pairs of value and text: use the texts of the `Choice` widget of the tab.
+- The window adds a line to a card that has settings: it tells which values come from **Settings > Plugins**. For this, the id of the widget is the key of the setting.
+- A `Number` without a `style` gets a slider only when its range has 300 steps or less. With more steps it is a field that the user types into. Set `style` to select one of the two.
+- A `Button` that has nothing to do gets a text in `off`, for example `No item has a proposal to accept.`. The window then shows the button without the accent color, the user cannot click it, and the pointer shows the text. Do not remove the button: the rows below must not move.
+
 A panel writes a number with its unit with the functions of `cgeocad_plugin_api::quantity`, so that a size, a length, an area and a count have the same form as in the window. [Window layout](Window-layout#rules-for-the-content-of-a-panel) has the table of the forms.
 
 The window labels the parameter groups whose values go into the modules of the plugin (the names that start with `prefix` of `[scad]`). It reads the `.scad` file and follows each value through assignments, functions, `for`, `let` and `if` conditions and the modules of the file.

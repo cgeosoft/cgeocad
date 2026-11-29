@@ -66,6 +66,7 @@ fn button(id: &str, label: &str, action: Option<&str>) -> Widget {
         id: id.into(),
         label: label.into(),
         action: action.map(String::from),
+        off: None,
     }
 }
 
@@ -120,7 +121,16 @@ fn totals_card(v: &View) -> Widget {
             ),
         });
     }
-    items.push(button("accept_all", "Accept all", None));
+    // Accept all has work when an item has a proposal that no lock keeps.
+    let open = (v.books.merged.items.iter()).any(|i| {
+        (i.proposals.iter()).any(|p| !i.offers.iter().any(|o| o.shop == p.shop && o.locked))
+    });
+    items.push(Widget::Button {
+        id: "accept_all".into(),
+        label: "Accept all".into(),
+        action: None,
+        off: (!open).then(|| "No item has a proposal to accept.".to_string()),
+    });
     items.push(button("export_csv", "Export CSV", Some("export_csv")));
     items.push(button(
         "export_markdown",

@@ -31,6 +31,19 @@ pub struct Setting {
     pub unit: Option<String>,
     /// The value when the user did not set one.
     pub default: Value,
+    /// The texts of the options of a choice for the user: pairs of value and text. An option without a
+    /// pair shows its value. Use the texts that the tab of the plugin shows for the same options.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub option_texts: Vec<(String, String)>,
+}
+
+impl Setting {
+    /// The text of the option `value` of a choice for the user.
+    pub fn option_text<'a>(&'a self, value: &'a str) -> &'a str {
+        (self.option_texts.iter())
+            .find(|(v, _)| v == value)
+            .map_or(value, |(_, text)| text.as_str())
+    }
 }
 
 /// What a mark kind is.

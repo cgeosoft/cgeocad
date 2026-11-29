@@ -21,6 +21,9 @@ pub(crate) struct Frame {
     pub events: Vec<Event>,
     /// The title of the card that is drawn now. The window of a full table has it as its title.
     pub card: Option<String>,
+    /// The settings of the plugin of a tab: the key, and true when the value is the value of the settings
+    /// page (`cgeocad_plugin_host::shared`). A card tells which of its values are such values.
+    pub settings: Vec<(String, bool)>,
 }
 
 impl Frame {
@@ -31,6 +34,7 @@ impl Frame {
             generation,
             events: Vec::new(),
             card: None,
+            settings: Vec::new(),
         }
     }
 
@@ -59,9 +63,79 @@ pub(crate) fn show(
     salt: egui::Id,
     generation: u64,
 ) -> Vec<Event> {
+    show_tab(ui, root, salt, generation, Vec::new())
+}
+
+/// `show` for the tab of a plugin with these settings (`Frame::settings`).
+pub(crate) fn show_tab(
+    ui: &mut egui::Ui,
+    root: &Widget,
+    salt: egui::Id,
+    generation: u64,
+    settings: Vec<(String, bool)>,
+) -> Vec<Event> {
     let mut f = Frame::new(salt, generation);
+    f.settings = settings;
     widget(ui, root, &mut f);
     f.events
+}
+
+/// The id and the label of a widget of a card that can be a setting: a row with a value that the user
+/// changes, or a toggle with a label.
+fn value_of(w: &Widget) -> Option<(&str, &str)> {
+    match w {
+        Widget::Row { label, item } => match item.as_ref() {
+            Widget::Number { id, .. }
+            | Widget::Choice { id, .. }
+            | Widget::Toggle { id, .. }
+            | Widget::Color { id, .. }
+            | Widget::Text { id: Some(id), .. } => Some((id.as_str(), label.as_str())),
+            _ => None,
+        },
+        Widget::Toggle {
+            id,
+            label: Some(label),
+            ..
+        } => Some((id.as_str(), label.as_str())),
+        _ => None,
+    }
+}
+
+/// The line of a card that tells which of its values are the values of the settings page. `labels` are the
+/// labels of these values, `count` is the number of settings in the card. `None` for a card without a
+/// setting. The line is there in each state, so that a change of a value does not move the rows below.
+pub(crate) fn shared_text(labels: &[&str], count: usize) -> Option<String> {
+    match labels.len() {
+        _ if count == 0 => None,
+        0 if count == 1 => Some("This model has its own value.".into()),
+        0 => Some("This model has its own values.".into()),
+        1 if count == 1 => Some("This value is from Settings > Plugins.".into()),
+        n if n == count => Some("These values are from Settings > Plugins.".into()),
+        _ => Some(format!("From Settings > Plugins: {}", labels.join(", "))),
+    }
+}
+
+/// Draws `shared_text` for the widgets `list` of a card, in one line. The pointer shows the full text.
+fn shared_note(ui: &mut egui::Ui, list: &[Widget], f: &Frame) {
+    let settings: Vec<(&str, bool)> = (list.iter().filter_map(value_of))
+        .filter_map(|(id, label)| {
+            let shared = f.settings.iter().find(|(key, _)| key == id)?.1;
+            Some((label, shared))
+        })
+        .collect();
+    let labels: Vec<&str> = (settings.iter().filter(|s| s.1).map(|s| s.0)).collect();
+    let Some(text) = shared_text(&labels, settings.len()) else {
+        return;
+    };
+    let hover = format!(
+        "{text}.\nSettings > Plugins has the values for all models. \
+         A change here is for this model only."
+    );
+    // The tooltip has the full text: the label does not show a second one.
+    let label = egui::Label::new(ui::dim(text).size(12.0))
+        .truncate()
+        .show_tooltip_when_elided(false);
+    ui.add(label).on_hover_text(hover.replace("..", "."));
 }
 
 /// Draws a list of widgets one below the other. Buttons next to each other are a group: two buttons of the
@@ -88,9 +162,17 @@ pub(crate) fn items(ui: &mut egui::Ui, list: &[Widget], f: &mut Frame) {
             for (line, pair) in group.chunks(2).enumerate() {
                 ui.horizontal(|ui| {
                     for (n, w) in pair.iter().enumerate() {
-                        if let Widget::Button { id, label, action } = w {
-                            let accent = line == 0 && n == 0 && action.is_none();
-                            button(ui, id, label, accent, width, f);
+                        if let Widget::Button {
+                            id,
+                            label,
+                            action,
+                            off,
+                        } = w
+                        {
+                            // The accent is for a button that has work to do.
+                            let accent =
+                                line == 0 && n == 0 && action.is_none() && off.is_none();
+                            button(ui, id, label, accent, width, off.as_deref(), f);
                         }
                     }
                 });
@@ -140,8 +222,14 @@ pub(crate) fn widget(ui: &mut egui::Ui, w: &Widget, f: &mut Frame) {
             }
         },
         Widget::Color { id, value } => color(ui, id, value, f),
-        Widget::Button { id, label, action } => {
-            button(ui, id, label, action.is_none(), None, f)
+        Widget::Button {
+            id,
+            label,
+            action,
+            off,
+        } => {
+            let accent = action.is_none() && off.is_none();
+            button(ui, id, label, accent, None, off.as_deref(), f)
         }
         Widget::Notice { level, text } => notice(ui, *level, text),
         Widget::Table { .. } | Widget::List { .. } => plugin_table::table(ui, w, f),
@@ -161,7 +249,14 @@ fn card(ui: &mut egui::Ui, title: &str, note: Option<&str>, list: &[Widget], f: 
         ui.add_space(4.0);
         ui.spacing_mut().item_spacing.y = 6.0;
         let outer = f.card.replace(title.to_string());
-        items(ui, list, f);
+        // The note about the values of the settings page is below the last
+        // of these values.
+        let last = (list.iter())
+            .rposition(|w| value_of(w).is_some_and(|(id, _)| f.settings.iter().any(|s| s.0 == id)));
+        let cut = last.map_or(list.len(), |k| k + 1);
+        items(ui, &list[..cut], f);
+        shared_note(ui, list, f);
+        items(ui, &list[cut..], f);
         f.card = outer;
     });
 }
@@ -234,8 +329,18 @@ fn number(ui: &mut egui::Ui, w: &Widget, f: &mut Frame) {
     number_lines(ui, None, w, f);
 }
 
+/// The most steps that a slider can show: with more, a move of one point of the pointer is more than one
+/// step, and the user cannot set each value.
+const SLIDER_STEPS: f64 = 300.0;
+
+/// True when a slider from `lo` to `hi` can set each value of the step. A number without a step fits.
+pub(crate) fn slider_fits(lo: f64, hi: f64, step: f64) -> bool {
+    step <= 0.0 || (hi - lo) / step <= SLIDER_STEPS
+}
+
 /// Line 1: the label and a drag field with the unit. Line 2: the slider, when the number has limits and the
-/// style is not `drag`.
+/// style is not `drag`. Without a style, a number with more steps than `SLIDER_STEPS` has only the field: it
+/// is a value that the user knows and types, as the length of a raw beam.
 fn number_lines(ui: &mut egui::Ui, label: Option<&str>, w: &Widget, f: &mut Frame) {
     let Widget::Number {
         id,
@@ -253,7 +358,14 @@ fn number_lines(ui: &mut egui::Ui, label: Option<&str>, w: &Widget, f: &mut Fram
     let d = decimals(step);
     let lo = min.unwrap_or(f64::NEG_INFINITY);
     let hi = max.unwrap_or(f64::INFINITY);
-    let slider = min.is_some() && max.is_some() && *style != Some(NumberStyle::Drag) && lo < hi;
+    let slider = min.is_some()
+        && max.is_some()
+        && lo < hi
+        && match style {
+            Some(NumberStyle::Drag) => false,
+            Some(NumberStyle::Slider) => true,
+            None => slider_fits(lo, hi, step),
+        };
     let mut v = *value;
     let mut changed = false;
     ui.horizontal(|ui| {
@@ -381,13 +493,15 @@ fn color(ui: &mut egui::Ui, id: &str, value: &str, f: &mut Frame) {
 }
 
 /// A button. The first button of a group without an action has the accent; the others are plain. With a
-/// `width`, the button has this width, and a label that is too long is cut.
+/// `width`, the button has this width, and a label that is too long is cut. With an `off` text, the button
+/// is off and has no accent, and the pointer shows the text.
 fn button(
     ui: &mut egui::Ui,
     id: &str,
     label: &str,
     accent: bool,
     width: Option<f32>,
+    off: Option<&str>,
     f: &mut Frame,
 ) {
     let b = if accent {
@@ -395,11 +509,17 @@ fn button(
     } else {
         ui::secondary(label)
     };
-    let resp = match width {
-        Some(w) => ui.add_sized(vec2(w, 30.0), b.truncate()),
-        None => ui.add(b.min_size(vec2(0.0, 30.0))),
+    let resp = ui
+        .add_enabled_ui(off.is_none(), |ui| match width {
+            Some(w) => ui.add_sized(vec2(w, 30.0), b.truncate()),
+            None => ui.add(b.min_size(vec2(0.0, 30.0))),
+        })
+        .inner;
+    let resp = match off {
+        Some(why) => resp.on_disabled_hover_text(why),
+        None => resp.on_hover_text(label),
     };
-    if resp.on_hover_text(label).clicked() {
+    if resp.clicked() {
         f.push(id, EventKind::Click);
     }
 }
@@ -432,3 +552,7 @@ fn notice(ui: &mut egui::Ui, level: Level, text: &str) {
             );
         });
 }
+
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/app/plugin_ui.rs"]
+mod tests;
