@@ -186,7 +186,7 @@ impl App {
                 let at = r.rect.right_top() + egui::vec2(-8.0, 8.0);
                 let p = ui.painter();
                 p.circle_filled(at, 4.5, ui::c().bg);
-                p.circle_filled(at, 3.5, ui::c().danger);
+                p.circle_filled(at, 3.5, ui::c().warning);
             }
             if t == LeftTab::Params && t != open && self.offers_wait() {
                 // A dot tells that an offer of a plugin waits in the tab.

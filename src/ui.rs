@@ -23,7 +23,11 @@ pub struct Palette {
     pub line: Color32,
     pub text: Color32,
     pub dim: Color32,
+    /// An error: a model that does not build, a failed action, an action that loses work.
     pub danger: Color32,
+    /// A warning: the work continues, but the user must look at it. It is not the red of an error and
+    /// not the orange of the accent.
+    pub warning: Color32,
     pub selection: Color32,
     pub glass: Color32,
     /// Viewport gradient, top and bottom.
@@ -40,6 +44,7 @@ const DARK: Palette = Palette {
     text: Color32::from_rgb(0xe8, 0xea, 0xed),
     dim: Color32::from_rgb(0x8d, 0x93, 0x9c),
     danger: Color32::from_rgb(0xff, 0x6b, 0x6b),
+    warning: Color32::from_rgb(0xf2, 0xcc, 0x4d),
     selection: Color32::from_rgb(0x8a, 0x52, 0x08),
     glass: Color32::from_rgba_premultiplied(0x12, 0x14, 0x17, 215),
     view: [
@@ -59,6 +64,7 @@ const LIGHT: Palette = Palette {
     text: Color32::from_rgb(0x22, 0x26, 0x2c),
     dim: Color32::from_rgb(0x5f, 0x66, 0x70),
     danger: Color32::from_rgb(0xc0, 0x36, 0x36),
+    warning: Color32::from_rgb(0x7a, 0x55, 0x00),
     selection: Color32::from_rgb(0xf3, 0xc6, 0x8c),
     glass: Color32::from_rgba_premultiplied(0xd8, 0xdb, 0xe0, 225),
     view: [
@@ -517,6 +523,12 @@ fn fold_row(ui: &mut egui::Ui, title: &str, open: bool) -> (Rect, egui::Response
         resp.on_hover_cursor(egui::CursorIcon::PointingHand),
         title_w,
     )
+}
+
+/// The fill of a notice with a warning: the warning color, very light.
+pub fn warning_tint() -> Color32 {
+    let w = c().warning;
+    Color32::from_rgba_unmultiplied(w.r(), w.g(), w.b(), 34)
 }
 
 pub fn dim(text: impl Into<String>) -> RichText {

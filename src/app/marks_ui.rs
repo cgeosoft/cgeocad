@@ -449,7 +449,7 @@ impl App {
                 ui.spacing_mut().item_spacing.y = 4.0;
                 for (r, tab) in &rows {
                     let (word, color) = match r.level {
-                        Level::Warning => ("Warning", ui::c().danger),
+                        Level::Warning => ("Warning", ui::c().warning),
                         Level::Note => ("Note", ui::c().dim),
                     };
                     let mut job = egui::text::LayoutJob::default();

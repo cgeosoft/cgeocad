@@ -2512,7 +2512,7 @@ impl App {
             ui.label(
                 RichText::new(format!("{} open edges", i.open_edges))
                     .size(12.5)
-                    .color(ui::ACCENT),
+                    .color(ui::c().warning),
             )
             .on_hover_text("The mesh is not closed. Slicing and STEP export may be wrong.");
         }
@@ -3051,7 +3051,7 @@ impl App {
                     ui.add_space(4.0);
                     ui.label(
                         RichText::new(format!("A set {trimmed} exists. Save replaces it."))
-                            .color(ui::ACCENT)
+                            .color(ui::c().warning)
                             .size(12.5),
                     );
                 }
@@ -3229,7 +3229,7 @@ impl App {
                 // A mesh that is not closed. The Model tab shows the figures.
                 if let Some(i) = self.info.as_ref().filter(|i| i.open_edges > 0) {
                     sep(ui);
-                    ui.label(small(format!("{} open edges", i.open_edges)).color(ui::ACCENT))
+                    ui.label(small(format!("{} open edges", i.open_edges)).color(ui::c().warning))
                         .on_hover_text(
                             "The mesh is not closed. Slicing and STEP export may be wrong.",
                         );
@@ -4808,7 +4808,7 @@ fn openscad_settings(ui: &mut egui::Ui, edit: &mut AppSettings, probe: &Option<o
                  Manifold.",
             )
             .size(12.5)
-            .color(ui::ACCENT),
+            .color(ui::c().warning),
         );
     }
     if std::env::var_os("OPENSCAD").is_some() || std::env::var_os("OPENSCAD_ARGS").is_some() {

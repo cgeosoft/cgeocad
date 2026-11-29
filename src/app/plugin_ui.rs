@@ -526,10 +526,7 @@ fn button(
 
 fn notice(ui: &mut egui::Ui, level: Level, text: &str) {
     let (fill, bar) = match level {
-        Level::Warning => (
-            Color32::from_rgba_unmultiplied(0xff, 0x93, 0x00, 34),
-            ui::ACCENT,
-        ),
+        Level::Warning => (ui::warning_tint(), ui::c().warning),
         Level::Note => (ui::c().input, ui::c().dim),
     };
     egui::Frame::NONE

@@ -26,7 +26,7 @@ The **Part** card of the **Model** tab shows the selected part and the number of
 
 ## Checks
 
-The **Checks** tab shows warnings and notes about the model. Its icon (a check mark in a circle) is in the tab strip at the left edge, below the **Parts list** icon. When the model has warnings, the icon has a red dot. The tab shows the warnings first, then the notes:
+The **Checks** tab shows warnings and notes about the model. Its icon (a check mark in a circle) is in the tab strip at the left edge, below the **Parts list** icon. When the model has warnings, the icon has an amber dot. The tab shows the warnings first, then the notes. The word **Warning** is amber, too. Red is only for an error, for example a model that does not build:
 
 - The model can give them, for example "The span between the brackets is more than 600 mm".
 - CgeoCAD can give them, for example when a value in the data of the model is not used. See [Units](Units).

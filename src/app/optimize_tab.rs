@@ -1495,7 +1495,7 @@ impl App {
                 ui.add_space(4.0);
                 ui.label(
                     RichText::new(plural(c.skipped.len(), "place skipped", "places skipped"))
-                        .color(ui::ACCENT)
+                        .color(ui::c().warning)
                         .size(12.5),
                 )
                 .on_hover_text(c.skipped.join("\n"));

@@ -143,6 +143,7 @@ A narrow window first shows only the icons in the tab strips. Then the right pan
     | A size or a name from the data | `570.9 x 342.3` shows as `570.9 × 342.3` | `times` |
 
     A number has no zeros at its end: `50 mm`, not `50.0 mm`. A file keeps its own form: a CSV file, a project file and the key of a row do not use these functions.
+12. A color has one meaning. Red (`ui::c().danger`) is for an error: a model that does not build, a program that is missing, a failed action, a part that does not fit the printer. Amber (`ui::c().warning`) is for a warning: the work continues, but the user must look at it, for example a check of the model, open edges, or a notice of a plugin. Orange (`ui::ACCENT`) is the accent: the selection, the main action, a value that the user changed. Green (`ui::GOOD`) tells that a thing is ready. A color is never the only sign: the text tells the state too.
 
 ## Test a change with a person
 
