@@ -704,7 +704,7 @@ fn old_tools(photo: Json, wait: Json) -> Vec<Json> {
                     "all_objects": { "type": "boolean", "description": "The Model tab of a project: true shows all objects of the active scene at their places and fits them when they are built, as Show all in the Objects card. false shows only the selected object. get_state gives it as project.all_objects." },
                     "wireframe": { "type": "boolean" },
                     "grid": { "type": "boolean" },
-                    "projection": { "type": "string", "enum": ["iso", "persp"], "description": "iso: parallel projection, persp: perspective. The Render tab and the photo use perspective." },
+                    "projection": { "type": "string", "enum": ["parallel", "persp", "iso"], "description": "parallel: parallel projection, persp: perspective. iso is the old name of parallel. The Render tab and the photo use perspective." },
                     "layers": { "type": "boolean", "description": "The 3D view of the Optimize tab: true shows the Layers view (the slice of the plate), false the Plate view. The Layers card has the same switch." },
                     "layer": { "type": "integer", "description": "Slice layer of the Optimize tab, from 1" },
                     "render": { "type": "boolean", "description": "true starts the path-traced render of the Render tab, as the Render button does. The tab does not start it by itself. false stops it. It needs the Render tab. The render stops when the view or a render setting changes. To save an image, use save_photo." },

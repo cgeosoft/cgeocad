@@ -496,7 +496,7 @@ impl App {
             "mode": mode,
             "wireframe": self.wireframe,
             "grid": self.grid,
-            "projection": if self.ortho { "iso" } else { "persp" },
+            "projection": projection_name(self.ortho),
             "layers": self.opt.view == optimize_tab::PlateView::Layers,
             "parts": parts.iter().filter(|p| !p.reference).count(),
             "reference_parts": parts.iter().filter(|p| p.reference).count(),
@@ -970,11 +970,8 @@ impl App {
         }
         self.wireframe = flag(args, "wireframe", self.wireframe);
         self.grid = flag(args, "grid", self.grid);
-        match args["projection"].as_str() {
-            Some("iso") => self.ortho = true,
-            Some("persp") => self.ortho = false,
-            Some(p) => return Err(format!("unknown projection {p}: use iso or persp")),
-            None => {}
+        if let Some(name) = args["projection"].as_str() {
+            self.ortho = parallel_of(name)?;
         }
         self.view3d.part_colors = flag(args, "part_colors", self.view3d.part_colors);
         if let Some(on) = args["layers"].as_bool() {
@@ -1005,6 +1002,22 @@ fn finish_photo(job: &pathtrace::Job, samples: u32) -> Result<u32, String> {
             return Err("The render made no sample in time. Use a smaller image.".into());
         }
         std::thread::sleep(Duration::from_millis(50));
+    }
+}
+
+/// The name of the projection of the 3D view for the MCP tools.
+pub(super) fn projection_name(parallel: bool) -> &'static str {
+    if parallel { "parallel" } else { "persp" }
+}
+
+/// True for the parallel projection, false for perspective. `iso` is the
+/// old name of `parallel`: it is not the view `iso`, a direction of the
+/// camera.
+pub(super) fn parallel_of(name: &str) -> Result<bool, String> {
+    match name {
+        "parallel" | "iso" => Ok(true),
+        "persp" => Ok(false),
+        other => Err(format!("unknown projection {other}: use parallel or persp")),
     }
 }
 

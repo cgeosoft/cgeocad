@@ -127,7 +127,7 @@ At the top right of the 3D view:
 
 The buttons at the bottom left of the 3D view turn a display on or off:
 
-- **Iso** shows the model with no perspective: parallel lines stay parallel. Off, the view has perspective. The [Render](Render) tab always uses perspective.
+- **Parallel** shows the model with no perspective: parallel lines stay parallel, and a part has the same size at each distance. Off, the view has perspective. **View > Iso** is a different command: it turns the camera to the start direction. The [Render](Render) tab always uses perspective.
 - **Wire** shows the triangles of the model.
 - **Grid** shows or hides the floor grid. A cell of the grid is 10 mm, and each fifth line is brighter (50 mm). The text "10 mm" next to the button tells the size of a cell.
 - **Measure** (`M`) measures the distance between two points of the model. Click the first point, then the second point. A click near a corner of the shape takes the corner. The view shows a line between the points, the distance in mm and its parts along x, y and z. A third click starts a new measure. Click **Measure** again, or press Esc, to end. The button shows in the **Model** tab.

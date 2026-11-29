@@ -304,7 +304,7 @@ struct Camera {
     pitch: f32,
     dist: f32,
     target: Vec3,
-    /// Parallel projection (Iso) instead of perspective. The visible size
+    /// Parallel projection instead of perspective. The visible size
     /// at the target is the same in both.
     ortho: bool,
     /// The width divided by the height of the 3D view.
@@ -588,8 +588,8 @@ pub struct App {
     grid: bool,
     /// The sun shadow in the 3D view.
     shadow: bool,
-    /// The parallel projection (Iso) of the 3D view. The Render tab uses
-    /// perspective, as the photo does.
+    /// The parallel projection of the 3D view (the Parallel button). The
+    /// Render tab uses perspective, as the photo does.
     ortho: bool,
     show_log: bool,
     photo: PhotoSettings,
@@ -3858,8 +3858,9 @@ impl App {
         });
     }
 
-    /// The bar at the bottom left of the 3D view `rect`: Iso (the parallel
-    /// projection), Wire and Grid. Returns its rectangle.
+    /// The bar at the bottom left of the 3D view `rect`: Parallel (the
+    /// parallel projection), Wire and Grid. Returns its rectangle. The name
+    /// Iso is only for the direction of the camera (View > Iso).
     fn display_bar(&mut self, ui: &mut egui::Ui, rect: egui::Rect) -> egui::Rect {
         let m = 16.0;
         let id = egui::Id::unique("display_bar");
@@ -3875,11 +3876,14 @@ impl App {
                     ui.spacing_mut().item_spacing.x = 8.0;
                     ui::glass_group(ui, |ui| {
                         // The Render tab always uses perspective, as the photo.
-                        let iso = ui
-                            .add_enabled(!render, ui::ghost("Iso", self.ortho && !render))
-                            .on_hover_text("On: parallel projection. Off: perspective.")
+                        let parallel = ui
+                            .add_enabled(!render, ui::ghost("Parallel", self.ortho && !render))
+                            .on_hover_text(
+                                "On: parallel projection. Lines that are parallel stay parallel, \
+                                 and a part has the same size at each distance.\nOff: perspective.",
+                            )
                             .on_disabled_hover_text("The Render tab uses perspective");
-                        if iso.clicked() {
+                        if parallel.clicked() {
                             self.ortho = !self.ortho;
                         }
                         if ui

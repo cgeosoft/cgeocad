@@ -184,7 +184,7 @@ An AI assistant can design a model this way: read `list_library`, write the `.sc
 - `mode` is `model`, `optimize` or `render`. The names before 0.7, `slice` and `photo`, also work.
 - `layers: true` shows the Layers view of the Optimize tab, `false` the Plate view, as the switch of the **Layers** card. `get_state` shows the value.
 - `layer` sets the layer of the Optimize tab, from 1. The slice is ready some time after the Layers view opens: set the layer in a later call.
-- `projection` is `iso` (parallel projection) or `persp` (perspective), as the **Iso** button turns on or off. The Render tab and the photo always use perspective. `get_state` shows the value.
+- `projection` is `parallel` (parallel projection) or `persp` (perspective), as the **Parallel** button turns on or off. `iso` is the old name of `parallel`, and `set_view` reads it too. It is not the view `iso`, which is a direction of the camera. The Render tab and the photo always use perspective. `get_state` shows the value.
 - `render: true` starts the render of the Render tab, as the **Render** button does. It needs the Render tab, so give `mode: "render"` in the same call or before it. `false` stops the render. The tab does not start a render by itself. The `render` value of `get_state` has `running`, `samples` and `of`. To save an image, use `save_photo`.
 
 ### `set_view`: explode
