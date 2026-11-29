@@ -1228,7 +1228,8 @@ pub fn strip_names_fit(
 
 /// A tab of the strip at the right edge of the window: an icon, and its
 /// `label` below the icon when the strip shows names. The selected tab has
-/// the accent color and a bar at the edge of the panel. The tooltip shows
+/// the accent fill, a black icon and name, and a bar at the edge of the
+/// panel. The tooltip shows
 /// `name`.
 pub fn strip_tab(
     ui: &mut egui::Ui,
@@ -1266,15 +1267,17 @@ fn strip_tab_at(
     let height = if label.is_some() { STRIP_TAB_NAMES } else { side };
     let (rect, resp) = ui.allocate_exact_size(vec2(side, height), Sense::click());
     if ui.is_rect_visible(rect) {
+        // The selected tab has the accent fill and a black icon and name,
+        // as the accent buttons.
         let fill = if selected {
-            accent_tint()
+            ACCENT
         } else if resp.hovered() {
             c().input_hover
         } else {
             Color32::TRANSPARENT
         };
         let fg = if selected {
-            ACCENT
+            Color32::BLACK
         } else if resp.hovered() {
             c().text
         } else {
