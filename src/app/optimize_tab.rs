@@ -15,6 +15,7 @@
 use super::tabs::TabView;
 use super::{App, fix_info, fmt_duration, rgb, setting, stat};
 use crate::assembly::{Assembly, PALETTE, Source};
+use cgeocad_plugin_api::quantity;
 use crate::export::{self, Format, Meta};
 use crate::mesh::{Bounds, Mesh};
 use crate::optimize::{self as opt, Layers, Limits, check, fixes, orient, pipeline, split};
@@ -498,7 +499,7 @@ fn part_color(k: usize) -> [f32; 3] {
 }
 
 fn size_text(s: Vec3) -> String {
-    format!("{:.1} × {:.1} × {:.1} mm", s.x, s.y, s.z)
+    quantity::size(&[s.x as f64, s.y as f64, s.z as f64])
 }
 
 /// True when a box of `size` fits `area` in one of the axis orders.
@@ -1702,7 +1703,7 @@ impl App {
 
     fn printer_card(&mut self, ui: &mut egui::Ui) {
         let a = self.opt.state.area;
-        let note = format!("{:.0} × {:.0} × {:.0}", a.w, a.d, a.h);
+        let note = quantity::sizes(&[a.w as f64, a.d as f64, a.h as f64]);
         ui::card(ui, |ui| {
             let info = "The print area for this model.";
             if !self.card_head_info(ui, "Printer", &note, info) {

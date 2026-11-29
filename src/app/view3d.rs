@@ -5,6 +5,7 @@
 use super::App;
 use super::tabs::TabView;
 use crate::assembly::{PALETTE, PartInfo};
+use cgeocad_plugin_api::quantity;
 use crate::mesh::{Bounds, Mesh};
 use crate::pathtrace;
 use crate::render::PartStyle;
@@ -754,9 +755,9 @@ pub(super) fn name_groups(a: &crate::assembly::Assembly) -> Vec<(String, usize)>
 /// A part volume for the parts list.
 pub(super) fn volume(mm3: f32) -> String {
     if mm3 < 1000.0 {
-        format!("{mm3:.1} mm³")
+        format!("{} mm³", quantity::number(mm3 as f64, 1))
     } else {
-        format!("{:.2} cm³", mm3 / 1000.0)
+        quantity::volume(mm3 as f64)
     }
 }
 

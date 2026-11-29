@@ -9,19 +9,14 @@ use super::left_tabs::text_field;
 use super::objects_card::rows;
 use super::save_state::SaveState;
 use crate::ui;
+use cgeocad_plugin_api::quantity;
 use cgeocad_scene::Source;
 use eframe::egui::{self, RichText};
 use std::path::Path;
 
-/// A number for the user, with at most two decimals.
-fn number(x: f64) -> String {
-    let t = format!("{x:.2}");
-    t.trim_end_matches('0').trim_end_matches('.').to_string()
-}
-
-/// A size for the user, for example `100 × 40 × 2.5`.
+/// The size of a box for the user, for example `100 × 40 × 2.5`.
 pub(super) fn three(v: [f64; 3]) -> String {
-    format!("{} × {} × {}", number(v[0]), number(v[1]), number(v[2]))
+    quantity::sizes(&v)
 }
 
 /// The reason in the row of an object that does not build, and the text

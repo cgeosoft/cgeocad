@@ -5,6 +5,7 @@
 use crate::analysis::{Report, mm, run};
 use crate::drawing;
 use crate::settings::{Settings, facts_of};
+use cgeocad_plugin_api::quantity::{self, TIMES};
 use cgeocad_plugin_api::{Event, EventKind, Failure, Level, Panel, Widget};
 use serde_json::{Value, json};
 
@@ -41,8 +42,10 @@ fn number(id: &str, value: f64, min: f64, max: f64, step: f64) -> Widget {
     }
 }
 
+/// A length in mm as metres. The figures of the plan have one unit, so
+/// that the user can compare them.
 fn metres(x: f64) -> String {
-    format!("{:.2} m", x / 1000.0)
+    format!("{} m", quantity::number(x / 1000.0, 2))
 }
 
 fn report_of(state: &Value) -> Report {
@@ -95,7 +98,7 @@ pub fn beams(report: &Report, selected: Option<usize>) -> Widget {
         ),
         row(
             "To buy",
-            shown(format!("{} x {}", plan.count, mm(s.raw.length))),
+            shown(format!("{} {TIMES} {}", plan.count, mm(s.raw.length))),
         ),
         row("Steel", shown(metres(t.steel))),
         row(

@@ -42,6 +42,8 @@ icon = "angle"    # angle, sheet or tag
 
 Without `icon`, or with a name that CgeoCAD does not know, the tab shows the first letter of its title.
 
+A panel writes a number with its unit with the functions of `cgeocad_plugin_api::quantity`, so that a size, a length, an area and a count have the same form as in the window. [Window layout](Window-layout#rules-for-the-content-of-a-panel) has the table of the forms.
+
 The window labels the parameter groups whose values go into the modules of the plugin (the names that start with `prefix` of `[scad]`). It reads the `.scad` file and follows each value through assignments, functions, `for`, `let` and `if` conditions and the modules of the file.
 
 ## The WASM wrapper crate

@@ -3,6 +3,7 @@
 use crate::assembly::Assembly;
 use crate::definition;
 use crate::examples;
+use cgeocad_plugin_api::quantity;
 use crate::export::{self, Format, Meta, Slicer};
 use crate::mesh::{Bounds, Mesh};
 use crate::openscad::{self, Engine};
@@ -2499,11 +2500,11 @@ impl App {
             return;
         };
         let size = i.bounds.size();
-        let main = format!("{:.1} × {:.1} × {:.1} mm", size.x, size.y, size.z);
+        let main = quantity::size(&[size.x as f64, size.y as f64, size.z as f64]);
         let sub = format!(
-            "{:.2} cm³  ·  {} triangles",
-            i.volume / 1000.0,
-            mesh.triangles.len()
+            "{}  ·  {} triangles",
+            quantity::volume(i.volume as f64),
+            quantity::count(mesh.triangles.len() as u64)
         );
         stats(ui, &main, &sub);
         if i.open_edges > 0 {

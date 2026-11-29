@@ -13,6 +13,7 @@
 use super::App;
 use super::view3d::{MIN_OPACITY, base_name, name_groups, volume};
 use crate::ui;
+use cgeocad_plugin_api::quantity;
 use eframe::egui::{self, RichText};
 
 /// What the user did in the Part card.
@@ -75,10 +76,8 @@ impl App {
             });
             let s = p.bounds.size();
             let mut line = format!(
-                "{:.1} × {:.1} × {:.1} mm · {}",
-                s.x,
-                s.y,
-                s.z,
+                "{} · {}",
+                quantity::size(&[s.x as f64, s.y as f64, s.z as f64]),
                 volume(p.volume)
             );
             let base = base_name(a, &p.name);

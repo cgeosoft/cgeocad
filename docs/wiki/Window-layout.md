@@ -130,6 +130,19 @@ A narrow window first shows only the icons in the tab strips. Then the right pan
 8. A table shows its columns in the width of the panel. See [Plugins](Plugins#the-tables-of-a-plugin-tab).
 9. A new name is typed at the place of the name: a field shows there with the old name. Enter or a click at another place gives the name, Esc keeps the old name. The field has the size of the name, so that the rows below do not move (`src/app/rename.rs`).
 10. A row of a list can have one small button with an icon at its right end, for the state of that row. Its tooltip tells the state and what a click does. The other commands of the selected row are buttons below the list.
+11. A number with a unit has one form in all places. The functions are in `cgeocad_plugin_api::quantity` (`libs/plugin-api/src/quantity.rs`):
+
+    | Kind | Form | Function |
+    |---|---|---|
+    | Sizes | `578.9 × 368.3 × 1264.7 mm`: the sign × between the sizes, at most one decimal, the unit one time | `size`, `sizes` |
+    | Length | `533.4 mm` below 10 000 mm, `14.63 m` from 10 000 mm | `length` |
+    | Area | `1.31 m²` | `area` |
+    | Volume | `8.21 cm³`, `115.8 cm³`, `11 583 cm³` | `volume` |
+    | Count | `141 258`: a space between each three digits, from five digits | `count` |
+    | Amount with a unit | `6.1 m²`, `180 pcs`, `56.08 m` for an amount in mm | `amount`, `unit` |
+    | A size or a name from the data | `570.9 x 342.3` shows as `570.9 × 342.3` | `times` |
+
+    A number has no zeros at its end: `50 mm`, not `50.0 mm`. A file keeps its own form: a CSV file, a project file and the key of a row do not use these functions.
 
 ## Test a change with a person
 

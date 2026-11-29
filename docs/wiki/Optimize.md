@@ -86,7 +86,7 @@ A part that does not fit the print area has a red name and a split button. Click
 - The joint: **Flat**, **Pins** or **Dovetail**. CgeoCAD proposes a dovetail for a flat part (thinner than 10 mm) and pins for other parts.
 - **Clearance**: the total gap of the joint, 0.20 mm by default. Each side gets one half.
 - **Cut 1 at x**: the position of each cut, in mm. Type a value or drag the number to move the cut.
-- The size of each piece, for example "1/2: 135.0 × 80.0 × 6.0 mm". A size in red does not fit the print area.
+- The size of each piece, for example "1/2: 135 × 80 × 6 mm". A size in red does not fit the print area.
 
 Click **Split** to cut the part. **Reset** goes back to the proposal. When you select a different joint, CgeoCAD finds new cut positions for it.
 

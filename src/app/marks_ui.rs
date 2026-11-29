@@ -10,6 +10,7 @@
 
 use super::App;
 use crate::ui;
+use cgeocad_plugin_api::quantity;
 use cgeocad_model_tree::{FieldType, Level};
 use cgeocad_openscad::library::{CORE_USE, needs_core_use, with_core_use};
 use cgeocad_session::marked::unit_of;
@@ -319,12 +320,13 @@ impl App {
                     for r in &g.rows {
                         let i = list.rows.iter().position(|x| x.key == r.key);
                         let qty = cgeocad_parts_list::num(r.qty);
-                        let text = format!("{qty} × {}", r.label);
+                        let text = format!("{qty} × {}", quantity::times(&r.label));
+                        let size = quantity::times(&r.size);
                         let on = i.is_some() && i == selected;
-                        let (mut resp, cut) = list_row_cut(ui, on, view, &text, &r.size);
+                        let (mut resp, cut) = list_row_cut(ui, on, view, &text, &size);
                         // A row with cut text shows the full text.
                         if cut {
-                            resp = resp.on_hover_text(format!("{text}\n{}", r.size));
+                            resp = resp.on_hover_text(format!("{text}\n{size}"));
                         }
                         if resp.clicked() && view {
                             click = Some(r.facts.clone());

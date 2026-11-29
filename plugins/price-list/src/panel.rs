@@ -8,6 +8,7 @@ use crate::book::{Item, Offer, PriceBook};
 use crate::contract::{Books, Settings, load_books, no_day, rows_of, settings_of, today_of};
 use crate::propose::big_change;
 use crate::totals::{Totals, totals};
+use cgeocad_plugin_api::quantity;
 use cgeocad_plugin_api::{Host, Level, Widget};
 use serde_json::Value;
 
@@ -149,8 +150,8 @@ fn items_card(v: &View, selected: Option<usize>) -> Widget {
             .and_then(|o| o.date.clone())
             .unwrap_or_default();
         rows.push(vec![
-            r.label.clone(),
-            format!("{} {}", amount(r.needed), r.unit),
+            quantity::times(&r.label),
+            quantity::amount(r.needed, &r.unit),
             r.state.as_str().to_string(),
             r.price.map(|p| money(p, c)).unwrap_or_default(),
             r.shop.clone().unwrap_or_default(),
@@ -268,7 +269,7 @@ fn item_card(v: &View, state: &Value, key: &str, label: &str) -> Widget {
         .or_else(|| item.map(|i| i.unit.clone()))
         .unwrap_or_else(|| "pcs".into());
     items.push(row(
-        &format!("Price per {unit} ({c})"),
+        &format!("Price per {} ({c})", quantity::unit(&unit)),
         Widget::Text {
             id: Some("price".into()),
             value: (state.get("price").and_then(Value::as_str))

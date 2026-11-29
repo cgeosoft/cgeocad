@@ -6,6 +6,7 @@
 use super::App;
 use super::view3d::View3d;
 use crate::assembly::PartInfo;
+use cgeocad_plugin_api::quantity;
 
 /// A kind of equal parts.
 #[derive(Clone, Debug, PartialEq)]
@@ -179,9 +180,9 @@ impl App {
                 let rows: Vec<(String, String, Vec<u32>)> = (list.rows.iter())
                     .map(|r| {
                         let label = if same(&r.label) && !r.size.is_empty() {
-                            format!("{} {}", r.label, r.size)
+                            quantity::times(&format!("{} {}", r.label, r.size))
                         } else {
-                            r.label.clone()
+                            quantity::times(&r.label)
                         };
                         (r.key.clone(), label, r.facts.clone())
                     })

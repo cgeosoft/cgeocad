@@ -45,9 +45,9 @@ For a print in more than one color, see [Multicolor prints](Multicolor-prints).
 
 The bar at the bottom of the **Parameters** tab shows data about the model:
 
-- **Size** in mm: width × depth × height.
-- **Volume** in cm³.
-- **Triangles**: the number of triangles of the surface.
+- **Size** in mm: width × depth × height, for example "578.9 × 368.3 × 1264.7 mm".
+- **Volume** in cm³, for example "10.28 cm³". A large volume has no decimals.
+- **Triangles**: the number of triangles of the surface. A large number has a space between each three digits, for example "141 258".
 - **Open edges**: the bar and the status bar show them only when the model has a problem. A model with open edges is not a closed solid, and a slicer can give wrong results for it.
 
 Two more checks in the 3D view:

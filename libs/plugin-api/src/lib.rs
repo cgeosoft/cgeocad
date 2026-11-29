@@ -10,6 +10,7 @@ pub mod describe;
 pub mod event;
 pub mod manifest;
 pub mod overlay;
+pub mod quantity;
 mod toml_lite;
 pub mod traits;
 pub mod types;

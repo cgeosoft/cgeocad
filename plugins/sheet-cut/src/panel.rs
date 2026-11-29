@@ -9,6 +9,7 @@ use crate::analysis::{Report, run};
 use crate::drawing::plan_pages;
 use crate::facts::Settings;
 use crate::plan::fmt;
+use cgeocad_plugin_api::quantity::{self, TIMES};
 use cgeocad_plugin_api::{Event, EventKind, Failure, Level, Panel, Widget};
 use serde_json::{Value, json};
 
@@ -90,7 +91,7 @@ pub fn sheets(r: &Report, selected: Option<usize>) -> Widget {
         card.push(row(
             &format!("{} {} mm", t.material, fmt(t.thickness)),
             shown(format!(
-                "{} x {} x {}{offcuts}, waste {:.1} %",
+                "{} {TIMES} {} {TIMES} {}{offcuts}, waste {:.1} %",
                 t.sheets,
                 fmt(t.sheet_size[0]),
                 fmt(t.sheet_size[1]),
@@ -103,8 +104,8 @@ pub fn sheets(r: &Report, selected: Option<usize>) -> Widget {
     card.push(row(
         "Waste",
         shown(format!(
-            "{:.2} m2 ({:.1} %)",
-            positive(r.plan.waste_area / 1e6, 0.005),
+            "{} ({:.1} %)",
+            quantity::area(positive(r.plan.waste_area / 1e6, 0.005)),
             positive(r.plan.waste_percent, 0.05)
         )),
     ));
@@ -119,7 +120,7 @@ pub fn sheets(r: &Report, selected: Option<usize>) -> Widget {
         rows.push(vec![
             s.label.clone(),
             format!(
-                "{} x {} x {}",
+                "{} {TIMES} {} {TIMES} {}",
                 fmt(s.length),
                 fmt(s.width),
                 fmt(s.thickness)
