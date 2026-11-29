@@ -29,6 +29,7 @@ use tabs::{Owner, TabView};
 
 mod close_ask;
 mod dock;
+mod drop_file;
 mod fix_info;
 mod fold;
 mod left_tabs;
@@ -652,6 +653,9 @@ pub struct App {
     /// File > New model waits for the answer: into the project or alone
     /// (`start.rs`).
     new_model_ask: bool,
+    /// A dropped `.scad` file that waits for the answer: into the project
+    /// or alone (`drop_file.rs`).
+    dropped_model: drop_file::Dropped,
     /// What the file of the running export has, for the message after it.
     export_what: Option<&'static str>,
     /// True while the Settings view draws the tab strip: its gear is on.
@@ -916,6 +920,7 @@ impl App {
             settings_leave: false,
             export_what: None,
             new_model_ask: false,
+            dropped_model: None,
             place_step: None,
             name_edit: None,
             rename: None,
@@ -4207,18 +4212,8 @@ impl App {
     }
 
     fn shortcuts(&mut self, ctx: &egui::Context) {
-        // A dropped `.scad` or `.cgeocad` file opens. A dropped STL or 3MF
-        // file goes into the open project as an object.
-        if let Some(p) = ctx.input(|i| i.raw.dropped_files.first().map(|f| f.path().to_path_buf()))
-        {
-            let mesh = (p.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()))
-                .is_some_and(|e| e == "stl" || e == "3mf");
-            if mesh && self.project.is_some() {
-                self.add_file(&p);
-            } else {
-                self.open(p);
-            }
-        }
+        // A file that the user drops on the window (`drop_file.rs`).
+        self.take_drop(ctx);
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Q)) {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
@@ -4988,6 +4983,7 @@ impl eframe::App for App {
         self.discard_window(ctx);
         self.close_window(ctx);
         self.new_model_window(ctx);
+        self.drop_window(ctx);
         self.new_set_dialog(ctx);
         self.delete_set_dialog(ctx);
         self.about_window(ctx);

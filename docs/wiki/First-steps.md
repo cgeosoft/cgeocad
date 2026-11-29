@@ -53,7 +53,7 @@ The new model is a box with four parameters: width, depth, height and corner rad
 A project is a file with the extension `.cgeocad`. A model is a file with the extension `.scad`. A model that you open alone is in an unsaved project with one object (see [Projects](Projects#a-model-alone)). You can open a file in four ways:
 
 - Press Ctrl+O, or use **File > Open…**, and select the file.
-- Drop the file on the CgeoCAD window. A dropped STL or 3MF file goes into the open project.
+- Drop the file on the CgeoCAD window. A dropped STL or 3MF file goes into the open project. For a dropped `.scad` file, a window asks while a project is open: **Add to this project** adds the model as an object, **Open alone** closes the project and opens the model alone. A model that is open alone has no question: the dropped model opens in its place.
 - Select a file in the recent list. The **File** menu shows the last 10. The **Recent** tab of the start page shows the last 8. **File > Clear list** empties the list. Its message has an **Undo** button that puts the list back.
 - Use **File > Examples**, or the **Examples** tab of the start page. CgeoCAD opens the example project and selects the model.
 
