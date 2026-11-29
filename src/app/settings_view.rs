@@ -1,65 +1,98 @@
 //! The Settings view: it fills the window. The panel at the left lists the
-//! sections, the rest shows the page of the open section, and the bar at
-//! the bottom has Save. The pages are in `settings_pages.rs`.
+//! sections in groups, each section with an icon. The section Plugins adds
+//! a second list of the printer and the plugins (`settings_plugins.rs`).
+//! The rest of the window shows the page of the open section. There is no
+//! Save button: a change saves itself, and its message has Undo
+//! (`settings_save.rs`). The pages are in `settings_pages.rs`.
 
 use super::*;
 use super::settings_pages::*;
 
+/// A section of the list at the left.
+pub(super) struct Section {
+    pub page: SettingsPage,
+    pub icon: ui::Icon,
+    pub name: &'static str,
+    /// The color of a state dot at the right of the row.
+    pub dot: Option<Color32>,
+}
+
 impl App {
-    /// The pages of the Settings view: the page, its name, and the color of
-    /// a state dot.
-    pub(super) fn settings_pages(
+    /// The groups of the list of sections: the title of each group and its
+    /// sections.
+    pub(super) fn settings_groups(
         &self,
         probe: &Option<openscad::Probe>,
-    ) -> Vec<(SettingsPage, &'static str, Option<Color32>)> {
+    ) -> Vec<(&'static str, Vec<Section>)> {
         let missing = probe.as_ref().is_some_and(|p| !p.manifold);
         let running = self.server.is_some();
-        let mut pages = vec![
-            (SettingsPage::Appearance, "Appearance", None),
-            (SettingsPage::Sets, "Parameter sets", None),
-            (
+        let section = |page, icon, name, dot| Section {
+            page,
+            icon,
+            name,
+            dot,
+        };
+        let app = vec![
+            section(SettingsPage::General, ui::Icon::Sliders, "General", None),
+            section(
                 SettingsPage::OpenScad,
+                ui::Icon::Console,
                 "OpenSCAD",
                 missing.then_some(ui::c().danger),
             ),
-            (SettingsPage::Printer, "Printer", None),
-            (SettingsPage::Mcp, "MCP server", running.then_some(ui::GOOD)),
-            (SettingsPage::Updates, "Updates", None),
-            (SettingsPage::Plugins, "Plugins", None),
         ];
+        let mut connections = vec![section(
+            SettingsPage::Mcp,
+            ui::Icon::Plug,
+            "MCP server",
+            running.then_some(ui::GOOD),
+        )];
         if crate::telemetry::available() {
-            pages.push((SettingsPage::Privacy, "Privacy", None));
+            connections.push(section(SettingsPage::Privacy, ui::Icon::Shield, "Privacy", None));
         }
-        pages
+        let extensions = vec![section(SettingsPage::Plugins, ui::Icon::Blocks, "Plugins", None)];
+        vec![
+            ("App", app),
+            ("Connections", connections),
+            ("Extensions", extensions),
+        ]
     }
 
     /// The Settings view. It fills the window below the menu bar: the tab
     /// strip at the left edge with the gear at its bottom, the sections in
     /// the panel at the left, and the page of the open section in the rest
     /// of the window. The gear of the strip, File > Settings and Ctrl+,
-    /// open it. The gear again, another tab of the strip, Close and Esc
-    /// leave it. The changes of the app settings wait for Save.
+    /// open it. The gear again, another tab of the strip and Esc leave it.
+    /// A change saves itself (`settings_autosave`).
     pub(super) fn settings_view(&mut self, root: &mut egui::Ui) {
         let ctx = &root.ctx().clone();
         let Some(mut edit) = self.cfg_edit.take() else {
             return;
         };
-        let mut close = ctx.input(|i| i.key_pressed(egui::Key::Escape));
-        let mut save = false;
-        // The privacy switches are not here: they apply at once.
-        let dirty = edit != self.cfg || !self.plugin_edit.is_empty();
+        let (before, plugins_before) = (edit.clone(), self.plugin_edit.clone());
+        let typing = ctx.egui_wants_keyboard_input();
+        // Esc closes the install window first. In a text field, Esc only
+        // leaves the field.
+        let market = self.market.is_some();
+        let mut close = !market && !typing && ctx.input(|i| i.key_pressed(egui::Key::Escape));
+        // Ctrl+Z takes the last save back. A text field has its own undo.
+        let mut undo = !market
+            && !typing
+            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Z));
         let running = self.server.is_some();
         let line = egui::Stroke::new(1.0_f32, ui::c().line);
         let probe = settings_probe(ctx, &edit);
-        let pages = self.settings_pages(&probe);
+        let groups = self.settings_groups(&probe);
         let mut page = self.settings_page;
+        let plugins = page == SettingsPage::Plugins;
         const PAD: i8 = ui::PANEL_PAD;
 
         // The tab strip, as in the window of a project. Its gear is on.
         let size = ctx.content_rect().size();
         let tabs = self.tabs().len().max(4) + 1;
+        let lists = SETTINGS_NAV + if plugins { SETTINGS_SUB } else { 0.0 };
         self.strip_names = self.cfg.tab_names
-            && ui::strip_names_fit(size, SETTINGS_NAV, VIEW_MIN, 34.0 + 28.0, tabs);
+            && ui::strip_names_fit(size, lists, VIEW_MIN, 34.0 + 28.0, tabs);
         self.settings_shown = true;
         let strip = egui::Panel::left("left_strip")
             .resizable(false)
@@ -80,22 +113,23 @@ impl App {
         close |= std::mem::take(&mut self.settings_leave);
 
         // The sections, in the place of the panel at the left.
+        let list_frame = egui::Frame::NONE
+            .fill(ui::c().panel)
+            .inner_margin(egui::Margin::same(PAD));
         let nav = egui::Panel::left("settings_nav")
             .resizable(false)
             .exact_size(SETTINGS_NAV)
-            .frame(egui::Frame::NONE.fill(ui::c().panel).inner_margin(egui::Margin {
-                left: PAD,
-                right: PAD,
-                top: PAD,
-                bottom: PAD,
-            }))
+            .frame(list_frame)
             .show_separator_line(false)
             .show(root, |ui| {
                 ui::panel_header(ui, "Settings", None);
                 ui.spacing_mut().item_spacing.y = 2.0;
-                for &(value, label, dot) in &pages {
-                    if ui::nav_item(ui, label, page == value, dot).clicked() {
-                        page = value;
+                for (k, (title, sections)) in groups.iter().enumerate() {
+                    ui::nav_group(ui, title, k == 0);
+                    for s in sections {
+                        if ui::nav_item(ui, s.icon, s.name, page == s.page, s.dot).clicked() {
+                            page = s.page;
+                        }
                     }
                 }
             })
@@ -104,119 +138,111 @@ impl App {
         ctx.layer_painter(egui::LayerId::background())
             .vline(nav.right() - 0.5, nav.y_range(), line);
 
-        // The page, in the rest of the window. The bar at its bottom has
-        // Save and Close.
-        let title = pages.iter().find(|p| p.0 == page).map_or("", |p| p.1);
-        let rtl = egui::Layout::right_to_left(egui::Align::Center);
-        let ltr = egui::Layout::left_to_right(egui::Align::Center);
-        egui::CentralPanel::default()
-            .frame(egui::Frame::NONE.fill(ui::c().panel))
+        // The list of the plugins, at the right of the sections.
+        if plugins {
+            let sub = egui::Panel::left("settings_sub")
+                .resizable(false)
+                .exact_size(SETTINGS_SUB)
+                .frame(list_frame)
+                .show_separator_line(false)
+                .show(root, |ui| self.plugin_list(ui))
+                .response
+                .rect;
+            ctx.layer_painter(egui::LayerId::background())
+                .vline(sub.right() - 0.5, sub.y_range(), line);
+        }
+
+        // The page, in the rest of the window.
+        let title = match page {
+            SettingsPage::Plugins => self.pick_title(),
+            _ => (groups.iter().flat_map(|g| &g.1))
+                .find(|s| s.page == page)
+                .map_or(String::new(), |s| s.name.to_string()),
+        };
+        let area = egui::CentralPanel::default()
+            .frame(egui::Frame::NONE.fill(ui::c().panel).inner_margin(egui::Margin {
+                left: 0,
+                right: 0,
+                top: PAD,
+                bottom: 0,
+            }))
             .show(root, |ui| {
-                let bar = egui::Panel::bottom("settings_bar")
-                    .frame(
-                        egui::Frame::NONE
-                            .fill(ui::c().card)
-                            .inner_margin(egui::Margin::symmetric(PAD, 12)),
-                    )
-                    .show_separator_line(false)
+                egui::Frame::NONE
+                    .inner_margin(egui::Margin::symmetric(PAD, 0))
                     .show(ui, |ui| {
-                        // The buttons end at the right edge of the pages.
-                        let row = Vec2::new(ui.available_width().min(SETTINGS_PAGE), 34.0);
-                        ui.allocate_ui_with_layout(row, rtl, |ui| {
-                            ui.spacing_mut().button_padding = Vec2::new(16.0, 7.0);
-                            save = ui
-                                .add_enabled(dirty, ui::primary("Save"))
-                                .on_disabled_hover_text("No changes")
-                                .clicked();
-                            let leave = if dirty { "Cancel" } else { "Close" };
-                            close |= ui
-                                .add(ui::secondary(leave))
-                                .on_hover_text("Leave the settings (Esc)")
-                                .clicked();
-                            if dirty {
-                                ui.with_layout(ltr, |ui| {
-                                    ui.label(ui::dim("Unsaved changes").size(12.5))
-                                });
-                            }
-                        });
-                    })
-                    .response
-                    .rect;
-                ui.painter().hline(bar.x_range(), bar.top(), line);
-                egui::CentralPanel::default()
-                    .frame(egui::Frame::NONE.inner_margin(egui::Margin {
-                        left: 0,
-                        right: 0,
-                        top: PAD,
-                        bottom: 0,
-                    }))
-                    .show(ui, |ui| {
-                        egui::Frame::NONE
-                            .inner_margin(egui::Margin::symmetric(PAD, 0))
-                            .show(ui, |ui| {
-                                ui::panel_header(ui, title, None);
-                            });
-                        ui.spacing_mut().scroll.bar_outer_margin = ui::BAR_INSET;
-                        ui::scroll(ui, PAD, |ui| {
-                            // The cards have a width that is easy to read
-                            // in a wide window.
-                            let width = ui.available_width().min(SETTINGS_PAGE);
-                            let down = egui::Layout::top_down(egui::Align::Min);
-                            ui.allocate_ui_with_layout(Vec2::new(width, 0.0), down, |ui| {
-                            ui.set_width(width);
-                            match page {
-                                SettingsPage::Appearance => {
-                                    ui::card(ui, |ui| {
-                                        theme_row(ui, &mut edit);
-                                        text_size_row(ui, &mut edit);
-                                    });
-                                }
-                                SettingsPage::Sets => {
-                                    ui::card(ui, |ui| sets_settings(ui, &mut edit));
-                                    ui.add_space(8.0);
-                                    ui::card(ui, |ui| project_settings(ui, &mut edit));
-                                }
-                                SettingsPage::OpenScad => {
-                                    ui::card(ui, |ui| openscad_settings(ui, &mut edit, &probe));
-                                    ui.add_space(8.0);
-                                    ui::card(ui, |ui| editor_settings(ui, &mut edit));
-                                }
-                                SettingsPage::Printer => {
-                                    ui::card(ui, |ui| printer_settings(ui, &mut edit));
-                                }
-                                SettingsPage::Mcp => {
-                                    ui::card(ui, |ui| mcp_settings(ui, &mut edit, running));
-                                }
-                                SettingsPage::Updates => {
-                                    ui::card(ui, |ui| update_settings(ui, &mut edit));
-                                }
-                                SettingsPage::Plugins => self.plugin_settings_pages(ui),
-                                SettingsPage::Privacy => {
-                                    ui::card(ui, |ui| privacy_settings(ui, &mut self.privacy));
-                                }
-                            }
-                            });
-                        });
+                        ui::panel_header(ui, &title, None);
                     });
-            });
+                ui.spacing_mut().scroll.bar_outer_margin = ui::BAR_INSET;
+                ui::scroll(ui, PAD, |ui| {
+                    // The cards have a width that is easy to read in a wide
+                    // window.
+                    let width = ui.available_width().min(SETTINGS_PAGE);
+                    let down = egui::Layout::top_down(egui::Align::Min);
+                    ui.allocate_ui_with_layout(Vec2::new(width, 0.0), down, |ui| {
+                        ui.set_width(width);
+                        self.settings_page_content(ui, page, &mut edit, &probe, running);
+                        // Room below the last card: the message at the
+                        // bottom right does not cover a control.
+                        ui.add_space(64.0);
+                    });
+                });
+            })
+            .response
+            .rect;
         self.settings_page = page;
-        if save {
-            if let Err(e) = edit.save() {
-                self.toast = Some((format!("Cannot save settings: {e}"), Instant::now()));
-            }
-            let rerender = (&edit.binary, &edit.args) != (&self.cfg.binary, &self.cfg.args);
-            self.cfg = edit;
-            self.save_plugin_settings();
-            self.sync_server(ctx);
-            if rerender {
-                self.check_openscad();
-                self.start_render();
-            }
-            // The view stays open with the saved values.
-            self.cfg_edit = Some(self.cfg.clone());
-            self.privacy = PrivacyEdit::current();
-        } else if !close {
+
+        // The auto save, its message and its Undo.
+        let changed = edit != before || self.plugin_edit != plugins_before;
+        self.settings_autosave(ctx, &edit, changed, close);
+        undo |= self.settings_message_box(ctx, area);
+        if undo && !close {
+            self.undo_settings(ctx, &mut edit);
+        }
+        self.market_window(ctx);
+        if close {
+            self.market = None;
+        } else {
             self.cfg_edit = Some(edit);
+        }
+    }
+
+    /// The cards of the page `page`.
+    fn settings_page_content(
+        &mut self,
+        ui: &mut egui::Ui,
+        page: SettingsPage,
+        edit: &mut AppSettings,
+        probe: &Option<openscad::Probe>,
+        running: bool,
+    ) {
+        let gap = |ui: &mut egui::Ui| ui.add_space(8.0);
+        match page {
+            SettingsPage::General => {
+                ui::card(ui, |ui| {
+                    ui::section(ui, "Appearance");
+                    ui.add_space(4.0);
+                    theme_row(ui, edit);
+                    text_size_row(ui, edit);
+                });
+                gap(ui);
+                ui::card(ui, |ui| sets_settings(ui, edit));
+                gap(ui);
+                ui::card(ui, |ui| project_settings(ui, edit));
+                gap(ui);
+                ui::card(ui, |ui| update_settings(ui, edit));
+            }
+            SettingsPage::OpenScad => {
+                ui::card(ui, |ui| openscad_settings(ui, edit, probe));
+                gap(ui);
+                ui::card(ui, |ui| editor_settings(ui, edit));
+            }
+            SettingsPage::Mcp => {
+                ui::card(ui, |ui| mcp_settings(ui, edit, running));
+            }
+            SettingsPage::Plugins => self.plugin_page(ui, edit),
+            SettingsPage::Privacy => {
+                ui::card(ui, |ui| privacy_settings(ui, &mut self.privacy));
+            }
         }
     }
 }

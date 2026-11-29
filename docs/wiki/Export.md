@@ -23,7 +23,7 @@ The **Model** menu of the menu bar has the same export commands, with the same n
 | **STEP: the model as built** | The model as OpenSCAD made it, for a CAD program. It has no plate and no print fixes. When the dropdown of the **Plate** card shows one part, the file contains only that part, in its place in the model. |
 | **Multicolor 3MF: PrusaSlicer 2.9**, **Multicolor 3MF: OrcaSlicer** | These items show when the model has named parts. See [Multicolor prints](Multicolor-prints). |
 
-You do not have to open the **Optimize** tab before an export from the **Model** menu. When the plate is not ready, CgeoCAD prepares it first. A model that you did not change in the **Optimize** tab gives all parts in the rotation of the model, with no print fixes, on the print area from **File > Settings > Printer**.
+You do not have to open the **Optimize** tab before an export from the **Model** menu. When the plate is not ready, CgeoCAD prepares it first. A model that you did not change in the **Optimize** tab gives all parts in the rotation of the model, with no print fixes, on the print area from **File > Settings > Plugins > Printer**.
 
 CgeoCAD has one plate. When the parts need more room than the bed, the file still contains all of them. Your slicer arranges them on its plates.
 

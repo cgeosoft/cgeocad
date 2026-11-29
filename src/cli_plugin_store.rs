@@ -12,10 +12,8 @@
 use anyhow::{Context, Result, bail};
 use cgeocad_plugin_host::{Package, register_package_source};
 use cgeocad_plugin_sdk::hash::{hex, sha256};
-use cgeocad_plugin_store::cli::{self, Source};
+use cgeocad_plugin_store::cli;
 use cgeocad_plugin_store::dev::DevPlugin;
-use cgeocad_plugin_store::index::INDEX_FILE;
-use cgeocad_plugin_store::local::{FolderFetch, index_from_folder};
 use cgeocad_plugin_store::{Expect, Index, PublicKey, Store};
 use cgeocad_scene::{Version, VersionReq};
 use cgeocad_session::plugin_store::{self as ps, Origin};
@@ -100,41 +98,16 @@ pub fn list(args: &[String]) -> Result<()> {
 fn key(arg: Option<String>) -> Result<PublicKey> {
     let path = match arg {
         Some(p) => PathBuf::from(p),
-        None => cgeocad_store::config_dir()
-            .map(|c| c.join("plugin-key.pub"))
+        None => ps::key_file()
             .filter(|p| p.exists())
             .context("give the public key of the store with --key FILE (or put it in <config>/plugin-key.pub)")?,
     };
-    let text = std::fs::read_to_string(&path)
-        .with_context(|| format!("cannot read {}", path.display()))?;
-    PublicKey::parse(&text).map_err(|e| anyhow::anyhow!("{e}"))
+    ps::read_key(&path)
 }
 
 /// The index of `--index`: an index file, or a folder with `index-1.json` or with packages.
 fn index(arg: &str) -> Result<(Index, PathBuf)> {
-    let p = PathBuf::from(arg);
-    if arg.contains("://") {
-        bail!("this CgeoCAD installs only from a local index file or folder, not from a URL");
-    }
-    let (text, dir) = if p.is_dir() {
-        let file = p.join(INDEX_FILE);
-        if file.exists() {
-            (std::fs::read_to_string(&file)?, p.clone())
-        } else {
-            let i = index_from_folder(&p).map_err(|e| anyhow::anyhow!("{e}"))?;
-            return Ok((i, p));
-        }
-    } else {
-        let dir = p.parent().map(Path::to_path_buf).unwrap_or_default();
-        (
-            std::fs::read_to_string(&p).with_context(|| format!("cannot read {arg}"))?,
-            dir,
-        )
-    };
-    Ok((
-        Index::parse(&text).map_err(|e| anyhow::anyhow!("{e}"))?,
-        dir,
-    ))
+    ps::local_index(Path::new(arg))
 }
 
 /// `cgeocad plugin install PACKAGE|ID[@RANGE] --index FILE|DIR [--key FILE]`.
@@ -176,14 +149,7 @@ pub fn install(args: &[String]) -> Result<()> {
             ),
             None => (target.as_str(), None),
         };
-        let mut fetch = FolderFetch { dir };
-        let mut source = Source {
-            index: &index,
-            index_url: INDEX_FILE,
-            fetch: &mut fetch,
-            key: &key,
-        };
-        cli::install(&store, &mut source, id, range.as_ref()).map_err(|e| anyhow::anyhow!("{e}"))?
+        ps::install_local(&index, &dir, id, range.as_ref(), &key)?
     };
     println!(
         "Installed {} {} in {}",

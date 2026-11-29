@@ -203,7 +203,7 @@ The print area of your printer for this model: width, depth and height in mm. Se
 | Creality K1C | 220 × 220 × 250 |
 | Creality Ender-3 V3 | 220 × 220 × 250 |
 
-A model that you open for the first time gets the default print area of **File > Settings > Printer**. The default is 220 × 220 × 250 mm. CgeoCAD stores the print area with the other Optimize values of the model. See [Settings](Settings#printer).
+A model that you open for the first time gets the default print area of **File > Settings > Plugins > Printer**. The default is 220 × 220 × 250 mm. CgeoCAD stores the print area with the other Optimize values of the model. See [Settings](Settings#printer).
 
 ### Print settings
 

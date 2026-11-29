@@ -92,7 +92,7 @@ impl App {
                 }
                 ui.add_space(8.0);
                 ui.checkbox(&mut off, "Do not ask again: keep the changes for later")
-                    .on_hover_text("File > Settings > Parameter sets turns the question on again");
+                    .on_hover_text("File > Settings > General turns the question on again");
                 ui.add_space(12.0);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.spacing_mut().button_padding = Vec2::new(14.0, 7.0);

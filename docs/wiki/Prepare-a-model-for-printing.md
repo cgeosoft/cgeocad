@@ -43,7 +43,7 @@ The **Check** card lists the problems. Click a problem to see its faces in purpl
 
 Open the **Printer** card. Select your printer in the dropdown, or type the width, depth and height of its print area. This guide uses the default, 220 × 220 × 250 mm.
 
-To set the print area for all models that you open for the first time, use **File > Settings > Printer**. See [Settings](Settings#printer).
+To set the print area for all models that you open for the first time, use **File > Settings > Plugins > Printer**. See [Settings](Settings#printer).
 
 ## 4. Turn on the print fixes
 

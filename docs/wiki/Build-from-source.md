@@ -111,7 +111,10 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/app/render_tab.rs` | The cards and the bar of the Render tab |
 | `src/app/viewport.rs` | The 3D view and the display bar at its bottom left |
 | `src/app/shortcuts.rs` | The keys of the window |
-| `src/app/settings_view.rs` | The Settings view: the sections at the left, the page, the bar with Save. `settings_pages.rs`: the rows and the cards of each page |
+| `src/app/settings_view.rs` | The Settings view: the sections in groups at the left, and the page. `settings_pages.rs`: the rows and the cards of each page |
+| `src/app/settings_save.rs` | The auto save of the Settings view, its Undo and its message at the bottom right |
+| `src/app/settings_plugins.rs` | The section Plugins of the Settings view: the list of the printer and the plugins, and the page of a plugin |
+| `src/app/plugin_market.rs` | The window Install plugins: the packages of a folder on the computer |
 | `src/app/tabs.rs` | The tab registry: each tab of the tab strip with its id, label, icon, key and owner. The tab names of `models.json`, the CLI and the MCP tools |
 | `src/app/remote.rs` | MCP tools inside the window. `remote/objects.rs`: the object tools (`list_objects`, `add_object`, `set_object`, `place_object`, `remove_object`, `set_scene`) |
 | `src/app/project_file.rs` | The project of the window: the open of a `.scad` file (its unsaved project) or a `.cgeocad` file, the selected object, the scene and the object that show at the open |

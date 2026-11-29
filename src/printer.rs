@@ -1,5 +1,6 @@
 //! Printer presets and the editor of a print area. The Settings window uses
-//! the editor for the default print area of new models (Settings > Printer).
+//! the editor for the default print area of new models (Settings > Plugins >
+//! Printer).
 //! The Optimize tab can use it for the area of one model.
 
 use crate::optimize::Area;

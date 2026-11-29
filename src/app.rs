@@ -49,6 +49,7 @@ mod params_tab;
 mod part_card;
 mod part_kinds;
 mod photo;
+mod plugin_market;
 mod plugin_mcp;
 pub(crate) mod plugin_menu;
 mod plugin_notices;
@@ -72,6 +73,8 @@ mod section;
 mod select;
 mod sets_bar;
 mod settings_pages;
+mod settings_plugins;
+mod settings_save;
 mod settings_view;
 mod short_text;
 mod shortcuts;
@@ -87,9 +90,10 @@ mod view_cube;
 mod viewport;
 mod view3d;
 
-/// The width of the list of sections of the Settings view, and the most
-/// width of its pages.
-const SETTINGS_NAV: f32 = 340.0;
+/// The width of the list of sections of the Settings view, the width of
+/// the list of the plugins, and the most width of its pages.
+const SETTINGS_NAV: f32 = 240.0;
+const SETTINGS_SUB: f32 = 240.0;
 const SETTINGS_PAGE: f32 = 760.0;
 
 /// The least width of the 3D view with both side panels open. In a
@@ -218,15 +222,13 @@ enum Gpu {
     Off,
 }
 
-/// Pages of the Settings window.
+/// Pages of the Settings window. The page Plugins has a second list: the
+/// printer and the plugins (`settings_plugins.rs`).
 #[derive(Clone, Copy, PartialEq)]
 enum SettingsPage {
-    Appearance,
-    Sets,
+    General,
     OpenScad,
-    Printer,
     Mcp,
-    Updates,
     Plugins,
     Privacy,
 }
@@ -740,9 +742,15 @@ pub struct App {
     cfg: AppSettings,
     cfg_edit: Option<AppSettings>,
     /// The changes of the Plugins page of the Settings view that wait for
-    /// Save.
+    /// the auto save.
     plugin_edit: Vec<cgeocad_plugin_host::SettingChange>,
     settings_page: SettingsPage,
+    /// The row of the list of the plugins in the Settings view.
+    settings_pick: settings_plugins::Pick,
+    /// The auto save of the Settings view, its Undo and its message.
+    settings_save: settings_save::Autosave,
+    /// The window that installs plugins, while it is open.
+    market: Option<plugin_market::Market>,
     /// The OpenSCAD binary and its probe, while it has no Manifold
     /// backend. The window then shows a notice and CgeoCAD does not build.
     no_manifold: Option<(String, openscad::Probe)>,
@@ -805,8 +813,8 @@ struct ConsentPrompt {
 /// The privacy card of the Settings window. `saved` is the choice that is
 /// in force. Consent has its own file, so this is not part of `Config`.
 ///
-/// A change of a switch applies at once (`apply`), and does not wait for
-/// Save as the other settings: the Privacy Notice tells the user so.
+/// A change of a switch applies at once (`apply`), and Undo of the other
+/// settings does not change it: the Privacy Notice tells the user so.
 #[derive(Default)]
 struct PrivacyEdit {
     analytics: bool,
@@ -1017,7 +1025,10 @@ impl App {
             cfg,
             cfg_edit: None,
             plugin_edit: Vec::new(),
-            settings_page: SettingsPage::Appearance,
+            settings_page: SettingsPage::General,
+            settings_pick: settings_plugins::Pick::Printer,
+            settings_save: settings_save::Autosave::default(),
+            market: None,
             no_manifold: None,
             copy_notice: cgeocad_store::rename::take_notice(),
             renderer,
@@ -1823,8 +1834,9 @@ impl App {
     pub(super) fn open_settings(&mut self) {
         self.cfg_edit = Some(self.cfg.clone());
         self.privacy = PrivacyEdit::current();
-        // The changes of the Plugins page that did not get a Save.
+        // The auto save saved all changes at the last close.
         self.plugin_edit.clear();
+        self.settings_save = settings_save::Autosave::default();
     }
 
     /// True when the user closed the right panel card `name`.
@@ -1863,7 +1875,7 @@ impl App {
         }
     }
 
-    /// The default print area from Settings > Printer, for a model that
+    /// The default print area from Settings > Plugins > Printer, for a model that
     /// has no print area of its own yet.
     pub(crate) fn default_area(&self) -> crate::optimize::Area {
         self.cfg.bed
@@ -1907,7 +1919,7 @@ const VENDOR_NOTE: &str = "PostHog receives this data for us. It sees your IP ad
     not store it.";
 const UPDATE_NOTE: &str = "The Privacy Notice changed, so CgeoCAD asks you again. CgeoCAD now asks \
     GitHub for new versions. GitHub sees your IP address and the app version. You can turn this \
-    off in File > Settings > Updates. Version 0.3.2 also changed the error report. CgeoCAD sends no \
+    off in File > Settings > General. Version 0.3.2 also changed the error report. CgeoCAD sends no \
     analytics and no error reports until you save your choice.";
 
 /// Section title on the left, a colored dot and a short state on the right.

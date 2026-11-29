@@ -1,5 +1,6 @@
 //! The pages of the Settings view: the rows and the cards of each section.
-//! A page changes the copy of the settings that waits for Save.
+//! A page changes the copy of the settings that the auto save writes
+//! (`settings_save.rs`).
 
 use super::*;
 
@@ -15,7 +16,7 @@ pub(super) fn settings_probe(ctx: &egui::Context, edit: &AppSettings) -> Option<
     (!typing).then(|| openscad::probe(&edit.binary()))
 }
 
-/// The Appearance page of the Settings window.
+/// The Theme row of the General page of the Settings window.
 pub(super) fn theme_row(ui: &mut egui::Ui, edit: &mut AppSettings) {
     let row = Vec2::new(ui.available_width(), 36.0);
     let rtl = egui::Layout::right_to_left(egui::Align::Center);
@@ -34,8 +35,8 @@ pub(super) fn theme_row(ui: &mut egui::Ui, edit: &mut AppSettings) {
     });
 }
 
-/// The Text size row of the Appearance page: three sizes of the text and
-/// of the controls. The window shows the size at once, before the save.
+/// The Text size row of the General page: three sizes of the text and of
+/// the controls. The window shows the size at once.
 pub(super) fn text_size_row(ui: &mut egui::Ui, edit: &mut AppSettings) {
     use cgeocad_store::config::TextSize;
     let row = Vec2::new(ui.available_width(), 36.0);
@@ -55,8 +56,7 @@ pub(super) fn text_size_row(ui: &mut egui::Ui, edit: &mut AppSettings) {
     ));
 }
 
-/// The Parameter sets page of the Settings window.
-/// The settings of the projects: the question at the close.
+/// The Projects card of the General page: the question at the close.
 pub(super) fn project_settings(ui: &mut egui::Ui, edit: &mut AppSettings) {
     ui::section(ui, "Projects");
     ui.add_space(4.0);
@@ -69,6 +69,7 @@ pub(super) fn project_settings(ui: &mut egui::Ui, edit: &mut AppSettings) {
     );
 }
 
+/// The Parameter sets card of the General page.
 pub(super) fn sets_settings(ui: &mut egui::Ui, edit: &mut AppSettings) {
     ui::section(ui, "Parameter sets");
     ui.add_space(4.0);
@@ -86,7 +87,8 @@ pub(super) fn sets_settings(ui: &mut egui::Ui, edit: &mut AppSettings) {
     ));
 }
 
-/// The Printer page of the Settings window: the default print area.
+/// The Printer page of the Settings window, in the list of the plugins:
+/// the default print area.
 pub(super) fn printer_settings(ui: &mut egui::Ui, edit: &mut AppSettings) {
     ui::section(ui, "Print area");
     ui.add_space(4.0);
@@ -106,8 +108,8 @@ pub(super) fn mcp_settings(ui: &mut egui::Ui, edit: &mut AppSettings, running: b
     let (ok, text) = match (edit.mcp, running) {
         (true, true) => (true, "Running"),
         (false, false) => (false, "Off"),
-        (true, false) => (false, "Starts when you save"),
-        (false, true) => (true, "Stops when you save"),
+        (true, false) => (false, "Starts now"),
+        (false, true) => (true, "Stops now"),
     };
     let color = if ok { ui::GOOD } else { ui::c().dim };
     card_header(ui, "MCP server", color, text);
@@ -120,7 +122,7 @@ pub(super) fn mcp_settings(ui: &mut egui::Ui, edit: &mut AppSettings, running: b
     );
 }
 
-/// The Updates page of the Settings window.
+/// The Updates card of the General page.
 pub(super) fn update_settings(ui: &mut egui::Ui, edit: &mut AppSettings) {
     ui::section(ui, "Updates");
     ui.add_space(4.0);
@@ -139,11 +141,11 @@ pub(super) fn privacy_settings(ui: &mut egui::Ui, p: &mut PrivacyEdit) {
     ui.add_space(8.0);
     toggle_row(ui, "Error reports", ERRORS_NOTE, &mut p.errors);
     ui.add_space(8.0);
-    // The choice does not wait for Save: the Privacy Notice tells that a
-    // change applies at once.
+    // The choice applies at once, as the Privacy Notice tells. Undo of the
+    // Settings view does not change it.
     p.apply();
     ui.label(
-        ui::dim("A change of these two switches applies at once. It does not wait for Save.")
+        ui::dim("A change of these two switches applies at once. Undo does not change them.")
             .size(12.5),
     );
     if let Some(e) = &p.error {
@@ -174,7 +176,6 @@ pub(super) fn editor_settings(ui: &mut egui::Ui, edit: &mut AppSettings) {
     ));
 }
 
-/// The OpenSCAD page of the Settings window.
 /// One step of a way to get OpenSCAD: its number and text, and the line to
 /// copy when it has one.
 pub(super) fn install_step(ui: &mut egui::Ui, number: usize, step: &str, line: Option<&str>) {
@@ -194,6 +195,7 @@ pub(super) fn install_step(ui: &mut egui::Ui, number: usize, step: &str, line: O
     });
 }
 
+/// The OpenSCAD page of the Settings window.
 pub(super) fn openscad_settings(ui: &mut egui::Ui, edit: &mut AppSettings, probe: &Option<openscad::Probe>) {
     match probe {
         None => card_header(

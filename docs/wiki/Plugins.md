@@ -80,7 +80,7 @@ The menu **Plugins** has a row for each plugin that the selected model includes.
 
 ## Settings of a plugin
 
-- **File > Settings > Plugins** has the settings of each plugin for all your models. A change waits for **Save**, as all changes in the Settings.
+- **File > Settings > Plugins** has the settings of each plugin for all your models: select the plugin in the list of the plugins. A change saves itself, as all changes in the Settings.
 - A tab of a plugin can change a setting for this model only. CgeoCAD writes it to `settings:` in the data of the model in the project file. The value of the model wins over the value of the Settings window.
 - A setting has the same name in the tab and in the Settings window.
 - A card of a tab has a line below its settings that tells where the values come from: "These values are from Settings > Plugins", "From Settings > Plugins:" with the names of the values, or "This model has its own values". Point to the line to read it in full.
@@ -89,7 +89,17 @@ The menu **Plugins** has a row for each plugin that the selected model includes.
 
 ## Installed plugins
 
-CgeoCAD can install a plugin package (a `.cgeocad-plugin` file) from a folder on your computer. The window has no install window yet: use the command line. CgeoCAD has no download from the internet yet.
+CgeoCAD can install a plugin package (a `.cgeocad-plugin` file) from a folder on your computer. CgeoCAD has no download from the internet yet.
+
+In the window:
+
+1. Open **File > Settings > Plugins**. The list of the plugins shows the plugins that CgeoCAD has, with their versions.
+2. Click **Install plugins…** below the list.
+3. Click **Select a folder…** and select the folder with the packages. The folder can have the index `index-1.json`. Without it, CgeoCAD reads the packages of the folder.
+4. CgeoCAD uses the public key of the store in `plugin-key.pub` of the settings folder. If it is not there, click **Select the key…** and select the key file.
+5. Each plugin of the folder shows its newest version for this CgeoCAD, its licence and its size. Click **Install**, or **Update to** for a newer version of a plugin that CgeoCAD has. **Installed** tells that CgeoCAD has this version or a newer one.
+
+On the command line:
 
 ```bash
 cgeocad plugin install slotted-angle --index FOLDER --key store.pub

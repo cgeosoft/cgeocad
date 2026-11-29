@@ -138,7 +138,7 @@ pub(super) const MORE: Step = Step {
     intro: "You are ready to start. These things help later.",
     points: &[
         "The Render tab at the right makes a photo of the model. Press R to open it.",
-        "The gear at the bottom of the left tab strip opens the settings. CgeoCAD needs an OpenSCAD development snapshot with the Manifold backend.",
+        "The gear at the bottom of the left tab strip opens the settings. A change saves itself and has Undo. CgeoCAD needs an OpenSCAD development snapshot with Manifold.",
         "Help > About and shortcuts lists all keys. Help > Welcome tour shows this tour again.",
         "An AI agent can change the model in the open window through MCP. You see each change.",
     ],

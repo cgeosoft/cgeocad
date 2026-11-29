@@ -84,11 +84,12 @@ The main action of a tab is in a bar at the bottom of the tab. The bar does not 
 
 | Kind | Use | Example |
 |---|---|---|
-| The full window | The settings. The gear of the left strip opens them: the left panel has the sections, the other area has the page. All pages have one rule: a change waits for **Save** in the bar at the bottom. The two privacy switches are the exception: a choice about the data that the app sends applies at once, as the Privacy Notice tells | **Settings** |
+| The full window | The settings. The gear of the left strip opens them: the left panel has the sections in groups, each section with an icon, and the other area has the page. The section **Plugins** adds a second list at the right of the first: the printer, the installed plugins and the button that installs a plugin. All pages have one rule: a change saves itself 0.6 s after the last change. While a text field has the cursor, the save waits until you leave the field. A message at the bottom right names the change and has **Undo**. The two privacy switches apply at once and have no **Undo**, as the Privacy Notice tells | **Settings** |
 | A question in the center | A question that needs an answer before the work continues | **Discard changes**, **Unsaved changes** |
 | A menu below a gear | The commands of a list that are not used often | The sets of the **Parameters** tab, the scenes of the project card |
 | A window of its own | A large drawing of a plugin | **Beam cutting plan**, **Sheet plan** |
 | A window in the app | A table that is too wide for its panel | **Show full table** |
+| A window in the center with a list | A list to select from that needs more room than a page | **Install plugins** |
 
 ## Where a plugin puts its things
 
@@ -98,7 +99,7 @@ The main action of a tab is in a bar at the bottom of the tab. The bar does not 
 | A card for the selection | The **Model** tab, below the **Unit** card |
 | A large drawing | A window of its own |
 | Its commands | Its menu in the **Plugins** menu |
-| Its settings | **Settings > Plugins** |
+| Its settings | **Settings > Plugins**, in the list of the plugins |
 | Templates and examples | The start page |
 | The offer of a plugin that the model can use | The card **Plugins for this model** in the **Parameters** tab |
 | The question to include a plugin | A notice above the tabs of the left panel. In the 3D view too, when the model does not build without the plugin |
@@ -114,6 +115,7 @@ Each panel of the window has its own file in `src/app/`, with the methods of `Ap
 | Thing | Size in points |
 |---|---|
 | Left panel | 340 at the start, from 320 to 560 |
+| Settings: the list of the sections, and the list of the plugins | 240 each |
 | Right panel | 320 at the start, from 320 to 480 |
 | A side panel in a narrow window | At most 40 % of the width of the window, but not less than 320 |
 | Tab strip | 72 with the names of the tabs, 48 with the icons only |

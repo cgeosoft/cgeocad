@@ -29,7 +29,7 @@ PostHog receives the data for the developer. PostHog sees your IP address and do
 
 ## The update check
 
-The update check is separate from these two choices. It sends no analytics. When CgeoCAD asks GitHub for the list of releases, GitHub sees your IP address and the app version. To stop it, turn off **Check for new versions** in **File > Settings > Updates**. See [Settings](Settings#updates).
+The update check is separate from these two choices. It sends no analytics. When CgeoCAD asks GitHub for the list of releases, GitHub sees your IP address and the app version. To stop it, turn off **Check for new versions** in **File > Settings > General**. See [Settings](Settings#general).
 
 ## When an AI assistant is connected
 

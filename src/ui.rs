@@ -918,6 +918,12 @@ pub enum Icon {
     Eye,
     /// An eye with a line through it: the thing does not show.
     EyeOff,
+    /// An electrical plug: the MCP server.
+    Plug,
+    /// A shield with a check mark: the privacy settings.
+    Shield,
+    /// Three squares and a fourth one that is turned: the plugins.
+    Blocks,
     /// One letter: a plugin tab without a known icon.
     Letter(char),
 }
@@ -1120,6 +1126,38 @@ fn paint_icon_scaled(p: &egui::Painter, icon: Icon, center: Pos2, color: Color32
             if matches!(icon, Icon::EyeOff) {
                 line(&[(3.0, 13.5), (13.0, 2.5)]);
             }
+        }
+        Icon::Plug => {
+            line(&[(5.75, 1.5), (5.75, 4.5)]);
+            line(&[(10.25, 1.5), (10.25, 4.5)]);
+            closed(&[
+                (3.25, 4.5),
+                (12.75, 4.5),
+                (12.75, 7.25),
+                (10.0, 10.5),
+                (6.0, 10.5),
+                (3.25, 7.25),
+            ]);
+            line(&[(8.0, 10.5), (8.0, 14.5)]);
+        }
+        Icon::Shield => {
+            closed(&[
+                (8.0, 1.5),
+                (13.5, 3.5),
+                (13.25, 8.0),
+                (11.5, 11.5),
+                (8.0, 14.5),
+                (4.5, 11.5),
+                (2.75, 8.0),
+                (2.5, 3.5),
+            ]);
+            line(&[(5.5, 8.0), (7.25, 9.75), (10.5, 6.25)]);
+        }
+        Icon::Blocks => {
+            closed(&[(2.0, 2.0), (7.0, 2.0), (7.0, 7.0), (2.0, 7.0)]);
+            closed(&[(2.0, 9.0), (7.0, 9.0), (7.0, 14.0), (2.0, 14.0)]);
+            closed(&[(9.0, 9.0), (14.0, 9.0), (14.0, 14.0), (9.0, 14.0)]);
+            closed(&[(11.5, 1.25), (14.75, 4.5), (11.5, 7.75), (8.25, 4.5)]);
         }
         Icon::Letter(ch) => {
             p.text(
@@ -1324,14 +1362,71 @@ fn accent_tint() -> Color32 {
     tint(0xff, 0x93, 0x00, 42)
 }
 
-/// Row of a side navigation list, with an optional state dot at the right.
+/// The title of a group of rows in a side navigation list: small upper
+/// case text, with space above it when it is not the first group.
+pub fn nav_group(ui: &mut egui::Ui, text: &str, first: bool) {
+    if !first {
+        ui.add_space(14.0);
+    }
+    ui.horizontal(|ui| {
+        ui.add_space(10.0);
+        section(ui, text);
+    });
+    ui.add_space(2.0);
+}
+
+/// Row of a side navigation list: an icon, the label, and an optional
+/// state dot at the right.
 pub fn nav_item(
     ui: &mut egui::Ui,
+    icon: Icon,
     label: &str,
     active: bool,
     dot: Option<Color32>,
 ) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 34.0), Sense::click());
+    let (fill, fg, icon_fg) = nav_colors(&resp, active);
+    let p = ui.painter();
+    p.rect_filled(rect, 8.0, fill);
+    paint_icon(p, icon, rect.left_center() + vec2(20.0, 0.0), icon_fg);
+    let right = if dot.is_some() { 30.0 } else { 10.0 };
+    let max = rect.width() - 40.0 - right;
+    let galley = one_line(ui, label, FontId::proportional(14.5), max);
+    let at = rect.left_center() + vec2(40.0, -galley.size().y / 2.0);
+    ui.painter().galley(at, galley, fg);
+    if let Some(color) = dot {
+        ui.painter()
+            .circle_filled(rect.right_center() - vec2(12.0, 0.0), 4.0, color);
+    }
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
+/// Row of a side navigation list with two lines: an icon, the label, and
+/// a dim `note` below the label, for example a version.
+pub fn nav_item_note(
+    ui: &mut egui::Ui,
+    icon: Icon,
+    label: &str,
+    note: &str,
+    active: bool,
+) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 44.0), Sense::click());
+    let (fill, fg, icon_fg) = nav_colors(&resp, active);
+    let p = ui.painter();
+    p.rect_filled(rect, 8.0, fill);
+    paint_icon(p, icon, rect.left_center() + vec2(20.0, 0.0), icon_fg);
+    let max = rect.width() - 50.0;
+    let name = one_line(ui, label, FontId::proportional(14.0), max);
+    let small = one_line(ui, note, FontId::proportional(11.5), max);
+    let x = rect.left() + 40.0;
+    let p = ui.painter();
+    p.galley(egui::pos2(x, rect.center().y - name.size().y + 1.0), name, fg);
+    p.galley(egui::pos2(x, rect.center().y + 2.0), small, c().dim);
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
+/// The fill, the text color and the icon color of a navigation row.
+fn nav_colors(resp: &egui::Response, active: bool) -> (Color32, Color32, Color32) {
     let fill = if active {
         accent_tint()
     } else if resp.hovered() {
@@ -1344,19 +1439,8 @@ pub fn nav_item(
     } else {
         c().dim
     };
-    let p = ui.painter();
-    p.rect_filled(rect, 8.0, fill);
-    p.text(
-        rect.left_center() + vec2(10.0, 0.0),
-        Align2::LEFT_CENTER,
-        label,
-        FontId::proportional(14.5),
-        fg,
-    );
-    if let Some(color) = dot {
-        p.circle_filled(rect.right_center() - vec2(12.0, 0.0), 4.0, color);
-    }
-    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+    let icon = if active { ACCENT } else { fg };
+    (fill, fg, icon)
 }
 
 /// Menu bar button. `open` marks the menu that is showing.

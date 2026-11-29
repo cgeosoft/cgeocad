@@ -139,7 +139,7 @@ Print options (export and slice):
   CgeoCAD starts from the Optimize values that the app stored for the model, else
   from the defaults (all parts, Auto orientation, all fixes off). The options change them.
   --part NAME|all      Only this print part, or all print parts
-  --bed WxDxH          Print area in mm (default: the stored value, else Settings > Printer)
+  --bed WxDxH          Print area in mm (default: the stored value, else Settings > Plugins > Printer)
   --orient model|auto  Orientation of all parts: the model rotation, or the best face
   --chamfer[=MM]       Bed chamfer (0.4 mm by default; 0 turns it off)
   --teardrops          Teardrop holes

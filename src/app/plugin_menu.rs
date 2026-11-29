@@ -1,13 +1,13 @@
 //! The places of the plugins outside their tabs: the Plugins menu, the
-//! templates and examples on the start page, the settings pages and the
-//! overlays in the 3D view.
+//! templates and examples on the start page and the overlays in the 3D
+//! view. The settings pages are in `settings_plugins.rs`.
 
 use super::App;
 use crate::ui;
 use cgeocad_plugin_api::Overlay;
 use cgeocad_plugin_host::TemplateFile;
 use cgeocad_session::plugins as sp;
-use eframe::egui::{self, RichText};
+use eframe::egui;
 use glam::Vec4;
 use std::path::{Path, PathBuf};
 
@@ -89,6 +89,7 @@ impl App {
         {
             self.open_settings();
             self.settings_page = super::SettingsPage::Plugins;
+            self.settings_pick = super::settings_plugins::first_plugin(&self.plugins.host);
         }
     }
 
@@ -212,58 +213,6 @@ impl App {
         match r {
             Ok(path) => self.open(path),
             Err(e) => self.error = Some(e),
-        }
-    }
-
-    /// The Plugins page of the Settings window: the settings of each plugin
-    /// for all models (the user layer). A change waits for Save, as the
-    /// changes of the other pages (`plugin_edit`).
-    pub(super) fn plugin_settings_pages(&mut self, ui: &mut egui::Ui) {
-        let ids: Vec<(String, String)> = (self.plugins.host.registry().packages().iter())
-            .map(|p| (p.id().to_string(), p.manifest.name.clone()))
-            .collect();
-        let user = sp::user_settings();
-        ui.label(ui::dim(
-            "The values for all models. A model can have its own values in its data.",
-        ));
-        ui.add_space(6.0);
-        let mut staged = std::mem::take(&mut self.plugin_edit);
-        for (id, name) in ids {
-            let host = &mut self.plugins.host;
-            let mut l = host.layers(&id);
-            if let Some(u) = user.get(&id).and_then(|v| v.as_object())
-                && l.user != *u
-            {
-                l.user = u.clone();
-                host.set_layers(&id, l);
-            }
-            ui::card(ui, |ui| {
-                ui.label(RichText::new(&name).strong());
-                super::plugin_tabs::settings_page(ui, host, &id, &mut staged);
-            });
-            ui.add_space(4.0);
-        }
-        self.plugin_edit = staged;
-    }
-
-    /// Save of the Settings view: writes the changes of the Plugins page
-    /// into the user settings and gives them to the plugins. A model that
-    /// uses a changed value of a library builds again.
-    pub(super) fn save_plugin_settings(&mut self) {
-        let mut build = false;
-        for c in std::mem::take(&mut self.plugin_edit) {
-            if let Err(e) = sp::save_user_setting(&c.plugin, &c.key, c.value.clone()) {
-                self.fail(format!("Cannot save: {e:#}"));
-            }
-            let mut l = self.plugins.host.layers(&c.plugin);
-            l.user.insert(c.key, c.value);
-            self.plugins.host.set_layers(&c.plugin, l);
-            self.plugins.panels.refresh();
-            build |= self.plugins.host.active().contains(&c.plugin)
-                && sp::library_setting(&self.plugins.host, &c.plugin);
-        }
-        if build {
-            self.start_render();
         }
     }
 

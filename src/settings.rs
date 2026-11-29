@@ -12,7 +12,7 @@ use std::ops::{Deref, DerefMut};
 pub struct AppSettings {
     /// How to run OpenSCAD, the theme and the choices of the window.
     pub config: Config,
-    /// The default print area (Settings > Printer), for a model that has
+    /// The default print area (Settings > Plugins > Printer), for a model that has
     /// no print area of its own yet.
     pub bed: Area,
     /// The printer preset that the user selected for `bed`, so that the

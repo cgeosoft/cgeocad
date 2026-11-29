@@ -8,15 +8,21 @@
 //! - [`set_model_version`] writes a version to `plugins` of the data of a model: the user accepts an update for this
 //!   model only, or goes back one step.
 //!
+//! - [`local_index`], [`read_key`] and [`install_local`] install a version from a folder on the computer: the
+//!   command `plugin install` and the install window of the Settings call them.
+//!
 //! An install never includes a plugin in a model.
 
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use cgeocad_params::definition::Definition;
 use cgeocad_plugin_host::{Package, Registry, register_package_source};
-use cgeocad_plugin_store::Store;
+use cgeocad_plugin_store::cli::{self, Source};
+use cgeocad_plugin_store::index::INDEX_FILE;
+use cgeocad_plugin_store::local::{FolderFetch, index_from_folder};
+use cgeocad_plugin_store::{Index, Installed, PublicKey, Store};
 use cgeocad_scene::{Version, VersionReq};
 use cgeocad_store::DefPlace;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 /// The folder of the data of the user: `%APPDATA%\cgeocad\data` on Windows, `~/Library/Application Support/cgeocad`
@@ -165,4 +171,63 @@ pub fn set_model_version(place: &DefPlace, id: &str, version: &Version) -> Resul
     }
     cgeocad_store::definition::write_plugins(place, &new)?;
     Ok(old)
+}
+
+/// The file of the public key of the store: `<config>/plugin-key.pub`.
+pub fn key_file() -> Option<PathBuf> {
+    cgeocad_store::config_dir().map(|c| c.join("plugin-key.pub"))
+}
+
+/// Reads the public key of the store from `path`.
+pub fn read_key(path: &Path) -> Result<PublicKey> {
+    let text = std::fs::read_to_string(path)
+        .with_context(|| format!("cannot read {}", path.display()))?;
+    PublicKey::parse(&text).map_err(|e| anyhow::anyhow!("{e}"))
+}
+
+/// The index of a local source and the folder of its packages. The source is an index file, or a folder with
+/// `index-1.json` or with packages. A URL gives an error: CgeoCAD has no download from the internet.
+pub fn local_index(path: &Path) -> Result<(Index, PathBuf)> {
+    let arg = path.display().to_string();
+    if arg.contains("://") {
+        bail!("this CgeoCAD installs only from a local index file or folder, not from a URL");
+    }
+    let (text, dir) = if path.is_dir() {
+        let file = path.join(INDEX_FILE);
+        if file.exists() {
+            (std::fs::read_to_string(&file)?, path.to_path_buf())
+        } else {
+            let i = index_from_folder(path).map_err(|e| anyhow::anyhow!("{e}"))?;
+            return Ok((i, path.to_path_buf()));
+        }
+    } else {
+        let dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
+        (
+            std::fs::read_to_string(path).with_context(|| format!("cannot read {arg}"))?,
+            dir,
+        )
+    };
+    Ok((Index::parse(&text).map_err(|e| anyhow::anyhow!("{e}"))?, dir))
+}
+
+/// Installs the newest version of `id` in `range` from a local index, with the checks of the store: size,
+/// SHA-256, signature, contract and SCAD library. Only on a request of the user. No model changes.
+pub fn install_local(
+    index: &Index,
+    dir: &Path,
+    id: &str,
+    range: Option<&VersionReq>,
+    key: &PublicKey,
+) -> Result<Installed> {
+    let store = store().context("this system has no data folder for plugins")?;
+    let mut fetch = FolderFetch {
+        dir: dir.to_path_buf(),
+    };
+    let mut source = Source {
+        index,
+        index_url: INDEX_FILE,
+        fetch: &mut fetch,
+        key,
+    };
+    cli::install(&store, &mut source, id, range).map_err(|e| anyhow::anyhow!("{e}"))
 }

@@ -58,8 +58,8 @@ fn same_value(a: &Value, b: &Value) -> bool {
     }
 }
 
-/// Puts the change `c` into the changes that wait for Save. It takes the place of a waiting change of the
-/// same setting. A change back to `now`, the value of the host, removes the waiting change: nothing is left
+/// Puts the change `c` into the changes that wait for the auto save. It takes the place of a waiting change of
+/// the same setting. A change back to `now`, the value of the host, removes the waiting change: nothing is left
 /// to save.
 pub(crate) fn stage(staged: &mut Vec<SettingChange>, c: SettingChange, now: Option<&Value>) {
     staged.retain(|s| !(s.plugin == c.plugin && s.key == c.key));
@@ -68,7 +68,7 @@ pub(crate) fn stage(staged: &mut Vec<SettingChange>, c: SettingChange, now: Opti
     }
 }
 
-/// The values of the plugin `plugin` with the changes that wait for Save.
+/// The values of the plugin `plugin` with the changes that wait for the auto save.
 pub(crate) fn with_staged(
     values: &serde_json::Map<String, Value>,
     plugin: &str,
@@ -82,8 +82,8 @@ pub(crate) fn with_staged(
 }
 
 /// The settings page of a plugin: a row for each setting with the value of the host, or with the value that
-/// waits for Save. A change goes into `staged`. Save of the Settings view writes the staged changes into the
-/// user settings and gives the new layers to the host.
+/// waits for the auto save. A change goes into `staged`. The auto save of the Settings view writes the staged
+/// changes into the user settings and gives the new layers to the host (`settings_save.rs`).
 pub(crate) fn settings_page(
     ui: &mut egui::Ui,
     host: &mut PluginHost,

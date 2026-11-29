@@ -117,6 +117,25 @@ pub fn save_user_setting(plugin: &str, key: &str, value: Value) -> Result<()> {
     std::fs::write(&path, text).with_context(|| format!("cannot write {}", path.display()))
 }
 
+/// Removes one user setting of a plugin from `<config>/plugins.json`: the
+/// plugin then uses its default again. Undo of a change in the Settings
+/// window.
+pub fn remove_user_setting(plugin: &str, key: &str) -> Result<()> {
+    let path = user_settings_path().context("no config folder")?;
+    let mut all = user_settings();
+    let Some(m) = all.get_mut(plugin).and_then(|v| v.as_object_mut()) else {
+        return Ok(());
+    };
+    if m.remove(key).is_none() {
+        return Ok(());
+    }
+    if m.is_empty() {
+        all.remove(plugin);
+    }
+    let text = serde_json::to_string_pretty(&Value::Object(all))?;
+    std::fs::write(&path, text).with_context(|| format!("cannot write {}", path.display()))
+}
+
 /// The settings layers of a plugin: `settings.<id>` of the data of the model and the
 /// user settings.
 pub fn layers(def: &Definition, user: &Map<String, Value>, id: &str) -> Layers {

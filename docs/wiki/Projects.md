@@ -107,7 +107,7 @@ When you close a project, or the window, with changes that are not in the file, 
 | **Discard** | Takes the changes away, then closes. **Undo** cannot bring them back |
 | **Cancel**, or Esc | The project stays open |
 
-**Do not ask again** in the question turns it off: CgeoCAD then keeps the changes for later at each close. **File > Settings > Parameter sets > Ask at close** turns it on again.
+**Do not ask again** in the question turns it off: CgeoCAD then keeps the changes for later at each close. **Ask at close** in **File > Settings > General** turns it on again.
 - After a crash, or after **Keep for later**, the next open of the project tells how old the changes are and what changed, for example "1 changed object", and asks: **Restore** them, or **Discard…** them. **Discard…** asks one more time before the changes go away.
 
 ## Undo and redo
