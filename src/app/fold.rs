@@ -100,8 +100,13 @@ impl App {
         }
         let open = !self.card_closed(name);
         let note = if open && !note_open { "" } else { note };
-        if ui::fold_header(ui, title, open, note, info).clicked() {
+        let page = super::docs::page_of(title);
+        let (head, info_click) = ui::fold_header_doc(ui, title, open, note, info, page.is_some());
+        if head.clicked() {
             self.set_cards_closed(&[name], open);
+        }
+        if let (true, Some(page)) = (info_click, page) {
+            ui.ctx().open_url(egui::OpenUrl::new_tab(super::docs::url(page)));
         }
         let open = !self.card_closed(name);
         seen(ui.ctx(), open);

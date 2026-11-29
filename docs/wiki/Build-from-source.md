@@ -121,6 +121,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/app/fold.rs` | The header of a side panel: the name of the tab, and the button that opens or closes all cards of the tab |
 | `src/app/select.rs` | Select a part in the 3D view, part menu, focus, color window of one part |
 | `src/app/tour.rs` | Welcome tour |
+| `src/app/docs.rs` | The links to the wiki: Help > Documentation, and the page of each card for a click on its info icon |
 | `src/app/drop_file.rs` | A file that the user drops on the window: open it, add it to the project, or ask for a `.scad` file while a project is open |
 | `src/app/start.rs` | Start page when no project is open, new model and its template |
 | `src/app/thumb.rs` | Thumbnails of the recent list: drawn when an object builds the first time and when a project closes, start page cache of thumbnails, titles and descriptions |

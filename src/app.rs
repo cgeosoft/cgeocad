@@ -29,6 +29,7 @@ use tabs::{Owner, TabView};
 
 mod close_ask;
 mod dock;
+mod docs;
 mod drop_file;
 mod fix_info;
 mod fold;
@@ -2078,6 +2079,12 @@ impl App {
     fn help_menu(&mut self, ui: &mut egui::Ui) {
         if ui::menu_item(ui, "Welcome tour", "", true, false).clicked() {
             self.tour = Some(tour::Tour::new());
+        }
+        if ui::menu_item(ui, "Documentation", "", true, false)
+            .on_hover_text("Open the wiki in the browser: the pages for each tab, the examples and the answers")
+            .clicked()
+        {
+            ui.ctx().open_url(egui::OpenUrl::new_tab(docs::WIKI));
         }
         if ui::menu_item(ui, "GitHub page", "", true, false).clicked() {
             ui.ctx().open_url(egui::OpenUrl::new_tab(REPO));

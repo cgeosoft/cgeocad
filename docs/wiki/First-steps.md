@@ -11,7 +11,7 @@ At the first start, a welcome tour opens. Its first step asks what you want to d
 
 Each way has four steps. Each step shows the area of the window that it tells about. The last step has more things to try, a button for the other way, and **Connect an agent**. Click **Next** and **Back**, or press the Right and Left arrow keys. Press Esc to close the tour.
 
-To see the tour again, use **Help > Welcome tour**.
+To see the tour again, use **Help > Welcome tour**. **Help > Documentation** opens this documentation in your browser.
 
 ## The start page
 
@@ -96,7 +96,7 @@ The three tabs of CgeoCAD at the right edge change what the 3D view shows:
 
 Press the same key again to go back to the **Model** tab.
 
-Each side panel has a header with the name of the open tab. Each tab has cards. Click the header of a card to close it or to open it. The button at the right of the panel header closes all cards of the tab. When all cards are closed, it opens them all. Some cards have an **i** icon after the name. Put the mouse on the icon to read what the card does.
+Each side panel has a header with the name of the open tab. Each tab has cards. Click the header of a card to close it or to open it. The button at the right of the panel header closes all cards of the tab. When all cards are closed, it opens them all. Some cards have an **i** icon after the name. Put the mouse on the icon to read what the card does. Click the icon to open the page of that card in this documentation.
 
 The main action of a tab is in a bar at the bottom of the tab. This bar does not close:
 

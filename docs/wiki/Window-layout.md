@@ -120,7 +120,7 @@ A narrow window first shows only the icons in the tab strips. Then the right pan
 
 ## Rules for the content of a panel
 
-1. One card for each topic. A card has a header that closes and opens it. An **i** icon after the name tells what the card does.
+1. One card for each topic. A card has a header that closes and opens it. An **i** icon after the name tells what the card does. A click on the icon opens the page of the card in the documentation: `src/app/docs.rs` has the page of each card. A new card with an **i** icon gets a row there.
 2. All content fits in a panel of 320 points. A panel gets wider when the content of its tab is wider, and the 3D view then gets narrower. The panel gets its width back only when the user opens another tab.
 3. A text that can be long ends with "…" when it does not fit, and the pointer shows the full text. Such texts are the names that the user gives and the names from a file. A file path shows its last folder and its name in one line, with a button that copies the full path. A web address shows its host and its last part (`src/app/short_text.rs`).
 4. A change of a state does not move the cards below. Keep the line of the state and its button in each state, as the project card does.

@@ -438,16 +438,38 @@ pub fn fold_header(
     note: &str,
     info: &str,
 ) -> egui::Response {
+    fold_header_doc(ui, title, open, note, info, false).0
+}
+
+/// `fold_header` for a card with a page in the documentation (`doc`): the
+/// tooltip of the info icon tells that a click opens the page. Gives the
+/// response of the header, and true when the user clicked the info icon.
+pub fn fold_header_doc(
+    ui: &mut egui::Ui,
+    title: &str,
+    open: bool,
+    note: &str,
+    info: &str,
+    doc: bool,
+) -> (egui::Response, bool) {
     let (rect, resp, mut title_w) = fold_row(ui, title, open);
+    let mut clicked = false;
     if !info.is_empty() {
         let center = egui::pos2(rect.left() + title_w + 13.0, rect.center().y);
         let hit = Rect::from_center_size(center, vec2(20.0, 20.0));
         // Click sense, so that a click on the icon does not fold the card.
-        let icon = ui.interact(hit, resp.id.with("info"), Sense::click());
+        let mut icon = ui.interact(hit, resp.id.with("info"), Sense::click());
         paint_info(ui.painter(), center, icon.hovered());
+        if doc {
+            icon = icon.on_hover_cursor(egui::CursorIcon::PointingHand);
+        }
+        clicked = doc && icon.clicked();
         icon.on_hover_ui(|ui| {
             ui.set_max_width(260.0);
             ui.label(info);
+            if doc {
+                ui.label(dim("Click to open the documentation of this card."));
+            }
         });
         title_w += 26.0;
     }
@@ -460,7 +482,7 @@ pub fn fold_header(
         );
         ui.painter().galley(at, galley, c().dim);
     }
-    resp
+    (resp, clicked)
 }
 
 /// The header of a side panel: the name of the open tab, and at the right
