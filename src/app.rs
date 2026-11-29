@@ -604,6 +604,9 @@ pub struct App {
     /// The time of the render when it got all its samples.
     photo_done: Option<Duration>,
     themed: bool,
+    /// The text size that the window has now (`Config::text_size`). `None`
+    /// before the first frame.
+    text_size: Option<cgeocad_store::config::TextSize>,
     /// The window title that was sent last. A title command asks for a repaint.
     title: String,
     /// The open project: a temporary project of a `.scad` file, or a
@@ -901,6 +904,7 @@ impl App {
             photo_started: Instant::now(),
             photo_done: None,
             themed: false,
+            text_size: None,
             title: String::new(),
             project: None,
             object: String::new(),
@@ -4527,7 +4531,10 @@ impl App {
                             ui.set_width(width);
                             match page {
                                 SettingsPage::Appearance => {
-                                    ui::card(ui, |ui| theme_row(ui, &mut edit));
+                                    ui::card(ui, |ui| {
+                                        theme_row(ui, &mut edit);
+                                        text_size_row(ui, &mut edit);
+                                    });
                                 }
                                 SettingsPage::Sets => {
                                     ui::card(ui, |ui| sets_settings(ui, &mut edit));
@@ -4613,6 +4620,27 @@ fn theme_row(ui: &mut egui::Ui, edit: &mut AppSettings) {
         let ltr = egui::Layout::left_to_right(egui::Align::Center);
         ui.with_layout(ltr, |ui| ui.label("Theme"));
     });
+}
+
+/// The Text size row of the Appearance page: three sizes of the text and
+/// of the controls. The window shows the size at once, before the save.
+fn text_size_row(ui: &mut egui::Ui, edit: &mut AppSettings) {
+    use cgeocad_store::config::TextSize;
+    let row = Vec2::new(ui.available_width(), 36.0);
+    let rtl = egui::Layout::right_to_left(egui::Align::Center);
+    ui.allocate_ui_with_layout(row, rtl, |ui| {
+        let mut size = edit.text_size;
+        // Right to left: the last item comes first on screen.
+        let options = [TextSize::Large, TextSize::Normal, TextSize::Small].map(|s| (s, s.label()));
+        ui::segmented(ui, &mut size, &options);
+        edit.text_size = size;
+        let ltr = egui::Layout::left_to_right(egui::Align::Center);
+        ui.with_layout(ltr, |ui| ui.label("Text size"));
+    });
+    ui.label(ui::dim(
+        "The size of the text and of the controls. Large is 20 % larger than Normal, \
+         Small is 10 % smaller.",
+    ));
 }
 
 /// The Parameter sets page of the Settings window.
@@ -4918,6 +4946,13 @@ impl eframe::App for App {
         if dark != ui::is_dark() || !self.themed {
             ui::apply(ctx, dark);
             self.themed = true;
+        }
+        // The size of the text and of the controls. The Settings window
+        // shows its size before it is saved, as its theme.
+        let size = (self.cfg_edit.as_ref()).map_or(self.cfg.text_size, |e| e.text_size);
+        if self.text_size != Some(size) {
+            ctx.set_zoom_factor(size.scale());
+            self.text_size = Some(size);
         }
         self.poll(ctx);
         // A close of the window with changes in the project asks first.

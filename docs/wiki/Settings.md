@@ -10,6 +10,8 @@ The settings fill the window. The panel at the left lists the sections, and the 
 
 **Theme**: **Light**, **Dark** or **System**. **System** follows the theme of your computer.
 
+**Text size**: **Small**, **Normal** or **Large**. It changes the size of the text and of all controls of the window: **Large** is 20 % larger than **Normal**, **Small** is 10 % smaller. The window shows the size at once. Click **Save** to keep it. With **Large**, the panels use more of the window, and the 3D view is narrower.
+
 ## Parameter sets
 
 **Auto save**: saves your values to the selected set when you change them. It is off by default. With **Model defaults** selected, nothing is saved. See [Parameter sets](Parameter-sets#auto-save).

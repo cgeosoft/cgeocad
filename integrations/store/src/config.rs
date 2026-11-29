@@ -17,6 +17,8 @@ pub struct Config {
     pub args: String,
     /// UI theme: "system", "dark" or "light".
     pub theme: String,
+    /// The size of the text and of the controls of the window.
+    pub text_size: TextSize,
     /// Let MCP clients on this computer control the window.
     pub mcp: bool,
     /// Ask GitHub for new versions.
@@ -40,6 +42,57 @@ pub struct Config {
     /// file: save, keep for later or discard. Off: the changes stay in the
     /// working copy without a question.
     pub close_ask: bool,
+}
+
+/// The values of the config key `text_size`: three sizes of the text and
+/// of the controls of the window.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TextSize {
+    Small,
+    #[default]
+    Normal,
+    Large,
+}
+
+impl TextSize {
+    /// The three sizes, from small to large.
+    pub const ALL: [TextSize; 3] = [TextSize::Small, TextSize::Normal, TextSize::Large];
+
+    /// Reads a value of the key. Unknown values give the default.
+    pub fn parse(v: &str) -> TextSize {
+        match v.trim() {
+            "small" => TextSize::Small,
+            "large" => TextSize::Large,
+            _ => TextSize::Normal,
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            TextSize::Small => "small",
+            TextSize::Normal => "normal",
+            TextSize::Large => "large",
+        }
+    }
+
+    /// The name for the user.
+    pub fn label(self) -> &'static str {
+        match self {
+            TextSize::Small => "Small",
+            TextSize::Normal => "Normal",
+            TextSize::Large => "Large",
+        }
+    }
+
+    /// The factor of the size of the window content: 1 for the normal
+    /// size.
+    pub fn scale(self) -> f32 {
+        match self {
+            TextSize::Small => 0.9,
+            TextSize::Normal => 1.0,
+            TextSize::Large => 1.2,
+        }
+    }
 }
 
 /// The values of the config key `copies`.
@@ -75,6 +128,7 @@ impl Default for Config {
             binary: String::new(),
             args: String::new(),
             theme: "system".into(),
+            text_size: TextSize::Normal,
             mcp: true,
             update_check: true,
             autosave_sets: false,
@@ -165,6 +219,7 @@ impl Config {
                     "openscad" => c.binary = v,
                     "openscad_args" => c.args = v,
                     "theme" => c.theme = v,
+                    "text_size" => c.text_size = TextSize::parse(&v),
                     "mcp" => c.mcp = v != "false",
                     "update_check" => c.update_check = v != "false",
                     "autosave_sets" => c.autosave_sets = v == "true",
@@ -193,12 +248,13 @@ impl Config {
     pub fn text(&self) -> String {
         let closed: Vec<&str> = self.closed_cards.iter().map(String::as_str).collect();
         format!(
-            "openscad = {}\nopenscad_args = {}\ntheme = {}\nmcp = {}\nupdate_check = {}\n\
-             autosave_sets = {}\ncopies = {}\ntab_names = {}\neditor = {}\nclose_ask = {}\n\
-             closed_cards = {}\n",
+            "openscad = {}\nopenscad_args = {}\ntheme = {}\ntext_size = {}\nmcp = {}\n\
+             update_check = {}\nautosave_sets = {}\ncopies = {}\ntab_names = {}\neditor = {}\n\
+             close_ask = {}\nclosed_cards = {}\n",
             self.binary,
             self.args,
             self.theme,
+            self.text_size.as_str(),
             self.mcp,
             self.update_check,
             self.autosave_sets,
