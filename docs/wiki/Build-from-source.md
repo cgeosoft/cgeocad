@@ -100,7 +100,18 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 |---|---|
 | `src/main.rs` | CLI and window start |
 | `src/cli_gpu.rs` | `cgeocad gpu-test` |
-| `src/app.rs` | egui application: panels, camera, jobs |
+| `src/app.rs` | egui application: the state of the window (`App`), the camera, the load and the build of a model, the jobs, the exports and the frame of the window. Each panel is in its own file in `src/app/` |
+| `src/app/menus.rs` | The menu bar and the menus File, Model, View and Help |
+| `src/app/notices.rs` | The windows that the app shows by itself: the data question, the OpenSCAD notice, the notice of a new version, the changes, About and shortcuts |
+| `src/app/build_bar.rs` | The bar at the bottom of the Parameters and the Optimize tab: the figures of the mesh or the plate, Auto build, Build and the exports |
+| `src/app/params_tab.rs` | The Parameters tab: the groups of parameters and their controls |
+| `src/app/sets_bar.rs` | The row of the parameter sets with its menu, and the windows that make and delete a set |
+| `src/app/status_bar.rs` | The status bar |
+| `src/app/photo.rs` | The photo of the Render tab: its job, the view with the frame, the save as PNG |
+| `src/app/render_tab.rs` | The cards and the bar of the Render tab |
+| `src/app/viewport.rs` | The 3D view and the display bar at its bottom left |
+| `src/app/shortcuts.rs` | The keys of the window |
+| `src/app/settings_view.rs` | The Settings view: the sections at the left, the page, the bar with Save. `settings_pages.rs`: the rows and the cards of each page |
 | `src/app/tabs.rs` | The tab registry: each tab of the tab strip with its id, label, icon, key and owner. The tab names of `models.json`, the CLI and the MCP tools |
 | `src/app/remote.rs` | MCP tools inside the window. `remote/objects.rs`: the object tools (`list_objects`, `add_object`, `set_object`, `place_object`, `remove_object`, `set_scene`) |
 | `src/app/project_file.rs` | The project of the window: the open of a `.scad` file (its unsaved project) or a `.cgeocad` file, the selected object, the scene and the object that show at the open |

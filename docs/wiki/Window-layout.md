@@ -105,6 +105,10 @@ The main action of a tab is in a bar at the bottom of the tab. The bar does not 
 
 A plugin does not add a tab at the left, a control in the 3D view or an item in the status bar. See [Plugin development](Plugin-development).
 
+## Where the code of a panel is
+
+Each panel of the window has its own file in `src/app/`, with the methods of `App` that draw it. `src/app.rs` has the state of the window and the frame that calls the panels. A new panel gets a new file of at most 400 lines. [Build from source](Build-from-source#source-layout) has the list of the files.
+
 ## Sizes
 
 | Thing | Size in points |
