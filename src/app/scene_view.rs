@@ -283,6 +283,18 @@ impl App {
         all.map(|b| Vec3::new(b.max.x + GAP, b.min.y, 0.0))
     }
 
+    /// The move in mm that puts a copy of the selected object at the right
+    /// of the built objects, `GAP` away from them. The copy keeps its y
+    /// and its z. Without the bounds of the selected object, the move is
+    /// `GAP` to the right.
+    pub(super) fn copy_shift(&self) -> [f64; 3] {
+        let own = (self.info.as_ref()).map(|i| moved(&i.bounds, self.view_frame()));
+        match (own, self.free_corner()) {
+            (Some(b), Some(c)) => [(c.x - b.min.x) as f64, 0.0, 0.0],
+            _ => [GAP as f64, 0.0, 0.0],
+        }
+    }
+
     /// Moves a new object after its first build, so that the corner of its
     /// bounds is at the point of `place_new`. A model that goes below the
     /// floor goes up to it.
@@ -344,6 +356,12 @@ impl App {
         let all = union(self.view_bounds(), b);
         self.cam.fit(&all);
         true
+    }
+
+    /// Fits the view to all objects when the scene and the selected object
+    /// are built, as after the open of a project. Only with Show all.
+    pub(super) fn fit_all_soon(&mut self) {
+        self.scene.fit_all = self.show_all;
     }
 
     /// The user moved the camera or fitted the view: the fit to all objects

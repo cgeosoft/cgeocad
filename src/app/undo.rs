@@ -77,12 +77,14 @@ impl App {
         self.value_step = None;
         self.undo_offer = None;
         self.recent_undo = None;
+        self.rename = None;
         let source_of = |me: &App| {
             let s = me.project.as_ref()?;
             s.project().object(&me.object).map(|o| o.source.clone())
         };
         let before = source_of(self);
         let Some(s) = &mut self.project else { return };
+        let scenes = s.scenes();
         let done = if redo { s.redo() } else { s.undo() };
         if !done {
             let text = if redo {
@@ -99,7 +101,9 @@ impl App {
         // The same model shows its values again and keeps the view. When
         // the selected object went away or is another one, it shows as
         // after a selection.
-        if before.is_some() && source_of(self) == before && self.file.is_some() {
+        if self.scene_back(&scenes) {
+            self.show_scene_objects();
+        } else if before.is_some() && source_of(self) == before && self.file.is_some() {
             self.show_values_again();
         } else {
             self.show_again();
@@ -110,6 +114,26 @@ impl App {
             "The last change is undone"
         };
         self.toast = Some((text.into(), Instant::now()));
+    }
+
+    /// After a step that added or removed a scene (`scenes` is the list
+    /// before the step): shows the scene that was active before that scene
+    /// came or went (`scene_before`), when the project has it. True when
+    /// the active scene changed.
+    fn scene_back(&mut self, scenes: &[(String, String)]) -> bool {
+        let Some(s) = &mut self.project else {
+            return false;
+        };
+        let ids = |list: &[(String, String)]| -> Vec<String> {
+            list.iter().map(|(id, _)| id.clone()).collect()
+        };
+        if ids(scenes) == ids(&s.scenes()) {
+            return false;
+        }
+        match self.scene_before.take() {
+            Some(id) if s.project().scene(&id).is_some() => s.set_scene(&id).is_ok(),
+            _ => true,
+        }
     }
 
     /// The Edit menu.

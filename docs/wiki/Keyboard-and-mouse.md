@@ -87,7 +87,7 @@ The window uses the window keys of your desktop. On GNOME, `Super+Left` and `Sup
 
 | Menu | Commands |
 |---|---|
-| **File** | New project…, New model…, Open…, Add object…, Save project, Save project as…, Discard changes…, Close project, Examples, Recent, Clear list, Settings, Quit |
+| **File** | New project…, New model…, Open…, Add object…, New scene, Save project, Save project as…, Discard changes…, Close project, Examples, Recent, Clear list, Settings, Quit |
 | **Edit** | Undo, Redo |
 | **Model** | Build now, Auto build, Edit source, Show in folder, Export 3MF: the plate, Export STL: the plate, Export STL: the model as built, Export STEP: the model as built. For a model with named parts, also the multicolor 3MF exports. |
 | **View** | Model, Optimize, Render, Fit, Iso, Top, Front, Right, Wireframe, Grid, Shadow, Explode, All objects, OpenSCAD console, Tab names, Full screen |

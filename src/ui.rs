@@ -878,6 +878,10 @@ pub enum Icon {
     Sheet,
     /// A price tag. Plugin icon `tag`.
     Tag,
+    /// An eye: the thing shows.
+    Eye,
+    /// An eye with a line through it: the thing does not show.
+    EyeOff,
     /// One letter: a plugin tab without a known icon.
     Letter(char),
 }
@@ -1057,6 +1061,25 @@ fn paint_icon_scaled(p: &egui::Painter, icon: Icon, center: Pos2, color: Color32
                 (7.0, 14.0),
             ]);
             p.circle_stroke(at(11.25, 4.75), 1.1 * k, s);
+        }
+        Icon::Eye | Icon::EyeOff => {
+            // Two arcs from corner to corner, and the pupil.
+            let lid = |up: f32| -> Vec<Pos2> {
+                (0..=12)
+                    .map(|i| {
+                        let t = i as f32 / 12.0;
+                        let x = 1.5 + 13.0 * t;
+                        let y = 8.0 + up * 9.0 * t * (1.0 - t) * 2.0;
+                        at(x, y)
+                    })
+                    .collect()
+            };
+            p.add(egui::Shape::line(lid(-1.0), s));
+            p.add(egui::Shape::line(lid(1.0), s));
+            p.circle_stroke(center, 2.0 * k, s);
+            if matches!(icon, Icon::EyeOff) {
+                line(&[(3.0, 13.5), (13.0, 2.5)]);
+            }
         }
         Icon::Letter(ch) => {
             p.text(

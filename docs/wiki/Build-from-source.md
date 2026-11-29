@@ -106,8 +106,11 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/app/project_file.rs` | The project of the window: the open of a `.scad` file (its unsaved project) or a `.cgeocad` file, the selected object, the scene and the object that show at the open |
 | `src/app/project_values.rs` | The set and the values of the selected object in the project, and the autosave to the work file |
 | `src/app/project_menu.rs` | Save project, Save project as, Discard changes and its question, the notice of a listing project, the offer of a working copy with its age |
-| `src/app/project_panel.rs` | The project card, the Objects list, the card of a mesh or a box, the object picker of the Parameters tab, the project name of the menu bar |
-| `src/app/project_actions.rs` | New project, Add object, Add box, Remove, the scene switch, the project of an example |
+| `src/app/project_panel.rs` | The project card, the card of a mesh or a box, the object picker of the Parameters tab, the project name of the menu bar |
+| `src/app/objects_card.rs` | The Objects list: the rows with the eye, the rename of an object in its row, and the buttons below the list |
+| `src/app/scenes.rs` | The Scene row of the project card with its menu: new scene, rename, remove. The eye of an object: show or hide it in the scene |
+| `src/app/rename.rs` | The text field of a rename, at the place of the name of an object or of a scene |
+| `src/app/project_actions.rs` | New project, Add object, Add box, Duplicate, Remove, the scene switch, the project of an example |
 | `src/app/scene_view.rs` | The other objects of the scene in the 3D view with Show all: their build on another thread, their place in the frame of the selected object, the click that selects an object, the floor grid, the fit to all objects, the place of a new object |
 | `src/app/view_cube.rs` | The controls at the top right of the 3D view: the view cube with the axes, Reset, the views, Fit and Section |
 | `src/app/part_card.rs` | The Model tab: the Object card, the card of the selected part, then the Unit card and the cards of the plugins |

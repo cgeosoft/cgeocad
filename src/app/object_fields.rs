@@ -150,8 +150,7 @@ impl App {
         let r = ui.add(
             egui::TextEdit::singleline(&mut text)
                 .hint_text(&o.id)
-                // The margin is not in the width of the text.
-                .desired_width(ui.available_width() - 16.0)
+                .desired_width(ui.available_width())
                 .margin(Vec2::new(8.0, 5.0)),
         );
         if r.has_focus() {

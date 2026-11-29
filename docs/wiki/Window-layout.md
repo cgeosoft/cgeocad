@@ -33,7 +33,7 @@ The tabs at the left show the project and the selected object. They are the inpu
 
 | Tab | Content |
 |---|---|
-| **Project** | The project card with the save state, the **Objects** list, the description and the details of the selected object |
+| **Project** | The project card with the save state and the **Scene** list. The **Objects** list: each row has an eye that shows or hides the object in the scene, and the buttons below the list add an object and copy, rename and remove the selected object. Then the description and the details of the selected object |
 | **Parameters** | The **Object** list, the parameter sets and the values of the selected object. The offers of plugins |
 | **Parts** | **Part colors**, **Explode** and the **Parts list** of the selected object |
 | **Checks** | The warnings and the notes of the selected object |
@@ -86,6 +86,7 @@ The main action of a tab is in a bar at the bottom of the tab. The bar does not 
 |---|---|---|
 | The full window | The settings. The gear of the left strip opens them: the left panel has the sections, the other area has the page | **Settings** |
 | A question in the center | A question that needs an answer before the work continues | **Discard changes**, **Unsaved changes** |
+| A menu below a gear | The commands of a list that are not used often | The sets of the **Parameters** tab, the scenes of the project card |
 | A window of its own | A large drawing of a plugin | **Beam cutting plan**, **Sheet plan** |
 | A window in the app | A table that is too wide for its panel | **Show full table** |
 
@@ -127,6 +128,8 @@ A narrow window first shows only the icons in the tab strips. Then the right pan
 6. Each action has a button with a filled shape (`ui::secondary`). The accent color is for the main action (`ui::primary`). Red is for an action that loses work (`ui::danger`).
 7. A command that loses work asks first, or its message has **Undo**.
 8. A table shows its columns in the width of the panel. See [Plugins](Plugins#the-tables-of-a-plugin-tab).
+9. A new name is typed at the place of the name: a field shows there with the old name. Enter or a click at another place gives the name, Esc keeps the old name. The field has the size of the name, so that the rows below do not move (`src/app/rename.rs`).
+10. A row of a list can have one small button with an icon at its right end, for the state of that row. Its tooltip tells the state and what a click does. The other commands of the selected row are buttons below the list.
 
 ## Test a change with a person
 

@@ -251,6 +251,28 @@ impl App {
         }
     }
 
+    /// Adds a copy of the selected object and selects it. The copy is at
+    /// the right of the other objects, in line with the selected object.
+    pub(super) fn duplicate_object(&mut self) {
+        let id = self.object.clone();
+        self.flush_autosave();
+        self.store_values();
+        let shift = self.copy_shift();
+        let Some(s) = &mut self.project else { return };
+        match s.duplicate_object(&id, shift) {
+            Ok(new) => {
+                self.work_at = Some(Instant::now());
+                self.select_object(&new);
+                // The copy can be out of the view: the view fits all
+                // objects when they are built.
+                self.fit_all_soon();
+                let text = format!("Added {}", self.object_label());
+                self.offer_undo(text);
+            }
+            Err(e) => self.fail(format!("{e:#}")),
+        }
+    }
+
     /// Removes the selected object. The next object shows.
     pub(super) fn remove_object(&mut self) {
         let label = self.object_label();

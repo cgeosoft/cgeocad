@@ -40,6 +40,7 @@ pub mod project_plugins;
 pub mod project_results;
 pub mod project_save;
 pub mod project_scene;
+pub mod project_scenes;
 pub mod project_scad;
 pub mod project_undo;
 pub mod report;

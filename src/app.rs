@@ -36,6 +36,7 @@ mod marks_ui;
 mod measure;
 mod message;
 mod object_fields;
+mod objects_card;
 mod open_file;
 mod optimize_tab;
 mod part_card;
@@ -54,8 +55,10 @@ mod project_menu;
 mod project_panel;
 mod project_values;
 mod remote;
+mod rename;
 mod save_state;
 mod scene_view;
+mod scenes;
 mod section;
 mod select;
 mod start;
@@ -630,6 +633,14 @@ pub struct App {
     /// The text of the name field of the Object card while it has the
     /// focus, with the id of its object.
     name_edit: Option<(String, String)>,
+    /// The field that gives a new name to an object or to a scene, while
+    /// it is open (`rename.rs`).
+    rename: Option<rename::Rename>,
+    /// True while the menu of the Scene row of the project card is open.
+    scene_menu: bool,
+    /// The scene that was active before the last scene came or went. An
+    /// undo of that step shows it again (`undo.rs`).
+    scene_before: Option<String>,
     /// True while the tab strips show the names of their tabs: the setting
     /// is on and the window has the room (`ui::strip_names_fit`).
     strip_names: bool,
@@ -901,6 +912,9 @@ impl App {
             new_model_ask: false,
             place_step: None,
             name_edit: None,
+            rename: None,
+            scene_menu: false,
+            scene_before: None,
             undo_offer: None,
             close_question: None,
             close_ask_off: false,
@@ -1847,6 +1861,19 @@ impl App {
             .clicked()
         {
             self.add_object_file();
+        }
+        let scene_tip = if has && self.single_model() {
+            "A model that is open alone has no scenes. Save it as a project first"
+        } else {
+            "Add a scene. A scene has its own list of the objects that show. \
+             The Project tab then has the list of the scenes"
+        };
+        if ui::menu_item(ui, "New scene", "", self.can_add_scene(), false)
+            .on_hover_text(scene_tip)
+            .clicked()
+        {
+            self.open_left_tab(ui.ctx(), 0);
+            self.new_scene();
         }
         ui::menu_separator(ui);
         if ui::menu_item(ui, "Save project", "Ctrl+S", has, false).clicked() {

@@ -1,28 +1,17 @@
-//! The project in the panel at the left: the project card and the Objects
-//! list of the Project tab, the card of a `mesh` or `box` object, and the
-//! object picker of the Parameters tab. A click on an object shows it
-//! (`select_object` in `project_file.rs`). The actions of the buttons are
-//! in `project_actions.rs`.
+//! The project in the panel at the left: the project card of the Project
+//! tab, the card of a `mesh` or `box` object, and the object picker of the
+//! Parameters tab. The Objects list is in `objects_card.rs`, the Scene row
+//! of the project card in `scenes.rs`. The actions of the buttons are in
+//! `project_actions.rs`.
 
 use super::App;
 use super::left_tabs::text_field;
-use super::marks_ui::list_row;
-use super::project_actions::NEW_BOX;
+use super::objects_card::rows;
 use super::save_state::SaveState;
 use crate::ui;
 use cgeocad_scene::Source;
-use cgeocad_session::project::ProjectSession;
 use eframe::egui::{self, RichText};
 use std::path::Path;
-
-/// The kind of an object for the user.
-fn kind(source: &Source) -> &'static str {
-    match source {
-        Source::Scad { .. } => "Model",
-        Source::Mesh { .. } => "Mesh",
-        Source::Box { .. } => "Box",
-    }
-}
 
 /// A number for the user, with at most two decimals.
 fn number(x: f64) -> String {
@@ -33,24 +22,6 @@ fn number(x: f64) -> String {
 /// A size for the user, for example `100 × 40 × 2.5`.
 pub(super) fn three(v: [f64; 3]) -> String {
     format!("{} × {} × {}", number(v[0]), number(v[1]), number(v[2]))
-}
-
-/// One row of the Objects list: the id, the name and the kind.
-struct Row {
-    id: String,
-    label: String,
-    kind: &'static str,
-}
-
-/// The objects of the active scene.
-fn rows(s: &ProjectSession) -> Vec<Row> {
-    (s.objects().into_iter())
-        .map(|v| Row {
-            kind: kind(&v.source),
-            id: v.id,
-            label: v.label,
-        })
-        .collect()
 }
 
 /// The reason in the row of an object that does not build, and the text
@@ -185,9 +156,7 @@ impl App {
             })
             .collect();
         let objects = s.project().objects.len();
-        let scene_list = s.scenes();
-        let scene_now = s.scene_id().to_string();
-        let mut pick_scene = None;
+        let mut scene_act = None;
         let single = self.single_model();
         let state = SaveState::of(single, temp, changed);
         let file_name = (file.as_ref().and_then(|f| f.file_name()))
@@ -230,28 +199,7 @@ impl App {
                 ui.add(egui::Label::new(line).truncate())
                     .on_hover_text(state.tip());
             });
-            if scene_list.len() > 1 {
-                ui.add_space(2.0);
-                ui.horizontal(|ui| {
-                    ui.label(ui::dim("Scene"));
-                    let name = (scene_list.iter())
-                        .find(|(id, _)| *id == scene_now)
-                        .map_or(scene_now.as_str(), |(_, n)| n.as_str());
-                    egui::ComboBox::from_id_salt("scene")
-                        .selected_text(name)
-                        .width(ui.available_width())
-                        .truncate()
-                        .show_ui(ui, |ui| {
-                            for (id, n) in &scene_list {
-                                if ui.selectable_label(*id == scene_now, n).clicked() {
-                                    pick_scene = Some(id.clone());
-                                }
-                            }
-                        })
-                        .response
-                        .on_hover_text("The scene: the objects that show and their values");
-                });
-            }
+            scene_act = self.scene_row(ui);
             ui.add_space(2.0);
             // The button is there in each state, so that the card keeps
             // its height. A model alone is complete without a project
@@ -273,15 +221,15 @@ impl App {
         if save {
             self.save_project();
         }
-        if let Some(id) = pick_scene.filter(|id| *id != scene_now) {
-            self.switch_scene(&id);
+        if let Some(act) = scene_act {
+            self.scene_action(act);
         }
     }
 
     /// Why the object `id` does not build: a few words for its row of the
     /// Objects list, and the text of its tooltip. `None` for an object
     /// that builds.
-    fn not_built(&self, id: &str) -> Option<(String, String)> {
+    pub(super) fn not_built(&self, id: &str) -> Option<(String, String)> {
         let s = self.project.as_ref()?;
         let selected = id == self.object;
         // The error of the scene, or of the build of the selected object:
@@ -298,94 +246,6 @@ impl App {
             .map(|n| self.plugin_name(&n.plugin))
             .collect();
         row_reason(&plugins, error.as_deref())
-    }
-
-    /// The Objects list: one row for each object of the active scene. A
-    /// click selects the object. Add object adds a file, Add box a box, and
-    /// Remove removes the selected object.
-    pub(super) fn objects_card(&mut self, ui: &mut egui::Ui) {
-        let Some(s) = &self.project else { return };
-        let rows = rows(s);
-        let mut pick = None;
-        let mut add = None;
-        let (mut add_box, mut remove) = (false, false);
-        let mut show_all = self.show_all;
-        ui::card(ui, |ui| {
-            let info = "The objects of the project. Click an object to show it. \
-                        A model shows its parameters in the Parameters tab.";
-            if !self.left_card(ui, "Objects", &rows.len().to_string(), info) {
-                return;
-            }
-            ui.horizontal(|ui| {
-                ui.label("Show all");
-                let rtl = egui::Layout::right_to_left(egui::Align::Center);
-                ui.with_layout(rtl, |ui| {
-                    ui::toggle(ui, &mut show_all).on_hover_text(
-                        "On: the 3D view shows all objects of the scene at their places. \
-                         Off: only the selected object.",
-                    );
-                });
-            });
-            ui.add_space(6.0);
-            ui.spacing_mut().item_spacing.y = 2.0;
-            if rows.is_empty() {
-                ui.add(
-                    egui::Label::new(ui::dim(
-                        "The project has no objects. Add a .scad, STL or 3MF file, or a box.",
-                    ))
-                    .wrap(),
-                );
-            }
-            for r in &rows {
-                let on = r.id == self.object;
-                // An object that did not build tells the reason in a few
-                // words, and the way to repair it in its tooltip.
-                let reason = self.not_built(&r.id);
-                let (kind, hover) = match &reason {
-                    Some((short, long)) => (short.as_str(), format!("Id: {}\n{long}", r.id)),
-                    None => (r.kind, format!("Id: {}", r.id)),
-                };
-                let resp = list_row(ui, on, true, &r.label, kind).on_hover_text(hover);
-                if resp.clicked() {
-                    pick = Some(r.id.clone());
-                }
-            }
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 6.0;
-                let button = ui
-                    .add(ui::secondary("Add object…"))
-                    .on_hover_text("Add a file, a box, a new model or a model from a template");
-                add = self.add_menu(ui, &button);
-                add_box = ui
-                    .add(ui::secondary("Add box"))
-                    .on_hover_text(format!("Add a box of {} mm", three(NEW_BOX)))
-                    .clicked();
-                let rtl = egui::Layout::right_to_left(egui::Align::Center);
-                ui.with_layout(rtl, |ui| {
-                    let label = self.object_label();
-                    remove = ui
-                        .add_enabled(!self.object.is_empty(), ui::secondary("Remove"))
-                        .on_hover_text(format!("Remove {label} from the project"))
-                        .clicked();
-                });
-            });
-        });
-        if show_all != self.show_all {
-            self.set_show_all(show_all);
-        }
-        if let Some(id) = pick {
-            self.select_object(&id);
-        }
-        if let Some(choice) = add {
-            self.add_choice(choice);
-        }
-        if add_box {
-            self.add_object(Source::Box { size: NEW_BOX }, Some("Box"));
-        }
-        if remove {
-            self.remove_object();
-        }
     }
 
     /// The card of a selected `mesh` or `box` object: its kind, its file
@@ -436,10 +296,12 @@ impl App {
     }
 
     /// The object picker above the sets in the Parameters tab, for a
-    /// project with two or more objects in the scene.
+    /// project with two or more objects in the scene. It has the objects
+    /// that the scene shows, and the selected object.
     pub(super) fn object_picker(&mut self, ui: &mut egui::Ui) {
         let Some(s) = &self.project else { return };
-        let rows = rows(s);
+        let mut rows = rows(s);
+        rows.retain(|r| r.shown || r.id == self.object);
         if rows.len() < 2 {
             return;
         }

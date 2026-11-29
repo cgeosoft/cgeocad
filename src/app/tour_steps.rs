@@ -91,8 +91,8 @@ const FURNITURE: [Step; 4] = [
         title: "Projects and objects",
         intro: "A project file (.cgeocad) keeps your models, their places and their values. The Project tab at the left shows the project.",
         points: &[
-            "The Objects list has the models, the meshes and the boxes of the project. Click an object to select it. Show all shows all objects at their places.",
-            "Add object adds a file, a box, a new model or a template of a plugin. The Object card at the right has its place and its turn.",
+            "The Objects list has the models, the meshes and the boxes of the project. Click an object to select it. The eye of a row hides it. Show all shows all objects.",
+            "Add object adds a file, a box, a new model or a template of a plugin. Duplicate copies the selected object. The Object card at the right has its place and its turn.",
             "The menu bar tells the state next to the name of the project: Saved, or Changes not in the file. Edit > Undo takes a change back.",
         ],
         image: shot!("14-project"),
