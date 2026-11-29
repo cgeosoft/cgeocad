@@ -49,27 +49,65 @@ pub(crate) fn settings_tree(list: &[Setting], values: &serde_json::Map<String, V
     Widget::Column { items }
 }
 
-/// The settings page of a plugin: a row for each setting with the value of the host. Gives the changes; the
-/// app writes them into the user settings and gives the new layers to the host.
+/// True when two values of a setting are the same for the user: two numbers with the same amount (`1` and
+/// `1.0`), or two equal values.
+fn same_value(a: &Value, b: &Value) -> bool {
+    match (a.as_f64(), b.as_f64()) {
+        (Some(x), Some(y)) => (x - y).abs() <= 1e-9 * (1.0 + x.abs()),
+        _ => a == b,
+    }
+}
+
+/// Puts the change `c` into the changes that wait for Save. It takes the place of a waiting change of the
+/// same setting. A change back to `now`, the value of the host, removes the waiting change: nothing is left
+/// to save.
+pub(crate) fn stage(staged: &mut Vec<SettingChange>, c: SettingChange, now: Option<&Value>) {
+    staged.retain(|s| !(s.plugin == c.plugin && s.key == c.key));
+    if !now.is_some_and(|v| same_value(v, &c.value)) {
+        staged.push(c);
+    }
+}
+
+/// The values of the plugin `plugin` with the changes that wait for Save.
+pub(crate) fn with_staged(
+    values: &serde_json::Map<String, Value>,
+    plugin: &str,
+    staged: &[SettingChange],
+) -> serde_json::Map<String, Value> {
+    let mut out = values.clone();
+    for s in staged.iter().filter(|s| s.plugin == plugin) {
+        out.insert(s.key.clone(), s.value.clone());
+    }
+    out
+}
+
+/// The settings page of a plugin: a row for each setting with the value of the host, or with the value that
+/// waits for Save. A change goes into `staged`. Save of the Settings view writes the staged changes into the
+/// user settings and gives the new layers to the host.
 pub(crate) fn settings_page(
     ui: &mut egui::Ui,
     host: &mut PluginHost,
     plugin: &str,
-) -> Vec<SettingChange> {
+    staged: &mut Vec<SettingChange>,
+) {
     let (Ok(list), Ok(r)) = (host.setting_list(plugin), host.settings(plugin)) else {
-        return Vec::new();
+        return;
     };
-    let tree = settings_tree(&list, &r.values);
+    let tree = settings_tree(&list, &with_staged(&r.values, plugin, staged));
     let salt = egui::Id::unique(("plugin-settings", plugin));
-    plugin_ui::show(ui, &tree, salt, 0)
-        .into_iter()
-        .filter_map(|e| match e.kind {
-            EventKind::Change { value } => Some(SettingChange {
+    for e in plugin_ui::show(ui, &tree, salt, 0) {
+        if let EventKind::Change { value } = e.kind {
+            let now = r.values.get(&e.id);
+            let change = SettingChange {
                 plugin: plugin.into(),
                 key: e.id,
                 value,
-            }),
-            _ => None,
-        })
-        .collect()
+            };
+            stage(staged, change, now);
+        }
+    }
 }
+
+#[cfg(all(test, feature = "suite"))]
+#[path = "../../suite/inline/src/app/plugin_settings.rs"]
+mod tests;

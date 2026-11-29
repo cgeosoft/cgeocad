@@ -84,7 +84,7 @@ The main action of a tab is in a bar at the bottom of the tab. The bar does not 
 
 | Kind | Use | Example |
 |---|---|---|
-| The full window | The settings. The gear of the left strip opens them: the left panel has the sections, the other area has the page | **Settings** |
+| The full window | The settings. The gear of the left strip opens them: the left panel has the sections, the other area has the page. All pages have one rule: a change waits for **Save** in the bar at the bottom | **Settings** |
 | A question in the center | A question that needs an answer before the work continues | **Discard changes**, **Unsaved changes** |
 | A menu below a gear | The commands of a list that are not used often | The sets of the **Parameters** tab, the scenes of the project card |
 | A window of its own | A large drawing of a plugin | **Beam cutting plan**, **Sheet plan** |

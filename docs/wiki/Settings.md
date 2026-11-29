@@ -2,7 +2,7 @@
 
 Open the settings with the **Settings** tab (a gear) at the bottom of the tab strip at the left edge, with **File > Settings**, or with Ctrl+, (Ctrl and the comma key).
 
-The settings fill the window. The panel at the left lists the sections, and the rest of the window shows the page of the section that you select. Change what you want, then click **Save** in the bar at the bottom. The settings stay open after a save. To leave them, click **Close**, press Esc, click the gear again, or click another tab of the strip. With changes that are not saved, **Cancel** and Esc leave the settings without a change.
+The settings fill the window. The panel at the left lists the sections, and the rest of the window shows the page of the section that you select. Change what you want, then click **Save** in the bar at the bottom. All pages use this rule: a change waits for **Save**, and the bar shows "Unsaved changes" until then. The settings stay open after a save. To leave them, click **Close**, press Esc, click the gear again, or click another tab of the strip. With changes that are not saved, **Cancel** and Esc leave the settings without a change.
 
 ![The menu and the settings](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/assets/tour/10-menu.jpg)
 
@@ -60,11 +60,11 @@ For this check, GitHub sees your IP address and the app version. Turn off **Chec
 
 ## Plugins
 
-The settings of each [plugin](Plugins) for all your models, for example the length of a raw beam or the saw kerf. A change is saved at once, without **Save**. A model can have its own values in the project file: they win.
+The settings of each [plugin](Plugins) for all your models, for example the length of a raw beam or the saw kerf. A change waits for **Save**, as on the other pages. A model can have its own values in the project file: they win.
 
 ## Privacy
 
-Two switches: **Usage analytics** and **Error reports**. Both are optional. A change applies at once. The page also shows your install ID, with **Copy** and **Reset**. See [Privacy](Privacy).
+Two switches: **Usage analytics** and **Error reports**. Both are optional. Click **Save** to keep your choice: it then applies at once. The page also shows your install ID, with **Copy** and **Reset**. See [Privacy](Privacy).
 
 This page shows only in a build that can send data. See the note on the [Privacy](Privacy) page.
 

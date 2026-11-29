@@ -727,6 +727,9 @@ pub struct App {
     side_dock: dock::Dock,
     cfg: AppSettings,
     cfg_edit: Option<AppSettings>,
+    /// The changes of the Plugins page of the Settings view that wait for
+    /// Save.
+    plugin_edit: Vec<cgeocad_plugin_host::SettingChange>,
     settings_page: SettingsPage,
     /// The OpenSCAD binary and its probe, while it has no Manifold
     /// backend. The window then shows a notice and CgeoCAD does not build.
@@ -968,6 +971,7 @@ impl App {
             privacy: PrivacyEdit::default(),
             cfg,
             cfg_edit: None,
+            plugin_edit: Vec::new(),
             settings_page: SettingsPage::Appearance,
             no_manifold: None,
             copy_notice: cgeocad_store::rename::take_notice(),
@@ -2098,6 +2102,8 @@ impl App {
     pub(super) fn open_settings(&mut self) {
         self.cfg_edit = Some(self.cfg.clone());
         self.privacy = PrivacyEdit::current();
+        // The changes of the Plugins page that did not get a Save.
+        self.plugin_edit.clear();
     }
 
     /// Asks at the first start and when the notice changes. At the first start
@@ -4414,7 +4420,7 @@ impl App {
         };
         let mut close = ctx.input(|i| i.key_pressed(egui::Key::Escape));
         let mut save = false;
-        let dirty = edit != self.cfg || self.privacy.dirty();
+        let dirty = edit != self.cfg || self.privacy.dirty() || !self.plugin_edit.is_empty();
         let running = self.server.is_some();
         let line = egui::Stroke::new(1.0_f32, ui::c().line);
         let probe = settings_probe(ctx, &edit);
@@ -4579,6 +4585,7 @@ impl App {
                     self.toast = Some((format!("Cannot save your choice: {e}"), Instant::now()));
                 }
             }
+            self.save_plugin_settings();
             self.sync_server(ctx);
             if rerender {
                 self.check_openscad();

@@ -307,7 +307,11 @@ impl eframe::App for Preview {
                 .show(root, |ui| {
                     ui::scroll(ui, ui::PANEL_PAD, |ui| {
                         if panel == "settings" {
-                            for c in settings_page(ui, &mut self.host, &plugin) {
+                            // The preview has no Save: a change goes to the
+                            // host at once.
+                            let mut changes = Vec::new();
+                            settings_page(ui, &mut self.host, &plugin, &mut changes);
+                            for c in changes {
                                 self.notes.push(format!("setting {} = {}", c.key, c.value));
                                 let mut l = self.host.layers(&plugin);
                                 l.user.insert(c.key, c.value);
