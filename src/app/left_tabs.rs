@@ -66,6 +66,15 @@ impl LeftTab {
         }
     }
 
+    /// The name below the icon in the strip. It is shorter than `label`
+    /// when the full name does not fit the width of the tab.
+    fn strip_label(self) -> &'static str {
+        match self {
+            LeftTab::Params => "Params",
+            t => t.label(),
+        }
+    }
+
     fn icon(self) -> ui::Icon {
         match self {
             LeftTab::Project => ui::Icon::Folder,
@@ -178,7 +187,7 @@ impl App {
                 }
                 _ => format!("{} ({key})", t.label()),
             };
-            let label = self.strip_names.then_some(t.label());
+            let label = self.strip_names.then_some(t.strip_label());
             let on = t == open && !settings;
             let r = ui::left_strip_tab(ui, t.icon(), &name, label, on);
             if t == LeftTab::Checks && warnings > 0 {

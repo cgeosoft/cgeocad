@@ -18,7 +18,7 @@ A user finds a command at the place where it was the last time. Thus move a thin
 |---|---|---|
 | Start page | The full window, when no project is open | New project, new model and open. The templates of the plugins, the recent projects and the examples. **File > Close project** shows it |
 | Menu bar | Top, 34 points | The menus **File**, **Edit**, **Model**, **View**, **Plugins** and **Help**. At the right, the name of the project and its save state |
-| Left tab strip | Left edge | The tabs **Project**, **Parameters**, **Parts** and **Checks**. At the bottom, the gear of the **Settings** |
+| Left tab strip | Left edge | The tabs **Project**, **Parameters**, **Parts** and **Checks**. The name of the Parameters tab in the strip is **Params**. At the bottom, the gear of the **Settings** |
 | Left panel | Left | The cards of the open tab of the left strip |
 | 3D view | Middle | The model, and the controls of the view |
 | Right panel | Right | The cards of the open tab of the right strip |
