@@ -13,12 +13,13 @@ use crate::services::{Callbacks, MemoryStore, Progress, Services, Store};
 use crate::settings::{Layers, Resolved, all_settings, resolve, scad_define, scad_entries};
 use crate::setup::{PackageSource, Shared, registered};
 use crate::types::{
-    ActionInfo, CallError, Changes, ModelInput, PluginInfo, SettingChange, TemplateFile,
-    unit_changes,
+    ActionInfo, CallError, Changes, ModelInput, PluginInfo, SettingChange, StepState, StepsChange,
+    TemplateFile, unit_changes,
 };
 use cgeocad_drawing::Page;
 use cgeocad_plugin_api::{
-    Analysis, Describe, Event, Fact, Failure, Host, Panel, Plugin, Runtime, Setting,
+    Analysis, Describe, Event, Fact, Failure, Host, Mesh, Panel, Plugin, Reshaped, Runtime,
+    Setting,
 };
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
@@ -58,6 +59,7 @@ pub struct PluginHost {
     analyses: Vec<(String, Analysis)>,
     merged: Merged,
     errors: Vec<(String, CallError)>,
+    steps: StepState,
 }
 
 impl PluginHost {
@@ -78,6 +80,7 @@ impl PluginHost {
             analyses: Vec::new(),
             merged: Merged::default(),
             errors: Vec::new(),
+            steps: StepState::default(),
         }
     }
 
@@ -187,6 +190,23 @@ impl PluginHost {
     /// The facts and core results of the open model.
     pub fn input(&self) -> &ModelInput {
         &self.input
+    }
+
+    /// Sets the steps of the selected object and the results of the last `reshape` calls. The findings go into
+    /// the merged findings, and the panels of the plugins with `reshape` get the steps.
+    pub fn set_steps(&mut self, state: StepState) {
+        self.steps = state;
+        self.recompute();
+    }
+
+    /// The steps of the selected object and the results of the last `reshape` calls.
+    pub fn step_state(&self) -> &StepState {
+        &self.steps
+    }
+
+    /// Tells if an included plugin changes meshes (`reshape = true` in its manifest).
+    pub fn reshapes(&self, id: &str) -> bool {
+        self.need_included(id).is_ok_and(|p| p.manifest.reshape)
     }
 
     /// The merged rows, findings and overlays of the last analysis.
@@ -428,7 +448,9 @@ impl PluginHost {
                 }
             };
             if kinds.is_empty() {
-                row_plugins.push(id);
+                if !self.package(&id).is_ok_and(|p| p.manifest.reshape) {
+                    row_plugins.push(id);
+                }
                 continue;
             }
             let own = route(&kinds, &facts);
@@ -451,6 +473,7 @@ impl PluginHost {
             }
         }
         self.input.facts = facts;
+        self.add_step_findings();
         self.merged = merge(
             self.input.core_rows.clone(),
             &self.input.core_findings,
@@ -489,13 +512,58 @@ impl PluginHost {
         self.merged.notes.extend(notes);
     }
 
+    /// The findings of the last `reshape` calls of the included plugins, as analyses.
+    fn add_step_findings(&mut self) {
+        let active = self.active();
+        for (id, findings, _) in &self.steps.results {
+            if active.contains(id) && !findings.is_empty() {
+                let a = Analysis {
+                    findings: findings.clone(),
+                    ..Analysis::default()
+                };
+                self.analyses.push((id.clone(), a));
+            }
+        }
+    }
+
+    /// The state keys of a plugin with `reshape`: `steps` (its steps of the selected object, each with `index`,
+    /// the place in the list of all steps), `parts` (the part names of the facts) and `report`.
+    fn step_keys(&self, id: &str, m: &mut Map<String, Value>) {
+        let steps: Vec<Value> = (self.steps.steps.iter().enumerate())
+            .filter(|(_, s)| s.get("plugin").and_then(Value::as_str) == Some(id))
+            .map(|(i, s)| {
+                let mut o = s.as_object().cloned().unwrap_or_default();
+                o.insert("index".into(), json!(i));
+                Value::Object(o)
+            })
+            .collect();
+        let mut parts: Vec<String> = Vec::new();
+        for f in &self.input.facts {
+            if let Some(n) = f.data.get("name").and_then(Value::as_str)
+                && !n.is_empty()
+                && !parts.iter().any(|p| p == n)
+            {
+                parts.push(n.to_string());
+            }
+        }
+        let report = (self.steps.results.iter())
+            .find(|(p, _, _)| p == id)
+            .map_or(Value::Null, |(_, _, r)| r.clone());
+        m.insert("steps".into(), json!(steps));
+        m.insert("parts".into(), json!(parts));
+        m.insert("report".into(), report);
+    }
+
     /// The input of a panel, action or document of a plugin: `facts` (its routed facts) and `settings`, or for
-    /// a plugin without kinds `rows` and `today`.
+    /// a plugin without kinds `rows` and `today`. A plugin with `reshape` also gets the keys of its steps.
     pub fn input_of(&mut self, id: &str) -> Result<Map<String, Value>, CallError> {
         let kinds = self.kinds(id)?;
         let mut m = Map::new();
         m.insert("settings".into(), Value::Object(self.settings(id)?.values));
-        if kinds.is_empty() {
+        if self.package(id)?.manifest.reshape {
+            self.step_keys(id, &mut m);
+            m.insert("facts".into(), json!(route(&kinds, &self.input.facts)));
+        } else if kinds.is_empty() {
             m.insert("rows".into(), self.rows_json());
             if let Some(t) = &self.input.today {
                 m.insert("today".into(), json!(t));
@@ -578,8 +646,15 @@ impl PluginHost {
             }
         }
         out.units = unit_changes(&panel.state);
+        if let Some(list) = panel.state.get("set_steps").and_then(Value::as_array) {
+            out.steps = Some(StepsChange {
+                plugin: id.to_string(),
+                steps: list.iter().filter(|s| s.is_object()).cloned().collect(),
+            });
+        }
         if let Some(o) = panel.state.as_object_mut() {
             o.remove("set_unit");
+            o.remove("set_steps");
         }
         if !out.settings.is_empty() {
             let layer = self.layers.entry(id.to_string()).or_default();
@@ -669,6 +744,22 @@ impl PluginHost {
             p.document(h, document, &i)
         })?;
         pages_of(&v).map_err(|e| CallError::Failure(Failure::new("bad-document", e)))
+    }
+
+    /// Changes the mesh of an object with steps of an included plugin with `reshape = true`. `input` has the keys
+    /// `steps`, `facts` and `values`. The host adds `settings`.
+    pub fn reshape(&mut self, id: &str, mesh: &Mesh, input: &Value) -> Result<Reshaped, CallError> {
+        let p = self.need_included(id)?;
+        if !p.manifest.reshape {
+            return Err(CallError::NotInManifest(format!(
+                "The plugin {id} does not change meshes."
+            )));
+        }
+        let mut i = input.as_object().cloned().unwrap_or_default();
+        i.entry("settings")
+            .or_insert(Value::Object(self.settings(id)?.values));
+        let i = Value::Object(i);
+        self.call(id, "reshape", |p, h| p.reshape(h, mesh, &i))
     }
 
     /// The templates and examples for the start page: of the included plugins, or of all plugins.

@@ -20,6 +20,7 @@ A plugin can add:
 | Cabinet | Wood carcasses, shelves, doors and drawers, in a wood cabinet or in a steel frame | [Cabinet](Cabinet) |
 | Sheet cutting | A plan to cut the sheet parts from whole sheets, and drawings of each part | [Sheet cutting](Sheet-cutting) |
 | Price list | The prices of the parts to buy, the totals and a shopping list | [Prices](Prices) |
+| Sculpt | Steps that change the shape of an object after the build: domes, mushroom caps, twists, bends, smooth and rough surfaces | [Sculpt](Sculpt) |
 
 These plugins are in the app. You can also install other versions of plugins from a folder on your computer. See [Installed plugins](#installed-plugins).
 
@@ -40,6 +41,8 @@ A plugin works only for a model that includes it. A model without plugins looks 
 3. Click **Include** in the notice or in the 3D view. CgeoCAD writes the plugin and its version to `plugins:` in the data of the model in the project file, and builds the model again.
 
 CgeoCAD asks one time for a project. When two or more models of a project use plugins, the notice names all of them: "This project uses the plugins Slotted angle and Cabinet. Include them?" **Include all** writes each plugin to the data of the model that uses it. Point to the button to see the models and their plugins.
+
+An object with [sculpt steps](Sculpt) also shows the notice when its model does not include the plugin of the steps. The steps do not run before your click.
 
 CgeoCAD never includes a plugin when it opens a `.scad` file. A file from another person can use a plugin, but only your click includes it. **Not now** hides the notice until you open the model again. A project file keeps the plugins that a click included for its models: the 3D view then builds all objects of the scene with them.
 

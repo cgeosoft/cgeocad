@@ -102,10 +102,42 @@ views:
 | `place` | The fixed place. See [Places](#places). |
 | `units` | Unit values: unit id to a mapping of values. They win over the `units` of the entry of the model. |
 | `settings` | Plugin settings of this object. They win over the settings of the project. |
+| `steps` | Mesh steps of plugins, in their order. See [Steps](#steps). |
 
 - Paths are relative to the project file. An absolute path gives a warning, because the project then does not work on other computers.
 - A new object gets its id from its name: `Wall rack` gives `wall_rack`. When the id is used, CgeoCAD adds `_2`, `_3` and so on. The id does not change when the name changes, so the scenes keep their objects.
 - Two objects with the same id are an error.
+
+## Steps
+
+`steps` of an object is a list of mesh steps. After the build of the object, a plugin with mesh steps, for example [Sculpt](Sculpt), changes the mesh with its steps, in the order of the list. Only an OpenSCAD object (`type: scad`) runs steps.
+
+```yaml
+objects:
+  - id: house
+    type: scad
+    file: house.scad
+    steps:
+      - plugin: sculpt
+        name: Mushroom roof
+        on: { part: Roof }
+        ops:
+          - { op: cast, shape: dome, fit: outside }
+          - { op: flare, profile: [[0, 1], [0.2, 1.2], [0.55, 1.1], [1, 1]] }
+          - { op: smooth, times: 2 }
+```
+
+| Key | Value |
+|---|---|
+| `plugin` | The id of the plugin that runs the step. Necessary. |
+| `name` | The name that the window shows. |
+| `off` | `true`: the step does nothing. Default: `false`. |
+
+The plugin owns the other keys of a step. CgeoCAD keeps them as they are. The keys of Sculpt are in the guide that the MCP tool `sculpt_guide` gives (see [MCP reference](MCP-reference#steps)).
+
+- A step runs only when the entry of the model includes its plugin (`plugins` in `models`). Else the window asks the user to include the plugin. See [Plugins](Plugins#include-a-plugin).
+- An item without a text `plugin`, or a `steps` value that is not a list, gives a warning. CgeoCAD does not use it.
+- A version of CgeoCAD before the steps keeps the key `steps` with a note, and does not run the steps.
 
 ## Models
 

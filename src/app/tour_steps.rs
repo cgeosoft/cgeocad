@@ -100,7 +100,7 @@ const FURNITURE: [Step; 4] = [
     },
     Step {
         title: "Plugins",
-        intro: "A plugin adds furniture: racks of slotted angle, cabinets, cut plans and prices. The start page has templates, for example Storage rack.",
+        intro: "A plugin adds furniture (racks of slotted angle, cabinets, cut plans, prices) or changes shapes (Sculpt). The start page has templates, for example Storage rack.",
         points: &[
             "A model that uses a plugin shows a notice with Include. A project asks one time for all its models.",
             "A plugin adds tabs at the right edge, for example Beams. This tab shows the raw beams to buy and the pieces to cut.",

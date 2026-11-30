@@ -23,6 +23,8 @@
 //! - `plugin_store`: the installed plugins of the store, their versions and
 //!   the version of a model.
 //! - `prices`: the store of the plugins, with the two price books.
+//! - `steps`: the mesh steps of an object, which plugins with `reshape` run
+//!   after the build.
 
 pub mod library;
 pub mod marked;
@@ -44,5 +46,6 @@ pub mod project_scenes;
 pub mod project_scad;
 pub mod project_undo;
 pub mod report;
+pub mod steps;
 pub mod tree;
 pub mod units;

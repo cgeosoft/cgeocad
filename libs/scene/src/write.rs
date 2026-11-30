@@ -29,23 +29,23 @@ fn extra_pairs(extra: &serde_json::Map<String, Json>) -> Vec<(String, String)> {
 
 fn object_entry(ind: &str, o: &Object) -> String {
     let mut s = format!("{ind}- id: {}\n", scalar(&o.id));
-    let mut line = |k: &str, v: String| s += &format!("{ind}  {}: {v}\n", key(k));
+    let line = |s: &mut String, k: &str, v: String| *s += &format!("{ind}  {}: {v}\n", key(k));
     if let Some(n) = &o.name {
-        line("name", scalar(n));
+        line(&mut s, "name", scalar(n));
     }
-    line("type", o.source.type_name().into());
+    line(&mut s, "type", o.source.type_name().into());
     match &o.source {
-        Source::Scad { file } | Source::Mesh { file } => line("file", scalar(file)),
-        Source::Box { size } => line("size", vec3(size)),
+        Source::Scad { file } | Source::Mesh { file } => line(&mut s, "file", scalar(file)),
+        Source::Box { size } => line(&mut s, "size", vec3(size)),
     }
     if let Some(m) = &o.material {
-        line("material", scalar(m));
+        line(&mut s, "material", scalar(m));
     }
     if let Some(set) = &o.set {
-        line("set", scalar(set));
+        line(&mut s, "set", scalar(set));
     }
     if !o.values.is_empty() {
-        line("values", exact(&Json::Object(o.values.clone())));
+        line(&mut s, "values", exact(&Json::Object(o.values.clone())));
     }
     if !o.place.is_origin() {
         let mut pairs = Vec::new();
@@ -55,16 +55,20 @@ fn object_entry(ind: &str, o: &Object) -> String {
         if o.place.turn != [0.0; 3] {
             pairs.push(("turn".to_string(), vec3(&o.place.turn)));
         }
-        line("place", flow_map(&pairs));
+        line(&mut s, "place", flow_map(&pairs));
     }
     if !o.units.is_empty() {
-        line("units", exact(&Json::Object(o.units.clone())));
+        line(&mut s, "units", exact(&Json::Object(o.units.clone())));
     }
     if !o.settings.is_empty() {
-        line("settings", exact(&Json::Object(o.settings.clone())));
+        line(&mut s, "settings", exact(&Json::Object(o.settings.clone())));
+    }
+    if !o.steps.is_empty() {
+        let list = Json::Array(o.steps.iter().map(Step::to_json).collect());
+        s += &pair(ind.len() + 2, "steps", &list);
     }
     for (k, v) in extra_pairs(&o.extra) {
-        line(&k, v);
+        line(&mut s, &k, v);
     }
     s
 }

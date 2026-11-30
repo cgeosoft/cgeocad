@@ -502,10 +502,35 @@ fn objects(v: &Json, p: &Project, c: &mut Ctx) -> Result<Vec<Object>, ReadError>
         if let Some(v) = obj.get("settings") {
             o.settings = nested(v, &format!("{what}: settings"), sub(c, "settings"), c);
         }
+        if let Some(v) = obj.get("steps") {
+            o.steps = steps(v, &what, sub(c, "steps"), c);
+        }
         o.extra = extra(obj, OBJECT_KEYS, &what, line, c);
         out.push(o);
     }
     Ok(out)
+}
+
+/// The steps of an object. A value that is not a list, and an item without a
+/// text `plugin`, give a warning and are not kept.
+fn steps(v: &Json, what: &str, line: Option<usize>, c: &mut Ctx) -> Vec<Step> {
+    let Some(items) = v.as_array() else {
+        if !v.is_null() {
+            c.warn(line, format!("{what}: `steps` must be a list"));
+        }
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    for (i, item) in items.iter().enumerate() {
+        match Step::from_json(item) {
+            Some(s) => out.push(s),
+            None => c.warn(
+                line,
+                format!("{what}: steps[{i}] must be a mapping with a `plugin`. CgeoCAD does not use it"),
+            ),
+        }
+    }
+    out
 }
 
 fn place(v: &Json, what: &str, line: Option<usize>, c: &mut Ctx) -> Place {

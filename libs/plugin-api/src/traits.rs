@@ -1,6 +1,6 @@
 //! The `host` and `plugin` interfaces of the contract.
 
-use crate::types::{Analysis, Fact, Failure, Mesh};
+use crate::types::{Analysis, Fact, Failure, Mesh, Reshaped};
 use serde_json::Value;
 
 /// What the host gives to a plugin. This is the `host` interface of the WIT file.
@@ -51,6 +51,17 @@ pub trait Plugin {
     fn act(&mut self, host: &mut dyn Host, id: &str, input: &Value) -> Result<Value, Failure>;
     /// Makes a document of the manifest as drawing pages.
     fn document(&mut self, host: &mut dyn Host, id: &str, input: &Value) -> Result<Value, Failure>;
+    /// Changes the mesh of an object with the steps of this plugin. The host calls it only for a plugin with
+    /// `reshape = true` in its manifest, after the OpenSCAD build. `input` has the keys `steps`, `facts`, `values`
+    /// and `settings`. It must be pure: the same mesh and input give the same result.
+    fn reshape(
+        &mut self,
+        _host: &mut dyn Host,
+        _mesh: &Mesh,
+        _input: &Value,
+    ) -> Result<Reshaped, Failure> {
+        Err(Failure::new("no-reshape", "This plugin does not change meshes."))
+    }
 }
 
 /// A host that does nothing. Use it for plugins that need no host function, and in tests.

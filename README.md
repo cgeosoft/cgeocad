@@ -28,6 +28,7 @@ The model file needs only the assembled model. The **Optimize** tab does the pri
 | Multicolor 3MF for PrusaSlicer 2.9 and OrcaSlicer | [Multicolor prints](https://github.com/cgeosoft/cgeocad/wiki/Multicolor-prints) |
 | Path traced studio photo of the part | [Render](https://github.com/cgeosoft/cgeocad/wiki/Render) |
 | Plugins for furniture: slotted angle racks with a beam cut plan, cabinets and drawers, sheet cut plans and panel drawings, prices | [Plugins](https://github.com/cgeosoft/cgeocad/wiki/Plugins), [Prices](https://github.com/cgeosoft/cgeocad/wiki/Prices) |
+| Sculpt steps after the build: domes, mushroom caps, twists, bends, smooth and rough surfaces. The steps run again after each change of the parameters | [Sculpt](https://github.com/cgeosoft/cgeocad/wiki/Sculpt) |
 | MCP server for Claude Desktop and other AI clients | [AI assistant](https://github.com/cgeosoft/cgeocad/wiki/AI-assistant), [MCP reference](https://github.com/cgeosoft/cgeocad/wiki/MCP-reference) |
 | Batch export, slice and photo without the window, with the print options | [Command line](https://github.com/cgeosoft/cgeocad/wiki/Command-line) |
 

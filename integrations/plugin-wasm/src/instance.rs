@@ -2,7 +2,7 @@
 
 use crate::loader::{Compiled, fail};
 use crate::state::{State, Stop, on_tick};
-use cgeocad_plugin_api::{Analysis, Fact, Failure, Host, NullHost, Plugin};
+use cgeocad_plugin_api::{Analysis, Fact, Failure, Host, Mesh, NullHost, Plugin, Reshaped};
 use cgeocad_plugin_sdk::abi::{self, Call, unpack};
 use serde_json::Value;
 use std::ops::{Deref, DerefMut};
@@ -300,5 +300,14 @@ impl Plugin for WasmPlugin {
 
     fn document(&mut self, host: &mut dyn Host, id: &str, input: &Value) -> Result<Value, Failure> {
         self.value(host, Call::Document { id, input })
+    }
+
+    fn reshape(
+        &mut self,
+        host: &mut dyn Host,
+        mesh: &Mesh,
+        input: &Value,
+    ) -> Result<Reshaped, Failure> {
+        abi::read_reply_json(&self.call(host, Call::Reshape { mesh, input })?)
     }
 }

@@ -15,4 +15,5 @@ cgeocad-plugin-slotted-angle = { path = "../../plugins/slotted-angle" }
 cgeocad-plugin-cabinet = { path = "../../plugins/cabinet" }
 cgeocad-plugin-sheet-cut = { path = "../../plugins/sheet-cut" }
 cgeocad-plugin-price-list = { path = "../../plugins/price-list" }
+cgeocad-plugin-sculpt = { path = "../../plugins/sculpt" }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }

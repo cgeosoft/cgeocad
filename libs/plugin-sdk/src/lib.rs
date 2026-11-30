@@ -43,6 +43,7 @@
 //! | 4 | `event` | `{ "id", "event", "state" }` | a widget tree |
 //! | 5 | `act` | `{ "id", "input" }` | a value |
 //! | 6 | `document` | `{ "id", "input" }` | drawing pages |
+//! | 7 | `reshape` | `{ "mesh", "input" }` | a `Reshaped`. Only for a plugin with `reshape = true` |
 //!
 //! Imports of the module `cgeocad`. These are the functions of the `host` interface of the WIT file:
 //!

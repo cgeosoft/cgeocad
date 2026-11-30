@@ -26,20 +26,21 @@ thumbs=$XDG_CONFIG_HOME/cgeocad/thumbs
 mkdir -p "$models" "$XDG_CONFIG_HOME/cgeocad" "$thumbs" "$out"
 cp -r examples/. "$models/"
 touch "$XDG_CONFIG_HOME/cgeocad/tour_seen"
-# A model that uses the library of a builtin plugin gets the plugin in its
-# entry in the project file of its copy, as after a click on Include. The
-# files of examples/ do not change.
+# A model that uses the library of a builtin plugin, or a project with mesh
+# steps of a builtin plugin, gets the plugin in the entry of the model in
+# the project file of its copy, as after a click on Include. The files of
+# examples/ do not change.
 plugins=$("$bin" plugin list | sed -n 's/^\([a-z0-9-]*\) (.*): \([0-9.]*\) (builtin)$/\1 \2/p')
 for scad in "$models"/*/*.scad; do
     pairs=
+    dir=$(dirname "$scad")
+    project=$dir/$(basename "$dir").cgeocad
     while read -r id version; do
-        if grep -q "use <cgeocad/$id.scad>" "$scad"; then
+        if grep -q "use <cgeocad/$id.scad>" "$scad" || grep -q "^      - plugin: $id\$" "$project"; then
             pairs+="${pairs:+, }$id: $version"
         fi
     done <<< "$plugins"
     if [ -n "$pairs" ]; then
-        dir=$(dirname "$scad")
-        project=$dir/$(basename "$dir").cgeocad
         sed -i "s|^  $(basename "$scad"):\$|&\n    plugins: { $pairs }|" "$project"
     fi
 done
@@ -79,7 +80,16 @@ if [ ${#files[@]} -eq 0 ]; then
 fi
 for f in "${files[@]}"; do
     before=$(ls "$thumbs")
-    mcp open_model "{\"path\":\"$models/$f\",\"wait\":true}"
+    # A model whose object has mesh steps opens in its project, because a
+    # .scad file alone has no objects and no steps.
+    dir=$(dirname "$f")
+    project=$models/$dir/$(basename "$dir").cgeocad
+    id=$(sed -n "/^  - id: /h; /^    file: $(basename "$f")\$/{x;s/^  - id: //p}" "$project" | head -1)
+    if [ -n "$id" ] && grep -q '^    steps:$' "$project"; then
+        mcp open_model "{\"path\":\"$project\",\"object\":\"$id\",\"wait\":true}"
+    else
+        mcp open_model "{\"path\":\"$models/$f\",\"wait\":true}"
+    fi
     # The thumbnail comes after the part search. Wait for a new file.
     new=
     for _ in $(seq 60); do

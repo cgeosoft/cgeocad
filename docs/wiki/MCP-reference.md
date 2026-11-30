@@ -77,10 +77,15 @@ The window shows a [project](Projects): the objects of the active scene. The par
 | `place_object` | Move or turn the object `id`: `at` in mm, `turn` in degrees about x, then y, then z. A missing field stays |
 | `remove_object` | Remove the object `id` from the project and its scenes. No file changes |
 | `set_scene` | Show the scene `id` |
+| `sculpt_guide` | Get the guide of the [sculpt steps](Sculpt): regions, operations, formulas, ready steps and examples. Needs no model |
+| `list_steps` | List the mesh steps of an object (`object`, default the selected object): the steps with `index`, the part names (`parts`), the `findings` and the `report` of the last build, and `not_included` with a `note` when the model does not include the plugin of a step |
+| `add_step` | Add a step (`step`) to an object, at `at` or at the end. `plugin` of the step: default `sculpt` |
+| `set_step` | Change the step `index` of an object: the keys of `step` replace its keys, a key with `null` removes it. `at` moves the step |
+| `remove_step` | Remove the step `index` of an object |
 
 ## Prompts
 
-The server has the prompts capability. The prompt `fill_prices` (title "Fill prices") gives an assistant the rules to fill the missing prices: real products only, no guess, one offer for each item with its link, and a list of the items that it did not find.
+The server has the prompts capability. The prompt `fill_prices` (title "Fill prices") gives an assistant the rules to fill the missing prices: real products only, no guess, one offer for each item with its link, and a list of the items that it did not find. The prompt `sculpt` (title "Sculpt an object") has the same text as the tool `sculpt_guide`.
 
 ## Behavior
 
@@ -100,6 +105,16 @@ The server has the prompts capability. The prompt `fill_prices` (title "Fill pri
 - `at` and `turn` are 3 numbers. The turn is done first, then the move. See [Project file](Project-file#places).
 - `place_object` needs no build. The camera of the window does not move: an object at another place can be outside the view. `set_view` with `fit` shows the selected object.
 - The Model tab shows only the selected object until `set_view` gets `all_objects: true`, as **Show all** in the **Objects** card. Then it shows all objects of the active scene at their places and fits them when they are built. `false` shows the selected object again. `get_state` gives the value as `project.all_objects`. `add_object` from MCP puts the object at `at`, or at the origin. The window puts a new object at the right of the other objects.
+
+### Steps
+
+- The step tools change the `steps` of the object (see [Project file](Project-file#steps)) as the **Sculpt** tab does: each change is one undo step of the session, and goes to the working copy of the project.
+- An `object` that is not the selected object becomes the selected object. Only an OpenSCAD object has steps.
+- `add_step`, `set_step` and `remove_step` build the object again and return the steps as `list_steps` does, after the build. `"wait": false` returns at once.
+- A step with a problem, for example an unknown part, gives a text in `findings`, and that step does not change the mesh. The other steps run.
+- The MCP cannot include a plugin. A step of a plugin that the model does not include is saved, and the window asks the user to include the plugin.
+- The steps run again at each build, also after `set_params`. The assistant does not need to add them again.
+- An object with steps has no export of each part for a slicer: `export_model` with `slicer` gives an error.
 
 ### Optimize
 

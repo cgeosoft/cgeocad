@@ -15,6 +15,10 @@
 - [Units](Units)
 - [Render](Render)
 
+**Shape**
+
+- [Sculpt](Sculpt)
+
 **Furniture**
 
 - [Plugins](Plugins)

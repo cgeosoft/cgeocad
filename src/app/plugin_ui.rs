@@ -402,8 +402,11 @@ fn number_lines(ui: &mut egui::Ui, label: Option<&str>, w: &Widget, f: &mut Fram
 }
 
 /// Segmented buttons fit for up to 3 short options.
+/// Buttons in one line for two or three short options. The buttons have the width of the longest text, so three
+/// buttons of 14 letters are wider than a side panel.
 fn segmented_fits(options: &[(String, String)]) -> bool {
-    options.len() <= 3 && options.iter().all(|o| o.1.chars().count() <= 14)
+    let longest = options.iter().map(|o| o.1.chars().count()).max().unwrap_or(0);
+    options.len() <= 3 && longest <= 14 && options.len() * longest <= 30
 }
 
 fn choice(ui: &mut egui::Ui, id: &str, value: &str, options: &[(String, String)], f: &mut Frame) {

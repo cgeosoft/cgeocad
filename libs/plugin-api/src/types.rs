@@ -123,6 +123,18 @@ pub struct Mesh {
     pub triangles: Vec<u32>,
 }
 
+/// The result of `reshape`: the changed mesh, the findings of the steps and a report for the panel of the plugin.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Reshaped {
+    /// The mesh after the steps.
+    pub mesh: Mesh,
+    /// Results for the Checks tab, for example a step whose region is empty.
+    pub findings: Vec<Finding>,
+    /// A JSON value that the host gives back to the panels of the plugin as the state key `report`.
+    pub report: Value,
+}
+
 /// An error that a call gives.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]

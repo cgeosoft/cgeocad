@@ -106,6 +106,20 @@ impl Report {
         }
     }
 
+    /// Adds findings of plugins to the checks, for example the findings of the mesh steps.
+    pub fn add_findings(&mut self, list: &[cgeocad_plugin_host::api::Finding]) {
+        use cgeocad_plugin_host::api::Level as Api;
+        self.checks.extend(list.iter().map(|f| Finding {
+            level: match f.level {
+                Api::Warning => cgeocad_model_tree::Level::Warning,
+                Api::Note => cgeocad_model_tree::Level::Note,
+            },
+            code: f.code.clone(),
+            text: f.text.clone(),
+            facts: f.facts.clone(),
+        }));
+    }
+
     /// The report of a tree without marks: only the findings of the reader.
     pub fn no_marks(findings: Vec<Finding>, defines: Vec<String>) -> Report {
         Report {

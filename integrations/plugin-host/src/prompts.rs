@@ -20,6 +20,7 @@ fn builtin_text(plugin: &str, name: &str) -> Option<&'static str> {
         ("price-list", cgeocad_plugin_price_list::FILL_PRICES_NAME) => {
             Some(cgeocad_plugin_price_list::FILL_PRICES)
         }
+        ("sculpt", cgeocad_plugin_sculpt::GUIDE_NAME) => Some(cgeocad_plugin_sculpt::GUIDE),
         _ => None,
     }
 }

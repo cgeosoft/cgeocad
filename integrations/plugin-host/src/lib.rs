@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 //! The plugin host.
 //!
-//! - [`Registry`]: the packages. The four builtin plugins are compiled in, with their `scad/`, `data/`,
+//! - [`Registry`]: the packages. The builtin plugins are compiled in, with their `scad/`, `data/`,
 //!   `templates/` and `examples/` files ([`BUILTINS`]).
 //! - [`Loader`]: makes the code of a package. [`BuiltinLoader`] is here; the `wasm` and `process` loaders come
 //!   from `integrations/plugin-wasm`. Code loads on first need. A panic in plugin code gives a [`Fault`], and
@@ -13,7 +13,8 @@
 //! - Facts ([`facts_from_model`], [`route`]), the [`AnalysisCache`], the merge of rows, findings and overlays
 //!   ([`merge`]).
 //! - Settings ([`resolve`]) in the order of priority (see `cgeocad_scene::resolve`), and the `$cgeocad_settings` entries.
-//! - [`PluginHost`]: actions, panels, documents ([`write_pages`]) and templates.
+//! - [`PluginHost`]: actions, panels, documents ([`write_pages`]), templates, and `reshape` with the steps of
+//!   the selected object ([`StepState`]).
 //! - Setup ([`register_loader`], [`register_package_source`]): the `wasm` loader and the installed packages
 //!   that the app adds to each host.
 
@@ -61,8 +62,8 @@ pub use settings::{
 };
 pub use setup::{PackageSource, clear_setup, register_loader, register_package_source};
 pub use types::{
-    ActionInfo, CallError, Changes, ModelInput, PluginInfo, SettingChange, TemplateFile,
-    UnitChange, unit_changes,
+    ActionInfo, CallError, Changes, ModelInput, PluginInfo, SettingChange, StepState, StepsChange,
+    TemplateFile, UnitChange, unit_changes,
 };
 
 /// The plugin API that the host speaks.

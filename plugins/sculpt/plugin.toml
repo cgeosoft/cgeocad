@@ -1,0 +1,29 @@
+id = "sculpt"
+name = "Sculpt"
+version = "0.1.0"
+api = "0.1"
+runtime = "builtin"
+license = "MIT"
+description = "Steps that change the shape of an object after the build: domes, mushroom caps, twists, bends, smooth and rough surfaces."
+reshape = true
+
+[permissions]
+engine = false
+net = []
+clipboard = false
+process = false
+
+[[settings]]
+key = "max_triangles"
+label = "Most triangles of a step"
+type = "100000:100000:3000000"
+default = 1000000
+
+[[tabs]]
+id = "sculpt"
+title = "Sculpt"
+icon = "sculpt"
+
+[[prompts]]
+id = "sculpt"
+title = "Sculpt an object"

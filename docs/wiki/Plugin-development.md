@@ -37,7 +37,7 @@ Each `[[tabs]]` table of `plugin.toml` adds a tab to the tab strip at the right 
 [[tabs]]
 id = "beams"      # the panel id that the plugin gets
 title = "Beams"   # the name in the tooltip
-icon = "angle"    # angle, sheet or tag
+icon = "angle"    # angle, sheet, tag or sculpt
 ```
 
 Without `icon`, or with a name that CgeoCAD does not know, the tab shows the first letter of its title.
@@ -131,11 +131,31 @@ The module is a plain core module, not a WebAssembly component. Version 1 of the
 | `cgeocad_free` | `(ptr, len)` | Releases a buffer |
 | `cgeocad_call` | `(op, ptr, len) -> i64` | Runs one function of the contract |
 
-The ops are 1 `describe`, 2 `analyze`, 3 `panel`, 4 `event`, 5 `act` and 6 `document`. The input is JSON: `{}`, `{ "facts", "settings" }`, `{ "id", "state" }`, `{ "id", "event", "state" }` or `{ "id", "input" }`. The result of `cgeocad_call` is the pointer (high 32 bits) and the length (low 32 bits) of the reply. The reply starts with a tag byte: 0 and the JSON value, or 1 and the JSON of a failure `{ "code", "text" }`.
+The ops are 1 `describe`, 2 `analyze`, 3 `panel`, 4 `event`, 5 `act`, 6 `document` and 7 `reshape`. The input is JSON: `{}`, `{ "facts", "settings" }`, `{ "id", "state" }`, `{ "id", "event", "state" }`, `{ "id", "input" }` or `{ "mesh", "input" }`. The result of `cgeocad_call` is the pointer (high 32 bits) and the length (low 32 bits) of the reply. The reply starts with a tag byte: 0 and the JSON value, or 1 and the JSON of a failure `{ "code", "text" }`.
 
 The imports of the module `cgeocad` are the host functions of the contract: `log`, `progress`, `store_get`, `store_set`, `shape_mesh`, `build_scad` and `fetch`. The JSON shapes are those of the serde types of `cgeocad-plugin-api`. Thus the WIT file `libs/plugin-api/wit/cgeocad-plugin.wit` stays the description of the contract.
 
 The SDK makes all of this. A plugin author writes only the `Plugin` implementation.
+
+## Mesh steps
+
+A plugin with `reshape = true` in `plugin.toml` changes the mesh of an object after the build. The plugin **Sculpt** is one. The steps of the plugin are in `steps` of the object in the project file (see [Project file](Project-file#steps)). The host calls the function `reshape` of the contract (op 7) after each build of the object:
+
+| Key of the input | Value |
+|---|---|
+| `steps` | The steps of the plugin in their order. Each step has its keys and `index`, its place in all steps of the object |
+| `facts` | The facts of the object. `shape_mesh` gives the mesh of a fact in the frame of its mark |
+| `values` | The values of the parameters of the object |
+| `settings` | The settings of the plugin |
+
+The answer is `{ "mesh", "findings", "report" }`: the new mesh, the findings for the **Checks** tab, and a JSON value that the panels of the plugin get as the state key `report`. The panels also get `steps` (the steps of the plugin on the selected object) and `parts` (the part names of its facts). A panel answer with `set_steps` (the new list of the steps of the plugin) changes the steps of the object as one undo step, and the object builds again.
+
+Rules for `reshape`:
+
+- It must be pure: the same mesh and input give the same mesh. The host runs it again after each build.
+- Keep the mesh closed: move points and split edges, but do not cut it. The export uses the mesh as it is.
+- Give the same bytes in the `builtin` and the `wasm` form. The functions `sin`, `cos`, `exp` and `ln` of the standard library can differ in the last bit between systems. The plugin Sculpt has its own (`plugins/sculpt/src/math.rs`).
+- A plugin without `reshape = true` never gets op 7. A module of an older SDK answers op 7 with a failure of the code `abi`.
 
 ## The sandbox
 
@@ -148,7 +168,7 @@ The SDK makes all of this. A plugin author writes only the `Plugin` implementati
 | `fetch` | Only `https` URLs of the hosts in `[permissions] net` |
 | `build_scad` | Only with `[permissions] engine = true` |
 
-A trap, a timeout or too much memory stops only that instance of the plugin. The call gives a failure with the code `trap`, `timeout`, `memory` or `cancelled`, and the host can make a new instance. The geometry does not depend on plugin code, because it comes from OpenSCAD.
+A trap, a timeout or too much memory stops only that instance of the plugin. The call gives a failure with the code `trap`, `timeout`, `memory` or `cancelled`, and the host can make a new instance. The geometry comes from OpenSCAD. Only a plugin with `reshape = true` changes it after the build, and only for objects with its steps (see [Mesh steps](#mesh-steps)). When that plugin stops, the object shows the mesh of OpenSCAD and a finding.
 
 `analyze` must be pure: the same facts and settings give the same result. The host can run more instances of one module at the same time, for example for the layers of the slicer. Each instance starts with `Default::default()`.
 

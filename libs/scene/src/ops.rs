@@ -113,6 +113,13 @@ pub enum Op {
         /// Unit id to values.
         units: Nested,
     },
+    /// Sets all mesh steps of an object.
+    SetSteps {
+        /// The object id.
+        id: String,
+        /// The steps in their order.
+        steps: Vec<Step>,
+    },
     /// Sets the parameter set of an object.
     SetObjectSet {
         /// The object id.
@@ -452,6 +459,14 @@ impl Op {
                 Op::SetUnits {
                     id: id.clone(),
                     units: old,
+                }
+            }
+            Op::SetSteps { id, steps } => {
+                let o = obj_mut(p, id)?;
+                let old = std::mem::replace(&mut o.steps, steps.clone());
+                Op::SetSteps {
+                    id: id.clone(),
+                    steps: old,
                 }
             }
             Op::SetObjectSet { id, set } => {

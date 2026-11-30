@@ -30,7 +30,7 @@ pub struct BuiltinLoader {
 }
 
 impl BuiltinLoader {
-    /// The loader with the four builtin plugins of the app.
+    /// The loader with the builtin plugins of the app.
     pub fn new() -> BuiltinLoader {
         BuiltinLoader {
             makers: vec![
@@ -46,6 +46,7 @@ impl BuiltinLoader {
                 ("price-list".into(), || {
                     Box::new(cgeocad_plugin_price_list::PriceList)
                 }),
+                ("sculpt".into(), || Box::new(cgeocad_plugin_sculpt::Sculpt)),
             ],
         }
     }

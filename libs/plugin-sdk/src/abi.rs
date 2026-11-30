@@ -4,7 +4,7 @@
 //! This module is the same on all targets. The host (`cgeocad-plugin-wasm`) uses it to make requests and to read
 //! replies. The guest uses it through [`crate::dispatch`].
 
-use cgeocad_plugin_api::{Fact, Failure};
+use cgeocad_plugin_api::{Fact, Failure, Mesh};
 use serde::Serialize;
 use serde_json::Value;
 
@@ -70,6 +70,9 @@ pub enum Op {
     Act = 5,
     /// `document`. Input `{ "id": "...", "input": ... }`. Reply: drawing pages.
     Document = 6,
+    /// `reshape`. Input `{ "mesh": ..., "input": ... }`. Reply: a `Reshaped`. Only for a plugin with
+    /// `reshape = true`. A module without it answers with a failure of the code `abi`.
+    Reshape = 7,
 }
 
 impl Op {
@@ -82,6 +85,7 @@ impl Op {
             4 => Op::Event,
             5 => Op::Act,
             6 => Op::Document,
+            7 => Op::Reshape,
             _ => return None,
         })
     }
@@ -95,6 +99,7 @@ impl Op {
             Op::Event => "event",
             Op::Act => "act",
             Op::Document => "document",
+            Op::Reshape => "reshape",
         }
     }
 }
@@ -151,6 +156,13 @@ pub enum Call<'a> {
         /// The input.
         input: &'a Value,
     },
+    /// `reshape(mesh, input)`.
+    Reshape {
+        /// The mesh of the object.
+        mesh: &'a Mesh,
+        /// The input.
+        input: &'a Value,
+    },
 }
 
 #[derive(Serialize)]
@@ -178,6 +190,12 @@ struct ActIn<'a> {
     input: &'a Value,
 }
 
+#[derive(Serialize)]
+struct ReshapeIn<'a> {
+    mesh: &'a Mesh,
+    input: &'a Value,
+}
+
 impl Call<'_> {
     /// The op of the call.
     pub fn op(&self) -> Op {
@@ -188,6 +206,7 @@ impl Call<'_> {
             Call::Event { .. } => Op::Event,
             Call::Act { .. } => Op::Act,
             Call::Document { .. } => Op::Document,
+            Call::Reshape { .. } => Op::Reshape,
         }
     }
 
@@ -201,6 +220,7 @@ impl Call<'_> {
             Call::Act { id, input } | Call::Document { id, input } => {
                 serde_json::to_vec(&ActIn { id, input })
             }
+            Call::Reshape { mesh, input } => serde_json::to_vec(&ReshapeIn { mesh, input }),
         };
         // The inputs are JSON values and plain records: they always serialize.
         out.unwrap_or_else(|_| b"{}".to_vec())

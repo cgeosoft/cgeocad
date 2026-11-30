@@ -29,6 +29,7 @@ members = [
     "plugins/cabinet",
     "plugins/sheet-cut",
     "plugins/price-list",
+    "plugins/sculpt",
     "sys-gpu",
     "integrations/plugin-wasm",
     "integrations/plugin-store",
@@ -37,6 +38,7 @@ members = [
     "plugins/cabinet/wasm",
     "plugins/sheet-cut/wasm",
     "plugins/price-list/wasm",
+    "plugins/sculpt/wasm",
     "app/session",
 ]
 # `suite/` is the private test suite (a git submodule) with its own workspace.

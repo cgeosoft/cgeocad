@@ -39,6 +39,9 @@ pub struct Marks {
     /// The meshes of the sheet parts by shape hash, for the panel drawings
     /// of the plugins (`cgeocad_session::plugins::sheet_meshes`).
     pub sheets: std::collections::HashMap<String, crate::mesh::Mesh>,
+    /// The meshes of all shapes by shape hash in the frame of their marks, for the mesh steps of the plugins
+    /// (`cgeocad_session::steps::shape_meshes`). Empty when the build did not ask for them.
+    pub shapes: std::collections::HashMap<String, crate::mesh::Mesh>,
 }
 
 /// How a fact is made: `make` of the mark, else `cut` for a sheet and `buy`
@@ -217,12 +220,14 @@ pub struct TreeResult {
 }
 
 /// Writes and reads the tree of `file` and builds a model with marks from
-/// it. `params` are the values of the build.
+/// it. `params` are the values of the build. `shapes`: the marks keep the
+/// meshes of all shapes, for the mesh steps.
 pub fn from_tree(
     cfg: &Config,
     file: &Path,
     params: &[Param],
     def: &Definition,
+    shapes: bool,
     cancel: &Arc<AtomicBool>,
 ) -> Result<TreeResult> {
     let start = std::time::Instant::now();
@@ -246,6 +251,7 @@ pub fn from_tree(
                 part_fact: Vec::new(),
                 view: false,
                 sheets: Default::default(),
+                shapes: Default::default(),
             },
             note,
         }
@@ -287,6 +293,7 @@ pub fn from_tree(
                 part_fact: Vec::new(),
                 view: false,
                 sheets: Default::default(),
+                shapes: Default::default(),
             },
             note: None,
         }
@@ -298,6 +305,12 @@ pub fn from_tree(
                 part_fact,
                 view: true,
                 sheets: cgeocad_session::plugins::sheet_meshes(&built.model, &built.pieces),
+                shapes: if shapes {
+                    let pieces = built.pieces.iter().map(|p| (p.fact, &p.mesh));
+                    cgeocad_session::steps::shape_meshes(&built.model, pieces)
+                } else {
+                    Default::default()
+                },
             },
             elapsed: start.elapsed(),
         }
@@ -344,7 +357,7 @@ pub fn print_parts(
         return None;
     }
     let def = crate::definition::load_for(file).unwrap_or_default();
-    match from_tree(cfg, file, params, &def, cancel).ok()?.found {
+    match from_tree(cfg, file, params, &def, false, cancel).ok()?.found {
         FromTree::View {
             assembly, marks, ..
         } => Some(print_assembly(&assembly, &marks)),

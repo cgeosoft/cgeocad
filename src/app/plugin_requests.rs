@@ -68,6 +68,7 @@ impl App {
                     self.save_unit(&u.id, &u.key, Some(u.value));
                 }
             }
+            Request::Steps(change) => self.steps_from_panel(change),
         }
     }
 

@@ -150,17 +150,18 @@ Each `project add` adds one object and shows it in the first scene. The [Command
 
 ## Try the examples
 
-CgeoCAD has three example projects. Each project is a folder with a `.cgeocad` file and its models:
+CgeoCAD has four example projects. Each project is a folder with a `.cgeocad` file and its models:
 
 | Project | Objects |
 |---|---|
 | Desk (`desk/desk.cgeocad`) | A desk top with a phone dock, a vase, a tray, a pencil tray, two boxes and a badge |
 | Workbench (`workbench/workbench.cgeocad`) | A bench top with a bracket, a gear, a knob, a box with a reference screw and a cube with an open face |
 | Storage room (`storage-room/storage-room.cgeocad`) | A steel rack, a drawer cabinet, a crate, a knob from an STL file and a wall shelf |
+| Garden (`garden/garden.cgeocad`) | A garden plate with a small house and a rabbit. [Sculpt steps](Sculpt) give the roof the shape of a mushroom cap and make the rabbit one soft body |
 
-**File > Examples** shows the models of each project. A click opens the project and selects the model. CgeoCAD writes the three project folders to the `examples` folder of the [settings folder](OpenSCAD-engine-and-files). The folder `examples/` of the source has the same projects.
+**File > Examples** shows the models of each project. A click opens the project and selects the model. CgeoCAD writes the four project folders to the `examples` folder of the [settings folder](OpenSCAD-engine-and-files). The folder `examples/` of the source has the same projects.
 
-The rack and the cabinet of the Storage room use plugins. Their rows show **Needs Slotted angle** and **Needs Cabinet** until you click **Include all** in the notice of the project. See [Plugins](Plugins#include-a-plugin).
+The rack and the cabinet of the Storage room use plugins. Their rows show **Needs Slotted angle** and **Needs Cabinet** until you click **Include all** in the notice of the project. The house and the rabbit of the Garden have steps of the plugin Sculpt: their notice asks for Sculpt. See [Plugins](Plugins#include-a-plugin).
 
 In a terminal, in the folder `storage-room`:
 

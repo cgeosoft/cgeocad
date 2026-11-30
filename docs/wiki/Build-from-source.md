@@ -65,7 +65,7 @@ The code of CgeoCAD is open source under the MIT License. The test suite is priv
 
 - `cargo test --workspace` runs no tests without the suite.
 - `scripts/suite.sh` runs the suite when you have access. Without access it prints "The test suite is private" and ends with exit code 2.
-- `scripts/smoke.sh` is public. It runs `--version`, `params`, `export`, `slice` and `parts-list` of two examples, `project check` of the three example projects, the GLB export of one project, and `cgeocad gpu-test`. It does not compare values. `--no-openscad` runs only the commands that need no OpenSCAD.
+- `scripts/smoke.sh` is public. It runs `--version`, `params`, `export`, `slice` and `parts-list` of two examples, `project check` of the four example projects, the GLB export of one project, and `cgeocad gpu-test`. It does not compare values. `--no-openscad` runs only the commands that need no OpenSCAD.
 
 ## Example projects
 
@@ -87,6 +87,9 @@ Each folder of `examples/` is a [project](Projects): a `.cgeocad` file and its m
 | `knob.scad` | rotate_extrude, ribs, D-shaft bore, text |
 | `open-mesh.scad` | Open mesh: open-edge warning, STEP as an open shell |
 | `reference-part.scad` | A `%` reference part that is not printed or exported |
+| **`garden/`** | **A house and a rabbit with sculpt steps** |
+| `bunny.scad` | A sitting rabbit in the pose of the Stanford bunny, from spheres and hulls, with the parts Body, Head, Ears, Tail and Feet. Its object has three steps of the plugin [Sculpt](Sculpt): the ears bend back, all parts above the base blend into one soft body, the surface gets the bumps of a scan. The base stays flat |
+| `house.scad` | Floors, windows and a door, the parts Walls and Roof. The object has the step "Mushroom roof". The models do not include the plugin, so that the include notice shows |
 | **`storage-room/`** | **Furniture with plugins, a box and a mesh** |
 | `cabinet.scad` | A drawer cabinet of the cabinet plugin |
 | `rack.scad` | A slotted angle rack of the slotted angle plugin |
@@ -116,7 +119,8 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/app/settings_plugins.rs` | The section Plugins of the Settings view: the list of the printer and the plugins, and the page of a plugin |
 | `src/app/plugin_market.rs` | The window Install plugins: the packages of a folder on the computer |
 | `src/app/tabs.rs` | The tab registry: each tab of the tab strip with its id, label, icon, key and owner. The tab names of `models.json`, the CLI and the MCP tools |
-| `src/app/remote.rs` | MCP tools inside the window. `remote/objects.rs`: the object tools (`list_objects`, `add_object`, `set_object`, `place_object`, `remove_object`, `set_scene`) |
+| `src/app/remote.rs` | MCP tools inside the window. `remote/objects.rs`: the object tools (`list_objects`, `add_object`, `set_object`, `place_object`, `remove_object`, `set_scene`). `remote/steps.rs`: the step tools (`sculpt_guide`, `list_steps`, `add_step`, `set_step`, `remove_step`) |
+| `src/app/steps.rs` | The mesh steps of the selected object: the steps for the build job, a change from a plugin tab as one undo step, the state of the steps for the plugin panels |
 | `src/app/project_file.rs` | The project of the window: the open of a `.scad` file (its unsaved project) or a `.cgeocad` file, the selected object, the scene and the object that show at the open |
 | `src/app/project_values.rs` | The set and the values of the selected object in the project, and the autosave to the work file |
 | `src/app/project_menu.rs` | Save project, Save project as, Discard changes and its question, the notice of a listing project, the offer of a working copy with its age |
@@ -148,7 +152,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/cli_marks.rs` | `cgeocad parts-list` and `cgeocad checks` |
 | `src/cli_project.rs` | `cgeocad project new / add / check`, and `parts-list`, `checks` and `export` of a `.cgeocad` file |
 | `src/app/fix_info.rs` | The info window of each print fix: text and the pictures in `assets/fixes/` |
-| `src/mcp.rs` | MCP server, tool list, window listener |
+| `src/mcp.rs` | MCP server, tool list, window listener. `src/mcp_steps.rs`: the definitions of the step tools |
 | `src/app/view3d.rs` | 3D view options for the parts: part colors, explode, Parts and Explode cards, part colors window |
 | `src/app/state.rs` | State of the window for each project: the right panel settings, the scene and the selected object. `cgeocad-store` writes them to `models.json` |
 | `src/app/section.rs` | Section cut: planes on X, Y and Z in model or bed coordinates, the Section menu of the 3D view, MCP section state |
@@ -173,7 +177,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `libs/parts-list/` | `cgeocad-parts-list`: the rows of the parts list, join, groups, totals, CSV, Markdown and JSON |
 | `libs/export/` | `cgeocad-export`: STL, 3MF, multicolor 3MF and STEP writers, the face colors of a multicolor model |
 | `integrations/openscad/` | `cgeocad-openscad`: finds and runs `openscad`, reads the STL, exports the CSG tree, builds `.csg` pieces and the parts of a multicolor model. The CgeoCAD library on the library path of each run (`library.rs`), the shape cache (`shapes.rs`) |
-| `app/session/` | `cgeocad-session`: the use cases without egui that the window, the CLI and the MCP server share: the build from the tree, the parts list, the checks, the units, the library, and projects (`project*.rs`: objects and their changes, builds, the builder of the scene of the window, undo, save, working copy, plugins, results over all objects, GLB and package) |
+| `app/session/` | `cgeocad-session`: the use cases without egui that the window, the CLI and the MCP server share: the build from the tree, the parts list, the checks, the units, the library, and projects (`project*.rs`: objects and their changes, builds, the builder of the scene of the window, undo, save, working copy, plugins, results over all objects, GLB and package), and the mesh steps of an object (`steps.rs`) |
 | `scad/cgeocad/core.scad` | The CgeoCAD library. The binary embeds it |
 | `integrations/store/` | `cgeocad-store`: the settings folder: settings file, `models.json`, recent models, thumbnails (`thumbs/`), the last sets of 0.9, the unsaved projects and the working copies (`temp_projects.rs`). Reads and writes the data of a model in a project file (`definition.rs`) |
 | `integrations/http/` | `cgeocad-http`: HTTP client, release list of GitHub, optional analytics and error reports (PostHog, `telemetry.rs`, `telemetry/consent.rs`, `telemetry/report.rs`) |
@@ -186,6 +190,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `assets/guide/` | Screenshots (`scripts/guide-shots.sh`) and before and after pictures of the guide [Prepare a model for printing](Prepare-a-model-for-printing) |
 | `docs/wiki/` | The source of these wiki pages. `scripts/publish-wiki.sh` copies them to the GitHub wiki. |
 | `libs/plugin-sdk/`, `integrations/plugin-wasm/`, `integrations/plugin-store/` | The plugin SDK, the `wasm` loader and the plugin store. See [Plugin development](Plugin-development) |
+| `plugins/` | The builtin plugins: `slotted-angle`, `cabinet`, `sheet-cut`, `price-list` and `sculpt` (mesh steps: regions, refinement, operations, formulas, the Sculpt tab and the guide for an agent) |
 
 Stack: Rust 2024, `eframe`/`egui` 0.37 on `wgpu` 30 (Vulkan, Metal, DirectX 12; no OpenGL). The 3D view draws into its own texture, and egui shows it. `glam` for math, `zip` for 3MF, `rfd` for file dialogs.
 

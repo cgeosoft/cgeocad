@@ -19,6 +19,7 @@ mod export;
 mod marks;
 mod mcp;
 mod mcp_plugins;
+mod mcp_steps;
 mod optimize;
 mod part_param;
 mod pathtrace;

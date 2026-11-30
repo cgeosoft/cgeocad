@@ -21,7 +21,9 @@ pub use event::{Event, EventKind};
 pub use manifest::{Manifest, ManifestError, Runtime};
 pub use overlay::Overlay;
 pub use traits::{Host, NullHost, Plugin};
-pub use types::{Analysis, Fact, Failure, Finding, Level, Make, MaterialUse, Mesh, PartRow};
+pub use types::{
+    Analysis, Fact, Failure, Finding, Level, Make, MaterialUse, Mesh, PartRow, Reshaped,
+};
 pub use widget::{Panel, Tab, Widget};
 
 /// The version of the contract that this crate gives.

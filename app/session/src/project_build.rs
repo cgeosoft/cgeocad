@@ -274,12 +274,13 @@ impl ProjectSession {
                 let entry = self.project.model(file).cloned().unwrap_or_default();
                 let inputs = scad_inputs(v, &path, &entry)?;
                 let key = format!(
-                    "scad|{}|{}|{}|{}|{}",
+                    "scad|{}|{}|{}|{}|{}|{}",
                     v.id,
                     stamp(&path),
                     inputs.params.join(" "),
                     inputs.first.join(" "),
                     key_dirs.join(";"),
+                    crate::steps::key(&v.steps),
                 );
                 if let Some(b) = self.cache.get(&key) {
                     return Ok(b);
@@ -295,6 +296,7 @@ impl ProjectSession {
                     &v.id,
                     &path,
                     inputs,
+                    &v.steps,
                     shape_cache.as_deref(),
                     cancel,
                 )?);

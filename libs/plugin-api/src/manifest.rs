@@ -59,6 +59,10 @@ pub struct Manifest {
     /// MCP prompts: instruction texts for an agent.
     #[serde(default)]
     pub prompts: Vec<Prompt>,
+    /// `true` when the plugin changes the mesh of an object after the build with its steps (the `steps` of the
+    /// object in the project file). The host then calls `reshape`.
+    #[serde(default)]
+    pub reshape: bool,
 }
 
 /// How the host loads the code of a plugin.
@@ -109,7 +113,7 @@ pub struct View {
     pub id: String,
     /// The title for the user.
     pub title: String,
-    /// The icon of a tab: `angle`, `sheet` or `tag`. A tab without a known
+    /// The icon of a tab: `angle`, `sheet`, `tag` or `sculpt`. A tab without a known
     /// icon shows the first letter of its title. Windows and cards do not
     /// use it.
     pub icon: String,

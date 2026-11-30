@@ -78,13 +78,36 @@ pub struct Changes {
     pub settings: Vec<SettingChange>,
     /// New values of units.
     pub units: Vec<UnitChange>,
+    /// The new steps of the plugin for the selected object, from `set_steps` in a panel state. See
+    /// [`StepsChange`].
+    pub steps: Option<StepsChange>,
 }
 
 impl Changes {
     /// Tells if nothing changed.
     pub fn is_empty(&self) -> bool {
-        self.settings.is_empty() && self.units.is_empty()
+        self.settings.is_empty() && self.units.is_empty() && self.steps.is_none()
     }
+}
+
+/// The new list of the steps of one plugin, from `set_steps` in a panel state. The app puts them into the `steps`
+/// of the selected object in place of the steps of this plugin, and builds the object again.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StepsChange {
+    /// The plugin id. Each step gets it as its `plugin` key.
+    pub plugin: String,
+    /// The steps in their order, as JSON objects with the keys `name`, `off` and the keys of the plugin.
+    pub steps: Vec<Value>,
+}
+
+/// What the host tells the panels of a plugin with `reshape` about its steps: the steps of the selected object and
+/// the result of the last `reshape` call.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct StepState {
+    /// All steps of the selected object, as JSON objects with `plugin`, `name`, `off` and the keys of the plugin.
+    pub steps: Vec<Value>,
+    /// The findings and the report of the last `reshape` call, by plugin id.
+    pub results: Vec<(String, Vec<Finding>, Value)>,
 }
 
 /// The unit changes of an answer: `set_unit: {id, key, value}` and `set_units: [...]`.

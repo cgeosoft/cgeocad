@@ -24,7 +24,7 @@ pub struct Project {
 }
 
 /// The example projects in the order of the menu.
-pub const PROJECTS: [Project; 3] = [
+pub const PROJECTS: [Project; 4] = [
     Project {
         title: "Desk",
         file: "desk/desk.cgeocad",
@@ -58,10 +58,18 @@ pub const PROJECTS: [Project; 3] = [
             ("Wall shelf", "storage-room/wall-shelf.scad"),
         ],
     },
+    Project {
+        title: "Garden",
+        file: "garden/garden.cgeocad",
+        models: &[
+            ("Bunny", "garden/bunny.scad"),
+            ("Mushroom house", "garden/house.scad"),
+        ],
+    },
 ];
 
 /// All files of the project folders: path and bytes.
-const FILES: [(&str, &[u8]); 22] = [
+const FILES: [(&str, &[u8]); 25] = [
     file!("desk/desk.cgeocad"),
     file!("desk/demo-box.scad"),
     file!("desk/desk-dock.scad"),
@@ -84,11 +92,14 @@ const FILES: [(&str, &[u8]); 22] = [
     file!("storage-room/knob.stl"),
     file!("storage-room/rack.scad"),
     file!("storage-room/wall-shelf.scad"),
+    file!("garden/garden.cgeocad"),
+    file!("garden/bunny.scad"),
+    file!("garden/house.scad"),
 ];
 
 /// Built-in thumbnails of the menu models, PNG. `scripts/example-thumbs.sh`
 /// makes them. The start page shows them until the user opens the example.
-const THUMBS: [(&str, &[u8]); 15] = [
+const THUMBS: [(&str, &[u8]); 17] = [
     (
         "desk/demo-box.scad",
         include_bytes!("../assets/examples/demo-box.png"),
@@ -148,6 +159,14 @@ const THUMBS: [(&str, &[u8]); 15] = [
     (
         "storage-room/wall-shelf.scad",
         include_bytes!("../assets/examples/wall-shelf.png"),
+    ),
+    (
+        "garden/bunny.scad",
+        include_bytes!("../assets/examples/bunny.png"),
+    ),
+    (
+        "garden/house.scad",
+        include_bytes!("../assets/examples/house.png"),
     ),
 ];
 

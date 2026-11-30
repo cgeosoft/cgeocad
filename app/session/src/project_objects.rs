@@ -7,7 +7,7 @@ use anyhow::{Context, Result, bail};
 use cgeocad_params::definition::parse_entry;
 use cgeocad_params::params;
 use cgeocad_scene::ops::Op;
-use cgeocad_scene::{Object, Place, Source, Values};
+use cgeocad_scene::{Object, Place, Source, Step, Values};
 use serde_json::{Value as Json, json};
 use std::path::Path;
 
@@ -165,6 +165,19 @@ impl ProjectSession {
         self.apply(Op::Batch(ops))
     }
 
+    /// Sets the mesh steps of the object `id` as one undo step. Only a `scad` object runs steps.
+    pub fn set_steps(&mut self, id: &str, steps: Vec<Step>) -> Result<()> {
+        let o = (self.project.object(id))
+            .with_context(|| format!("the project has no object `{id}`"))?;
+        if !matches!(o.source, Source::Scad { .. }) {
+            bail!("the object `{id}` is a {} object: only an OpenSCAD object has steps", o.source.type_name());
+        }
+        if o.steps == steps {
+            return Ok(());
+        }
+        self.apply(Op::SetSteps { id: id.into(), steps })
+    }
+
     /// Moves or turns the object `id`: `at` in mm, `turn` in degrees about
     /// x, then y, then z. `None` keeps a field. Gives the new place.
     pub fn place_object(
@@ -241,6 +254,12 @@ impl ProjectSession {
                 }
                 if !o.settings.is_empty() {
                     v["settings"] = Json::Object(o.settings.clone());
+                }
+                if !o.steps.is_empty() {
+                    let list: Vec<Json> = (o.steps.iter())
+                        .map(|s| json!({ "plugin": s.plugin, "name": s.name, "off": s.off }))
+                        .collect();
+                    v["steps"] = json!(list);
                 }
                 v
             })

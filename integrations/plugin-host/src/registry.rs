@@ -190,6 +190,9 @@ pub const SHEET_CUT_FILES: &[EmbeddedFile] = embed!("sheet-cut", ["data/sheets.y
 /// The files of the price list plugin.
 pub const PRICE_LIST_FILES: &[EmbeddedFile] = &[];
 
+/// The files of the sculpt plugin.
+pub const SCULPT_FILES: &[EmbeddedFile] = &[];
+
 /// One builtin plugin: the id, the manifest text and the embedded files.
 #[derive(Clone, Copy, Debug)]
 pub struct Builtin {
@@ -202,7 +205,7 @@ pub struct Builtin {
 }
 
 /// The builtin plugins, in the order of their tabs.
-pub const BUILTINS: [Builtin; 4] = [
+pub const BUILTINS: [Builtin; 5] = [
     Builtin {
         id: "slotted-angle",
         manifest: include_str!("../../../plugins/slotted-angle/plugin.toml"),
@@ -222,6 +225,11 @@ pub const BUILTINS: [Builtin; 4] = [
         id: "price-list",
         manifest: include_str!("../../../plugins/price-list/plugin.toml"),
         files: PRICE_LIST_FILES,
+    },
+    Builtin {
+        id: "sculpt",
+        manifest: include_str!("../../../plugins/sculpt/plugin.toml"),
+        files: SCULPT_FILES,
     },
 ];
 

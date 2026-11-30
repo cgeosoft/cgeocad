@@ -25,6 +25,7 @@ interface types {
   record finding { level: level, code: string, text: string, facts: list<u32> }
   record analysis { rows: list<part-row>, findings: list<finding>, overlays: list<json> }
   record mesh { positions: list<f32>, triangles: list<u32> }
+  record reshaped { mesh: mesh, findings: list<finding>, report: json }
   record failure { code: string, text: string }
 }
 
@@ -40,13 +41,15 @@ interface host {
 }
 
 interface plugin {
-  use types.{json, fact, analysis, failure};
+  use types.{json, fact, analysis, failure, mesh, reshaped};
   describe: func() -> json;                     // settings, unit fields, widgets
   analyze: func(facts: list<fact>, settings: json) -> result<analysis, failure>;
   panel: func(id: string, state: json) -> result<json, failure>;      // widget tree
   event: func(id: string, event: json, state: json) -> result<json, failure>;
   act: func(id: string, input: json) -> result<json, failure>;
   document: func(id: string, input: json) -> result<json, failure>;   // drawing pages
+  // Only for a plugin with `reshape = true`: changes the mesh of an object with its steps, after the build.
+  reshape: func(mesh: mesh, input: json) -> result<reshaped, failure>;
 }
 
 world cgeocad-plugin { import host; export plugin; }

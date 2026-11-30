@@ -27,7 +27,10 @@ pub const ROOT_KEYS: &[&str] = &[
 /// The keys of an object that the reader knows.
 pub const OBJECT_KEYS: &[&str] = &[
     "id", "name", "type", "file", "size", "material", "set", "values", "place", "units", "settings",
+    "steps",
 ];
+/// The keys of a step that the core reads. The plugin of the step reads the other keys.
+pub const STEP_KEYS: &[&str] = &["plugin", "name", "off"];
 /// The keys of a place.
 pub const PLACE_KEYS: &[&str] = &["at", "turn"];
 /// The keys of a material.
@@ -203,8 +206,64 @@ pub struct Object {
     /// Plugin settings: plugin id to a map of values. They win over the
     /// project settings.
     pub settings: Nested,
+    /// The mesh steps of plugins, in their order: they change the mesh
+    /// after the build.
+    pub steps: Vec<Step>,
     /// Keys that the reader does not know. They stay in the file.
     pub extra: Map<String, Json>,
+}
+
+/// One mesh step of an object: a plugin with `reshape` changes the mesh of
+/// the object after the build. The core reads `plugin`, `name` and `off`.
+/// The other keys belong to the plugin.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Step {
+    /// The id of the plugin that runs the step.
+    pub plugin: String,
+    /// The name that the window shows.
+    pub name: String,
+    /// `true`: the step does nothing.
+    pub off: bool,
+    /// The keys of the plugin, in the order of the file.
+    pub data: Map<String, Json>,
+}
+
+impl Step {
+    /// The step as one JSON object: `plugin`, `name` (when it has one),
+    /// `off` (when it is true), then the keys of the plugin.
+    pub fn to_json(&self) -> Json {
+        let mut m = Map::new();
+        m.insert("plugin".into(), Json::String(self.plugin.clone()));
+        if !self.name.is_empty() {
+            m.insert("name".into(), Json::String(self.name.clone()));
+        }
+        if self.off {
+            m.insert("off".into(), Json::Bool(true));
+        }
+        for (k, v) in &self.data {
+            m.insert(k.clone(), v.clone());
+        }
+        Json::Object(m)
+    }
+
+    /// A step from a JSON object with a text `plugin`. `None` for other
+    /// values.
+    pub fn from_json(v: &Json) -> Option<Step> {
+        let m = v.as_object()?;
+        let plugin = m.get("plugin")?.as_str()?.trim();
+        if plugin.is_empty() {
+            return None;
+        }
+        Some(Step {
+            plugin: plugin.to_string(),
+            name: m.get("name").and_then(Json::as_str).unwrap_or("").to_string(),
+            off: m.get("off").and_then(Json::as_bool).unwrap_or(false),
+            data: (m.iter())
+                .filter(|(k, _)| !STEP_KEYS.contains(&k.as_str()))
+                .map(|(k, v)| (k.clone(), v.clone()))
+                .collect(),
+        })
+    }
 }
 
 impl Object {
@@ -221,6 +280,7 @@ impl Object {
             place: Place::default(),
             units: Map::new(),
             settings: Map::new(),
+            steps: Vec::new(),
             extra: Map::new(),
         }
     }

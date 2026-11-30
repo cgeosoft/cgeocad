@@ -912,6 +912,8 @@ pub enum Icon {
     Sheet,
     /// A price tag. Plugin icon `tag`.
     Tag,
+    /// A mushroom cap on a stem: a shape that a step changed. Plugin icon `sculpt`.
+    Sculpt,
     /// Two sheets, one behind the other: copy.
     Copy,
     /// An eye: the thing shows.
@@ -935,6 +937,7 @@ impl Icon {
             "angle" => Some(Icon::Angle),
             "sheet" => Some(Icon::Sheet),
             "tag" => Some(Icon::Tag),
+            "sculpt" => Some(Icon::Sculpt),
             _ => None,
         }
     }
@@ -1088,6 +1091,18 @@ fn paint_icon_scaled(p: &egui::Painter, icon: Icon, center: Pos2, color: Color32
             ]);
             p.circle_filled(at(4.0, 5.5), 0.9 * k, color);
             p.circle_filled(at(10.5, 12.1), 0.9 * k, color);
+        }
+        Icon::Sculpt => {
+            // The cap: an arc over a line that hangs down at its ends, then the stem.
+            let mut cap: Vec<(f32, f32)> = (0..=16)
+                .map(|i| {
+                    let t = i as f32 / 16.0;
+                    (1.75 + 12.5 * t, 9.5 - 7.25 * (std::f32::consts::PI * t).sin())
+                })
+                .collect();
+            cap.extend([(13.0, 9.5), (8.0, 8.25), (3.0, 9.5)]);
+            closed(&cap);
+            line(&[(6.25, 8.75), (6.0, 14.25), (10.0, 14.25), (9.75, 8.75)]);
         }
         Icon::Sheet => {
             closed(&[(1.75, 3.25), (14.25, 3.25), (14.25, 12.75), (1.75, 12.75)]);

@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=https://cad.cgeosoft.com/schema/project-1.json
+# Example project: a garden with a small house and a rabbit. The models are
+# plain OpenSCAD. Sculpt steps of the objects give the roof the shape of a
+# mushroom cap and make the rabbit one soft body. The steps use the plugin
+# Sculpt, which the window asks you to include.
+cgeocad_project: 1
+title: Garden
+length_unit: mm
+
+materials:
+  pla-white: { color: "#e8e4dc", roughness: 0.4, metal: 0 }
+  pla-green: { color: "#59a14f", roughness: 0.6, metal: 0 }
+  pla-sand: { color: "#d8c3a5", roughness: 0.5, metal: 0 }
+
+models:
+  house.scad:
+    title: Mushroom house
+    description: >-
+      A small house with floors, windows and a door. A sculpt step changes the
+      roof block into a mushroom cap. Change the floors or the size: the step
+      runs again on the new roof.
+    author: cgeosoft
+    license: MIT
+    url: https://github.com/cgeosoft/cgeocad/blob/main/examples/garden/house.scad
+    sets:
+      Two floors:
+        description: The default house with two floors and three windows.
+      Tower:
+        description: A narrow house with five floors and two windows.
+        values:
+          floors: 5
+          width: 50
+          depth: 50
+          windows: 2
+  bunny.scad:
+    title: Bunny
+    description: >-
+      A sitting rabbit in the pose of the Stanford bunny, the test model of 3D
+      scans and printers, made from spheres and hulls. Sculpt steps bend the
+      ears, blend all parts into one soft body and give the surface the bumps
+      of a scan. The base is flat, so it prints without supports.
+    author: cgeosoft
+    license: MIT
+    url: https://github.com/cgeosoft/cgeocad/blob/main/examples/garden/bunny.scad
+    sets:
+      Sitting:
+        description: The default rabbit.
+      Listens:
+        description: Long ears up, the head turned to the side.
+        values:
+          ear_length: 34
+          ear_tilt: 0
+          head_turn: 25
+
+objects:
+  # The garden plate. The house stands in its middle.
+  - id: garden
+    name: Garden
+    type: box
+    size: [280, 150, 4]
+    material: pla-green
+    place: { at: [-45, -45, -4] }
+  - id: house
+    name: Mushroom house
+    type: scad
+    file: house.scad
+    material: pla-white
+    steps:
+      - plugin: sculpt
+        name: Mushroom roof
+        on: { part: Roof }
+        ops:
+          - { op: cast, shape: dome, fit: outside }
+          - { op: flare, profile: [[0, 1], [0.2, 1.2], [0.55, 1.1], [1, 1]] }
+          - { op: smooth, times: 2 }
+
+  - id: bunny
+    name: Bunny
+    type: scad
+    file: bunny.scad
+    material: pla-sand
+    place: { at: [185, 30, 0], turn: [0, 0, 200] }
+    steps:
+      - plugin: sculpt
+        name: Ears to the back
+        on: { part: Ears }
+        ops:
+          - { op: bend, angle: 20, toward: -x }
+      - plugin: sculpt
+        name: One soft body
+        on: { box: { z: [zmin + 1, null] }, soft: 2 }
+        detail: rsize / 45
+        ops:
+          - { op: smooth, times: 40 }
+      - plugin: sculpt
+        name: Scan surface
+        on: { box: { z: [zmin + 1, null] }, soft: 2 }
+        detail: rsize / 90
+        ops:
+          - { op: noise, amount: rsize / 250, size: rsize / 25, seed: 3, octaves: 3 }
+
+scenes:
+  - id: garden
+    show: [garden, house, bunny]
+
+views:
+  - { name: Front, yaw: -1.571, pitch: 0.35, fit: true }

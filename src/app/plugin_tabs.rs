@@ -21,7 +21,7 @@ pub(crate) use plugin_settings::settings_page;
 
 use crate::ui;
 use cgeocad_plugin_api::{Event, EventKind, Level, Widget};
-use cgeocad_plugin_host::{PluginHost, SettingChange, UnitChange};
+use cgeocad_plugin_host::{PluginHost, SettingChange, StepsChange, UnitChange};
 use eframe::egui;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -41,6 +41,8 @@ pub(crate) enum Request {
     Settings(Vec<SettingChange>),
     /// Write these unit values into `units` of the data of the model and build again.
     Units(Vec<UnitChange>),
+    /// Put these steps of a plugin into the steps of the selected object and build again.
+    Steps(StepsChange),
 }
 
 /// One panel: a tab, a card or a window of a plugin.
@@ -278,6 +280,9 @@ impl PluginPanels {
                 }
                 if !c.units.is_empty() {
                     self.requests.push(Request::Units(c.units));
+                }
+                if let Some(s) = c.steps {
+                    self.requests.push(Request::Steps(s));
                 }
             }
             Err(err) => v.error = Some(err.to_string()),

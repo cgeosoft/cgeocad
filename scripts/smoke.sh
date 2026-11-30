@@ -74,7 +74,7 @@ for f in workbench/bracket storage-room/wall-shelf; do
     step "slice $m" "$bin" slice "examples/$f.scad"
     step "parts-list $m" "$bin" parts-list "examples/$f.scad"
 done
-for p in desk workbench storage-room; do
+for p in desk workbench storage-room garden; do
     step "project check $p" "$bin" project check "examples/$p/$p.cgeocad"
 done
 if [ $openscad = 1 ]; then

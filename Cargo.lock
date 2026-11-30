@@ -519,6 +519,7 @@ dependencies = [
  "cgeocad-plugin-api",
  "cgeocad-plugin-cabinet",
  "cgeocad-plugin-price-list",
+ "cgeocad-plugin-sculpt",
  "cgeocad-plugin-sheet-cut",
  "cgeocad-plugin-slotted-angle",
  "serde_json",
@@ -539,6 +540,22 @@ name = "cgeocad-plugin-price-list-wasm"
 version = "0.1.0"
 dependencies = [
  "cgeocad-plugin-price-list",
+ "cgeocad-plugin-sdk",
+]
+
+[[package]]
+name = "cgeocad-plugin-sculpt"
+version = "0.1.0"
+dependencies = [
+ "cgeocad-plugin-api",
+ "serde_json",
+]
+
+[[package]]
+name = "cgeocad-plugin-sculpt-wasm"
+version = "0.1.0"
+dependencies = [
+ "cgeocad-plugin-sculpt",
  "cgeocad-plugin-sdk",
 ]
 

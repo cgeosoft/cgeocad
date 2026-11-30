@@ -1,0 +1,10 @@
+[package]
+name = "cgeocad-plugin-sculpt"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+cgeocad-plugin-api = { path = "../../libs/plugin-api" }
+serde_json = { version = "1", features = ["preserve_order"] }

@@ -25,7 +25,7 @@ When no project is open, the window shows the start page. **File > Close project
 - **Work with an agent**: the state of the MCP server, and the steps to connect an AI assistant. See [AI assistant](AI-assistant).
 - A card with two tabs:
   - **Recent**: the last 8 projects and models that you opened. Each row shows a picture, the title and a second line. A project names its objects. A model shows its description. Without a title, the row shows the file name.
-  - **Examples**: three example projects: Desk, Workbench and Storage room. Each project has a row with the number and the names of its objects: click it to open the project. Below it are its models, each with a picture: click a model to open the project with this model selected. The last rows are the example models of the plugins.
+  - **Examples**: four example projects: Desk, Workbench, Storage room and Garden. Each project has a row with the number and the names of its objects: click it to open the project. Below it are its models, each with a picture: click a model to open the project with this model selected. The last rows are the example models of the plugins.
 
 The title and the description of a model come from its data in the project file (see [Project file](Project-file#models)). The picture is the Iso view of the object that shows. CgeoCAD makes it again when the object builds the first time and when the project closes, so the picture shows your last values.
 

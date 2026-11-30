@@ -40,6 +40,8 @@ pub struct Visible {
     pub units: Nested,
     /// The settings of the object over the settings of the project.
     pub settings: Nested,
+    /// The mesh steps of the object.
+    pub steps: Vec<Step>,
     /// The material name and the material. `None` when the object has no
     /// material or when the project has no material with that name.
     pub material: Option<(String, Material)>,
@@ -136,6 +138,7 @@ pub fn scene_objects(project: &Project, scene: &str) -> Result<Vec<Visible>, Str
                 values: merge_values(&[scene_values, &o.values]),
                 units: o.units.clone(),
                 settings: merge_nested(&[&o.settings, &project.settings]),
+                steps: o.steps.clone(),
                 material: o
                     .material
                     .as_ref()

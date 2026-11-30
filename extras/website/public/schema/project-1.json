@@ -220,6 +220,26 @@
         ]
       }
     },
+    "step": {
+      "type": "object",
+      "required": ["plugin"],
+      "additionalProperties": true,
+      "properties": {
+        "plugin": {
+          "description": "The id of the plugin that runs the step, for example sculpt.",
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "description": "The name that CgeoCAD shows.",
+          "type": "string"
+        },
+        "off": {
+          "description": "true: the step does nothing. Default: false.",
+          "type": "boolean"
+        }
+      }
+    },
     "part": {
       "type": "object",
       "required": ["id"],
@@ -312,6 +332,11 @@
         "settings": {
           "description": "Plugin settings of this object: plugin id to a mapping of values. They win over the project settings.",
           "$ref": "#/$defs/nested"
+        },
+        "steps": {
+          "description": "Mesh steps of plugins, in their order. After the build, a plugin with reshape changes the mesh of the object with its steps. A step runs only when the model includes its plugin.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/step" }
         }
       },
       "allOf": [

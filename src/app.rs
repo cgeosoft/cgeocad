@@ -80,6 +80,7 @@ mod short_text;
 mod shortcuts;
 mod start;
 mod state;
+mod steps;
 mod status_bar;
 mod tabs;
 mod thumb;
@@ -476,6 +477,11 @@ struct Rendered {
     /// The mesh is the view of the marks. The union build comes later
     /// (`marks_job::UnionJob`).
     union_later: bool,
+    /// The results of the mesh steps of the plugins.
+    step_results: marks_job::StepResults,
+    /// True when mesh steps changed the mesh: the view shows the shells of
+    /// the changed mesh, without the module split.
+    stepped: bool,
 }
 
 struct RenderJob {
@@ -550,6 +556,8 @@ pub struct App {
     parts_job: Option<PartsJob>,
     /// The union build of a model whose view comes from its marks.
     union_job: Option<marks_job::UnionJob>,
+    /// True when mesh steps changed the mesh of the last build.
+    stepped: bool,
     /// The marks of the model: the parts list, the checks and the units.
     marks: Option<marks_job::MarkState>,
     /// A change of a unit value that is not saved yet.
@@ -906,6 +914,7 @@ impl App {
             assembly_rev: 0,
             parts_job: None,
             union_job: None,
+            stepped: false,
             marks: None,
             unit_edit: None,
             view3d: Default::default(),
@@ -1312,6 +1321,7 @@ impl App {
             file,
             params: self.params.clone(),
             def: self.plugins_def(),
+            steps: self.object_steps(),
         };
         let c = cancel.clone();
         // The shells and the checks can take a moment for a large mesh.
@@ -1455,13 +1465,19 @@ impl App {
                     self.info = out.info;
                     self.mesh = Some(out.mesh);
                     self.mesh_rev += 1;
+                    self.stepped = out.stepped;
+                    self.share_steps(Some(out.step_results));
                     self.set_assembly(Some(out.assembly));
                     self.set_marks(out.marks);
                     if out.union_later {
                         self.log = "Building the whole model for the export…".into();
                     } else {
                         self.log = out.log;
-                        self.color_parts(params, out.tree);
+                        // The module split matches the parts with the mesh
+                        // of OpenSCAD, which the steps changed.
+                        if !out.stepped {
+                            self.color_parts(params, out.tree);
+                        }
                     }
                     self.last_time = Some(out.elapsed);
                     self.error = None;
@@ -1748,6 +1764,10 @@ impl App {
         let Some(file) = self.file.clone() else {
             return;
         };
+        if self.stepped {
+            self.fail(steps::ONE_MESH);
+            return;
+        }
         let mut dialog = rfd::FileDialog::new()
             .set_file_name(export::suggested_name(
                 &self.stem(),

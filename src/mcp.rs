@@ -301,7 +301,8 @@ pub(crate) fn tools() -> Json {
     let wait = json!({ "type": "boolean", "description": "Wait for the build. Default: true." });
     let mut list = old_tools(photo, wait.clone());
     list.extend(marks_tools(wait.clone()));
-    list.extend(object_tools(wait));
+    list.extend(object_tools(wait.clone()));
+    list.extend(crate::mcp_steps::tools(wait));
     list.extend(crate::mcp_plugins::tools());
     Json::Array(list)
 }

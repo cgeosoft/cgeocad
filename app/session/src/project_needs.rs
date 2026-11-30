@@ -27,9 +27,10 @@ pub struct Need {
 
 impl ProjectSession {
     /// The plugins that the `.scad` models of the project use and that
-    /// their data does not include, in the order of the objects. Each
-    /// model counts one time. A model file that cannot be read gives no
-    /// need.
+    /// their data does not include, in the order of the objects: the
+    /// plugins of the `use` lines, and the plugins of the mesh steps of the
+    /// objects. Each model counts one time for each plugin. A model file
+    /// that cannot be read gives no need from its `use` lines.
     pub fn plugin_needs(&self, registry: &Registry) -> Vec<Need> {
         let mut out: Vec<Need> = Vec::new();
         let mut seen: Vec<&str> = Vec::new();
@@ -37,6 +38,22 @@ impl ProjectSession {
             let Source::Scad { file } = &o.source else {
                 continue;
             };
+            // The mesh steps of the object need their plugin in the data of the model.
+            if !o.steps.is_empty() {
+                let def = (self.project().model(file)).map(parse_entry).unwrap_or_default();
+                for s in &o.steps {
+                    let known = registry.get(&s.plugin).is_some_and(|p| p.manifest.reshape);
+                    let has = def.plugins.iter().any(|(id, _)| *id == s.plugin);
+                    let twice = out.iter().any(|n| n.model == *file && n.plugin == s.plugin);
+                    if known && !has && !twice {
+                        out.push(Need {
+                            model: file.clone(),
+                            label: o.label().to_string(),
+                            plugin: s.plugin.clone(),
+                        });
+                    }
+                }
+            }
             if seen.contains(&file.as_str()) {
                 continue;
             }
@@ -53,6 +70,9 @@ impl ProjectSession {
                 else {
                     continue;
                 };
+                if out.iter().any(|n| n.model == *file && n.plugin == id) {
+                    continue;
+                }
                 out.push(Need {
                     model: file.clone(),
                     label: o.label().to_string(),

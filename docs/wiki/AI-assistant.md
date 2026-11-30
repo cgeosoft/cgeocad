@@ -18,6 +18,7 @@ The connection uses MCP (Model Context Protocol). MCP is a standard that lets an
 - Load and save parameter sets.
 - Open a different `.scad` file or a project.
 - In a project: list the objects, add a model, a mesh or a box, change the values of an object, move or turn it, remove it from the project, and show another scene. The changes go to the working copy of the project. You save them with **File > Save project**.
+- Change the shape of an object with [sculpt steps](Sculpt), for example "give the roof a mushroom shape". The steps stay in the project and run again after each change of the parameters, without the assistant.
 
 A message in the 3D view names each change that the assistant makes.
 
@@ -28,6 +29,7 @@ A message in the 3D view names each change that the assistant makes.
 - It can open only `.scad` and `.cgeocad` files, it can make only `.scad` files, and it can save photos only as `.png` files.
 - It does not save the project file. A removed object comes back with **File > Discard changes…**, until you save.
 - It makes a new model only in a file that does not exist.
+- It cannot include a plugin. When a step needs the plugin Sculpt, you click **Include** in the window.
 
 ## Connect an assistant
 

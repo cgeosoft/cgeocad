@@ -16,7 +16,13 @@ use crate::openscad::{self, RenderOutput};
 use crate::params::{self, Param};
 use crate::settings::AppSettings;
 use cgeocad_params::definition::Definition;
+use cgeocad_plugin_host::api::Finding;
+use cgeocad_plugin_host::{PluginHost, facts_from_model};
+use cgeocad_scene::Step;
+use cgeocad_session::plugins::ShapeMeshes;
 use cgeocad_session::report::register_values;
+use cgeocad_session::steps;
+use serde_json::{Map, Value};
 use cgeocad_store::config::Copies;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -51,6 +57,59 @@ pub(super) struct BuildInput {
     pub file: PathBuf,
     pub params: Vec<Param>,
     pub def: Definition,
+    /// The mesh steps of the object (`cgeocad_session::steps`).
+    pub steps: Vec<Step>,
+}
+
+/// The results of the mesh steps of a build, by plugin: findings and report.
+pub(super) type StepResults = Vec<(String, Vec<Finding>, Value)>;
+
+/// Runs the mesh steps of a build in the job thread, with its own plugin host.
+struct Steps {
+    host: Option<PluginHost>,
+    shapes: ShapeMeshes,
+    steps: Vec<Step>,
+    values: Map<String, Value>,
+}
+
+impl Steps {
+    fn new(def: &Definition, steps: Vec<Step>, params: &[Param]) -> Steps {
+        let shapes = ShapeMeshes::default();
+        let host = (!steps.is_empty())
+            .then(|| steps::host_for(def, &shapes))
+            .filter(|h| steps::any_active(h, &steps));
+        Steps {
+            host,
+            shapes,
+            steps,
+            values: steps::values_of(params),
+        }
+    }
+
+    /// `true` when a step of an included plugin changes the mesh.
+    fn active(&self) -> bool {
+        self.host.is_some()
+    }
+
+    /// Runs the steps on the union mesh. The marks give the facts and the meshes of the parts.
+    fn run(&mut self, out: &mut RenderOutput, marks: Option<&Marks>) -> StepResults {
+        let Some(host) = self.host.as_mut() else {
+            return Vec::new();
+        };
+        let facts = match marks {
+            Some(m) => {
+                *self.shapes.lock().unwrap_or_else(|e| e.into_inner()) = m.shapes.clone();
+                facts_from_model(&m.report.model, Some(&m.report.sizes), "")
+            }
+            None => Vec::new(),
+        };
+        let s = steps::apply(host, &out.mesh, &self.steps, &facts, &self.values);
+        for f in s.findings() {
+            out.log = format!("{}\n\n{}\n", out.log.trim_end(), f.text);
+        }
+        out.mesh = s.mesh;
+        s.results
+    }
 }
 
 /// The result of the union build as `Rendered`: the shells of the mesh, as
@@ -72,6 +131,8 @@ pub(super) fn union_rendered(out: RenderOutput, params: &[Param]) -> Rendered {
         marks: None,
         tree: None,
         union_later: false,
+        step_results: Vec::new(),
+        stepped: false,
     }
 }
 
@@ -99,24 +160,35 @@ pub(super) fn run(
         file,
         params,
         def,
+        steps,
     } = input;
     let defines = params::defines(&params);
     let union = |stop: &Arc<AtomicBool>| {
         openscad::render(&cfg, &file, &defines, stop).map_err(|e| e.to_string())
     };
-    if cfg.copies == Copies::Off || !may_have_marks(&file) {
+    // With mesh steps, the union build shows the model after the steps. A
+    // model with marks still reads its tree for the facts of the parts.
+    let mut steps = Steps::new(&def, steps, &params);
+    let stepped = steps.active();
+    if (cfg.copies == Copies::Off && !stepped) || !may_have_marks(&file) {
         register_values(&file, &def);
         let r = union(&cancel);
         if cancel.load(Ordering::Relaxed) {
             let _ = tx.send(Err("cancelled".into()));
             return;
         }
-        let _ = tx.send(r.map(|out| union_rendered(out, &params)));
+        let _ = tx.send(r.map(|mut out| {
+            let results = steps.run(&mut out, None);
+            let mut r = union_rendered(out, &params);
+            r.step_results = results;
+            r.stepped = stepped;
+            r
+        }));
         return;
     }
     // The tree first: it also checks the unit values that the union build
     // gets. The union build does not take the processor from the tree.
-    let tree = from_tree(&cfg, &file, &params, &def, &cancel);
+    let tree = from_tree(&cfg, &file, &params, &def, stepped, &cancel);
     std::thread::scope(|s| {
         let stop = Arc::new(AtomicBool::new(false));
         let st = stop.clone();
@@ -135,7 +207,7 @@ pub(super) fn run(
                         elapsed,
                     },
                 ..
-            }) => {
+            }) if !stepped => {
                 let mesh = assembly.mesh.clone();
                 let _ = tx.send(Ok(Rendered {
                     info: MeshInfo::of_view(&mesh),
@@ -146,6 +218,8 @@ pub(super) fn run(
                     marks: Some(marks),
                     tree: None,
                     union_later: true,
+                    step_results: Vec::new(),
+                    stepped: false,
                 }));
                 let r = wait(job, &cancel, &stop).map(|out| Union {
                     info: MeshInfo::of(&out.mesh),
@@ -156,6 +230,16 @@ pub(super) fn run(
                     let _ = utx.send(r);
                 }
                 return;
+            }
+            // The steps change the union: it shows the model, and the marks
+            // give only the facts.
+            Ok(TreeResult {
+                found: FromTree::View { mut marks, .. },
+                ..
+            }) => {
+                marks.view = false;
+                marks.part_fact.clear();
+                (None, Some(marks), None)
             }
             Ok(TreeResult {
                 found: FromTree::Plain { tree, .. },
@@ -173,13 +257,16 @@ pub(super) fn run(
             let _ = tx.send(Err("cancelled".into()));
             return;
         }
-        let _ = tx.send(r.map(|out| {
+        let _ = tx.send(r.map(|mut out| {
+            let results = steps.run(&mut out, marks.as_ref());
             let mut r = union_rendered(out, &params);
             if let Some(n) = note {
                 r.log = format!("{}\n\n{n}\n", r.log.trim_end());
             }
             r.tree = tree;
             r.marks = marks;
+            r.step_results = results;
+            r.stepped = stepped;
             r
         }));
     });

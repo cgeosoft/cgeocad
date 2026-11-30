@@ -4,7 +4,7 @@
 //! [`Host`].
 
 use crate::abi::{Op, reply_err, reply_ok};
-use cgeocad_plugin_api::{Fact, Failure, Host, Plugin};
+use cgeocad_plugin_api::{Fact, Failure, Host, Mesh, Plugin};
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -35,6 +35,14 @@ struct EventArgs {
 #[derive(Deserialize)]
 struct ActArgs {
     id: String,
+    #[serde(default)]
+    input: Value,
+}
+
+#[derive(Deserialize)]
+struct ReshapeArgs {
+    #[serde(default)]
+    mesh: Mesh,
     #[serde(default)]
     input: Value,
 }
@@ -86,5 +94,8 @@ pub fn handle<P: Plugin + ?Sized>(
         Op::Document => {
             reply(args::<ActArgs>(op, input).and_then(|a| plugin.document(host, &a.id, &a.input)))
         }
+        Op::Reshape => reply(
+            args::<ReshapeArgs>(op, input).and_then(|a| plugin.reshape(host, &a.mesh, &a.input)),
+        ),
     }
 }

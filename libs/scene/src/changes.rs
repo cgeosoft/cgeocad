@@ -12,7 +12,7 @@ pub struct Changes {
     /// Objects that only the old version has.
     pub removed: usize,
     /// Objects of the two versions with different data: the name, the
-    /// place, the values, the set or the material.
+    /// place, the values, the set, the material or the steps.
     pub changed: usize,
     /// Models with different data: sets, units, plugins or texts.
     pub models: usize,

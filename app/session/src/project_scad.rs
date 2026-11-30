@@ -16,6 +16,11 @@ use cgeocad_openscad::Config;
 use cgeocad_openscad::shapes::build_shapes;
 use cgeocad_params::definition::{Definition, KeyValues, parse_entry};
 use cgeocad_params::params;
+use crate::plugins::ShapeMeshes;
+use cgeocad_geom::mesh::Mesh;
+use cgeocad_geom::ops::transformed;
+use cgeocad_plugin_host::facts_from_model;
+use cgeocad_scene::Step;
 use cgeocad_scene::resolve::Visible;
 use glam::Mat4;
 use serde_json::{Map, Value as Json};
@@ -34,6 +39,8 @@ pub struct ScadInputs {
     pub first: Vec<String>,
     /// Notes about values that are not used.
     pub notes: Vec<Finding>,
+    /// The values of all parameters, for the expressions of the mesh steps.
+    pub values: Map<String, Json>,
 }
 
 fn note(text: String) -> Finding {
@@ -113,14 +120,65 @@ pub fn scad_inputs(v: &Visible, file: &Path, entry: &Map<String, Json>) -> Resul
     let (first, _) = units::defines(&def, None);
     Ok(ScadInputs {
         params: params::defines(&list),
+        values: crate::steps::values_of(&list),
         def,
         first,
         notes,
     })
 }
 
-/// Builds a `scad` object from its inputs.
+/// Builds a `scad` object from its inputs, and runs its mesh steps (see [`crate::steps`]). An object with steps
+/// that run is one plain mesh.
 pub(crate) fn build_scad(
+    cfg: &Config,
+    id: &str,
+    file: &Path,
+    inputs: ScadInputs,
+    steps: &[Step],
+    shape_cache: Option<&Path>,
+    cancel: &Arc<AtomicBool>,
+) -> Result<ObjectBuild> {
+    let values = inputs.values.clone();
+    let def = inputs.def.clone();
+    let mut b = build_parts(cfg, id, file, inputs, shape_cache, cancel)?;
+    if steps.is_empty() {
+        return Ok(b);
+    }
+    let shapes = ShapeMeshes::default();
+    let mut host = crate::steps::host_for(&def, &shapes);
+    if !crate::steps::any_active(&host, steps) {
+        return Ok(b);
+    }
+    let union = if b.model.is_none() {
+        b.mesh()
+    } else {
+        cgeocad_openscad::render(cfg, file, &b.defines, cancel)?.mesh
+    };
+    let facts = match &b.model {
+        Some(model) => {
+            let pieces: Vec<(Option<u32>, Mesh)> = (b.copies.iter())
+                .map(|c| (c.fact, transformed(&b.shapes[c.shape], c.matrix)))
+                .collect();
+            let map = crate::steps::shape_meshes(model, pieces.iter().map(|(f, m)| (*f, m)));
+            *shapes.lock().unwrap_or_else(|e| e.into_inner()) = map;
+            facts_from_model(model, Some(&b.sizes), id)
+        }
+        None => Vec::new(),
+    };
+    let stepped = crate::steps::apply(&mut host, &union, steps, &facts, &values);
+    if let Some(r) = b.report.as_mut() {
+        r.add_findings(&stepped.findings());
+    }
+    let mut plain = ObjectBuild::plain(id, stepped.mesh);
+    plain.model = b.model.take();
+    plain.sizes = std::mem::take(&mut b.sizes);
+    plain.report = b.report.take();
+    plain.defines = std::mem::take(&mut b.defines);
+    Ok(plain)
+}
+
+/// Builds a `scad` object from its inputs: the shapes and copies of a model with marks, else one mesh.
+fn build_parts(
     cfg: &Config,
     id: &str,
     file: &Path,
