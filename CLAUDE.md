@@ -50,7 +50,7 @@ cargo check --target aarch64-apple-darwin --no-default-features   # without the 
 2. Keep clippy clean. Make a release tag only with `scripts/release-check.sh`: the GitHub workflow stops without its result lines.
 3. Linux (Debian) comes first. Check Windows and macOS with the `cargo check` commands.
 4. Do not send mouse or key input to the user's desktop. Use the `gui-test` skill.
-5. When a major feature or its UI changes, update the steps in `src/app/tour.rs` and the pages in `docs/wiki/`. For a change of the window layout, change `docs/wiki/Window-layout.md` first.
+5. When a major feature or its UI changes, update the steps in `src/app/shell/tour/` and `src/app/shell/tour_steps.rs`, and the pages in `docs/wiki/`. For a change of the window layout, change `docs/wiki/Window-layout.md` first.
 6. Then run `scripts/tour-shots.sh`. Build again after it.
 7. Keep `Depends` in `scripts/package-deb.sh` in sync with new runtime libraries.
 8. The repo is public (MIT). Do not commit secrets, personal paths or host names.
@@ -59,7 +59,7 @@ cargo check --target aarch64-apple-darwin --no-default-features   # without the 
 11. Warn before you delete files. Push only when the owner asks.
 12. `origin` is the private main repo. `github` is the public mirror. The branch is `main`.
 13. A release bumps the minor version by default. Bump the patch only when the owner says so.
-14. When `integrations/http/src/telemetry.rs` sends new data, follow `docs/telemetry-consent.md`. Raise `NOTICE_VERSION` and update the consent text in `src/app.rs`, `README.md`, `docs/wiki/Privacy.md` and the website Privacy Notice.
+14. When `integrations/http/src/telemetry.rs` sends new data, follow `docs/telemetry-consent.md`. Raise `NOTICE_VERSION` and update the consent text in `src/app/shell/notices.rs`, `README.md`, `docs/wiki/Privacy.md` and the website Privacy Notice.
 15. Write all repo text in ASD-STE100. Do not use em-dashes, emojis or hype. State only verified facts.
 16. A change of the model definition format that old files cannot read needs a new `VERSION` in `libs/params/src/definition.rs` and a new schema file. Keep the reader and `schema/model-1.json` in sync: a test compares their keys. Update `docs/wiki/Model-definition.md`.
 17. Tests go only into the private suite. Do not put a test into a code file. A code file that has tests has only the hook `#[cfg(all(test, feature = "suite"))] #[path = "..."] mod tests;` to its file in `suite/inline/`. Helpers that only tests use go into the suite too.

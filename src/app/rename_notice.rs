@@ -1,7 +1,7 @@
 //! The notice after the first start copied the settings of version 0.8, when CgeoCAD had the name CoCAD
 //! (old name). It shows one time.
 
-use super::App;
+use crate::app::App;
 use crate::ui;
 use eframe::egui::{self, RichText, Vec2};
 
@@ -9,7 +9,7 @@ use eframe::egui::{self, RichText, Vec2};
 const MCP_LINE: &str = "cgeocad mcp";
 
 impl App {
-    pub(super) fn copy_notice_window(&mut self, ctx: &egui::Context) {
+    pub(crate) fn copy_notice_window(&mut self, ctx: &egui::Context) {
         let Some(notice) = self.copy_notice.clone() else {
             return;
         };

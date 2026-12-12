@@ -9,10 +9,10 @@ use cgeocad_scene::{Object, Source};
 use cgeocad_session::project_objects::ObjectChange;
 
 /// The internal call that sends the objects when the builds end.
-pub(super) const OBJECTS_WHEN_DONE: &str = "__objects";
+pub(crate) const OBJECTS_WHEN_DONE: &str = "__objects";
 
 /// The tools of this file.
-pub(super) const TOOLS: [&str; 5] = [
+pub(crate) const TOOLS: [&str; 5] = [
     "add_object",
     "set_object",
     "place_object",
@@ -30,7 +30,10 @@ fn three(args: &Json, key: &str) -> Result<Option<[f64; 3]>, String> {
     let a = (v.as_array())
         .filter(|a| a.len() == 3)
         .ok_or_else(|| format!("{key} must be 3 numbers"))?;
-    let n = |i: usize| a[i].as_f64().ok_or_else(|| format!("{key} must be 3 numbers"));
+    let n = |i: usize| {
+        a[i].as_f64()
+            .ok_or_else(|| format!("{key} must be 3 numbers"))
+    };
     Ok(Some([n(0)?, n(1)?, n(2)?]))
 }
 
@@ -64,7 +67,7 @@ impl App {
     /// The objects of the project: `ProjectSession::objects_json`, with the
     /// selected object, the objects that did not build and the project
     /// file.
-    pub(super) fn objects_json(&self) -> Result<Json, String> {
+    pub(crate) fn objects_json(&self) -> Result<Json, String> {
         let s = self.project.as_ref().ok_or(NO_PROJECT)?;
         let mut v = s.objects_json();
         v["selected"] = json!(self.object);
@@ -77,12 +80,12 @@ impl App {
     }
 
     /// True when the scene in the view has the current project.
-    pub(super) fn objects_busy(&self) -> bool {
+    pub(crate) fn objects_busy(&self) -> bool {
         self.rendering() || !self.scene_ready()
     }
 
     /// The objects now, or after the builds with `wait`.
-    fn objects_after(&mut self, args: &Json, reply: &Reply) -> Outcome {
+    pub(crate) fn objects_after(&mut self, args: &Json, reply: &Reply) -> Outcome {
         if flag(args, "wait", true) {
             self.later(OBJECTS_WHEN_DONE, reply);
             Ok(None)
@@ -92,7 +95,7 @@ impl App {
     }
 
     /// One of the `TOOLS`.
-    pub(super) fn object_tool(&mut self, tool: &str, args: &Json, reply: &Reply) -> Outcome {
+    pub(crate) fn object_tool(&mut self, tool: &str, args: &Json, reply: &Reply) -> Outcome {
         if self.project.is_none() {
             return Err(NO_PROJECT.into());
         }
@@ -106,7 +109,8 @@ impl App {
                 let id = required_id(args)?;
                 let (at, turn) = (three(args, "at")?, three(args, "turn")?);
                 let s = self.project.as_mut().ok_or(NO_PROJECT)?;
-                s.place_object(&id, at, turn).map_err(|e| format!("{e:#}"))?;
+                s.place_object(&id, at, turn)
+                    .map_err(|e| format!("{e:#}"))?;
                 self.work_at = Some(Instant::now());
                 self.note(format!("placed {id}"));
                 self.objects_json().map(Some)
@@ -136,7 +140,7 @@ impl App {
         }
     }
 
-    fn add_object_tool(&mut self, args: &Json, reply: &Reply) -> Outcome {
+    pub(crate) fn add_object_tool(&mut self, args: &Json, reply: &Reply) -> Outcome {
         let s = self.project.as_mut().ok_or(NO_PROJECT)?;
         let source = match (args.get("file"), three(args, "box")?) {
             (Some(f), None) => {
@@ -178,7 +182,7 @@ impl App {
         self.objects_after(args, reply)
     }
 
-    fn set_object_tool(&mut self, args: &Json, reply: &Reply) -> Outcome {
+    pub(crate) fn set_object_tool(&mut self, args: &Json, reply: &Reply) -> Outcome {
         let id = required_id(args)?;
         let change = ObjectChange {
             name: text_or_null(args, "name")?,

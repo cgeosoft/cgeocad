@@ -72,10 +72,10 @@ mcp() {
         | "$bin" mcp >/dev/null
 }
 
-# The example models of the File menu, from src/examples.rs.
+# The example models of the File menu, from src/services/examples.rs.
 files=("$@")
 if [ ${#files[@]} -eq 0 ]; then
-    mapfile -t files < <(sed -n '/^pub const PROJECTS/,/^];/p' src/examples.rs \
+    mapfile -t files < <(sed -n '/^pub const PROJECTS/,/^];/p' src/services/examples.rs \
         | grep -o '"[a-z0-9-]*/[a-z0-9-]*\.scad"' | tr -d '"')
 fi
 for f in "${files[@]}"; do

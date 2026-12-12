@@ -2,50 +2,23 @@
 //! The use cases of CgeoCAD without a window.
 //! The window, the command line and the MCP server call these functions.
 //!
-//! - `tree`: the build of a model from its tree. OpenSCAD writes the tree,
-//!   `cgeocad_model_tree` reads the marks, each different shape builds one
-//!   time with a disk cache, the rest builds as one mesh.
-//! - `marked`: the parts list and the checks of a model with marks.
-//! - `units`: the values of the units in the data of the model and the OpenSCAD
-//!   arguments `$cgeocad_values` and `$cgeocad_settings`.
-//! - `library`: the modules of the core SCAD library from their doc blocks.
-//! - `report`: the parts list and the checks of a model file, for the
-//!   command line and the MCP server.
-//! - `project` and the `project_*` files: a project of many objects (a
-//!   single model is a project with one object), its builds, undo, save,
-//!   results over all objects and its exports.
-//! - `plugins`: the include, the library path, the settings and the facts
-//!   of the plugins of a model.
-//! - `project_needs`: the plugins that the models of a project use and do
-//!   not include, and the include of all of them.
-//! - `plugin_report`: the parts list and the checks of a model with its
-//!   plugins.
-//! - `plugin_store`: the installed plugins of the store, their versions and
-//!   the version of a model.
-//! - `prices`: the store of the plugins, with the two price books.
-//! - `steps`: the mesh steps of an object, which plugins with `reshape` run
-//!   after the build.
+//! - `model`: single-model tree builds (`tree`), marked parts list and checks
+//!   (`marked`, `report`), unit values (`units`), core SCAD library docs
+//!   (`library`), and post-build mesh steps (`steps`).
+//! - `plugins`: plugin host lifecycle (`host`), plugin-merged model reports
+//!   (`report`), installed plugin store (`store`), and price books (`prices`).
+//! - `project`: multi-object `.cgeocad` projects (single models open as a
+//!   one-object project in memory), builds, scenes, undo, save, and exports.
 
-pub mod library;
-pub mod marked;
-pub mod plugin_report;
-pub mod plugin_store;
+pub mod model;
 pub mod plugins;
-pub mod prices;
 pub mod project;
-pub mod project_build;
-pub mod project_check;
-pub mod project_export;
-pub mod project_needs;
-pub mod project_objects;
-pub mod project_plugins;
-pub mod project_results;
-pub mod project_save;
-pub mod project_scene;
-pub mod project_scenes;
-pub mod project_scad;
-pub mod project_undo;
-pub mod report;
-pub mod steps;
-pub mod tree;
-pub mod units;
+
+pub use model::{library, marked, report, steps, tree, units};
+pub use plugins::{prices, report as plugin_report, store as plugin_store};
+pub use project::{
+    build as project_build, check as project_check, export as project_export,
+    needs as project_needs, objects as project_objects, plugins as project_plugins,
+    results as project_results, save as project_save, scad as project_scad, scene as project_scene,
+    scenes as project_scenes, undo as project_undo,
+};

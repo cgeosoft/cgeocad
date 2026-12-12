@@ -10,7 +10,7 @@ use super::*;
 use cgeocad_scene::Step;
 
 /// The internal call that sends the steps when the build ends.
-pub(super) const STEPS_WHEN_DONE: &str = "__steps";
+pub(crate) const STEPS_WHEN_DONE: &str = "__steps";
 
 /// The plugin of a step without a `plugin` key.
 const DEFAULT_PLUGIN: &str = "sculpt";
@@ -19,9 +19,14 @@ fn index_of(args: &Json, key: &str, len: usize) -> Result<Option<usize>, String>
     match args.get(key) {
         None | Some(Json::Null) => Ok(None),
         Some(v) => {
-            let i = v.as_u64().ok_or_else(|| format!("{key} must be a number from 0"))? as usize;
+            let i = v
+                .as_u64()
+                .ok_or_else(|| format!("{key} must be a number from 0"))?
+                as usize;
             if i >= len {
-                return Err(format!("{key} must be below {len}: the object has {len} steps"));
+                return Err(format!(
+                    "{key} must be below {len}: the object has {len} steps"
+                ));
             }
             Ok(Some(i))
         }
@@ -30,7 +35,7 @@ fn index_of(args: &Json, key: &str, len: usize) -> Result<Option<usize>, String>
 
 impl App {
     /// One of `crate::mcp_steps::NAMES`.
-    pub(super) fn steps_tool(&mut self, tool: &str, args: &Json, reply: &Reply) -> Outcome {
+    pub(crate) fn steps_tool(&mut self, tool: &str, args: &Json, reply: &Reply) -> Outcome {
         if tool == "sculpt_guide" {
             return Ok(Some(guide()));
         }
@@ -42,9 +47,14 @@ impl App {
         self.store_values();
         if let Some(id) = args.get("object").and_then(Json::as_str) {
             let s = self.project.as_ref().ok_or("No project is open.")?;
-            let o = s.project().object(id).ok_or_else(|| format!("The project has no object {id}."))?;
+            let o = s
+                .project()
+                .object(id)
+                .ok_or_else(|| format!("The project has no object {id}."))?;
             if !matches!(o.source, cgeocad_scene::Source::Scad { .. }) {
-                return Err(format!("The object {id} is not an OpenSCAD object. Only an OpenSCAD object has steps."));
+                return Err(format!(
+                    "The object {id} is not an OpenSCAD object. Only an OpenSCAD object has steps."
+                ));
             }
             self.select_object(id);
         }
@@ -80,7 +90,7 @@ impl App {
         self.steps_after(args, reply)
     }
 
-    fn steps_after(&mut self, args: &Json, reply: &Reply) -> Outcome {
+    pub(crate) fn steps_after(&mut self, args: &Json, reply: &Reply) -> Outcome {
         if flag(args, "wait", true) {
             self.later(STEPS_WHEN_DONE, reply);
             Ok(None)
@@ -90,7 +100,7 @@ impl App {
     }
 
     /// The steps of the selected object with the results of the last build.
-    pub(super) fn steps_json(&self) -> Json {
+    pub(crate) fn steps_json(&self) -> Json {
         let host = &self.plugins.host;
         let state = host.step_state();
         let steps: Vec<Json> = (self.object_steps().iter().enumerate())
@@ -161,7 +171,9 @@ fn step_of(
     let m = v
         .and_then(Json::as_object)
         .ok_or("step must be an object: name, on, detail and ops")?;
-    let mut out = old.map_or_else(Map::new, |s| s.to_json().as_object().cloned().unwrap_or_default());
+    let mut out = old.map_or_else(Map::new, |s| {
+        s.to_json().as_object().cloned().unwrap_or_default()
+    });
     for (k, x) in m {
         if x.is_null() {
             out.remove(k);
@@ -174,7 +186,9 @@ fn step_of(
     if let Some(ops) = out.get("ops")
         && !ops.is_array()
     {
-        return Err("ops must be a list of operations, for example [{ \"op\": \"smooth\" }]".into());
+        return Err(
+            "ops must be a list of operations, for example [{ \"op\": \"smooth\" }]".into(),
+        );
     }
     let plugin = out.get("plugin").and_then(Json::as_str).unwrap_or("");
     let known = reg.get(plugin).is_some_and(|p| p.manifest.reshape);
