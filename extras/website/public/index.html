@@ -63,7 +63,7 @@
       <div class="hero-scrim" aria-hidden="true"></div>
       <div class="container hero-inner">
         <div class="hero-copy">
-          <a class="hero-new" href="#downloads"><span class="pill pill-accent">0.9</span>CoCAD is now CgeoCAD</a>
+          <a class="hero-new" href="#features"><span class="pill pill-accent">0.10</span>Projects and Sculpt in the window · CoCAD is now CgeoCAD</a>
           <h1 class="hero-headline">Ask for the change.<br><em>Check the slice.</em><br>Print.</h1>
           <p class="hero-lede">CgeoCAD is the fast way to make models for 3D printing. An AI agent changes the OpenSCAD model over MCP. CgeoCAD builds it, puts the parts on the print plate and shows the layers in seconds, so you catch errors before the printer does.</p>
           <div class="hero-cta">
@@ -347,6 +347,7 @@
                 <tr><th class="mono">load_parameter_set<br>save_parameter_set</th><td>Load or save a named set</td></tr>
                 <tr><th class="mono">list_windows<br>select_window</th><td>Choose a window when more than one is open</td></tr>
                 <tr><th class="mono">list_objects<br>add_object<br>set_object<br>place_object<br>remove_object<br>set_scene</th><td>Read and change the objects of a project and their places, and show a scene <span class="pill pill-accent" data-since="0.10.0">Next release</span></td></tr>
+                <tr><th class="mono">sculpt_guide<br>list_steps<br>add_step<br>set_step<br>remove_step</th><td>Read and change the non-destructive sculpt steps of an object <span class="pill pill-accent" data-since="0.10.0">Next release</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -411,6 +412,7 @@
         <li class="card reveal"><h3>Live reload</h3><p>Keep your editor open. When the file changes on disk, the model reloads and your values stay.</p></li>
         <li class="card reveal"><h3>Parameter sets</h3><p>Save named sets of values. They go into the project file, with the title and the part names of the model.</p></li>
         <li class="card reveal"><h3>Projects <span class="pill pill-accent" data-since="0.10.0">Next release</span></h3><p>One <code class="inline">.cgeocad</code> file holds your models, their places and the scenes. The window shows all objects of the scene. A click selects one.</p></li>
+        <li class="card reveal"><h3>Sculpt steps <span class="pill pill-accent" data-since="0.10.0">Next release</span></h3><p>Domes, mushroom caps, twists, bends, smooth and rough surfaces after the OpenSCAD build. The steps stay in the project file.</p></li>
         <li class="card reveal"><h3>Layers preview</h3><p>Walls, infill and skin of the print plate, with a time, length and weight estimate. It writes no G-code.</p></li>
         <li class="card reveal"><h3>Mesh check</h3><p>Size, volume, triangles and open edges. Back faces show in purple.</p></li>
         <li class="card reveal"><h3>Reference parts <span class="pill pill-accent" data-since="0.7.0">Next release</span></h3><p>Parts with the <code class="inline">%</code> mark show in gray, as in OpenSCAD. They are not printed or exported.</p></li>

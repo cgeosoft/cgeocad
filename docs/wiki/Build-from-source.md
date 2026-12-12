@@ -114,7 +114,7 @@ The repository is a Cargo workspace. `src/` is the app crate. The crates in `lib
 | `src/app/render_tab.rs` | The cards and the bar of the Render tab |
 | `src/app/viewport.rs` | The 3D view and the display bar at its bottom left |
 | `src/app/shortcuts.rs` | The keys of the window |
-| `src/app/settings_view.rs` | The Settings view: the sections in groups at the left, and the page. `settings_pages.rs`: the rows and the cards of each page |
+| `src/app/settings_view.rs` | The Settings view: the sections in groups at the left, and the page. `settings_pages.rs`: the rows and the cards of each page. `settings_mcp.rs`: the MCP server page with the guide to connect MCP clients |
 | `src/app/settings_save.rs` | The auto save of the Settings view, its Undo and its message at the bottom right |
 | `src/app/settings_plugins.rs` | The section Plugins of the Settings view: the list of the printer and the plugins, and the page of a plugin |
 | `src/app/plugin_market.rs` | The window Install plugins: the packages of a folder on the computer |

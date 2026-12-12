@@ -61,10 +61,11 @@ Replaces: $OLD_NAME
 Section: graphics
 Priority: optional
 Homepage: https://github.com/cgeosoft/cgeocad
-Description: OpenSCAD model viewer with Customizer parameters
- Opens .scad files, shows the Customizer parameters as sliders and
- lists, and renders the model with OpenSCAD. Exports STL, 3MF and STEP.
- Includes a simple slice preview with layer view and print estimates.
+Description: OpenSCAD model and CgeoCAD project viewer with Customizer parameters
+ Opens .scad models and .cgeocad projects, shows Customizer parameters
+ as sliders and lists, and renders models with OpenSCAD. Exports STL,
+ 3MF and STEP, prepares print plates with fixes and slice preview, and
+ supports plugins.
 CTRL
 
 cat > "$root/DEBIAN/postinst" <<'POST'

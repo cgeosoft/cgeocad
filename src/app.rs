@@ -72,6 +72,7 @@ mod scenes;
 mod section;
 mod select;
 mod sets_bar;
+mod settings_mcp;
 mod settings_pages;
 mod settings_plugins;
 mod settings_save;
@@ -755,6 +756,8 @@ pub struct App {
     settings_page: SettingsPage,
     /// The row of the list of the plugins in the Settings view.
     settings_pick: settings_plugins::Pick,
+    /// The state of the connection guide on the MCP server page.
+    mcp_guide: settings_mcp::McpGuide,
     /// The auto save of the Settings view, its Undo and its message.
     settings_save: settings_save::Autosave,
     /// The window that installs plugins, while it is open.
@@ -1036,6 +1039,7 @@ impl App {
             plugin_edit: Vec::new(),
             settings_page: SettingsPage::General,
             settings_pick: settings_plugins::Pick::Printer,
+            mcp_guide: settings_mcp::McpGuide::new(),
             settings_save: settings_save::Autosave::default(),
             market: None,
             no_manifold: None,
@@ -1854,6 +1858,7 @@ impl App {
     pub(super) fn open_settings(&mut self) {
         self.cfg_edit = Some(self.cfg.clone());
         self.privacy = PrivacyEdit::current();
+        self.mcp_guide.copied = None;
         // The auto save saved all changes at the last close.
         self.plugin_edit.clear();
         self.settings_save = settings_save::Autosave::default();

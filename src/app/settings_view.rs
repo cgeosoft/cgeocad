@@ -237,7 +237,7 @@ impl App {
                 ui::card(ui, |ui| editor_settings(ui, edit));
             }
             SettingsPage::Mcp => {
-                ui::card(ui, |ui| mcp_settings(ui, edit, running));
+                super::settings_mcp::mcp_page(ui, edit, running, &mut self.mcp_guide);
             }
             SettingsPage::Plugins => self.plugin_page(ui, edit),
             SettingsPage::Privacy => {

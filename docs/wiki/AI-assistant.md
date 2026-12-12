@@ -33,11 +33,13 @@ A message in the 3D view names each change that the assistant makes.
 
 ## Connect an assistant
 
-The easiest way is the welcome tour, because it shows the text with the correct path for your computer:
+The easiest way is **File > Settings** (or the gear in the left strip), on the **MCP server** page. It shows the steps and **Copy** buttons with the correct path of CgeoCAD for your computer:
 
-1. In CgeoCAD, click **Connect an agent** on the start page. Or open **Help > Welcome tour**, go to the last step and click **Connect an agent**.
-2. Click **Copy** next to the text for your client.
-3. Put the text in your client, as described below.
+1. Open **Settings** and select **MCP server** under **Connections**.
+2. Select your AI tool: **Claude Desktop**, **Claude Code**, **Cursor**, **VS Code**, **Codex**, **Gemini CLI** or **Other client**.
+3. Follow the numbered steps and click **Copy** next to the file path, the command or the settings text.
+
+You can also click **Connect an agent** on the start page (or at the end of **Help > Welcome tour**), which shows the text for Claude Desktop and Claude Code, with a button to open **Settings > MCP server** for more clients.
 
 ### Claude Desktop and other clients
 
@@ -87,9 +89,8 @@ The MCP server is on by default.
 1. Open **File > Settings**.
 2. Select the **MCP server** page.
 3. Change **Allow MCP clients**.
-4. Click **Save**.
 
-Other open CgeoCAD windows change at their next start.
+The change saves itself after a moment. Other open CgeoCAD windows change at their next start.
 
 ## Is it safe?
 

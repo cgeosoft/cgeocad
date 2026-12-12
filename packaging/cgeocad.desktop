@@ -2,10 +2,10 @@
 Type=Application
 Name=CgeoCAD
 GenericName=Parametric CAD
-Comment=View OpenSCAD models, edit parameters, export and preview slices
+Comment=View and change OpenSCAD models and CgeoCAD projects, prepare prints and export
 Exec=cgeocad %f
 Icon=cgeocad
 Terminal=false
 Categories=Graphics;3DGraphics;Engineering;
-MimeType=application/x-openscad;
+MimeType=application/x-openscad;application/x-cgeocad-project;
 StartupWMClass=cgeocad

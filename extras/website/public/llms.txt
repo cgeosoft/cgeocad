@@ -6,7 +6,7 @@ CgeoCAD had the name CoCAD before version 0.9. The old website address cocad.cge
 
 OpenSCAD does the geometry through its CLI, so the user must install OpenSCAD too. CgeoCAD needs an OpenSCAD development snapshot (nightly) with the Manifold backend. The 2021.01 release does not have Manifold. Get a snapshot at https://openscad.org/downloads.html#snapshots. When CgeoCAD finds no snapshot, the window shows the install steps.
 
-The Section menu at the bottom right of the 3D view cuts the view across X, Y and Z in all tabs. The export does not use the cut. The right panel has three tabs: Model (build, parts, explode, mesh check), Optimize (print preparation and the layers preview) and Render (path traced photo). Export 3MF at the bottom of the Optimize tab writes the print plate as 3MF. Its menu writes the plate as STL, or the model as STEP. A 3MF of a plate has one object for each print part. The Model menu has the export commands too.
+The left tab strip has Project, Parameters, Parts, Checks, and Settings at the gear. The right tab strip has Model, Optimize, Render, plugin tabs, and the Console. The Section menu at the top right of the 3D view cuts the view across X, Y and Z in all tabs, and the bottom left bar has Parallel, Wire, Grid and Measure. The export does not use the cut. Export 3MF at the bottom of the Parameters tab and the Optimize tab writes the print plate as 3MF. Its menu writes the plate as STL, or the model as STL or STEP. A 3MF of a plate has one object for each print part. The Model menu has the export commands too.
 
 The Optimize tab puts all print parts on one plate and counts parts with the same shape. The slicer arranges the parts on its plates and sets more copies. Custom orientation is on by default, with Auto: CgeoCAD puts each part on its best face. The user can select the face, or turn custom orientation off to keep the rotation of the model. The print fixes are teardrop holes, hole size for vertical holes, bridges, bed chamfer, a brim on small bed islands and mouse ears on the sharp bed corners of large parts. All fixes are off until the user turns them on, and they change the exported mesh. The info button of each fix opens a window with what the fix does, why and when to use it, and a picture before and after the fix. The Check card lists overhangs, long bridges, arcs in bridges, small islands and parts that are too large for the bed. A part that is too large gets a red name and a split button. CgeoCAD proposes a split with a flat, pins or dovetail joint. The user can change the split later and apply it again. Parts with the OpenSCAD `%` mark are reference parts: they show in gray and are not printed or exported. File > Settings > Plugins > Printer has presets and the default print area.
 
@@ -15,14 +15,14 @@ The layers preview is not a slicer: it has no travel moves or supports, and it w
 ## Docs
 
 - [Website](https://cad.cgeosoft.com/): Overview, the agent loop, the Optimize tab, MCP setup and downloads
-- [Plugins](https://cad.cgeosoft.com/plugins/): All plugins of CgeoCAD, under development: the four of version 0.9 and the twelve planned for 0.10 and 0.11. How they work, and the project file with the new `models:` block (work in progress)
+- [Plugins](https://cad.cgeosoft.com/plugins/): Five plugins in version 0.10 (Slotted angle, Cabinet, Sheet cutting, Price list, Sculpt) and twelve planned for later releases. How they work, and the project file with the `models:` block
 - [README](https://raw.githubusercontent.com/cgeosoft/cgeocad/main/README.md): Short overview with links to the wiki
 - [Wiki](https://github.com/cgeosoft/cgeocad/wiki): Install, first steps, each feature, the CLI and the build steps
 - [Optimize tab](https://github.com/cgeosoft/cgeocad/wiki/Optimize): The plate, orientation, print fixes, the check, the split and the layers preview
-- [Model definition](https://github.com/cgeosoft/cgeocad/wiki/Model-definition): The `<model>.yml` file next to a `.scad` model, with the title, the part names and colors, and the parameter sets
+- [Model definition](https://github.com/cgeosoft/cgeocad/wiki/Model-definition): Model data lives in the `models:` block of the `.cgeocad` project file (replacing `<model>.yml` of version 0.9)
 - [Model definition schema](https://cad.cgeosoft.com/schema/model-1.json): JSON Schema of version 1 of the `.yml` file
 - [Plugins](https://github.com/cgeosoft/cgeocad/wiki/Plugins): Include a plugin, its settings, installed versions
-- [Project file](https://github.com/cgeosoft/cgeocad/wiki/Project-file): The `.cgeocad` project file (draft: command line only)
+- [Project file](https://github.com/cgeosoft/cgeocad/wiki/Project-file): The `.cgeocad` project file (projects, scenes, objects and the `models:` block)
 - [Project file schema](https://cad.cgeosoft.com/schema/project-1.json): JSON Schema of version 1 of the `.cgeocad` file
 - [Releases](https://github.com/cgeosoft/cgeocad/releases): Downloads and release notes
 
@@ -31,9 +31,9 @@ The layers preview is not a slicer: it has no travel moves or supports, and it w
 - [AI assistant](https://github.com/cgeosoft/cgeocad/wiki/AI-assistant): Client setup
 - [MCP reference](https://github.com/cgeosoft/cgeocad/wiki/MCP-reference): Setup, the tool list and the behavior
 
-The client runs `cgeocad mcp` as a stdio server. Tools: `get_state`, `get_params`, `get_source`, `view_model`, `open_model`, `new_model`, `set_params`, `reset_params`, `build` (the old name `render` also works), `get_optimize`, `set_optimize`, `slice`, `export_model`, `save_photo`, `set_view`, `load_parameter_set`, `save_parameter_set`, `list_windows`, `select_window`.
+The client runs `cgeocad mcp` as a stdio server. Tools: `get_state`, `get_params`, `get_source`, `view_model`, `open_model`, `new_model`, `set_params`, `reset_params`, `build` (the old name `render` also works), `get_optimize`, `set_optimize`, `slice`, `export_model`, `save_photo`, `set_view`, `load_parameter_set`, `save_parameter_set`, `list_windows`, `select_window`, `list_library`, `get_parts_list`, `get_checks`, `get_units`, `set_unit`, `list_plugins`, `list_actions`, `run_action`, `get_price_items`, `propose_prices`, `set_preferred_shops`, `list_objects`, `add_object`, `set_object`, `place_object`, `remove_object`, `set_scene`, `sculpt_guide`, `list_steps`, `add_step`, `set_step`, `remove_step`.
 
 ## Optional
 
-- [Source code](https://github.com/cgeosoft/cgeocad): Rust, egui and an own OpenGL renderer
+- [Source code](https://github.com/cgeosoft/cgeocad): Rust, egui and an own wgpu renderer (Vulkan, Metal and DirectX 12)
 - [Privacy Notice](https://cad.cgeosoft.com/privacy/): What the desktop app and the website send, who receives it and how long it stays

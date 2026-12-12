@@ -5,4 +5,9 @@
     <sub-class-of type="text/plain"/>
     <glob pattern="*.scad"/>
   </mime-type>
+  <mime-type type="application/x-cgeocad-project">
+    <comment>CgeoCAD project</comment>
+    <sub-class-of type="application/x-yaml"/>
+    <glob pattern="*.cgeocad"/>
+  </mime-type>
 </mime-info>

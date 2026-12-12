@@ -35,6 +35,11 @@ cat > "$app/Contents/Info.plist" <<PLIST
       <key>CFBundleTypeExtensions</key><array><string>scad</string></array>
       <key>CFBundleTypeRole</key><string>Viewer</string>
     </dict>
+    <dict>
+      <key>CFBundleTypeName</key><string>CgeoCAD project</string>
+      <key>CFBundleTypeExtensions</key><array><string>cgeocad</string></array>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+    </dict>
   </array>
 </dict>
 </plist>

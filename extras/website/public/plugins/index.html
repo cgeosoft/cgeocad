@@ -47,10 +47,10 @@
       <p class="lede">A plugin brings the rules of one system: its sizes, its fits and its checks. It also brings the OpenSCAD modules that obey these rules. The core of CgeoCAD brings no rules of a system.</p>
       <div class="card wip-note">
         <span class="pill pill-wip">Under development</span>
-        <p>Version 0.9 has four plugins in the app. Twelve more are planned for 0.10 and 0.11. All of them are under development: their modules, files and names can change before version 1.0. Version 1.0 freezes the contract between the app and the plugins.</p>
+        <p>Version 0.10 has five plugins in the app. Twelve more are planned for later releases. All of them are under development: their modules, files and names can change before version 1.0. Version 1.0 freezes the contract between the app and the plugins.</p>
       </div>
       <ul class="pl-facts">
-        <li class="card"><span class="mono">4</span>plugins in version 0.9</li>
+        <li class="card"><span class="mono">5</span>plugins in version 0.10</li>
         <li class="card"><span class="mono">12</span>more plugins planned</li>
         <li class="card"><span class="mono">0</span>access to your files or to the network</li>
       </ul>
@@ -171,8 +171,8 @@ cgeocad_slotted_angle_rack(3, 5, 24, ks);</pre>
     <section class="section container" id="plugins">
       <div class="reveal">
         <p class="label">In the app</p>
-        <h2 class="big-title">Four plugins<br><em>in version 0.9.</em></h2>
-        <p class="lede">Two plugins bring the rules of a system. Two plugins are tools: they work on the parts of the other plugins. Each one is under development.</p>
+        <h2 class="big-title">Five plugins<br><em>in version 0.10.</em></h2>
+        <p class="lede">Two plugins bring the rules of a system. Two plugins work on the parts, and one plugin changes the shape of a mesh. Each one is under development.</p>
       </div>
 
       <div class="pl-grid">
@@ -194,7 +194,7 @@ cgeocad_slotted_angle_rack(3, 5, 24, ks);</pre>
               <dt>Document</dt><dd>Beam cut list, a PDF at 1:1 where it fits</dd>
               <dt>Checks</dt><dd>A bolt that does not go through two holes, a rack that can fold</dd>
               <dt>Templates</dt><dd>Storage rack, Storage wall, Workbench, Trolley</dd>
-              <dt>Next</dt><dd>0.10: downloads on first need. 0.11: becomes <span class="mono">frames</span></dd>
+              <dt>Next</dt><dd>0.11: downloads on first need. Later: becomes <span class="mono">frames</span></dd>
             </dl>
           </div>
         </article>
@@ -216,7 +216,7 @@ cgeocad_slotted_angle_rack(3, 5, 24, ks);</pre>
               <dt>Data</dt><dd>Slides with their length and travel, hinges</dd>
               <dt>Checks</dt><dd>A slide travel that is not known, a drawer without enough room</dd>
               <dt>Templates</dt><dd>Drawer cabinet, Wardrobe, Drawers in a steel frame</dd>
-              <dt>Next</dt><dd>0.10: downloads on first need. 0.11: splits into <span class="mono">cabinets</span> and <span class="mono">drawers</span></dd>
+              <dt>Next</dt><dd>0.11: downloads on first need. Later: splits into <span class="mono">cabinets</span> and <span class="mono">drawers</span></dd>
             </dl>
           </div>
         </article>
@@ -237,7 +237,7 @@ cgeocad_slotted_angle_rack(3, 5, 24, ks);</pre>
               <dt>Window</dt><dd>Sheet plan in strips, with the saw cuts in their order</dd>
               <dt>Documents</dt><dd>Sheet plan PDF, panel drawings PDF and DXF</dd>
               <dt>Defaults</dt><dd>Kerf 3.2 mm, trim edge 10 mm, keep the grain</dd>
-              <dt>Next</dt><dd>0.10: downloads on first need</dd>
+              <dt>Next</dt><dd>0.11: downloads on first need</dd>
             </dl>
           </div>
         </article>
@@ -261,7 +261,31 @@ cgeocad_slotted_angle_rack(3, 5, 24, ks);</pre>
               <dt>Tab</dt><dd>Prices: net and buy totals, items with the state set, proposed, old or missing</dd>
               <dt>Documents</dt><dd>Shopping list by shop, PDF and Markdown. CSV export</dd>
               <dt>Privacy</dt><dd>CgeoCAD sends no price data and no parts list to a shop</dd>
-              <dt>Next</dt><dd>0.10: downloads on first need</dd>
+              <dt>Next</dt><dd>0.11: downloads on first need</dd>
+            </dl>
+          </div>
+        </article>
+
+        <article class="card plugin reveal">
+          <div class="plugin-shot plugin-flow" aria-hidden="true">
+            <ol>
+              <li><span class="mono">sculpt_guide</span>Regions, operations, formulas and ready steps</li>
+              <li><span class="mono">add_step</span>Dome, flare, lift, twist, bend, smooth or noise</li>
+              <li><span class="mono">Build</span>Steps run again after each parameter change</li>
+            </ol>
+          </div>
+          <div class="plugin-body">
+            <div class="plugin-head">
+              <h3>Sculpt</h3>
+              <span class="mono plugin-id">sculpt 0.1.0</span>
+              <span class="pill pill-wip">Under development</span>
+            </div>
+            <p>Non-destructive steps that change the shape of an object after the OpenSCAD build: domes, mushroom caps, flares, lifts, twists, bends, smooth and rough surfaces. The steps stay in the project file.</p>
+            <dl class="plugin-spec">
+              <dt>Tab</dt><dd>Sculpt: list, toggle, reorder and remove steps of the selected object</dd>
+              <dt>Operations</dt><dd>cast, flare, lift, twist, bend, smooth, noise, inflate, scale, move</dd>
+              <dt>MCP</dt><dd>sculpt_guide, list_steps, add_step, set_step, remove_step</dd>
+              <dt>Next</dt><dd>0.11: downloads on first need</dd>
             </dl>
           </div>
         </article>
@@ -327,7 +351,7 @@ cgeocad_slotted_angle_frame(width, depth, height,
       </div>
 
       <div class="plan-group reveal">
-        <h3><span class="mono">0.10</span>The tools become plugins</h3>
+        <h3><span class="mono">0.11</span>The tools become plugins</h3>
         <p>Each plugin downloads on first need. After the download, the tabs, the keys, the CLI commands, the MCP tools and the exports work as before.</p>
       </div>
       <div class="plan-grid">
@@ -335,7 +359,7 @@ cgeocad_slotted_angle_frame(width, depth, height,
           <div class="plan-head">
             <svg class="pl-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="27" width="32" height="7" rx="1.5"/><rect x="8" y="16" width="9" height="11" rx="1"/><rect x="21" y="10" width="11" height="17" rx="1"/></svg>
             <div class="plan-name"><h3>Print Prep</h3><span class="mono plugin-id">print-prep</span></div>
-            <span class="pill pill-wip">0.10</span>
+            <span class="pill pill-wip">0.11</span>
           </div>
           <p>Prepares the parts for the printer: the bed face of each part, the print fixes, the check and the plate.</p>
           <dl class="plugin-spec">
@@ -347,7 +371,7 @@ cgeocad_slotted_angle_frame(width, depth, height,
           <div class="plan-head">
             <svg class="pl-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 33 H31 M8 28 H32 M9 23 H31 M11 18 H29 M14 13 H26 M18 8 H22"/></svg>
             <div class="plan-name"><h3>Slicer</h3><span class="mono plugin-id">slicer</span></div>
-            <span class="pill pill-wip">0.10</span>
+            <span class="pill pill-wip">0.11</span>
           </div>
           <p>The layer preview: walls, infill and skin of the plate, with an estimate of time, length and weight. It writes no G-code.</p>
           <dl class="plugin-spec">
@@ -359,7 +383,7 @@ cgeocad_slotted_angle_frame(width, depth, height,
           <div class="plan-head">
             <svg class="pl-icon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="18" cy="23" r="11"/><path d="M12 20 a7 7 0 0 1 6 -6"/><path d="M32 4 v8 M28 8 h8"/></svg>
             <div class="plan-name"><h3>Render</h3><span class="mono plugin-id">render</span></div>
-            <span class="pill pill-wip">0.10</span>
+            <span class="pill pill-wip">0.11</span>
           </div>
           <p>Path traced photos of the model. One WebAssembly file for all systems. The app runs its shader on the GPU of the window. The CPU is the fallback.</p>
           <dl class="plugin-spec">
@@ -371,19 +395,19 @@ cgeocad_slotted_angle_frame(width, depth, height,
           <div class="plan-head">
             <svg class="pl-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 6 H36 V16 H31 L33 24 H23 L25 16 H15 L17 24 H7 L9 16 H4 Z"/><path d="M4 24 V34 H36 V24 M4 24 H7 M17 24 H23 M33 24 H36"/></svg>
             <div class="plan-name"><h3>Joinery</h3><span class="mono plugin-id">joinery</span></div>
-            <span class="pill pill-wip">0.10 + 0.11</span>
+            <span class="pill pill-wip">0.11 + Later</span>
           </div>
           <p>Joints between two parts, for wood and for printed parts. A printed joint gets a clearance. A wood joint gets the size of the tool.</p>
           <dl class="plugin-spec">
-            <dt>0.10</dt><dd>The auto split: a part larger than the bed becomes pieces with dovetail or pin joints. Print Prep shows a tip to download it</dd>
-            <dt>0.11</dt><dd>Butt, dovetail, finger, mortise and tenon, half lap, dowel and pin joints between your own parts</dd>
+            <dt>0.11</dt><dd>The auto split: a part larger than the bed becomes pieces with dovetail or pin joints. Print Prep shows a tip to download it</dd>
+            <dt>Later</dt><dd>Butt, dovetail, finger, mortise and tenon, half lap, dowel and pin joints between your own parts</dd>
             <dt>Checks</dt><dd>The joint fits the thickness of the parts, its proportions, the clearance</dd>
           </dl>
         </article>
       </div>
 
       <div class="plan-group reveal">
-        <h3><span class="mono">0.11</span>The plugins of systems</h3>
+        <h3><span class="mono">Later</span>The plugins of systems</h3>
         <p>Each plugin brings the rules of one system. No plugin calls another. They meet through the standards of the core: <span class="mono">opening</span>, <span class="mono">surface</span> and <span class="mono">mount</span>.</p>
       </div>
       <div class="plan-grid">
@@ -391,7 +415,7 @@ cgeocad_slotted_angle_frame(width, depth, height,
           <div class="plan-head">
             <svg class="pl-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 14 H26 V34 H6 Z M14 6 H34 V26 H26 M6 14 L14 6 M26 14 L34 6 M26 34 L34 26"/></svg>
             <div class="plan-name"><h3>Frames</h3><span class="mono plugin-id">frames</span></div>
-            <span class="pill pill-wip">0.11</span>
+            <span class="pill pill-wip">Later</span>
           </div>
           <p>Frames from beams. Slotted angle is the first profile. Other profiles, for example aluminium extrusion or wood, can come later as data.</p>
           <dl class="plugin-spec">
@@ -404,7 +428,7 @@ cgeocad_slotted_angle_frame(width, depth, height,
           <div class="plan-head">
             <svg class="pl-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="5" width="24" height="30" rx="1.5"/><path d="M20 5 V35 M17 18 v4 M23 18 v4"/></svg>
             <div class="plan-name"><h3>Cabinets</h3><span class="mono plugin-id">cabinets</span></div>
-            <span class="pill pill-wip">0.11</span>
+            <span class="pill pill-wip">Later</span>
           </div>
           <p>Cabinets from sheets, with shelves and doors.</p>
           <dl class="plugin-spec">
@@ -417,7 +441,7 @@ cgeocad_slotted_angle_frame(width, depth, height,
           <div class="plan-head">
             <svg class="pl-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="5" width="24" height="30" rx="1.5"/><path d="M8 15 H32 M8 25 H32 M17 10 H23 M17 20 H23 M17 30 H23"/></svg>
             <div class="plan-name"><h3>Drawers</h3><span class="mono plugin-id">drawers</span></div>
-            <span class="pill pill-wip">0.11</span>
+            <span class="pill pill-wip">Later</span>
           </div>
           <p>Drawers and trays for a frame or a cabinet.</p>
           <dl class="plugin-spec">
@@ -430,7 +454,7 @@ cgeocad_slotted_angle_frame(width, depth, height,
           <div class="plan-head">
             <svg class="pl-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="9" width="9.5" height="9.5" rx="2"/><rect x="15.25" y="9" width="9.5" height="9.5" rx="2"/><rect x="26.5" y="9" width="9.5" height="9.5" rx="2"/><rect x="4" y="21.5" width="9.5" height="9.5" rx="2"/><rect x="15.25" y="21.5" width="9.5" height="9.5" rx="2"/><rect x="26.5" y="21.5" width="9.5" height="9.5" rx="2"/></svg>
             <div class="plan-name"><h3>Gridfinity</h3><span class="mono plugin-id">gridfinity</span></div>
-            <span class="pill pill-wip">0.11</span>
+            <span class="pill pill-wip">Later</span>
           </div>
           <p>Baseplates and bins of the Gridfinity system.</p>
           <dl class="plugin-spec">
@@ -442,7 +466,7 @@ cgeocad_slotted_angle_frame(width, depth, height,
           <div class="plan-head">
             <svg class="pl-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="1.5"/><path d="M15 5 V35 M25 5 V35 M5 15 H35 M5 25 H35"/></svg>
             <div class="plan-name"><h3>openGrid</h3><span class="mono plugin-id">opengrid</span></div>
-            <span class="pill pill-wip">0.11</span>
+            <span class="pill pill-wip">Later</span>
           </div>
           <p>Tiles of the openGrid system that cover a surface.</p>
           <dl class="plugin-spec">
@@ -454,7 +478,7 @@ cgeocad_slotted_angle_frame(width, depth, height,
           <div class="plan-head">
             <svg class="pl-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M14 8 L20.1 11.5 V18.5 L14 22 L7.9 18.5 V11.5 Z M26.1 8 L32.2 11.5 V18.5 L26.1 22 L20.1 18.5 V11.5 Z M20.1 18.5 L26.1 22 V29 L20.1 32.5 L14 29 V22 Z"/></svg>
             <div class="plan-name"><h3>Honeycomb Storage Wall</h3><span class="mono plugin-id">honeycomb-wall</span></div>
-            <span class="pill pill-wip">0.11</span>
+            <span class="pill pill-wip">Later</span>
           </div>
           <p>Hexagon wall panels with inserts and holders.</p>
           <dl class="plugin-spec">
@@ -466,7 +490,7 @@ cgeocad_slotted_angle_frame(width, depth, height,
           <div class="plan-head">
             <svg class="pl-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 5 V29 a6 6 0 0 0 6 6 H35 M15 5 V25 a2 2 0 0 0 2 2 H35"/><path d="M11 5 V27 a4 4 0 0 0 4 4 H35" stroke-dasharray="2 3"/></svg>
             <div class="plan-name"><h3>Underware</h3><span class="mono plugin-id">underware</span></div>
-            <span class="pill pill-wip">0.11</span>
+            <span class="pill pill-wip">Later</span>
           </div>
           <p>Cable channels under a desk or along a wall.</p>
           <dl class="plugin-spec">
@@ -478,7 +502,7 @@ cgeocad_slotted_angle_frame(width, depth, height,
           <div class="plan-head">
             <svg class="pl-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="6" width="32" height="28" rx="2"/><circle cx="11" cy="13" r="2.2"/><circle cx="20" cy="13" r="2.2"/><circle cx="29" cy="13" r="2.2"/><circle cx="15.5" cy="20" r="2.2"/><circle cx="24.5" cy="20" r="2.2"/><circle cx="11" cy="27" r="2.2"/><circle cx="20" cy="27" r="2.2"/><circle cx="29" cy="27" r="2.2"/></svg>
             <div class="plan-name"><h3>Patterns</h3><span class="mono plugin-id">patterns</span></div>
-            <span class="pill pill-wip">0.11</span>
+            <span class="pill pill-wip">Later</span>
           </div>
           <p>Hexagons, round holes, slots, lines and grills on a surface, as on a PC case.</p>
           <dl class="plugin-spec">
@@ -495,7 +519,7 @@ cgeocad_slotted_angle_frame(width, depth, height,
         <div class="reveal">
           <p class="label">Definition files <span class="pill pill-accent" data-since="0.10.0">Next release</span></p>
           <h2 class="big-title">The .scad file holds the code.<br><em>The project file holds the rest.</em></h2>
-          <p class="lede">The model definition <code class="inline">&lt;model&gt;.yml</code> goes away in the next release. Its data is in a <code class="inline">models:</code> block of the project file <code class="inline">&lt;name&gt;.cgeocad</code>: the title, the parts, the sets, the plugins, the units and the settings of each <code class="inline">.scad</code> file. This change comes before the plugin work, so that all plugins write to the project file.</p>
+          <p class="lede">The model definition <code class="inline">&lt;model&gt;.yml</code> went away in version 0.10. Its data is in a <code class="inline">models:</code> block of the project file <code class="inline">&lt;name&gt;.cgeocad</code>: the title, the parts, the sets, the plugins, the units, the settings and the mesh steps of each <code class="inline">.scad</code> file.</p>
         </div>
 
         <div class="pl-split pl-files">
@@ -540,7 +564,7 @@ objects:
           </div>
           <div class="card legal-table pl-compare reveal">
             <table>
-              <thead><tr><th></th><th>Version 0.9</th><th>Next release</th></tr></thead>
+              <thead><tr><th></th><th>Version 0.9</th><th>Version 0.10</th></tr></thead>
               <tbody>
                 <tr><td>Model data</td><td><span class="mono">&lt;model&gt;.yml</span> next to each <span class="mono">.scad</span> file</td><td>One entry in <span class="mono">models:</span> of the project file</td></tr>
                 <tr><td>A <span class="mono">.scad</span> opened alone</td><td>Sets, units and plugins go to <span class="mono">&lt;model&gt;.yml</span></td><td>A temporary project in the settings folder. Nothing is written next to the <span class="mono">.scad</span> file</td></tr>
@@ -558,7 +582,7 @@ objects:
             <tbody>
               <tr><td class="mono">&lt;name&gt;.cgeocad</td><td>Project file, version 1</td><td><span class="pill pill-accent" data-since="0.10.0">Next release</span> The new block <span class="mono">models</span>. A file of 0.9 reads without a change, so the version stays 1</td><td><a class="mono" href="/schema/project-1.json">project-1.json</a></td></tr>
               <tr><td class="mono">&lt;name&gt;.cgeocad.lock</td><td>Lock file, version 1</td><td><span class="pill pill-wip">Draft</span> CgeoCAD writes it: the exact version and the SHA-256 of each plugin</td><td>-</td></tr>
-              <tr><td class="mono">index-1.json</td><td>Plugin index, version 1</td><td><span class="pill pill-wip">Draft</span> A local file or folder today. On the web in 0.10</td><td><a class="mono" href="/schema/plugin-index-1.json">plugin-index-1.json</a></td></tr>
+              <tr><td class="mono">index-1.json</td><td>Plugin index, version 1</td><td><span class="pill pill-wip">Draft</span> A local file or folder today. On the web in 0.11</td><td><a class="mono" href="/schema/plugin-index-1.json">plugin-index-1.json</a></td></tr>
               <tr><td class="mono">&lt;model&gt;.yml</td><td>Model definition, version 1</td><td><span class="pill pill-old">Going away</span> Only version 0.9 reads it</td><td><a class="mono" href="/schema/model-1.json">model-1.json</a> stays online</td></tr>
             </tbody>
           </table>
@@ -601,10 +625,10 @@ objects:
         <div class="card pl-open reveal">
           <h3>Open work</h3>
           <ul>
-            <li><span class="pill pill-ok">Ready</span><span>For the next release: the block <span class="mono">models</span>, temporary projects for a <span class="mono">.scad</span> opened alone, the project window with the Objects list and the scenes, all objects of the scene in the 3D view, the MCP tools for objects, and the example projects without <span class="mono">.yml</span> files.</span></li>
-            <li><span class="pill pill-wip">0.10</span><span>A plugin preview opens the templates of a plugin in a temporary model. Nothing is saved.</span></li>
+            <li><span class="pill pill-ok">0.10</span><span>In version 0.10: the block <span class="mono">models</span>, temporary projects for a <span class="mono">.scad</span> opened alone, the project window with the Objects list and the scenes, all objects of the scene in the 3D view, the MCP tools for objects, the plugin <span class="mono">sculpt</span>, and the example projects without <span class="mono">.yml</span> files.</span></li>
+            <li><span class="pill pill-wip">0.11</span><span>A plugin preview opens the templates of a plugin in a temporary model. Nothing is saved.</span></li>
             <li><span class="pill pill-wip">0.11</span><span>Place and turn the objects with the mouse, with number fields and snap.</span></li>
-            <li><span class="pill pill-wip">0.11</span><span>The plugin <span class="mono">slotted-angle</span> gets the name <span class="mono">frames</span>. The manifest maps the old names, so old files keep their parts.</span></li>
+            <li><span class="pill pill-wip">Later</span><span>The plugin <span class="mono">slotted-angle</span> gets the name <span class="mono">frames</span>. The manifest maps the old names, so old files keep their parts.</span></li>
           </ul>
         </div>
       </div>

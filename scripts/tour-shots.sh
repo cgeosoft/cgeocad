@@ -60,7 +60,7 @@ Xephyr "$disp" -screen "${width}x${height}" -ac -br -noreset 2>/dev/null &
 xephyr=$!
 sleep 1
 # Software Vulkan (lavapipe, package mesa-vulkan-drivers) on the private display.
-export DISPLAY=$disp CGEOCAD_GPU_ADAPTER=${CGEOCAD_GPU_ADAPTER:-llvmpipe}
+export DISPLAY=$disp CGEOCAD_GPU_ADAPTER=${CGEOCAD_GPU_ADAPTER:-llvmpipe} CGEOCAD_MCP_BINARY=cgeocad
 
 # Each start opens the project files as they are: the working copies of the
 # changes of an earlier section go away, so that no window offers them.

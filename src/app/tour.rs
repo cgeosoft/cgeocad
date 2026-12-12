@@ -12,7 +12,7 @@ use super::{App, card_header};
 use crate::ui;
 use eframe::egui::{self, RichText, Vec2};
 use serde_json::json;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use zune_core::bytestream::ZCursor;
 use zune_jpeg::JpegDecoder;
 
@@ -41,7 +41,7 @@ impl Tour {
             page: 0,
             connect: false,
             image: None,
-            binary: binary_path(std::env::current_exe().ok()),
+            binary: super::settings_mcp::mcp_binary(),
             copied: None,
         }
     }
@@ -136,10 +136,6 @@ fn claim(marker: &Path) -> bool {
     true
 }
 
-fn binary_path(exe: Option<PathBuf>) -> String {
-    exe.map_or("cgeocad".into(), |p| p.display().to_string())
-}
-
 fn client_config(binary: &str) -> String {
     let config = json!({
         "mcpServers": { "cgeocad": { "command": binary, "args": ["mcp"] } }
@@ -181,6 +177,7 @@ impl App {
         let mut page = None;
         let mut way = None;
         let mut connect = false;
+        let mut open_mcp_settings = false;
         let texture = tour.texture(ctx);
 
         let screen = ctx.content_rect().size();
@@ -246,7 +243,12 @@ impl App {
                                         bullet(ui, point);
                                     }
                                     if tour.connect {
-                                        connect_text(ui, running, &tour.binary, &mut tour.copied);
+                                        open_mcp_settings = connect_text(
+                                            ui,
+                                            running,
+                                            &tour.binary,
+                                            &mut tour.copied,
+                                        );
                                     } else if tour.page == last {
                                         ui.add_space(4.0);
                                         let other = tour.way.other();
@@ -283,8 +285,12 @@ impl App {
                     });
                 });
             });
-        if close {
+        if close || open_mcp_settings {
             self.tour = None;
+            if open_mcp_settings {
+                self.open_settings();
+                self.settings_page = super::SettingsPage::Mcp;
+            }
             return;
         }
         let Some(tour) = &mut self.tour else { return };
@@ -383,8 +389,14 @@ fn dots(ui: &mut egui::Ui, tour: &Tour) -> Option<usize> {
     picked
 }
 
-/// MCP state, and the texts to paste in a client.
-fn connect_text(ui: &mut egui::Ui, running: bool, binary: &str, copied: &mut Option<String>) {
+/// MCP state, and the texts to paste in a client. Returns true when the user
+/// asks to open Settings > MCP server for more clients.
+fn connect_text(
+    ui: &mut egui::Ui,
+    running: bool,
+    binary: &str,
+    copied: &mut Option<String>,
+) -> bool {
     let (color, state) = if running {
         (ui::GOOD, "Running")
     } else {
@@ -402,6 +414,8 @@ fn connect_text(ui: &mut egui::Ui, running: bool, binary: &str, copied: &mut Opt
         copied,
     );
     code_block(ui, "Claude Code", &claude_code_command(binary), copied);
+    ui.add_space(4.0);
+    ui.add(ui::secondary("More clients in Settings")).clicked()
 }
 
 fn code_block(ui: &mut egui::Ui, title: &str, code: &str, copied: &mut Option<String>) {

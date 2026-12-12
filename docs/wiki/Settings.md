@@ -62,9 +62,11 @@ The card **Text editor** on this page sets the program for **Model > Edit source
 
 ## MCP server
 
-**Allow MCP clients**: lets programs on this computer, such as Claude Desktop, control this window. It is on by default. See [AI assistant](AI-assistant).
+The page has three cards:
 
-The page also shows the state of the server: **Running** or **Off**.
+- **MCP server**: **Allow MCP clients** lets programs on this computer, such as Claude Desktop, control this window. It is on by default. The card also shows the state of the server: **Running** or **Off**. See [AI assistant](AI-assistant).
+- **Connect a client**: select your AI tool (**Claude Desktop**, **Claude Code**, **Cursor**, **VS Code**, **Codex**, **Gemini CLI** or **Other client**) to see its steps and copy the command or the settings text with the path of this CgeoCAD binary.
+- **Use it**: short notes on how to start working with an assistant, and a link to [AI assistant](AI-assistant).
 
 ## Plugins
 
